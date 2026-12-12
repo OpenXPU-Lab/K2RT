@@ -1,0 +1,156 @@
+#ifdef K2RT_EPILOGUE_HOST
+#include "../kl1_encoder/host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+
+namespace {
+constexpr unsigned lanes = 8, limit = 1U << 22, max_tile = 128;
+constexpr float magic = 12582912.0f, log2e = 1.4426950408889634f;
+constexpr float ln2_hi = 0.693145751953125f, ln2_lo = 1.428606765330187e-6f;
+
+#define EP_INLINE static __device__ __attribute__((always_inline)) inline
+#define EP_LOCAL __local__ __attribute__((aligned(64)))
+
+EP_INLINE unsigned bits(float value) {
+    unsigned word;
+    __builtin_memcpy(&word, &value, sizeof(word));
+    return word;
+}
+
+EP_INLINE float from_bits(unsigned word) {
+    float value;
+    __builtin_memcpy(&value, &word, sizeof(value));
+    return value;
+}
+
+// Match the order and constants of the archived v0.3 epilogue.
+EP_INLINE float scalar_decay(float distance) {
+    if (distance >= 87.0f) return 0.0f;
+    const float rounded = magic + distance * log2e;
+    const float n = rounded - magic;
+    const float x = (n * ln2_hi - distance) + n * ln2_lo;
+    float t = 1.f / 40320;
+    t = t * x + 1.f / 5040;
+    t = t * x + 1.f / 720;
+    t = t * x + 1.f / 120;
+    t = t * x + 1.f / 24;
+    t = t * x + 1.f / 6;
+    t = t * x + 0.5f;
+    t = t * x + 1.f;
+    t = t * x + 1.f;
+    return t * from_bits(0x3f800000U - ((bits(rounded) & 255U) << 23));
+}
+
+EP_INLINE float product(float gate, float up) {
+    const float d = scalar_decay(gate < 0.0f ? gate * -1.0f : gate);
+    const float normal = 1.0f + d;
+    float estimate = from_bits(0x7ef311c3U - bits(normal));
+    estimate *= 2.0f - normal * estimate;
+    estimate *= 2.0f - normal * estimate;
+    estimate *= 2.0f - normal * estimate;
+    estimate *= 2.0f - normal * estimate;
+    const float numerator = gate < 0.0f ? gate * d : gate;
+    return (numerator * estimate) * up;
+}
+
+#if K2RT_EPILOGUE_VECTOR
+#ifdef K2RT_EPILOGUE_HOST
+EP_INLINE void _x256_svmul_ls(float x, const float *y, float *z) {
+    for (unsigned i = 0; i < lanes; ++i) z[i] = x * y[i];
+}
+EP_INLINE void _x256_vvmul_ls(const float *x, const float *y, float *z) {
+    for (unsigned i = 0; i < lanes; ++i) z[i] = x[i] * y[i];
+}
+EP_INLINE void _x256_svadd_ls(float x, const float *y, float *z) {
+    for (unsigned i = 0; i < lanes; ++i) z[i] = x + y[i];
+}
+EP_INLINE void _x256_svsub_ls(float x, const float *y, float *z) {
+    for (unsigned i = 0; i < lanes; ++i) z[i] = x - y[i];
+}
+EP_INLINE void _x256_vvsub_ls(const float *x, const float *y, float *z) {
+    for (unsigned i = 0; i < lanes; ++i) z[i] = x[i] - y[i];
+}
+#endif
+
+EP_INLINE void horner(const float *coefficient, const float *x, float term, float *temp, float *next) {
+    _x256_vvmul_ls(coefficient, x, temp);
+    _x256_svadd_ls(term, temp, next);
+}
+
+EP_INLINE void refine(const float *normal, const float *estimate, float *mul, float *difference, float *next) {
+    _x256_vvmul_ls(normal, estimate, mul);
+    _x256_svsub_ls(2.0f, mul, difference);
+    _x256_vvmul_ls(estimate, difference, next);
+}
+
+EP_INLINE void vector_group(float *gate, const float *up) {
+    EP_LOCAL float distance[lanes], scale[lanes], a[lanes], b[lanes], c[lanes], d[lanes], x[lanes], estimate[lanes];
+    bool safe = true;
+    for (unsigned i = 0; i < lanes; ++i) {
+        const int g = static_cast<int>(bits(gate[i]) & 0x7fffffffU);
+        const int u = static_cast<int>(bits(up[i]) & 0x7fffffffU);
+        // This domain keeps the vector intermediates and products away from exceptional ranges.
+        safe &= g >= 0x33800000 && g < 0x42800000 && u >= 0x33800000 && u <= 0x53800000;
+        distance[i] = from_bits(static_cast<unsigned>(g));
+    }
+    if (!safe) {
+        for (unsigned i = 0; i < lanes; ++i) gate[i] = product(gate[i], up[i]);
+        return;
+    }
+    _x256_svmul_ls(log2e, distance, a);
+    _x256_svadd_ls(magic, a, b);
+    _x256_svadd_ls(-magic, b, c);
+    for (unsigned i = 0; i < lanes; ++i) scale[i] = from_bits(0x3f800000U - ((bits(b[i]) & 255U) << 23));
+    _x256_svmul_ls(ln2_hi, c, a);
+    _x256_vvsub_ls(a, distance, b);
+    _x256_svmul_ls(ln2_lo, c, d);
+    _x256_vvadd_ls(b, d, x);
+    _x256_svmul_ls(1.f / 40320, x, a);
+    _x256_svadd_ls(1.f / 5040, a, b);
+    horner(b, x, 1.f / 720, c, a);
+    horner(a, x, 1.f / 120, c, b);
+    horner(b, x, 1.f / 24, c, a);
+    horner(a, x, 1.f / 6, c, b);
+    horner(b, x, 0.5f, c, a);
+    horner(a, x, 1.f, c, b);
+    horner(b, x, 1.f, c, a);
+    _x256_vvmul_ls(a, scale, b);
+    _x256_svadd_ls(1.0f, b, c);
+    _x256_vvmul_ls(gate, b, distance);
+    for (unsigned i = 0; i < lanes; ++i) {
+        if (gate[i] >= 0.0f) distance[i] = gate[i];
+        estimate[i] = from_bits(0x7ef311c3U - bits(c[i]));
+    }
+    refine(c, estimate, a, d, b);
+    refine(c, b, a, d, estimate);
+    refine(c, estimate, a, d, b);
+    refine(c, b, a, d, estimate);
+    _x256_vvmul_ls(distance, estimate, a);
+    _x256_vvmul_ls(a, up, gate);
+}
+#endif
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *gate, _global_ptr_ const float *up, _global_ptr_ float *output, unsigned elements) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 16 ||
+        !elements || elements > limit || elements % 16) return;
+    const unsigned worker = cluster * 16 + core;
+    const unsigned tile = elements <= 16384 ? 64 : max_tile;
+    EP_LOCAL float a[max_tile], b[max_tile];
+    for (unsigned offset = worker * tile; offset < elements; offset += 64 * tile) {
+        const unsigned count = elements - offset < tile ? elements - offset : tile;
+        const unsigned size = count * sizeof(float);
+        GM2LM(gate + offset, a, size);
+        GM2LM(up + offset, b, size);
+#if K2RT_EPILOGUE_VECTOR
+        for (unsigned lane = 0; lane < count; lane += lanes) vector_group(a + lane, b + lane);
+#else
+        for (unsigned lane = 0; lane < count; ++lane) a[lane] = product(a[lane], b[lane]);
+#endif
+        LM2GM(a, output + offset, size);
+    }
+}

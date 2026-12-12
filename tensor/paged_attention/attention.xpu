@@ -1,0 +1,119 @@
+// KL1. 3 disjoint u64 views. All DMA endpoints and lengths are cache lines.
+// Only the owner may construct the descriptor, page ids, and Q8_0 values.
+#ifndef K2RT_HOST_TRANSPORT
+#include "xpu/kernel/cluster_header.h"
+#endif
+static_assert(sizeof(unsigned)==4 && sizeof(float)==4,"ABI");
+#define PA_INLINE static __device__ __attribute__((always_inline)) inline
+PA_INLINE unsigned pa_bits(float f) {
+    unsigned b;
+    __builtin_memcpy(&b,&f,4);
+    return b;
+}
+PA_INLINE float pa_float(unsigned b) {
+    float f;
+    __builtin_memcpy(&f,&b,4);
+    return f;
+}
+PA_INLINE float pa_scale(const unsigned *x,unsigned g) {
+    const unsigned h=(x[(17*g)>>1]>>(16*(g&1)))&32767u;
+    if(h<1024u) return float(int(h))*(1.f/16777216.f);
+    return pa_float((h+112u*1024u)<<13);
+}
+PA_INLINE int pa_lane(const unsigned *x,unsigned j) {
+    return int(((x[j>>2]>>(8*(j&3)))&255u)^128u)-128;
+}
+// exp(-d), d >= 0. Range reduction to +/- ln(2)/2 with a split constant.
+// Flush d >= 87 (for 200192 rows the dropped unnormalized mass <4e-33).
+PA_INLINE float pa_decay(float d) {
+    if(d>=87.f) return 0.f;
+    const float r=12582912.f+d*1.4426950408889634f;
+    const float n=r-12582912.f;
+    const float x=(n*0.693145751953125f-d)+n*1.428606765330187e-6f;
+    float t=1.f/40320;
+    t=t*x+1.f/5040; t=t*x+1.f/720; t=t*x+1.f/120; t=t*x+1.f/24;
+    t=t*x+1.f/6; t=t*x+0.5f; t=t*x+1.f; t=t*x+1.f;
+    return t*pa_float(0x3f800000u-((pa_bits(r)&255u)<<23));
+}
+// Positive normal denominator in [1,200192]. Four Newton refinements.
+PA_INLINE float pa_inverse(float x) {
+    float y=pa_float(0x7ef311c3u-pa_bits(x));
+    for(unsigned i=0;i<4;++i) y*=2.f-x*y;
+    return y;
+}
+extern "C" __global__ __attribute__((aligned(4))) void k2rt_paged_q8(
+        _global_ptr_ const unsigned *request, _global_ptr_ const unsigned *arena,
+        _global_ptr_ float *output) {
+    const unsigned cl=cluster_id(),core=core_id();
+    if(cl>=4 || core>=4 || core_num()!=16) return;
+    const unsigned worker=4*cl+core;
+    __local__ __attribute__((aligned(64))) unsigned header[16],map[16],q[144],kv[144];
+    __local__ __attribute__((aligned(64))) float total[512],part[512];
+    GM2LM(request,header,64);
+    const unsigned start=header[0], tokens=header[1], groups=header[2], pairs=header[3];
+    const unsigned page=header[4], slots=header[5];
+    if(start>=200192 || !tokens || tokens>8 || tokens>200192-start ||
+       !groups || groups>4 || !pairs || pairs>4 || !page || page>256 ||
+       !slots || slots>200192 || slots*page>200192 || start+tokens>slots*page) return;
+    const unsigned table_words=(slots+15)&~15u;
+    unsigned task=0;
+    for(unsigned t=0;t<tokens;++t)
+    for(unsigned h=0;h<groups;++h)
+    for(unsigned a=0;a<pairs;++a,++task) {
+        if((task&15)!=worker) continue;
+        GM2LM(request+16+144*task,q,sizeof(q));
+        float peak[2]={0.f,0.f},sum[2]={0.f,0.f};
+        for(unsigned i=0;i<512;++i) total[i]=0;
+        const unsigned end=start+t+1;
+        for(unsigned p=0,base=0;base<end;++p,base+=page) {
+            if((p&15)==0) GM2LM(arena+(p&~15u),map,64);
+            const unsigned slot=map[p&15];
+            if(slot>=slots) return;
+            const unsigned begin=table_words+144*((slot*groups+h)*page);
+            const unsigned len=(end-base<page)?end-base:page;
+            float top[2]={0.f,0.f},z[2]={0.f,0.f};
+            for(unsigned i=0;i<512;++i) part[i]=0;
+            for(unsigned r=0;r<len;++r) {
+                GM2LM(arena+begin+r*144,kv,sizeof(kv));
+                for(unsigned b=0;b<2;++b) {
+                    const unsigned *query=q+b*68;
+                    float score=0;
+                    for(unsigned g=0;g<8;++g) {
+                        int dot=0;
+                        for(unsigned j=34*g+2;j<34*g+34;++j)
+                            dot+=pa_lane(query,j)*pa_lane(kv,j);
+                        score+=float(dot)*(pa_scale(query,g)*pa_scale(kv,g));
+                    }
+                    score*=0.0625f;
+                    const float m=(!r || score>top[b])?score:top[b];
+                    const float old=r?pa_decay(m-top[b]):0.f;
+                    const float weight=pa_decay(m-score);
+                    top[b]=m;
+                    z[b]=z[b]*old+weight;
+                    for(unsigned g=0;g<8;++g) {
+                        const float factor=weight*pa_scale(kv+68,g);
+                        for(unsigned i=0;i<32;++i) {
+                            const unsigned k=b*256+g*32+i;
+                            part[k]=old*part[k]+factor*float(pa_lane(kv+68,g*34+2+i));
+                        }
+                    }
+                }
+            }
+            for(unsigned b=0;b<2;++b) {
+                const float m=(!p || top[b]>peak[b])?top[b]:peak[b];
+                const float old=p?pa_decay(m-peak[b]):0.f;
+                const float w=pa_decay(m-top[b]);
+                peak[b]=m;
+                sum[b]=sum[b]*old+z[b]*w;
+                for(unsigned i=b*256;i<b*256+256;++i)
+                    total[i]=old*total[i]+w*part[i];
+            }
+        }
+        for(unsigned b=0;b<2;++b) {
+            const float inv=pa_inverse(sum[b]);
+            for(unsigned i=b*256;i<b*256+256;++i) total[i]*=inv;
+        }
+        LM2GM(total,output+task*512,sizeof(total));
+    }
+}
+#undef PA_INLINE

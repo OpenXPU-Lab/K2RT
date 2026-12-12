@@ -1,0 +1,199 @@
+#define K2RT_MATRIX_MODE 0
+#include "../kl1_encoder/encode.xpu"
+
+#ifdef K2RT_MATRIX_HOST
+static inline void _x256_svmul_ls(float s, const float *x, float *out) {
+    for (unsigned i = 0; i < 8; ++i) out[i] = s * x[i];
+}
+static inline void _x256_svadd_ls(float s, const float *x, float *out) {
+    for (unsigned i = 0; i < 8; ++i) out[i] = s + x[i];
+}
+#else
+#include "xpu/kernel/simd.h"
+#endif
+
+namespace {
+constexpr float bias = 12582912.0f;
+constexpr unsigned bias_bits = 0x4b400000U, triple_min = 0x0c000000U, zero_tile = 2048;
+#define VEC_LOCAL __local__ __attribute__((aligned(64)))
+#define VEC_INLINE static __device__ __attribute__((always_inline)) inline
+
+struct alignas(64) TripleMetadata {
+    float high[line_words], low[line_words], third[line_words];
+    unsigned status, reserved[line_words - 1];
+};
+static_assert(sizeof(TripleMetadata) == 256, "triple metadata ABI");
+
+struct Triple {
+    float step_high, step_low, inv_high, inv_low, inv_third;
+    bool zero_codes;
+};
+
+VEC_INLINE Triple triple(unsigned bits, unsigned worker, _global_ptr_ TripleMetadata *metadata) {
+    const unsigned status = bits > max_magnitude_bits ? activation_out_of_range : activation_ok;
+    const bool zero_codes = !bits || status != activation_ok;
+    const float h = zero_codes ? 1.0f : as_float(largest(bits, triple_min));
+    const float l = zero_codes ? 1.0f : h * residual_bound_factor;
+    const float t = zero_codes ? 1.0f : l * residual_bound_factor;
+    if (worker == 0) {
+        VEC_LOCAL TripleMetadata fields;
+        for (unsigned i = 0; i < line_words; ++i) {
+            fields.high[i] = h;
+            fields.low[i] = l;
+            fields.third[i] = t;
+        }
+        fields.status = status;
+        for (unsigned i = 0; i < line_words - 1; ++i) fields.reserved[i] = 0;
+        LM2GM(&fields, metadata, sizeof(fields));
+    }
+    const float step_high = h / 127.0f, step_low = l / 127.0f;
+    return {step_high, step_low, 1.0f / step_high, 1.0f / step_low, 1.0f / (t / 127.0f), zero_codes};
+}
+
+VEC_INLINE unsigned peak_word(unsigned maximum, unsigned candidate) {
+    const int diff = static_cast<int>(maximum) - static_cast<int>(candidate);
+    return maximum - static_cast<unsigned>(diff & (diff >> 31));
+}
+
+VEC_INLINE unsigned full_peak(const float *data, unsigned count) {
+    unsigned m0 = 0, m1 = 0, m2 = 0, m3 = 0;
+    for (unsigned i = 0; i < count; i += 4) {
+        m0 = peak_word(m0, magnitude(data[i]));
+        m1 = peak_word(m1, magnitude(data[i + 1]));
+        m2 = peak_word(m2, magnitude(data[i + 2]));
+        m3 = peak_word(m3, magnitude(data[i + 3]));
+    }
+    return largest(largest(m0, m1), largest(m2, m3));
+}
+
+VEC_INLINE unsigned word(float value) {
+    unsigned bits;
+    __builtin_memcpy(&bits, &value, sizeof(bits));
+    return bits;
+}
+
+template<bool residual>
+VEC_INLINE void codes(const float *values, float inverse, float step, unsigned *out, float *remaining) {
+    VEC_LOCAL float ratio[8], biased[8], decoded[8], product[8];
+    _x256_svmul_ls(inverse, values, ratio);
+    _x256_svadd_ls(bias, ratio, biased);
+    for (unsigned group = 0; group < 2; ++group) {
+        unsigned packed = 0;
+        for (unsigned lane = 0; lane < 4; ++lane) {
+            const unsigned i = group * 4 + lane;
+            const unsigned raw = word(ratio[i]), mag = raw & 0x7fffffffU;
+            int q = static_cast<int>(word(biased[i])) - static_cast<int>(bias_bits);
+            const int initial = q;
+            // A half-integer below 128 has at least 16 zero mantissa bits.
+            // Restore ties away from zero exactly when RNE picked the even lower magnitude.
+            if ((mag & 0x0000ffffU) == 0 && mag >= 0x3f000000U && mag < 0x43000000U) {
+                const unsigned mantissa = (mag & 0x007fffffU) | 0x00800000U;
+                const unsigned half = 1U << (149 - (mag >> 23));
+                if ((mantissa & (4U * half - 1U)) == half) q += raw >> 31 ? -1 : 1;
+            }
+            if (static_cast<unsigned>(q + 127) > 254U) q = q < 0 ? -127 : 127;
+            packed |= (static_cast<unsigned>(q) & 255U) << (8 * lane);
+            if (residual && q != initial) biased[i] = as_float(bias_bits + static_cast<unsigned>(q));
+        }
+        out[group] = packed;
+    }
+    if (residual) {
+        _x256_svadd_ls(-bias, biased, decoded);
+        _x256_svmul_ls(-step, decoded, product);
+        _x256_vvadd_ls(values, product, remaining);
+    }
+}
+
+VEC_INLINE void pack_tile(const float *values, unsigned count, unsigned base, const Triple &q,
+        _global_ptr_ unsigned char *high, _global_ptr_ unsigned char *low, _global_ptr_ unsigned char *third) {
+    VEC_LOCAL unsigned hi[tile / 4], lo[tile / 4], tail[tile / 4];
+    VEC_LOCAL float rest[8], last[8];
+    if (q.zero_codes) {
+        for (unsigned i = 0; i < count / 4; ++i) hi[i] = lo[i] = tail[i] = 0;
+    } else {
+        for (unsigned i = 0; i < count; i += 8) {
+            codes<true>(values + i, q.inv_high, q.step_high, hi + i / 4, rest);
+            codes<true>(rest, q.inv_low, q.step_low, lo + i / 4, last);
+            codes<false>(last, q.inv_third, 0.f, tail + i / 4, nullptr);
+        }
+    }
+    LM2GM(hi, high + base, count);
+    LM2GM(lo, low + base, count);
+    LM2GM(tail, third + base, count);
+}
+
+VEC_INLINE void zero_tail(unsigned logical, unsigned padded, unsigned worker,
+        _global_ptr_ unsigned char *high, _global_ptr_ unsigned char *low, _global_ptr_ unsigned char *third) {
+    unsigned base = logical + worker * zero_tile;
+    if (base >= padded) return;
+    VEC_LOCAL unsigned zero_codes[zero_tile / 4];
+    const unsigned clear = smallest(zero_tile, padded - base);
+    for (unsigned i = 0; i < clear / 4; ++i) zero_codes[i] = 0;
+    for (; base < padded; base += workers * zero_tile) {
+        const unsigned count = smallest(zero_tile, padded - base);
+        LM2GM(zero_codes, high + base, count);
+        LM2GM(zero_codes, low + base, count);
+        LM2GM(zero_codes, third + base, count);
+    }
+}
+}
+
+#if K2RT_VEC_SCAN
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *input, _global_ptr_ unsigned *partials, unsigned elements) {
+    if (worker_id() >= workers || !elements || elements > max_m * max_k || elements % code_alignment) return;
+    const unsigned worker = core_id() * clusters + cluster_id();
+    VEC_LOCAL float values[tile];
+    VEC_LOCAL unsigned record[line_words];
+    unsigned maximum = 0;
+    for (unsigned base = worker * tile; base < elements; base += workers * tile) {
+        const unsigned count = smallest(tile, elements - base);
+        GM2LM(input + base, values, count * sizeof(float));
+        maximum = largest(maximum, full_peak(values, count));
+    }
+    record[0] = maximum;
+    for (unsigned i = 1; i < line_words; ++i) record[i] = 0;
+    LM2GM(record, partials + worker * line_words, sizeof(record));
+}
+#elif K2RT_VEC_SHORT
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *input, _global_ptr_ unsigned char *high, _global_ptr_ unsigned char *low,
+        _global_ptr_ unsigned char *third, _global_ptr_ TripleMetadata *metadata,
+        unsigned k, unsigned physical_m) {
+    if (worker_id() >= workers || k > short_k || !valid_encode(k, 1, physical_m, 2)) return;
+    const unsigned worker = core_id() * clusters + cluster_id();
+    const unsigned first = worker * tile;
+    if (first < k) {
+        VEC_LOCAL float values[short_k];
+        GM2LM(input, values, k * sizeof(float));
+        const auto q = triple(full_peak(values, k), worker, metadata);
+        pack_tile(values + first, smallest(tile, k - first), first, q, high, low, third);
+    }
+    zero_tail(k, physical_m * k, worker, high, low, third);
+}
+#else
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *input, _global_ptr_ const unsigned *partials,
+        _global_ptr_ unsigned char *high, _global_ptr_ unsigned char *low, _global_ptr_ unsigned char *third,
+        _global_ptr_ TripleMetadata *metadata, unsigned k, unsigned m, unsigned physical_m) {
+    const unsigned worker = worker_id();
+    if (worker >= workers || !valid_encode(k, m, physical_m, 2)) return;
+    const unsigned logical = m * k, padded = physical_m * k;
+    const unsigned chunk = m <= 2 ? 128 : tile;
+    if (worker * chunk < logical) {
+        VEC_LOCAL float values[tile];
+        VEC_LOCAL unsigned stats[workers * line_words];
+        const unsigned records = smallest(workers, (logical + tile - 1) / tile);
+        GM2LM(partials, stats, records * line_words * sizeof(unsigned));
+        unsigned maximum = 0;
+        for (unsigned i = 0; i < records; ++i) maximum = peak_word(maximum, stats[i * line_words]);
+        const auto q = triple(maximum, worker, metadata);
+        for (unsigned base = worker * chunk; base < logical; base += workers * chunk) {
+            const unsigned count = smallest(chunk, logical - base);
+            if (!q.zero_codes) GM2LM(input + base, values, count * sizeof(float));
+            pack_tile(values, count, base, q, high, low, third);
+        }
+    }
+    zero_tail(logical, padded, worker, high, low, third);
+}
+#endif

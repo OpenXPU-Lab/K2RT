@@ -1,0 +1,22 @@
+[package]
+name = "k2rt"
+version = "0.4.0-rc.1"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+repository = "https://github.com/OpenXPU-Lab/K2RT"
+description = "Runtime and C ABI for the K2RT compute stack"
+
+[features]
+default = ["dispatch"]
+dispatch = []
+code_audit = ["dispatch"]
+w8_resident = ["dispatch"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(k2rt_rows16)"] }
+
+[lib]
+path = "runtime/lib.rs"
+crate-type = ["rlib", "cdylib", "staticlib"]

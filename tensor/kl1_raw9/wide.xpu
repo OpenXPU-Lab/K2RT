@@ -1,0 +1,139 @@
+// Resident KL1 benchmark with a single MAC command covering up to four A panels.
+#include <xpu/kernel/sdcdnn_header.h>
+
+namespace {
+constexpr int panel_budget = 65536;
+constexpr int l1e_budget = 32768;
+constexpr int result_budget = 16384;
+
+template<int F> struct Format {
+    static constexpr int columns = F == 0 ? 16 : 32;
+    static constexpr int dma = F == 0 ? DMA_INT16 : DMA_INT8;
+    static constexpr int shuffle = F == 0 ? DS_INT16 : DS_INT8;
+    static constexpr int element = F == 0 ? 2 : 1;
+    static constexpr int a_packing = F == 19 ? 2 : 1;
+    static constexpr int w_packing = F == 18 || F == 19 ? 2 : 1;
+};
+
+template<int F>
+static __device__ inline void dma_panel(_global_ptr_ const unsigned char *p, int bytes) {
+    xfence_lock(DMAIN_0);
+    dma_cfg(DMA_L2_0 | Format<F>::dma, DMA_GM | Format<F>::dma | highptr(p), 0.0f);
+    dma_i((void *)0, lowptr(p), bytes);
+    xfence_unlock(DMAIN_0);
+}
+
+template<int F>
+static __device__ inline void activation(_global_ptr_ const unsigned char *a, int m, int k) {
+    constexpr int panel_rows = F == 0 ? 16 : 32;
+    const int pitch = k / Format<F>::a_packing;
+    const int half_panel = 16 * pitch * Format<F>::element;
+    const int panel_bytes = panel_rows * pitch * Format<F>::element;
+    dma_panel<F>(a, m * pitch * Format<F>::element);
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(Format<F>::shuffle);
+    ds_shuffle_cfg_blkx(pitch);
+    ds_cfg_output_bank(16);
+    for (int row = 0, base = 0; row < m; row += panel_rows, base += panel_bytes) {
+        ds_shuffle_batch((void *)base, (void *)base, pitch, DS_L1D);
+        if (F != 0) ds_shuffle_batch((void *)(base | 1), (void *)(base + half_panel), pitch, DS_L1D);
+    }
+    xfence_unlock(DS_0);
+}
+
+template<int F>
+static __device__ inline void weights(_global_ptr_ const unsigned char *w, int k, int slots, int w_bytes) {
+    constexpr int n = Format<F>::columns;
+    const int pitch = k / Format<F>::w_packing;
+    dma_panel<F>(w, slots * w_bytes);
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(Format<F>::shuffle);
+    ds_shuffle_cfg_blkx(n);
+    ds_cfg_output_bank(16);
+    if (F == 0) {
+        for (int slot = 0; slot < slots; ++slot) {
+            const int address = slot * w_bytes;
+            ds_shuffle_coa(pitch, (void *)address, (void *)address, DS_L1W);
+        }
+    } else {
+        ds_shuffle_coa(slots * pitch, (void *)0, (void *)0, DS_L1W);
+        ds_shuffle_coa(slots * pitch, (void *)1, (void *)16, DS_L1W);
+    }
+    xfence_unlock(DS_0);
+}
+
+template<int F>
+static __device__ inline void math(int m, int k, int slots, int repeats, int w_bytes, int c_bytes) {
+    xfence_lock(MAC);
+    mm_cfg_stride(1);
+    mm_cfg_dequant_scale(1.0f);
+    if (F == 0) mm_cfg_basic_int16(k, m);
+    else mm_cfg_basic_int8(k, m, m);
+    for (int slot = 0; slot < slots; ++slot) {
+        __builtin_xpu_mm((void *)(slot * c_bytes), (void *)0, (void *)(slot * w_bytes), F);
+    }
+    for (int cycle = 1; cycle < repeats; ++cycle) {
+        for (int slot = 0; slot < slots; ++slot) {
+            __builtin_xpu_mm_acc((void *)(slot * c_bytes), (void *)0, (void *)(slot * w_bytes), F);
+        }
+    }
+    xfence_unlock(MAC);
+}
+
+template<int F>
+static __device__ inline void store(_global_ptr_ float *y, int m, int l1e) {
+    constexpr int banks = Format<F>::columns / 16;
+    constexpr int row_bytes = Format<F>::columns * sizeof(float);
+    auto *result = (v16f32 *)l1e;
+    xfence_lock(EW);
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0, 0.0f);
+    ew_cfg_stream_size(m * banks);
+    ew_cfg_col_size(16);
+    ew_cfg_coeff_scalar(1.0f, 0.0f, 0.0f);
+    ew_dsmadd((v16f32 *)0, result, result, EW_L2E);
+    xfence_unlock(EW);
+    xfence_lock(RS);
+    rs_row_cfg_stride(1, banks);
+    rs_row_cfg_loop(m);
+    for (int bank = 0; bank < banks; ++bank) {
+        rs_row_batch((void *)(bank * 64), (void *)(bank * m * 64), 16);
+    }
+    xfence_unlock(RS);
+    xfence_lock(DMAOUT);
+    dma_cfg(DMA_GM | DMA_FP32 | highptr(y), DMA_L2R | DMA_FP32, 0.0f);
+    dma_cfg_2d(m, row_bytes, row_bytes);
+    dma_o_2d(lowptr(y), (void *)0, row_bytes);
+    xfence_unlock(DMAOUT);
+}
+
+template<int F>
+static __device__ inline void run(_global_ptr_ const unsigned char *a, _global_ptr_ const unsigned char *w,
+                                  _global_ptr_ float *y, int m, int k, int slots, int repeats) {
+    constexpr int n = Format<F>::columns;
+    const int w_bytes = n * (k / Format<F>::w_packing) * Format<F>::element;
+    const int c_bytes = m * n * int(sizeof(float));
+    const int a_bytes = m * (k / Format<F>::a_packing) * Format<F>::element;
+    if (a_bytes > panel_budget || slots * w_bytes > panel_budget || c_bytes > result_budget || slots * c_bytes > l1e_budget) return;
+    const int base = cluster_id() * slots;
+    activation<F>(a, m, k);
+    weights<F>(w + base * w_bytes, k, slots, w_bytes);
+    math<F>(m, k, slots, repeats, w_bytes, c_bytes);
+    for (int slot = 0; slot < slots; ++slot) store<F>(y + (base + slot) * m * n, m, slot * c_bytes);
+}
+}
+
+extern "C" __global__ void ENTRY(_global_ptr_ const unsigned char *a, _global_ptr_ const unsigned char *w,
+                                  _global_ptr_ float *y, int m, int k, int slots, int repeats, int mode, int reload) {
+    const int clusters = cluster_num();
+    if (core_id() != 0 || core_num() != 1 || (clusters != 1 && clusters != 4) ||
+        (m != 32 && m != 64 && m != 128) || k < 32 || k > 1024 || (k & 31) ||
+        slots < 1 || slots > 8 || repeats < 1 || repeats > 4096 || reload != 0) return;
+    switch (mode) {
+        case 0: run<0>(a, w, y, m, k, slots, repeats); return;
+        case 16: run<16>(a, w, y, m, k, slots, repeats); return;
+        case 18: run<18>(a, w, y, m, k, slots, repeats); return;
+        case 19: run<19>(a, w, y, m, k, slots, repeats); return;
+        default: return;
+    }
+}

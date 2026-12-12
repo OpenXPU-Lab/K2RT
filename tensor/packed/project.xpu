@@ -1,0 +1,78 @@
+// Fixed 32x5120 GEMV. No weight expansion or scratch in global memory.
+// Little endian. Input is signed int8 with scale one. Only finite nonnegative
+// binary16 scales are admitted by the host. Round products and sums separately.
+#ifndef K2RT_HOST_TRANSPORT
+#include "xpu/kernel/cluster_header.h"
+#endif
+#if PACKED_BITS == 4
+#define ENTRY k2rt_i432
+constexpr unsigned BLOCK_WORDS=17; // 64 nibble bytes, 2 scale bytes, 2 zero
+#elif PACKED_BITS == 1
+#define ENTRY k2rt_ptq32
+constexpr unsigned BLOCK_WORDS=7;  // 24 qs, 2 qh, 2 scale
+#else
+#error select PTQ1_0 (1) or signed INT4 (4)
+#endif
+constexpr unsigned PAIR_WORDS=80*BLOCK_WORDS;
+static_assert(sizeof(unsigned)==4 && sizeof(float)==4 && PAIR_WORDS%16==0,"ABI");
+
+static __device__ inline float half_scale(unsigned h) {
+    // h is unsigned, finite and nonnegative. Subnormals are multiples of 2^-24.
+    if (h<1024u) return (float)(int)h * (1.0f/16777216.0f);
+    unsigned bits=(h+112u*1024u)<<13;
+    float f;
+    __builtin_memcpy(&f,&bits,4);
+    return f;
+}
+static __device__ inline int activation(const unsigned *x,unsigned i) {
+    unsigned a=(x[i>>2]>>(8*(i&3)))&255u;
+    return (int)(a^128u)-128;
+}
+#if PACKED_BITS == 1
+static __device__ inline int partial(const unsigned *b,const unsigned *x,
+                                     unsigned first,unsigned length,unsigned digits) {
+    int dot=0;
+    // Byte-major recurrence. The reference uses a different digit-major loop.
+    for (unsigned j=0;j<length;++j) {
+        unsigned code=(b[(first+j)>>2]>>(8*(j&3)))&255u;
+        for (unsigned n=0;n<digits;++n) {
+            code*=3;
+            dot+=((int)(code>>8)-1)*activation(x,n*length+j);
+            code&=255u;
+        }
+    }
+    return dot;
+}
+#endif
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *input, _global_ptr_ const unsigned *weights,
+        _global_ptr_ unsigned *output) {
+    const unsigned cl=cluster_id(),core=core_id();
+    if (cl>=4 || core>=4 || core_num()!=16) return;
+    const unsigned worker=4*cl+core;
+    __local__ __attribute__((aligned(64))) unsigned x[1280],w[PAIR_WORDS],y[16];
+    GM2LM(input,x,sizeof(x));
+    GM2LM(weights+worker*PAIR_WORDS,w,sizeof(w));
+    for (unsigned i=0;i<16;++i) y[i]=0;
+    for (unsigned row=0;row<2;++row) {
+        float sum=0;
+        for (unsigned g=0;g<40;++g) {
+            const unsigned *b=w+(40*row+g)*BLOCK_WORDS;
+            const unsigned *a=x+32*g;
+#if PACKED_BITS == 1
+            const int dot=partial(b,a,0,16,5)+partial(b,a+20,16,8,5)+partial(b,a+30,24,2,4);
+            const unsigned h=b[6]>>16;
+#else
+            int dot=0;
+            for (unsigned i=0;i<128;++i) {
+                unsigned nibble=(b[i>>3]>>(4*(i&7)))&15;
+                dot+=((int)(nibble^8u)-8)*activation(a,i);
+            }
+            const unsigned h=b[16]&65535u;
+#endif
+            sum=sum+(float)dot*half_scale(h);
+        }
+        __builtin_memcpy(y+row,&sum,4);
+    }
+    LM2GM(y,output+worker*16,sizeof(y));
+}

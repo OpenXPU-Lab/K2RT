@@ -1,0 +1,59 @@
+#ifndef K2RT_HOST_TRANSPORT
+#include "xpu/kernel/cluster_header.h"
+#endif
+
+#define K2RT_EXPERT_MERGE_INLINE static __device__ __attribute__((always_inline)) inline
+#include "resident_merge_impl.h"
+
+K2RT_EXPERT_MERGE_INLINE uint32_t merge_bits(float value) {
+    uint32_t bits;
+    __builtin_memcpy(&bits, &value, sizeof bits);
+    return bits;
+}
+
+K2RT_EXPERT_MERGE_INLINE float merge_weight(uint32_t bits) {
+    float weight;
+    __builtin_memcpy(&weight, &bits, sizeof weight);
+    return weight;
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void k2rt_expert_merge_f32_v1(
+        _global_ptr_ const uint32_t *route_record, _global_ptr_ const float *down,
+        _global_ptr_ uint32_t *result) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster >= 4 || core >= 4 || core_num() != K2RT_EXPERT_MERGE_WORKERS) return;
+    const unsigned worker = 4 * cluster + core;
+    constexpr unsigned slice = K2RT_EXPERT_MERGE_WIDTH / K2RT_EXPERT_MERGE_WORKERS;
+    __local__ __attribute__((aligned(64))) k2rt_expert_merge_route_v1 route;
+    __local__ __attribute__((aligned(64))) k2rt_expert_merge_receipt_v1 receipt;
+    __local__ __attribute__((aligned(64))) float line[slice], merged[slice];
+    uint32_t planes[K2RT_EXPERT_MERGE_SLOTS];
+    GM2LM(route_record, &route, sizeof route);
+
+    uint32_t status = K2RT_EXPERT_MERGE_BAD_ROUTE;
+    if (merge_map(route, planes)) {
+        status = K2RT_EXPERT_MERGE_COMPLETE;
+        for (unsigned slot = 0; slot < K2RT_EXPERT_MERGE_SLOTS; ++slot) {
+            const float weight = merge_weight(route.weight_bits[slot]);
+            GM2LM(down + planes[slot] * K2RT_EXPERT_MERGE_WIDTH + worker * slice, line, sizeof line);
+            for (unsigned i = 0; i < slice; ++i) {
+                const float product = line[i] * weight;
+                merged[i] = slot == 0 ? product : merged[i] + product;
+                if (!merge_finite(merge_bits(product)) || !merge_finite(merge_bits(merged[i]))) {
+                    status = K2RT_EXPERT_MERGE_NONFINITE;
+                }
+            }
+        }
+        if (status == K2RT_EXPERT_MERGE_COMPLETE) {
+            LM2GM(merged, result + worker * slice, sizeof merged);
+        }
+    }
+    receipt.magic = K2RT_EXPERT_MERGE_MAGIC;
+    receipt.version = K2RT_EXPERT_MERGE_VERSION;
+    receipt.generation_lo = route.generation_lo;
+    receipt.generation_hi = route.generation_hi;
+    receipt.worker = worker;
+    receipt.status = status;
+    for (unsigned i = 0; i < 10; ++i) receipt.reserved[i] = 0;
+    LM2GM(&receipt, result + K2RT_EXPERT_MERGE_WIDTH + worker * (sizeof receipt / 4), sizeof receipt);
+}

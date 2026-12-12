@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+export PYTHONPATH="$root/share/k2rt/source"
+exec python3 -B -m examples.model_v02.replay "$@"

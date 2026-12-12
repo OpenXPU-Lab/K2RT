@@ -1,0 +1,58 @@
+# 用 torch.export 编译驻留推理图
+
+[lower.py](lower.py) 接受一个已验证的 PyTorch ExportedProgram 和一个实际矩阵输入。按图签名绑定参数和用户输入，按 ATen OpOverload 对象身份、FX 节点引用和实际 tensor 元数据验证计算。函数名、模块名和打印出来的图不参与匹配。当前支持 CPU 连续、零偏移、静态正尺寸 FP32 的单矩阵输入、单矩阵输出，允许已提升的参数。支持带可选偏置的 linear、SiLU、ReLU、等形状 add 和 mul，以及参数向量或单行参数矩阵的行广播加法。权重布局为 [N,K]，输出为 [M,N]。偏置单独形成一条命令。特殊系数、动态形状、其它广播、任意步幅、未支持的算子、额外输出和超过 64 条命令的图拒绝执行。仅用于受信任的推理模块。
+
+导出的有类型 SSA 有两个消费者。
+
+- [resident.py](resident.py) 使用 K2RT 1.0 tensor ABI。参数及输入保留专属槽位。每个结果从生成至最后一次读取使用闭区间，只在旧值已经读完且行列尺寸完全相同时复用。本轮图复用首个线性结果的存储给另一个线性结果，4 份隐藏结果共用 3 个槽。图结果总计从 2,605,056 B 降至 1,982,464 B，此数不含参数和输入。逐节点 arm 调用 run，整图 arm 仅调用一次 graph。每端由既有 Rust owner 管理 HBM、任务与同步，所有中间结果保持驻留。
+- [oracle.py](oracle.py) 用 StableHLO 的 dot_general、logistic、multiply、broadcast_in_dim 等语义编译到 IREE Stream，保存 Stream 并从该阶段继续编译，经 LLVM CPU、VMFB、local-sync 执行。使用 MLIR Python 绑定验证源与 Stream 并遍历操作。主样例包含三个 Stream dispatch。此路径是独立 CPU 数值对照，K2RT 原生图没有借用 IREE HAL。没有 KL1 VMFB 或 IREE 设备性能结论。
+
+## 从模型到结果
+
+主样例复用 [既有输入构造及权重校验](../../examples/torch_mlp/run.py)。上游 [torchtune v0.6.1 FeedForward](https://github.com/pytorch/torchtune/blob/v0.6.1/torchtune/modules/feed_forward.py) 与 BSD 许可逐文件校验，不改模块。Qwen2.5-0.5B 的 BF16 检查点转 FP32，取第 0 层三个完整投影。CPU 对 32 个独立单 token 序列计算归一化的注意力后输入，另以原版模块作参考。驻留图只执行 [32,896] → [32,4864] → [32,896] 的前馈层。FP32 是存储与调用签名，SDK 内部精度未测。
+
+[run_graph.py](run_graph.py) 固定核验导出计划及 MLIR 摘要后再打开设备。两端 16+16 行，权重各一份，四次运行共享 owner、输入和权重。按逐节点、整图、整图、逐节点顺序，每次执行后只读最终结果。要求同一路径四份输出字节相同，每个值满足绝对误差 ≤ 1e-4 + 1e-4 × |参考|。主样例预期显式 H2D 104,710,144 B，D2H 458,752 B。每端共 20 个完成的算子调用、12 次显式等待。wall_ns 仅包括调用和等待，含 Python 调用开销。数据上传、最终回读和开关 owner 均在这个区间外。
+
+## 同形状的端到端选路
+
+[run_routes.py](run_routes.py) 为同一导出计划分别计算 PD0 与 ROWS 的容量和显式传输预算，每项租约按 256 B 对齐。固定输入下，单端需要 54,394,880 B，双端各需 53,346,304 B。每个参与端只上传一次 52,297,728 B 权重，每个请求另传总计 114,688 B 输入和 114,688 B 输出。每端默认预留 64 MiB，SDK 自用空间另计。容量估计由真实 alloc、info 和 stats 复核。
+
+采集模式使用 PD0、ROWS、ROWS、PD0 的两个反序对，每臂一个全新上下文。每次请求将同一组 32 行循环移位，四份输入逐一上传、整图提交、同步、回读，逐值比对 CPU 参考。在同一放置方式下，两次独立打开的结果要求逐字相符。跨放置方式以数值容限为准。每臂按下表分别计时，使用宿主 monotonic_ns。
+
+| 目标 | 计时区间 |
+| --- | --- |
+| cold | 打开 owner 前至首次读回后，含参数上传、分配、绑定和初始统计 |
+| warm | 后三次从当次输入上传到读回的耗时中位数 |
+| batch | 打开 owner 前至第四次读回、释放、关闭后，含臂内统计和 Python 开销 |
+
+区间均不含模型加载、图导出、提前生成输入与 CPU 参考、结果文件写入和外部窗口。只表示该子图请求的宿主耗时。两个反序对只能用于机会筛选。[routes.py](routes.py) 对每项目标独立裁决。只有双端在两个顺序都较快才因计时选择双端。没有有效计时或方向不一时优先可容纳整图的 PD0，若仅双端可容纳则按容量选择，均放不下则拒绝。模拟收据不能用于硬件计时决策。显式传入错误或过期的 profile 会报错。使用前先完成外部健康、身份和原始数组复核，保留已审核的 profile SHA-256。回放逐项核对主机、boot ID、PCI、驱动、SDK 链接解析与文件摘要、worker、运行库、编译代码、图、检查点、输入及参考、形状和预算。这里的 ldd 是依赖解析检查，实际运行时装载与设备健康由外层现场控制器独立核验。
+
+## 构建和复核
+
+从 K2RT 源码根目录运行下列命令。离线 Docker 入口使用本测试平台已准备好的 PyTorch 2.11.0+cpu、固定 Jammy 镜像、IREE 3.12.0rc20260917、只读模型和 r2 mock；只向新输出目录写入。第一组另测 [7,17] → [7,11] → [7,17] 两个带偏置的线性层、ReLU、残差和行广播，3+4 分片。该奇数尺寸仅在 CPU IREE 和模拟 owner 上验证。controls.json 记录 11 项导出拒绝及 4 项故障，routes 的 tests.json 记录 12 项容量、身份和收据拒绝检查。
+
+容器入口通过 `K2RT_OFFLINE_TORCH`、`K2RT_OFFLINE_MODEL`、`K2RT_OFFLINE_UPSTREAM` 和 `K2RT_PLATFORM_MOCK` 读取使用者提供的本地依赖。`--replicas` 使用 `K2RT_PLATFORM_REPLICA_MOCK`。
+
+~~~sh
+python -B compiler/platform/offline.py graphcheck
+python -B compiler/platform/offline.py routecheck --routes
+python -B compiler/platform/verify.py ../evidence/compiler/graphcheck mock
+python -B compiler/platform/verify_routes.py ../evidence/compiler/routecheck
+~~~
+
+SDK 包只安装源码、校验过的上游模块、许可和指定的三个运行时文件，外部提供 Python、SDK 和检查点。输入目录须为完整 resident/bin，不要指向 mock。
+
+~~~sh
+python -B compiler/platform/package.py "$BIN" "$UPSTREAM" "$NEW_GRAPH_INSTALL"
+python -B compiler/platform/package.py "$BIN" "$UPSTREAM" "$NEW_ROUTE_INSTALL" --routes
+~~~
+
+仅限窗口负责人按 [现场脚本](window.sh) 或 [选路脚本](routes_window.sh) 中的固定环境执行。给 k2rt-tensor-worker 执行权限并核对整个 SHA256SUMS 后，在每个独立空目录内调用对应安装目录的 bash window.sh。以下是等价的主要命令。最后一条用于另一次已获准的执行，缺省不传 profile 时只按容量选择。
+
+~~~sh
+python3 -Bs "$BASE/compiler/platform/run_graph.py" "$BASE" "$MODEL" "$BASE/upstream" "$OUT"
+python3 -Bs "$BASE/compiler/platform/verify.py" "$OUT" sdk
+python3 -Bs "$ROUTES/compiler/platform/run_routes.py" "$ROUTES" "$MODEL" "$ROUTES/upstream" "$CAL" --collect
+python3 -Bs "$ROUTES/compiler/platform/verify_routes.py" "$CAL"
+python3 -Bs "$ROUTES/compiler/platform/run_routes.py" "$ROUTES" "$MODEL" "$ROUTES/upstream" "$NEXT" --profile "$CAL/profile.json" --sha256 "$REVIEWED_DIGEST" --objective batch
+~~~

@@ -1,0 +1,23 @@
+{
+  "source": {
+    "gemv.xpu": "224b9ce33c68753afce69e9164f01cc2ba206625ae7de843f5dcbdc62688d7ad",
+    "shape.h": "ffcbc91d76f2612869042e7b670f22b52434de9be7e74abbd8305dd03d94abf6"
+  },
+  "artifacts": {
+    "gemv-s1.ll": "1df1759a81c7850861bbf9e16032030b4b8e7f0eacafbc25fa91d1d6e99c11ed",
+    "gemv-s1.elf": "7fba82166523368b947cb291bc195bf042db126c820bfc4515dfcf3f9bceefd4",
+    "gemv-s1.asm": "16fd0d12c386dda68e8eba309eeb403cb97002d344e830081e8a24806db4c259",
+    "gemv-s1.sections": "6ddd61f3865a192090ed8b7c5eed6f5d95f5ed0ab4aa56028440cd85ee914aa7",
+    "gemv-s1.bin": "d732eebeb7850f3aeaa4b2635c455699f192ae29db1bcbfbfd5c049bc0432805",
+    "gemv-s2.ll": "87bfbf1e8e5e7147d967af61c996289e8029953caa45589159135b80207e5cf0",
+    "gemv-s2.elf": "8e939b50f8cf5c21fddad2cddd7370525b5c0159436626f1298daf92aa2dbff4",
+    "gemv-s2.asm": "d453a8afac7d2a6c6a2161dce8c70912e0222e33d015b105d49014cfdcf30cd0",
+    "gemv-s2.sections": "3f3e419e0d9f1d4226f385080ce06fe7a55d2319fc6e11240738c909ca0503b9",
+    "gemv-s2.bin": "214fe8ca1a77ab44b243231b584f82ab496b75b1f2a6ebdfab7e8198d05961da",
+    "gemv-split.ll": "9c1ef594bcd2e62877932cfae35bbfb86657e90e1171d59a6f1f9480338ecd3a",
+    "gemv-split.elf": "43cdcd24d1c69a93f3b76ac7aa5d321bde03b3f8f309eaa57cf8e593b209894c",
+    "gemv-split.asm": "880888af28fd9d72b29efe2dcb91151db6d321b7f338e25f2dde9235ff3f9931",
+    "gemv-split.sections": "fb8742c902845c36d3676427046dcfe44244fb9b91187715a006fe02c02fdc21",
+    "gemv-split.bin": "3655aaafdad42e8db490c67b89d102f1f3827710b40975146f07b02a889425ec"
+  }
+}

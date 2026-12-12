@@ -1,0 +1,41 @@
+#ifdef K2RT_SUM_HOST
+#include "sum_host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+
+namespace {
+constexpr unsigned chunk = 256, lanes = 8, grid = 64;
+using Index = unsigned long long;
+
+static __device__ __attribute__((always_inline)) inline void add(
+        const float *x, const float *y, float *z, unsigned count) {
+    for (unsigned i = 0; i < count; i += lanes) _x256_vvadd_ls(x + i, y + i, z + i);
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *a, _global_ptr_ const float *b, _global_ptr_ const float *c,
+        _global_ptr_ const float *d, _global_ptr_ float *out, unsigned elements, unsigned terms) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 16 ||
+        !elements || elements % 16 || (terms != 3 && terms != 4)) return;
+    const unsigned worker = cluster * 16 + core;
+    __local__ __attribute__((aligned(64))) float x[chunk], y[chunk], z[chunk];
+    for (Index offset = Index(worker) * chunk; offset < elements; offset += grid * chunk) {
+        const unsigned left = elements - static_cast<unsigned>(offset);
+        const unsigned count = left < chunk ? left : chunk;
+        const unsigned bytes = count * sizeof(float);
+        GM2LM(a + offset, x, bytes);
+        GM2LM(b + offset, y, bytes);
+        add(x, y, z, count);
+        GM2LM(c + offset, x, bytes);
+        add(z, x, y, count);
+        if (terms == 4) {
+            GM2LM(d + offset, x, bytes);
+            add(y, x, z, count);
+        }
+        LM2GM(terms == 4 ? z : y, out + offset, bytes);
+    }
+}

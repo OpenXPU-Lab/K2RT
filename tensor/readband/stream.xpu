@@ -1,0 +1,36 @@
+// Fixed 64 MiB one-PD controls. GM addresses refer to payload, inside guards.
+// Two separate image ABIs: write [destination, seed32], copy [source, destination].
+#ifndef K2RT_HOST_TRANSPORT
+#include "xpu/kernel/cluster_header.h"
+#endif
+#include "stream_shape.h"
+
+#ifndef K2RT_READBAND_STREAM_COPY
+#error "select the write or copy ABI explicitly"
+#endif
+#if K2RT_READBAND_STREAM_COPY == 1
+extern "C" __global__ __attribute__((aligned(4))) void k2rt_readband_stream_copy(
+        _global_ptr_ const unsigned *src, _global_ptr_ unsigned *dst) {
+#elif K2RT_READBAND_STREAM_COPY == 0
+extern "C" __global__ __attribute__((aligned(4))) void k2rt_readband_stream_write(
+        _global_ptr_ unsigned *dst, unsigned seed) {
+#else
+#error "select 0 for write or 1 for copy"
+#endif
+    static_assert(sizeof(unsigned) == 4, "KL1 word size");
+    static_assert(K2RT_READBAND_STREAM_TILES % K2RT_READBAND_STREAM_RANKS == 0, "whole worker tiles");
+    const unsigned cl = cluster_id(), core = core_id();
+    if (cl >= 4 || core >= 4 || core_num() != 16) return;
+    constexpr unsigned words = K2RT_READBAND_STREAM_TILE_BYTES / 4;
+    __local__ __attribute__((aligned(64))) unsigned tile[words];
+    for (unsigned index = 4*cl + core; index < K2RT_READBAND_STREAM_TILES;
+         index += K2RT_READBAND_STREAM_RANKS) {
+        const unsigned offset = index * words;
+#if K2RT_READBAND_STREAM_COPY
+        GM2LM(src + offset, tile, sizeof tile);
+#else
+        for (unsigned i = 0; i < words; ++i) tile[i] = seed ^ (offset + i);
+#endif
+        LM2GM(tile, dst + offset, sizeof tile);
+    }
+}

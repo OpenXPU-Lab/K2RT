@@ -1,0 +1,45 @@
+module @qgraph {
+  hal.executable @q1 {
+    hal.executable.binary @image attributes {
+      data = dense<"0x@HEX1@"> : vector<@N1@xi8>, format = "kl1-pd1-q1-v1"
+    }
+  }
+  hal.executable @q2 {
+    hal.executable.binary @image attributes {
+      data = dense<"0x@HEX2@"> : vector<@N2@xi8>, format = "kl1-pd1-q2-v1"
+    }
+  }
+  util.func public @record(%x: !hal.buffer, %a: !hal.buffer, %t: !hal.buffer, %b: !hal.buffer, %y: !hal.buffer) -> !hal.command_buffer {
+    %z = arith.constant 0 : index
+    %one = arith.constant 1 : index
+    %n64 = arith.constant 64 : index
+    %n128 = arith.constant 128 : index
+    %n4160 = arith.constant 4160 : index
+    %n2048 = arith.constant 2048 : index
+    %aff = arith.constant 1 : i64
+    %ord = arith.constant 0 : i64
+    %d = hal.devices.get %z : !hal.device
+    %e1 = hal.executable.create device(%d : !hal.device) affinity(%aff) target(@q1::@image) : !hal.executable
+    %e2 = hal.executable.create device(%d : !hal.device) affinity(%aff) target(@q2::@image) : !hal.executable
+    %c = hal.command_buffer.create device(%d : !hal.device) mode(None) categories("Dispatch") affinity(%aff) : !hal.command_buffer
+    hal.command_buffer.dispatch<%c : !hal.command_buffer>
+      target(%e1 : !hal.executable)[%ord] workgroups([%one, %one, %one])
+      bindings([(%x : !hal.buffer)[%z, %n64], (%a : !hal.buffer)[%z, %n4160], (%t : !hal.buffer)[%z, %n64]]) flags(None)
+    hal.command_buffer.execution_barrier<%c : !hal.command_buffer>
+      source("Dispatch") target("Dispatch") flags("None")
+    hal.command_buffer.dispatch<%c : !hal.command_buffer>
+      target(%e2 : !hal.executable)[%ord] workgroups([%one, %one, %one])
+      bindings([(%t : !hal.buffer)[%z, %n64], (%b : !hal.buffer)[%z, %n2048], (%y : !hal.buffer)[%z, %n128]]) flags(None)
+    hal.command_buffer.finalize<%c : !hal.command_buffer>
+    util.return %c : !hal.command_buffer
+  }
+  util.func public @submit(%c: !hal.command_buffer) {
+    %z = arith.constant 0 : index
+    %aff = arith.constant 1 : i64
+    %d = hal.devices.get %z : !hal.device
+    %none = util.null : !hal.fence
+    hal.device.queue.execute<%d : !hal.device> affinity(%aff)
+      wait(%none) signal(%none) commands(%c) flags("None")
+    util.return
+  }
+}

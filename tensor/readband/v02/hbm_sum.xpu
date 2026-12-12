@@ -1,0 +1,59 @@
+#ifndef K2RT_OFFLINE_MOCK
+#include "xpu/kernel/cluster_header.h"
+#endif
+#include "contract.h"
+
+#if GROUP_CONTIGUOUS != 0 && GROUP_CONTIGUOUS != 1
+#error Select cyclic or contiguous groups per worker.
+#endif
+#if SUM_CHAINS != 1 && SUM_CHAINS != 4
+#error Select one or four full reduction chains.
+#endif
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *input, _global_ptr_ float *output, unsigned rows) {
+    constexpr unsigned cols = 4096, packet = 2048;
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster >= 4 || core >= 4 || core_num() != worker_count ||
+        (rows != 4096 && rows != 16384 && rows != 32768)) return;
+    const unsigned worker = cluster * 4 + core;
+    const unsigned groups = rows / row_group;
+    const unsigned groups_per_worker = groups / worker_count;
+    __local__ __attribute__((aligned(64))) float x[packet], y[row_group];
+    for (unsigned iteration = 0; iteration < groups_per_worker; ++iteration) {
+#if GROUP_CONTIGUOUS
+        const unsigned group = worker * groups_per_worker + iteration;
+#else
+        const unsigned group = worker + iteration * worker_count;
+#endif
+        for (unsigned row = 0; row < row_group; ++row) {
+            const unsigned base = (group * row_group + row) * cols;
+            // Both chains use all 4,096 operands of the exact-integer fixture.
+            float s0 = 0.0f;
+#if SUM_CHAINS == 4
+            float s1 = 0.0f, s2 = 0.0f, s3 = 0.0f;
+#endif
+            for (unsigned offset = 0; offset < cols; offset += packet) {
+                GM2LM(input + base + offset, x, sizeof(x));
+                for (unsigned col = 0; col < packet; col += 4) {
+                    s0 += x[col];
+#if SUM_CHAINS == 4
+                    s1 += x[col + 1];
+                    s2 += x[col + 2];
+                    s3 += x[col + 3];
+#else
+                    s0 += x[col + 1];
+                    s0 += x[col + 2];
+                    s0 += x[col + 3];
+#endif
+                }
+            }
+#if SUM_CHAINS == 4
+            y[row] = (s0 + s1) + (s2 + s3);
+#else
+            y[row] = s0;
+#endif
+        }
+        LM2GM(y, output + group * row_group, sizeof(y));
+    }
+}

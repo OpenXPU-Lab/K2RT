@@ -1,0 +1,52 @@
+#include "vec_helpers.xpu"
+
+namespace {
+constexpr unsigned deep_guard = 0x0d000000U;  // 2^-101
+constexpr float adjust = 0x1p32f, undo = 0x1p-32f;
+
+VEC_INLINE float normalize_deep(float value) {
+    const unsigned raw = word(value);
+    const unsigned mag = raw & 0x7fffffffU;
+    if (mag >= 0x00800000U) return as_float(raw + (32U << 23));
+    const float normalized = static_cast<float>(mag) * 0x1p-117f;
+    return raw >> 31 ? -normalized : normalized;
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *input, _global_ptr_ const unsigned *partials,
+        _global_ptr_ unsigned char *high, _global_ptr_ unsigned char *low, _global_ptr_ unsigned char *third,
+        _global_ptr_ TripleMetadata *metadata, unsigned k, unsigned m, unsigned physical_m) {
+    const unsigned worker = worker_id();
+    if (worker >= workers || !valid_encode(k, m, physical_m, 2)) return;
+    const unsigned logical = m * k, padded = physical_m * k;
+    const unsigned chunk = m <= 2 ? 128 : tile;
+    if (worker * chunk < logical) {
+        VEC_LOCAL float values[tile];
+        VEC_LOCAL unsigned stats[workers * line_words];
+        const unsigned records = smallest(workers, (logical + tile - 1) / tile);
+        GM2LM(partials, stats, records * line_words * sizeof(unsigned));
+        unsigned maximum = 0;
+        for (unsigned i = 0; i < records; ++i) maximum = peak_word(maximum, stats[i * line_words]);
+        auto q = triple(maximum, worker, metadata);
+        // Any subnormal cancellation remnant can change the third code only when its step is tiny.
+        // Power-of-two scaling keeps the FP32 arithmetic and the stored three maxima unchanged.
+        const bool deep = !q.zero_codes && maximum < deep_guard;
+        if (deep) {
+            q.step_high *= adjust;
+            q.step_low *= adjust;
+            q.inv_high *= undo;
+            q.inv_low *= undo;
+            q.inv_third *= undo;
+        }
+        for (unsigned base = worker * chunk; base < logical; base += workers * chunk) {
+            const unsigned count = smallest(chunk, logical - base);
+            if (!q.zero_codes) {
+                GM2LM(input + base, values, count * sizeof(float));
+                if (deep) for (unsigned i = 0; i < count; ++i) values[i] = normalize_deep(values[i]);
+            }
+            pack_tile(values, count, base, q, high, low, third);
+        }
+    }
+    zero_tail(logical, padded, worker, high, low, third);
+}

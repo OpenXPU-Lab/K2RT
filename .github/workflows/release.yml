@@ -1,0 +1,60 @@
+name: Publish K2RT source release
+on:
+  push:
+    tags:
+      - 'v[0-9]*'
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Verify source and measurements
+        env:
+          RUSTUP_TOOLCHAIN: 1.85.1
+        run: |
+          set -euo pipefail
+          test "v$(python3 -c 'import tomllib;print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')" = "$GITHUB_REF_NAME"
+          bash tools/verify_public.sh
+          python3 -IB tools/replay_public.py --self-test > /dev/null
+          python3 -B -m unittest runtime.transport.test_fabric9 compiler.v04.test_placement9
+
+  publish:
+    needs: check
+    if: github.repository == 'OpenXPU-Lab/K2RT' && github.ref_type == 'tag'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare source and measurement assets
+        run: |
+          set -euo pipefail
+          tag=$GITHUB_REF_NAME
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir dist
+          git archive --format=tar --prefix="K2RT-$tag/" HEAD | gzip -n -9 > "dist/K2RT-$tag.tar.gz"
+          cp docs/research/{public-measurements,path-sweep}.json dist/
+          (cd dist && sha256sum *.tar.gz *.json > SHA256SUMS && sha256sum -c SHA256SUMS)
+          sed -E "s@\\]\\((docs/[^)]+)\\)@](https://github.com/OpenXPU-Lab/K2RT/blob/$tag/\\1)@g" CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+      - name: Create release from existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-rc.* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "K2RT $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}" dist/*

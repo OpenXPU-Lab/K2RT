@@ -1,0 +1,99 @@
+#ifdef VECTOR9_HOST
+#include "mock.hpp"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+
+#if !defined(MODE) || MODE < 0 || MODE > 5
+#error choose a bounded vector9 experiment
+#endif
+
+#if MODE == 0
+using Word = unsigned;
+constexpr unsigned words = 1024, max_tiles = 16384;
+#elif MODE == 3 || MODE == 4
+using Word = int;
+constexpr unsigned words = 64, max_tiles = 8192;
+#else
+using Word = float;
+constexpr unsigned words = 64, max_tiles = MODE == 5 ? 131072 : 8192;
+#endif
+
+#if MODE != 0
+static __device__ __attribute__((always_inline)) inline void operation(const Word *x, const Word *b, Word *y) {
+#if MODE == 3 || MODE == 4
+    _x256_vvxor_ls(x, b, y);
+#else
+    _x256_vvadd_ls(x, b, y);
+#endif
+}
+
+static __device__ __attribute__((always_inline)) inline void eight(const Word *from, const Word *step, Word *to) {
+    operation(from, step, to);
+    operation(from + 8, step + 8, to + 8);
+    operation(from + 16, step + 16, to + 16);
+    operation(from + 24, step + 24, to + 24);
+    operation(from + 32, step + 32, to + 32);
+    operation(from + 40, step + 40, to + 40);
+    operation(from + 48, step + 48, to + 48);
+    operation(from + 56, step + 56, to + 56);
+}
+#endif
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const Word *a, _global_ptr_ const Word *b, _global_ptr_ Word *y,
+        unsigned tiles, unsigned rounds, unsigned active_clusters, unsigned active_cores) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || !active_clusters || active_clusters > 4 ||
+        !active_cores || active_cores > 16 || cluster >= active_clusters || core >= active_cores ||
+        !tiles || tiles > max_tiles || !rounds || rounds > 32768) return;
+#if MODE == 0 || MODE == 5
+    if (rounds != 1) return;
+#else
+    if (rounds*tiles > 1048576) return;
+#endif
+#if MODE == 3 || MODE == 4
+    if (!(rounds & 1)) return;
+#endif
+    const unsigned rank = cluster*active_cores + core, ranks = active_clusters*active_cores;
+    __local__ __attribute__((aligned(64))) Word input[words];
+#if MODE != 0
+    __local__ __attribute__((aligned(64))) Word step[words], other[words];
+#endif
+    for (unsigned t = rank; t < tiles; t += ranks) {
+        const unsigned off = t*words;
+        GM2LM(a + off, input, sizeof input);
+#if MODE == 0
+        (void)b;
+        LM2GM(input, y + off, sizeof input);
+#else
+        GM2LM(b + off, step, sizeof step);
+#if MODE == 1 || MODE == 3
+        for (unsigned r = 0; r < rounds; ++r) {
+            operation(input, step, other);
+            operation(other, step + 8, input);
+            operation(input, step + 16, other);
+            operation(other, step + 24, input);
+            operation(input, step + 32, other);
+            operation(other, step + 40, input);
+            operation(input, step + 48, other);
+            operation(other, step + 56, input);
+        }
+        LM2GM(input, y + off, sizeof input);
+#elif MODE == 2 || MODE == 4
+        Word *from = input, *to = other;
+        for (unsigned r = 0; r < rounds; ++r) {
+            eight(from, step, to);
+            Word *prior = from;
+            from = to;
+            to = prior;
+        }
+        LM2GM(from, y + off, sizeof input);
+#else
+        eight(input, step, other);
+        LM2GM(other, y + off, sizeof input);
+#endif
+#endif
+    }
+}

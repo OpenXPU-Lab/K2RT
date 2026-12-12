@@ -1,0 +1,17 @@
+# PyTorch PrivateUse1 native storage
+
+For FP32 resident operations, installation, real torchtune weights and offline controls, see [resident.md](resident.md). Installing the tensor DSO and worker enables this profile by default alongside the integer adapter. The original PD1 storage description below applies to other dtypes and builds without the resident profile.
+
+Build on Linux against the PyTorch installation which will load the extension. Build `libk2rt.so` and `libk2rt-kl1.so` first, then run `python frameworks/torch/build.py /path/to/kl1/lib /path/to/kl1/lib/k2rt_torch.so`. Use LD_LIBRARY_PATH for that build and the matching external XRE SDK. Load and register once in each new process with `register(plugin)` in [check.py](check.py). PyTorch accepts the device spelling `kunlun:0`. Storage and the original small-K graph use physical K200 PD1. When the logical FC worker and DSO are installed, the [default build](logical.md) routes larger tiled products through card ordinal 0.
+
+Registered storage operations are strided allocation and blocking contiguous copies between CPU and device with identical shape and dtype. Storage holds a genuine Rust-owned HBM buffer and an explicitly borrowed address. All allocator operations including tensor destructor work are serialized onto the owning thread. Call `torch.ops.k2rt_storage.close()` after dropping tensors; it rejects live tensors and reports drain or release failures. Concurrent processes, fork-inherited devices, unknown device indices, other unregistered arithmetic, implicit host fallback and device-to-device copies are outside this adapter's supported operations.
+
+`check.py PATH_TO_SO` runs actual round trips and negative controls. It will open the device if linked to XRE. Run it only inside the coordinated hardware window. The standard-library test of the Rust owner and the host-only XRE test can be run separately.
+
+## Integer matrix multiplication in the default build
+
+The standard build also registers aten::_int_mm on PrivateUse1. Both arguments must be contiguous signed int8 matrices on kunlun:0 with matching inner dimensions (1–64). The returned int32 tensor is on the same device. The current graph ABI requires an explicit download for layout conversion, then upload to graph-owned buffers, and re-upload of the computed output to PyTorch storage. The shared tensor library performs every dot product on KL1. This path adds transfers and does not provide a resident matrix multiplication performance baseline.
+
+[check_mm.py](check_mm.py) runs two native matrix products of the digits classifier and saves the hidden tensor and final scores. The test explicitly performs intermediate requantization on the CPU. The operator propagates backend faults. torch.ops.k2rt_storage.drain_graph() retries completion on the original worker thread without replaying a failed launch.
+
+For CPU-only fault injection, put the library built from `tools/kl1/tests/mock_xre.c` first on LD_LIBRARY_PATH and run `python3 -B frameworks/torch/check_mm_faults.py PATH_TO_EXTENSION PATH_TO_MOCK_LIBXPURT`. The test checks the loaded SDK path and mock marker before allocating tensors. It exercises parallel callers, unsupported input combinations, setup errors, failed waits, explicit drain on another Python thread, reuse and close. The underlying Rust owner remains on the worker thread throughout. Never run this injection test against the real SDK.

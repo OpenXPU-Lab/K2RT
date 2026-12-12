@@ -1,0 +1,73 @@
+#ifdef K2RT_ISA8_HOST
+#include "typed_host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#endif
+
+namespace {
+constexpr unsigned clusters = 4;
+constexpr unsigned cores = 16;
+constexpr unsigned words = 16;
+constexpr unsigned tile = 256;
+constexpr unsigned max_k = 8192;
+#define ISA8_LOCAL __local__ __attribute__((aligned(64)))
+
+static __device__ __attribute__((always_inline)) inline unsigned peak(unsigned left, unsigned right) {
+    return left < right ? right : left;
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *input, _global_ptr_ unsigned *witness,
+        unsigned rows, unsigned columns) {
+    const unsigned cluster = cluster_id();
+    if (cluster_num() != clusters || core_num() != cores || !rows || rows > clusters ||
+        cluster >= rows || !columns || columns % 64 || columns > max_k) return;
+    const unsigned core = core_id();
+    __shared__ __64byte_aligned__ unsigned packets[cores][words];
+    __shared__ __64byte_aligned__ unsigned summary[words];
+    ISA8_LOCAL unsigned buffer[tile];
+    ISA8_LOCAL unsigned record[words], result[words];
+    unsigned maximum = 0;
+    unsigned signature = 0;
+    for (unsigned start = core * tile; start < columns; start += cores * tile) {
+        const unsigned count = columns - start < tile ? columns - start : tile;
+        GM2LM(input + cluster * columns + start, buffer, count * sizeof(unsigned));
+        for (unsigned i = 0; i < count; ++i) {
+            maximum = peak(maximum, buffer[i] & 0x7fffffffU);
+            signature ^= buffer[i];
+        }
+    }
+    record[0] = maximum;
+    record[1] = signature;
+    for (unsigned i = 2; i < words; ++i) record[i] = 0;
+    __builtin_xpu_lm2sm(packets[core], 0, record, sizeof(record));
+    mfence();
+    sync();
+
+    if (core == 0) {
+        // One typed bulk transfer replaces the leader's per-core shared-memory copies.
+        __builtin_xpu_sm2lm(buffer, packets[0], 0, sizeof(packets));
+        mfence();
+        unsigned all_max = 0;
+        unsigned all_xor = 0;
+        for (unsigned i = 0; i < cores; ++i) {
+            all_max = peak(all_max, buffer[i * words]);
+            all_xor ^= buffer[i * words + 1];
+        }
+        result[0] = all_max;
+        result[1] = all_xor;
+        result[2] = all_max > 0x7e800000U;
+        for (unsigned i = 3; i < words; ++i) result[i] = 0;
+        __builtin_xpu_lm2sm(summary, 0, result, sizeof(result));
+        mfence();
+    }
+    sync();
+    __builtin_xpu_sm2lm(result, summary, 0, sizeof(result));
+    mfence();
+    result[3] = cluster;
+    result[4] = core;
+    result[5] = maximum;
+    result[6] = signature;
+    LM2GM(result, witness + (cluster * cores + core) * words, sizeof(result));
+}

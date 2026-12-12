@@ -1,0 +1,167 @@
+--- original/gate.c
++++ comparison/gate.c
+@@ -17,7 +17,7 @@
+ 
+ #include <math.h>
+ #include "pins.h"
+-enum { G=64, X=5120, Y=1024, W=35840, TILES=544, HEADER=11120992, OFFSET=605245792 };
++enum { G=64, X=5120, Y=2048, W=35840, TILES=544, HEADER=11120992, OFFSET=605245792 };
+ static struct {
+     k2rt_backend_v1 sdk;
+     k2rt_context *ctx;
+@@ -25,11 +25,15 @@
+     k2rt_dispatch_api_v1 op;
+     uint64_t id[4],base[4],ptr[4],len[4];
+     XPUFunc fn;
+-    unsigned submissions,tile,limit;
++    unsigned submissions,tile,limit,ybytes;
++    bool llvm;
+     uint64_t prepare_ns,oracle_ns,open_ns,bind_ns,close_ns;
+     kl1_counters counts;
+ } j;
+-static unsigned char data[4][W+2*G],got[W+2*G],weights[TILES*W],gold[TILES][Y],result[TILES][128];
++static unsigned char data[4][W+2*G],got[W+2*G],weights[TILES*W],gold[TILES][Y],result[TILES][128],physical[TILES][Y];
++static unsigned row_offset(unsigned r) {
++    return j.llvm?64*r:64*(r/2)+4*(r%2);
++}
+ static struct sample { uint64_t begin,ready,issued,done,checked; } times[TILES];
+ static int hash_ok(const unsigned char *p,size_t n,const char *hex) {
+     unsigned char digest[32];
+@@ -54,16 +58,21 @@
+     char *slash=strrchr(dir,'/');
+     if (!slash) return 0;
+     *slash=0;
+-    j.len[0]=1664+2*G;
++    j.len[0]=(j.llvm?1856:1664)+2*G;
+     j.len[1]=X+2*G;
+     j.len[2]=W+2*G;
+-    j.len[3]=Y+2*G;
++    j.ybytes=j.llvm?2048:1024;
++    j.len[3]=j.ybytes+2*G;
+     for (unsigned i=0;i<4;i++) {
+         memset(data[i],0x80+i,G);
+         memset(data[i]+j.len[i]-G,0x20+i,G);
+     }
+-    if (!load(dir,"ptq.bin",data[0]+G,1660,"be567cd5b1a6352d6f7269ff0bc1d45f5d0396fd6ef9a932d9ffa01afc5af844") ||
+-        !hash_ok(data[0]+G,1664,"5beee1b9bdf77fac6058836915d0236aca4cde9b00b8f23b0c7cf4ee8e363965") ||
++    if (!load(dir,j.llvm?"llvm.bin":"ptq.bin",data[0]+G,j.llvm?1808:1660,j.llvm?
++        "4182de6f692efa3b9dd9baa4372b791187545b6b87ad0f3b0cd6033299855e25":
++        "be567cd5b1a6352d6f7269ff0bc1d45f5d0396fd6ef9a932d9ffa01afc5af844") ||
++        !hash_ok(data[0]+G,j.len[0]-2*G,j.llvm?
++        "d0d65b1692ae0c2a0ead0bc7ed884eec7aa51998656d605d84ea80876e18a277":
++        "5beee1b9bdf77fac6058836915d0236aca4cde9b00b8f23b0c7cf4ee8e363965") ||
+         !load(dir,"x.bin",data[1]+G,X,"8462e4d9f8e7ce213469a25767868e14974daab6cd88e7d776ead10f820edd37")) return 0;
+     FILE *f=fopen(path,"rb");
+     if (!f) return 0;
+@@ -103,10 +112,12 @@
+                 sum+=product;
+             }
+             if (!isfinite(sum)) return 0;
+-            memcpy(gold[t]+64*(r/2)+4*(r%2),&sum,4);
+-        }
+-    }
+-    return hash_ok(gold[0],Y,"2e7c0926c8a373fe11d176f2314fb2098e444ee6361e52567d8aeae55c460b83");
++            memcpy(gold[t]+row_offset(r),&sum,4);
++        }
++    }
++    return hash_ok(gold[0],j.ybytes,j.llvm?
++        "d448876e7eb78150be40ede6679b3c9c659675f8d7e6784bcb957f00925cf15d":
++        "2e7c0926c8a373fe11d176f2314fb2098e444ee6361e52567d8aeae55c460b83");
+ }
+ static int identity(void) {
+     return j.sdk.check(j.sdk.user,1,j.sdk.generation,j.sdk.stream);
+@@ -149,14 +160,17 @@
+             fprintf(stderr,"tile=%u slot=%u after=%d mismatch\n",j.tile,i,after);
+             return K2RT_FAILED;
+         }
+-        if (i==3 && after) for (unsigned pair=0;pair<16;pair++)
+-            memcpy(result[j.tile]+8*pair,got+G+64*pair,8);
++        if (i==3) {
++            memcpy(physical[j.tile],got+G,j.ybytes);
++            if (after) for (unsigned r=0;r<32;r++)
++                memcpy(result[j.tile]+4*r,got+G+row_offset(r),4);
++        }
+     }
+     return 0;
+ }
+ static int bind(void) {
+     TRY(identity());
+-    TRY(xpu_create_cl_func(&j.fn,j.ptr[0],1664,0,6,0,"k2rt_ptq32",true));
++    TRY(xpu_create_cl_func(&j.fn,j.ptr[0],j.len[0]-2*G,0,6,0,j.llvm?"k2rt_packed":"k2rt_ptq32",true));
+     if (!j.fn) return K2RT_BACKEND;
+     TRY(identity());
+     const k2rt_binding_v1 b={j.len[1],j.len[2],j.len[3],j.len[0],j.base[0]};
+@@ -180,8 +194,8 @@
+         struct sample *s=times+j.tile;
+         s->begin=kl1_now();
+         memcpy(data[2]+G,weights+j.tile*W,W);
+-        for (unsigned k=0;k<Y;k+=4) {
+-            uint32_t poison=0x7fc00000u|(j.tile<<8)|(k/4);
++        for (unsigned k=0;k<j.ybytes;k+=4) {
++            uint32_t poison=0x7fc00000u|(j.tile<<9)|(k/4);
+             memcpy(data[3]+G+k,&poison,4);
+         }
+         for (unsigned i=2;i<4;i++) TRY(j.buf.upload(j.ctx,j.id[i],0,data[i],j.len[i]));
+@@ -192,7 +206,7 @@
+         s->issued=kl1_now();
+         TRY(j.op.run(j.ctx,j.id[1],j.id[2],j.id[3],j.id[0]));
+         s->done=kl1_now();
+-        memcpy(data[3]+G,gold[j.tile],Y);
++        memcpy(data[3]+G,gold[j.tile],j.ybytes);
+         TRY(readback(true));
+         s->checked=kl1_now();
+     }
+@@ -203,7 +217,8 @@
+     if (state.allocated_mask!=15 || state.uploaded_mask!=15 || state.channel || state.failed ||
+         state.serial!=2+6*tiles+5*j.limit || j.counts.allocations!=4 || j.counts.frees ||
+         j.counts.stream_waits!=j.limit || j.counts.upload_waits!=2+2*tiles ||
+-        j.counts.h2d_bytes!=7040+37120*tiles || j.counts.d2h_bytes!=44160*(tiles+j.limit))
++        j.counts.h2d_bytes!=j.len[0]+j.len[1]+(j.len[2]+j.len[3])*tiles ||
++        j.counts.d2h_bytes!=(j.len[0]+j.len[1]+j.len[2]+j.len[3])*(tiles+j.limit))
+         return K2RT_FAILED;
+     return identity();
+ }
+@@ -212,6 +227,11 @@
+     FILE *f=fopen("y.bin","wbx");
+     if (!f) return 1;
+     int ok=fwrite(result,128,n?n:1,f)==(n?n:1);
++    if (fclose(f) || !ok) return 1;
++    f=fopen("physical.bin","wbx");
++    if (!f) return 1;
++    for (unsigned i=0;i<(n?n:1);i++)
++        if (fwrite(physical[i],1,j.ybytes,f)!=j.ybytes) ok=0;
+     if (fclose(f) || !ok) return 1;
+     f=fopen("timings.csv","wx");
+     if (!f) return 1;
+@@ -225,12 +245,12 @@
+     if (fclose(f) || !ok) return 1;
+     f=fopen("receipt.json","wx");
+     if (!f) return 1;
+-    fprintf(f,"{\"pd\":1,\"generation\":%" PRIu64 ",\"stream\":%" PRIu64 ",\"handle\":%" PRIuPTR
++    fprintf(f,"{\"pd\":1,\"kind\":\"%s\",\"generation\":%" PRIu64 ",\"stream\":%" PRIu64 ",\"handle\":%" PRIuPTR
+         ",\"submissions\":%u,\"consumed\":1,\"header_sha256\":\"%s\",\"weight_sha256\":\"%s\","
+         "\"h2d\":%" PRIu64 ",\"d2h\":%" PRIu64 ",\"stream_waits\":%u,\"upload_waits\":%u,"
+         "\"prepare_ns\":%" PRIu64 ",\"oracle_ns\":%" PRIu64 ",\"open_ns\":%" PRIu64
+         ",\"bind_ns\":%" PRIu64 ",\"close_ns\":%" PRIu64 ",\"bases\":[",
+-        j.sdk.generation,j.sdk.stream,(uintptr_t)j.fn,j.submissions,HEADER_SHA,WEIGHT_SHA,
++        j.llvm?"llvm":"ptq",j.sdk.generation,j.sdk.stream,(uintptr_t)j.fn,j.submissions,HEADER_SHA,WEIGHT_SHA,
+         j.counts.h2d_bytes,j.counts.d2h_bytes,j.counts.stream_waits,j.counts.upload_waits,
+         j.prepare_ns,j.oracle_ns,j.open_ns,j.bind_ns,j.close_ns);
+     for (unsigned i=0;i<4;i++) fprintf(f,"%s%" PRIu64,i?",":"",j.base[i]);
+@@ -242,13 +262,14 @@
+ }
+ int main(int argc,char **argv) {
+     umask(077);
+-    if (argc!=3) return 2;
++    if (argc!=4 || (strcmp(argv[2],"ptq") && strcmp(argv[2],"llvm"))) return 2;
++    j.llvm=!strcmp(argv[2],"llvm");
+     if (!strcmp(argv[1],"1")) j.limit=1;
+     else if (!strcmp(argv[1],"8")) j.limit=8;
+     else if (!strcmp(argv[1],"544")) j.limit=TILES;
+     else if (strcmp(argv[1],"0")) return 2;
+     uint64_t start=kl1_now();
+-    if (!prepare(argv[0],argv[2])) return 3;
++    if (!prepare(argv[0],argv[3])) return 3;
+     j.prepare_ns=kl1_now()-start;
+     start=kl1_now();
+     if (!oracle()) return 3;

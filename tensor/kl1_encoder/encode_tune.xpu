@@ -1,0 +1,59 @@
+// Alternative second pass. The qualified matrix scan image supplies the same partial table.
+#define K2RT_TUNE_HELPERS_ONLY
+#include "short_tune.xpu"
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *input, _global_ptr_ const unsigned *partials,
+        _global_ptr_ unsigned char *high, _global_ptr_ unsigned char *low,
+        _global_ptr_ ActivationMetadata *metadata, unsigned k, unsigned m, unsigned physical_m,
+        unsigned levels, unsigned prezero) {
+    const unsigned worker = worker_id();
+    if (worker >= workers || prezero > 1 || !valid_encode(k, m, physical_m, levels)) return;
+    const unsigned logical = m * k, padded = physical_m * k;
+    const unsigned chunk = m <= 2 ? 128 : tile;
+    unsigned base = worker * chunk;
+    if (base < logical) {
+        __local__ __attribute__((aligned(64))) float values[tile];
+        __local__ __attribute__((aligned(64))) unsigned stats[workers * line_words];
+        __local__ __attribute__((aligned(64))) unsigned high_codes[tile / 4], low_codes[tile / 4];
+        const unsigned stats_size = smallest(workers, (logical + tile - 1) / tile);
+        GM2LM(partials, stats, stats_size * line_words * sizeof(unsigned));
+        int maximum = 0;
+        for (unsigned i = 0; i < stats_size; ++i) {
+            const int difference = maximum - static_cast<int>(stats[i * line_words]);
+            maximum -= difference & (difference >> 31);
+        }
+#if K2RT_SHORT_RADIX
+        const auto parameters = levels == 2 ? radix_parameters(maximum) : encoding(maximum, levels);
+#else
+        const auto parameters = encoding(maximum, levels);
+#endif
+        if (worker == 0) write_metadata(metadata, parameters);
+        for (; base < logical; base += workers * chunk) {
+            const unsigned count = smallest(chunk, logical - base);
+            if (parameters.status == activation_ok) {
+                GM2LM(input + base, values, count * sizeof(float));
+#if K2RT_SHORT_RADIX
+                if (levels == 2) radix_codes(values, count, parameters.inverse_low, high_codes, low_codes);
+                else
+#endif
+                    strict_codes(values, count, levels, parameters, high_codes, low_codes);
+            } else {
+                for (unsigned i = 0; i < count / 4; ++i) high_codes[i] = low_codes[i] = 0;
+            }
+            LM2GM(high_codes, high + base, count);
+            if (levels == 2) LM2GM(low_codes, low + base, count);
+        }
+    }
+    if (prezero) return;
+    base = logical + worker * zero_tile;
+    if (base >= padded) return;
+    __local__ __attribute__((aligned(64))) unsigned zero_codes[zero_tile / 4];
+    const unsigned clear = smallest(zero_tile, padded - base);
+    for (unsigned word = 0; word < clear / 4; ++word) zero_codes[word] = 0;
+    for (; base < padded; base += workers * zero_tile) {
+        const unsigned count = smallest(zero_tile, padded - base);
+        LM2GM(zero_codes, high + base, count);
+        if (levels == 2) LM2GM(zero_codes, low + base, count);
+    }
+}

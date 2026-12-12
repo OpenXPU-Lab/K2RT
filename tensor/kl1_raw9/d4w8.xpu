@@ -1,0 +1,84 @@
+// Raw packed-A/unpacked-W SDNN mode 17. Separate entry and admission scope.
+#include <xpu/kernel/sdcdnn_header.h>
+
+static_assert(MAC_INT8_D4W8 == 17, "sealed KL1 SDK D4W8 selector");
+
+namespace {
+static __device__ inline void read_panel(_global_ptr_ const unsigned char *p, int bytes) {
+    xfence_lock(DMAIN_0);
+    dma_cfg(DMA_L2_0 | DMA_INT8, DMA_GM | DMA_INT8 | highptr(p), 0.0f);
+    dma_i((void *)0, lowptr(p), bytes);
+    xfence_unlock(DMAIN_0);
+}
+
+static __device__ inline void shuffle(int width) {
+    ds_shuffle_cfg_datatype(DS_INT8);
+    ds_shuffle_cfg_blkx(width);
+    ds_cfg_output_bank(16);
+}
+
+static __device__ inline void write_tile(_global_ptr_ float *y, int m, int offset) {
+    auto *result = (v16f32 *)offset;
+    xfence_lock(EW);
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0, 0.0f);
+    ew_cfg_stream_size(2 * m);
+    ew_cfg_col_size(16);
+    ew_cfg_coeff_scalar(1.0f, 0.0f, 0.0f);
+    ew_dsmadd((v16f32 *)0, result, result, EW_L2E);
+    xfence_unlock(EW);
+    xfence_lock(RS);
+    rs_row_cfg_stride(1, 2);
+    rs_row_cfg_loop(m);
+    rs_row_batch((void *)0, (void *)0, 16);
+    rs_row_batch((void *)64, (void *)(m * 64), 16);
+    xfence_unlock(RS);
+    xfence_lock(DMAOUT);
+    dma_cfg(DMA_GM | DMA_FP32 | highptr(y), DMA_L2R | DMA_FP32, 0.0f);
+    dma_cfg_2d(m, 128, 128);
+    dma_o_2d(lowptr(y), (void *)0, 128);
+    xfence_unlock(DMAOUT);
+}
+}
+
+extern "C" __global__ void ENTRY(_global_ptr_ const unsigned char *a, _global_ptr_ const unsigned char *w,
+                                  _global_ptr_ float *y, int m, int k, int slots, int repeats, int mode, int reload) {
+    const int clusters = cluster_num();
+    if (core_id() != 0 || core_num() != 1 || (clusters != 1 && clusters != 4) || mode != MAC_INT8_D4W8 || reload != 0 ||
+        m < 1 || m > 32 || k < 32 || k > 1024 || (k & 31) || slots < 1 || slots > 8 || repeats < 1 || repeats > 4096) return;
+    const int w_bytes = 32 * k;
+    const int c_bytes = 128 * m;
+    if (slots * w_bytes > 65536 || slots * c_bytes > 32768) return;
+
+    const int a_pitch = k / 2;
+    read_panel(a, 32 * a_pitch);
+    xfence_lock(DS_0);
+    shuffle(a_pitch);
+    ds_shuffle_batch((void *)0, (void *)0, a_pitch, DS_L1D);
+    ds_shuffle_batch((void *)1, (void *)(16 * a_pitch), a_pitch, DS_L1D);
+    xfence_unlock(DS_0);
+
+    const int base = cluster_id() * slots;
+    read_panel(w + base * w_bytes, slots * w_bytes);
+    xfence_lock(DS_0);
+    shuffle(32);
+    ds_shuffle_coa(slots * k, (void *)0, (void *)0, DS_L1W);
+    ds_shuffle_coa(slots * k, (void *)1, (void *)16, DS_L1W);
+    xfence_unlock(DS_0);
+
+    xfence_lock(MAC);
+    mm_cfg_stride(1);
+    mm_cfg_dequant_scale(1.0f);
+    mm_cfg_basic_int8(k, m, m);
+    for (int slot = 0; slot < slots; ++slot) {
+        mm_int4((void *)(slot * c_bytes), (void *)0, (void *)(slot * w_bytes), MAC_INT8_D4W8);
+    }
+    for (int cycle = 1; cycle < repeats; ++cycle) {
+        for (int slot = 0; slot < slots; ++slot) {
+            mm_acc_int4((void *)(slot * c_bytes), (void *)0, (void *)(slot * w_bytes), MAC_INT8_D4W8);
+        }
+    }
+    xfence_unlock(MAC);
+
+    for (int slot = 0; slot < slots; ++slot) write_tile(y + (base + slot) * m * 32, m, slot * c_bytes);
+}

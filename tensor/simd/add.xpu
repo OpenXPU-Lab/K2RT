@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 OpenXPU-Lab contributors. Derived from ggml-k200-add.xpu.
+#ifdef K2RT_HOST_TRANSPORT
+#include "host_simd.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+#define K200_F32_DEVICE __device__
+#include "ggml-k200-f32-bits.h"
+
+// Dense 256-element FP32 add. Each of 16 workers owns one 64-byte output line.
+// Operands and destination must be disjoint and 64-byte aligned.
+extern "C" __global__ __attribute__((aligned(4))) void k2rt_simd_add256(_global_ptr_ const unsigned *a,
+                                            _global_ptr_ const unsigned *b,
+                                            _global_ptr_ unsigned *out) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster >= 4 || core >= 4 || core_num() != 16) return;
+    const unsigned start = (4 * cluster + core) * 16;
+    __local__ __attribute__((aligned(64))) unsigned x[16], y[16], z[16];
+    GM2LM(a + start, x, sizeof(x));
+    GM2LM(b + start, y, sizeof(y));
+    for (unsigned lane = 0; lane < 16; lane += 8) {
+        _x256_vvadd_ls((float *)(x + lane), (float *)(y + lane), (float *)(z + lane));
+    }
+    for (unsigned i = 0; i < 16; ++i) {
+        const unsigned aa=x[i]&0x7fffffffU, bb=y[i]&0x7fffffffU, cc=z[i]&0x7fffffffU;
+        if (aa<0x00800000U || bb<0x00800000U || cc<0x00800000U ||
+            aa>=0x7f800000U || bb>=0x7f800000U || cc>=0x7f800000U)
+            z[i]=k200_f32_add_bits(x[i],y[i]);
+    }
+    LM2GM(z, out + start, sizeof(z));
+}

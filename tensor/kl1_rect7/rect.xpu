@@ -1,0 +1,82 @@
+#ifdef K2RT_RECT_HOST
+#include "../kl1_stacked/host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+#define K2RT_RECT_DEVICE
+#include "contract.h"
+
+namespace {
+using namespace rect;
+constexpr unsigned max_tile = 256, folded_tile = 64, stack_tile = 128;
+#define RECT_LOCAL __local__ __attribute__((aligned(64)))
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *products, _global_ptr_ const float *amax,
+        _global_ptr_ const float *wmax, _global_ptr_ float *output,
+        unsigned n, unsigned rows, unsigned folds) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != clusters || core_num() != cores || cluster >= clusters || core >= cores ||
+        !valid(n, rows, folds)) return;
+    const unsigned worker = cluster * cores + core;
+    const unsigned rounded_tile = (rows * n + workers * cache_words - 1) / (workers * cache_words) * cache_words;
+    const unsigned limit = folds == 3 ? folded_tile : rows == 1 ? stack_tile : max_tile;
+    const unsigned tile = rounded_tile < limit ? rounded_tile : limit;
+    const unsigned tiles_per_row = (n + tile - 1) / tile;
+    if (worker >= rows * tiles_per_row) return;
+
+    RECT_LOCAL float as[activation_planes * scale_words], ws[weight_planes * scale_words];
+    GM2LM(amax, as, sizeof(as));
+    GM2LM(wmax, ws, sizeof(ws));
+    for (unsigned a = 0; a < activation_planes; ++a) as[a * scale_words] /= 127.0f;
+    for (unsigned w = 0; w < weight_planes; ++w) ws[w * scale_words] /= 127.0f;
+    float coefficient[terms];
+    for (unsigned term = 0; term < terms; ++term)
+        coefficient[term] = as[(term / weight_planes) * scale_words] * ws[(term % weight_planes) * scale_words];
+
+    const unsigned pitch = weight_planes * n * folds;
+    const unsigned plane_rows = rows == 1 ? folds : physical_m;
+    RECT_LOCAL float raw[max_tile], diagonal[folded_tile], scaled[vector_words];
+    RECT_LOCAL float partial[2][max_tile], fold_sum[2][folded_tile];
+    for (unsigned task = worker; task < rows * tiles_per_row; task += workers) {
+        const unsigned row = task / tiles_per_row, offset = (task % tiles_per_row) * tile;
+        const unsigned count = n - offset < tile ? n - offset : tile;
+        const unsigned bytes = count * sizeof(float);
+        for (unsigned f = 0; f < folds; ++f) {
+            for (unsigned term = 0; term < terms; ++term) {
+                const unsigned a = term / weight_planes, w = term % weight_planes;
+                const unsigned p_row = a * plane_rows + (rows == 1 ? f : row);
+                const unsigned p_col = (w * n + offset) * folds;
+                GM2LM(products + p_row * pitch + p_col, raw, bytes * folds);
+                const float *source = raw;
+                if (folds == 3) {
+                    for (unsigned i = 0; i < count; ++i) diagonal[i] = raw[3 * i + f];
+                    source = diagonal;
+                }
+                if (term == 0) {
+                    for (unsigned i = 0; i < count; i += vector_words)
+                        _x256_svmul_ls(coefficient[term], source + i, partial[0] + i);
+                } else {
+                    const unsigned from = (term - 1) & 1, to = term & 1;
+                    for (unsigned i = 0; i < count; i += vector_words) {
+                        _x256_svmul_ls(coefficient[term], source + i, scaled);
+                        _x256_vvadd_ls(partial[from] + i, scaled, partial[to] + i);
+                    }
+                }
+            }
+            const float *last = partial[(terms - 1) & 1];
+            if (folds == 1) {
+                LM2GM(last, output + row * n + offset, bytes);
+            } else if (f == 0) {
+                for (unsigned i = 0; i < count; ++i) fold_sum[0][i] = last[i];
+            } else {
+                const unsigned from = (f - 1) & 1, to = f & 1;
+                for (unsigned i = 0; i < count; i += vector_words)
+                    _x256_vvadd_ls(fold_sum[from] + i, last + i, fold_sum[to] + i);
+                if (f + 1 == folds) LM2GM(fold_sum[to], output + offset, bytes);
+            }
+        }
+    }
+}

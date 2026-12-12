@@ -1,0 +1,46 @@
+# K2RT
+
+**OpenXPU-Lab 面向第一代昆仑芯 KL1 的通用计算软件栈。**
+
+[English](README.md) · [总体架构](docs/architecture.zh-CN.md) · [安装](docs/install.md) · [硬件矩阵](docs/research/hardware.md) · [实测性能](docs/research/performance.md) · [版本记录](CHANGELOG.md)
+
+K2RT 给框架提供一张逻辑 K200 卡。对已经支持的算子，上层提交完整张量、布局和精度要求，运行时负责在两个物理域中分配、分片、调度、传输和汇合。两个域仍拥有独立的地址空间。程序可以使用原生命令或已接通的 IREE HAL 路径，未支持的请求需显式报错。
+
+**v0.4.0-rc.1 是源码候选版。** 宿主库可以独立构建。设备运行需要匹配的 Linux 驱动、相应原厂组件和通过准入的设备程序。当前硬件验证限于一张 K200，其他 KL1 型号尚待独立验证。
+
+## 从宿主机开始
+
+在 Linux x86-64 上准备 Rust 和 Cargo 1.85.1、C11 编译器、Bash 以及 Python 3.10 或更高版本。在项目根目录执行以下命令。
+
+```sh
+cargo build --release --offline --locked
+bash tools/verify_public.sh
+python3 -IB tools/replay_public.py --self-test
+```
+
+第一条生成 `target/release/libk2rt.so`。第二条执行 Rust 测试并动态链接四个独立 C 程序。第三条用公开计数和时间复算性能，并验证篡改样本会被拒绝。以上均可离线完成。要在卡上验证原厂 FP32 归约，请按[实机步骤](docs/reproduce-device.md)操作。原生 Kernel 另有准入要求。
+
+## 软件栈与支持边界
+
+| 层级 | 源码入口 | 当前范围 |
+| --- | --- | --- |
+| Runtime | [Rust 资源所有者](runtime/lib.rs) · [C ABI](include/k2rt.h) | 版本协商、视图边界、队列、在途资源保留及回收 |
+| Compiler | [降级](compiler/v03/lower.py) · [命令](compiler/v04/commands.py) · [IREE](compiler/iree_platform) | 受支持算子的形状、布局、设备放置和命令生成，任意程序的自动编译仍未完成 |
+| Native Math | [张量库](tensor) · [KL1 后端](backends/kl1/v04) | 整数矩阵、紧凑表示、归约及向量路径，显式区分累加、尺度和舍入顺序 |
+| 多级存储 | [内存池](runtime/native_arena) · [放置](compiler/v04/placement9.py) | 各域独立 HBM、生命周期复用，L3 工作区仍需显式启用 |
+| 双域协同 | [逻辑卡](runtime/card) · [通信](runtime/transport) | 部分矩阵和按行工作负载能自动使用两个 PD。直传须独立准入，[基于实测的通信规划](runtime/transport/fabric9.py)仍在实验 |
+| 框架接入 | [适配层](frameworks) · [应用示例](examples) | PyTorch、ONNX Runtime、GGML 等覆盖选定操作，OpenCL C 和 Triton 仅支持受限导入 |
+
+## 哪些实测改变了设计
+
+* 每方向 128 MiB 同时传输时，三次合计带宽的中位数为 **107.53 GB/s**。PD0 向 PD1 传 4 KiB 时，驱动中转只需 **17.18 微秒**，直传却需 **602.19 微秒**。通信规划要考虑包大小、方向与端点位置。
+* 双域独立执行的驻留 INT8 矩阵负载达到 **160.76 TOPS**。相同计算反复把权重从 L2 排进 L1W 时，片上重排就能成为主要开销。[性能口径与限制](docs/research/performance.md)
+* SSE DMA 能跨域搬运 HBM 与 L3 数据。CL 计算核直接读另一域 L3 时发生异常。分配所有权、传输和同步依赖必须分别验证。[硬件能力与失败对照](docs/research/hardware.md)
+
+以上数据针对限定工作负载。硬件峰值、完整模型速度和框架覆盖率均需单独验收。
+
+## 参与开发
+
+请先阅读[总体架构](docs/architecture.zh-CN.md)、[版本与分支规则](docs/releases.md)和[贡献说明](CONTRIBUTING.md)。公开包包含源码、可分发的测试样本和脱敏测量数据。原厂工具链、设备镜像和模型权重需另行准备。
+
+K2RT 原创部分采用 [Apache-2.0](LICENSE)。第三方组件适用各自条款，详见[第三方声明](THIRD_PARTY_NOTICES.md)。

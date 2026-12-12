@@ -1,0 +1,46 @@
+# K2RT
+
+**A general-purpose compute stack for Kunlun KL1 accelerators, developed by OpenXPU-Lab.**
+
+[简体中文](README.zh-CN.md) · [Architecture](docs/architecture.md) · [Build](docs/install.md) · [Hardware](docs/research/hardware.md) · [Measurements](docs/research/performance.md) · [Release notes](CHANGELOG.md)
+
+K2RT gives applications a single logical K200 card. On supported operations, the runtime places tensor shards in separate memory domains, schedules work and joins the results. A compiler can emit an ordered plan or use a supported IREE HAL path. Applications keep their tensor semantics and precision requirements. The runtime owns device resources and reports unsupported requests explicitly.
+
+**v0.4.0-rc.1** is a source release candidate. The host library builds without a vendor SDK. Running on KL1 needs a compatible Linux driver, the appropriate vendor components and admitted device programs. Hardware evidence covers one K200. Treat other KL1 variants as unverified.
+
+## Start on a CPU host
+
+On Linux x86-64 with Rust and Cargo 1.85.1, a C11 compiler, Bash and Python 3.10 or newer, run the following in the checkout.
+
+```sh
+cargo build --release --offline --locked
+bash tools/verify_public.sh
+python3 -IB tools/replay_public.py --self-test
+```
+
+The first command builds `target/release/libk2rt.so`. The second exercises Rust ownership and links four C programs to the library. The third recalculates measurements from sanitized integer counts and timings. These checks require no accelerator. For a first hardware run, follow [the guarded vendor reduction procedure](docs/reproduce-device.md). It is separate from the native kernel path.
+
+## What runs where
+
+| Layer | Public entry | Scope in this candidate |
+| --- | --- | --- |
+| Runtime | [Rust](runtime/lib.rs) · [C ABI](include/k2rt.h) | Versioned function tables, bounded views, queues and explicit ownership through retirement. |
+| Compiler | [Lowering](compiler/v03/lower.py) · [Commands](compiler/v04/commands.py) · [IREE](compiler/iree_platform) | Typed operators, checked shapes, placement and native command emission for supported graphs. General KL1 code generation remains partial. |
+| Native Math | [Tensor library](tensor) · [KL1 provider](backends/kl1/v04) | Integer matrices, packed formats, reduction and vector kernels. Precision, scale ordering and reduction order are part of the contract. |
+| Memory | [Arena](runtime/native_arena) · [Placement](compiler/v04/placement9.py) | Domain-local HBM, bounded views and reuse. Explicit L3 workspace selection is experimental and opt-in. |
+| Logical card | [Card planner](runtime/card) · [Transport](runtime/transport) | Supported products and row workloads can span two PDs. Direct peer DMA has separate admission requirements. The [measured route planner](runtime/transport/fabric9.py) is experimental. |
+| Frameworks | [Adapters](frameworks) · [Examples](examples) | PyTorch, ONNX Runtime, GGML and other integrations cover selected operations. OpenCL C and Triton support restricted import patterns. |
+
+### What the hardware experiments changed
+
+* A 128 MiB transfer in each direction reached **107.53 GB/s aggregate** at the median of three concurrent trials. With 4 KiB in one direction, driver staging took **17.18 µs** versus **602.19 µs** for direct DMA. One route cannot serve every packet size well.
+* Two independent domains reached **160.76 INT8 TOPS** on a resident matrix workload. Repacking through the on-chip shuffle path can dominate the same computation when weights are streamed. [See the workload definitions and limits](docs/research/performance.md).
+* The transfer engine exchanged HBM and L3 data across domains. A compute kernel reading remote L3 directly faulted. K2RT keeps allocation ownership and transfer dependencies explicit. [Capability matrix and failed controls](docs/research/hardware.md).
+
+These are bounded experiments. Peak device rates, model throughput and full framework compatibility require separate evidence.
+
+## Development
+
+Start with the [architecture](docs/architecture.md), [release policy](docs/releases.md) and [contributor guide](CONTRIBUTING.md). The public tree contains source, selected redistributable fixtures and sanitized measurements. Supply model files, vendor SDKs and device tools separately.
+
+K2RT originals are licensed under [Apache-2.0](LICENSE). Bundled components retain their respective terms. See [third-party notices](THIRD_PARTY_NOTICES.md).

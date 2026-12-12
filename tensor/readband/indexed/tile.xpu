@@ -1,0 +1,56 @@
+// Raw 32-bit payloads; each independent tile has 16 lines of 64 bytes.
+#ifndef K2RT_INDEX_HOST
+#include "xpu/kernel/cluster_header.h"
+#endif
+#if OP < 0 || OP > 2 || BULK < 0 || BULK > 1
+#error invalid specialization
+#endif
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *input, _global_ptr_ const unsigned *permutations,
+        _global_ptr_ unsigned *output, unsigned tiles) {
+    const unsigned cl=cluster_id(), core=core_id();
+    if (cl>=4 || core>=4 || core_num()!=16 || tiles>65536) return;
+    __local__ __attribute__((aligned(64))) unsigned data[256], result[256];
+#if OP != 2
+    __local__ __attribute__((aligned(64))) unsigned index[16];
+#else
+    (void)permutations;
+#endif
+    for (unsigned tile=4*cl+core; tile<tiles; tile+=16) {
+        const unsigned base=256*tile;
+#if OP != 2
+        GM2LM(permutations+tile*16,index,sizeof(index));
+        unsigned seen=0;
+        for (unsigned i=0;i<16;++i) {
+            const unsigned v=index[i];
+            if (v<16) seen|=1u<<v;
+        }
+        if (seen!=65535) continue;
+#endif
+#if BULK
+        GM2LM(input+base,data,sizeof(data));
+#endif
+        for (unsigned row=0;row<16;++row) {
+#if OP == 0
+            const unsigned src=index[row], dst=row;
+#elif OP == 1
+            const unsigned src=row, dst=index[row];
+#else
+#if !BULK
+            const unsigned src=row;
+#endif
+#endif
+#if !BULK
+            GM2LM(input+base+src*16,data+src*16,64);
+#endif
+            for (unsigned col=0;col<16;++col) {
+#if OP == 2
+                result[col*16+row]=data[row*16+col];
+#else
+                result[dst*16+col]=data[src*16+col];
+#endif
+            }
+        }
+        LM2GM(result,output+base,sizeof(result));
+    }
+}

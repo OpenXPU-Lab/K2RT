@@ -1,0 +1,169 @@
+#ifdef K2RT_SIMD_HOST
+#include "../kl1_projection_simd/host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+#include "../kl1_quant/contract.h"
+
+namespace {
+using Q8 = k2rt_quant::Format<8>;
+using k2rt_quant::unpack_scale;
+using Index = unsigned long long;
+constexpr unsigned blocks = 4, block_cols = 32, input_cols = blocks * block_cols;
+constexpr unsigned lanes = 8, output_rows = 32, token_tile = lanes * 4, worker_count = 64;
+constexpr unsigned packet = blocks * Q8::block_bytes;
+
+static __device__ __attribute__((always_inline)) inline bool admitted(float value, unsigned upper) {
+    unsigned word;
+    __builtin_memcpy(&word, &value, sizeof(word));
+    const unsigned absolute = word & 0x7fffffffU;
+    const unsigned exponent = absolute >> 23;
+    return absolute == 0 || (exponent >= 48 && exponent <= upper);
+}
+
+static __device__ __attribute__((always_inline)) inline float positive_zero(float value) {
+    unsigned word;
+    __builtin_memcpy(&word, &value, sizeof(word));
+    return word == 0x80000000U ? 0.0f : value;
+}
+
+static __device__ __attribute__((always_inline)) inline void update(
+        float scalar, const float *vector, const float *sum, float *dst, float *product) {
+    _x256_svmul_ls(scalar, vector, product);
+    _x256_vvadd_ls(sum, product, dst);
+}
+
+static __device__ __attribute__((always_inline)) inline unsigned upper_exponent(unsigned columns) {
+    // Adding a term of magnitude <= P at 2^24 * P cannot increase the sum
+    // under round-to-nearest, ties-to-even, for power-of-two P.
+    const unsigned terms = columns < (1U << 24) ? columns : (1U << 24);
+    unsigned rounded = terms - 1, bits = 0;
+    while (rounded) { rounded >>= 1; ++bits; }
+    return 229 - bits;
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned char *weights, _global_ptr_ const float *x,
+        _global_ptr_ float *out, unsigned rows, unsigned columns, unsigned tokens, unsigned output_pitch) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 16 ||
+        !rows || rows % output_rows || !columns || columns % input_cols ||
+        output_pitch < rows || output_pitch % output_rows) return;
+    const unsigned worker = cluster * 16 + core;
+    const unsigned groups = rows / output_rows, tiles = columns / input_cols;
+    if (worker >= groups) return;
+    const unsigned upper = upper_exponent(columns);
+    __local__ __attribute__((aligned(64))) unsigned char w[output_rows][packet];
+    __local__ __attribute__((aligned(64))) float result[output_rows];
+    __local__ __attribute__((aligned(64))) float product[lanes], scratch[lanes];
+#if SIMD_DECODE
+    if (tokens != 1) return;
+    __local__ __attribute__((aligned(64))) float cached[2048], scales[output_rows], vector[lanes];
+    const bool cached_all = columns <= 2048;
+    if (cached_all) GM2LM(x, cached, columns * sizeof(float));
+#else
+    if (tokens < 2 || tokens > token_tile) return;
+    const unsigned padded = (tokens + lanes - 1) / lanes * lanes;
+    __local__ __attribute__((aligned(64))) float input[block_cols], activation[block_cols][token_tile];
+    __local__ __attribute__((aligned(64))) float sums[output_rows][token_tile], unpacked[block_cols];
+#endif
+    for (unsigned group = worker; group < groups; group += worker_count) {
+        bool scalar = false;
+        for (unsigned row = 0; row < output_rows; ++row) {
+#if SIMD_DECODE
+            result[row] = 0.0f;
+#else
+            for (unsigned token = 0; token < padded; ++token) sums[row][token] = 0.0f;
+#endif
+        }
+        for (unsigned tile = 0; tile < tiles; ++tile) {
+            GM2LM(weights + (Index(group) * tiles + tile) * sizeof(w), &w[0][0], sizeof(w));
+#if SIMD_DECODE
+            if (!cached_all) GM2LM(x + Index(tile) * input_cols, cached, input_cols * sizeof(float));
+            const unsigned x_offset = cached_all ? tile * input_cols : 0;
+            if (!scalar) {
+                for (unsigned col = 0; col < input_cols; ++col) scalar |= !admitted(cached[x_offset + col], upper);
+                if (scalar)
+                    for (unsigned row = 0; row < output_rows; ++row) result[row] = positive_zero(result[row]);
+            }
+#endif
+            for (unsigned block = 0; block < blocks; ++block) {
+                constexpr unsigned block_bytes = Q8::block_bytes;
+#if SIMD_DECODE
+                for (unsigned row = 0; row < output_rows; ++row) scales[row] = unpack_scale(w[row] + block * block_bytes);
+                const float *part = cached + x_offset + block * block_cols;
+                if (scalar) {
+                    for (unsigned row = 0; row < output_rows; ++row) {
+                        float sum = result[row];
+                        const unsigned char *values = w[row] + block * block_bytes + 2;
+                        for (unsigned col = 0; col < block_cols; ++col)
+                            sum += (scales[row] * static_cast<float>(Q8::quant(values, col))) * part[col];
+                        result[row] = sum;
+                    }
+                } else {
+                    for (unsigned base = 0; base < output_rows; base += lanes) {
+                        for (unsigned col = 0; col < block_cols; ++col) {
+                            for (unsigned lane = 0; lane < lanes; ++lane) {
+                                const unsigned row = base + lane;
+                                vector[lane] = scales[row] * static_cast<float>(Q8::quant(w[row] + block * block_bytes + 2, col));
+                            }
+                            const bool first = (col & 1) == 0;
+                            update(part[col], vector, first ? result + base : scratch, first ? scratch : result + base, product);
+                        }
+                    }
+                }
+#else
+                bool bad_block = false;
+                for (unsigned token = 0; token < tokens; ++token) {
+                    GM2LM(x + Index(token) * columns + tile * input_cols + block * block_cols, input, sizeof(input));
+                    for (unsigned col = 0; col < block_cols; ++col) {
+                        const float value = input[col];
+                        activation[col][token] = value;
+                        bad_block |= !admitted(value, upper);
+                    }
+                }
+                if (!scalar && bad_block) {
+                    scalar = true;
+                    for (unsigned row = 0; row < output_rows; ++row)
+                        for (unsigned token = 0; token < tokens; ++token) sums[row][token] = positive_zero(sums[row][token]);
+                }
+                if (!scalar)
+                    for (unsigned col = 0; col < block_cols; ++col)
+                        for (unsigned token = tokens; token < padded; ++token) activation[col][token] = 0.0f;
+                for (unsigned row = 0; row < output_rows; ++row) {
+                    const unsigned char *data = w[row] + block * block_bytes;
+                    const float scale = unpack_scale(data);
+                    for (unsigned col = 0; col < block_cols; ++col)
+                        unpacked[col] = scale * static_cast<float>(Q8::quant(data + 2, col));
+                    if (scalar) {
+                        for (unsigned col = 0; col < block_cols; ++col)
+                            for (unsigned token = 0; token < tokens; ++token)
+                                sums[row][token] += unpacked[col] * activation[col][token];
+                    } else {
+                        for (unsigned base = 0; base < padded; base += lanes) {
+                            for (unsigned col = 0; col < block_cols; ++col) {
+                                const bool first = (col & 1) == 0;
+                                update(unpacked[col], activation[col] + base, first ? sums[row] + base : scratch,
+                                       first ? scratch : sums[row] + base, product);
+                            }
+                        }
+                    }
+                }
+#endif
+            }
+        }
+#if SIMD_DECODE
+        if (!scalar)
+            for (unsigned row = 0; row < output_rows; ++row) result[row] = positive_zero(result[row]);
+        LM2GM(result, out + group * output_rows, sizeof(result));
+#else
+        for (unsigned token = 0; token < tokens; ++token) {
+            for (unsigned row = 0; row < output_rows; ++row)
+                result[row] = scalar ? sums[row][token] : positive_zero(sums[row][token]);
+            LM2GM(result, out + Index(token) * output_pitch + group * output_rows, sizeof(result));
+        }
+#endif
+    }
+}

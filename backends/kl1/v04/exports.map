@@ -1,0 +1,25 @@
+K2RT_V04_1.0 {
+    global:
+        k2rt_v04_open;
+        k2rt_v04_alloc;
+        k2rt_v04_release;
+        k2rt_v04_upload;
+        k2rt_v04_download;
+        k2rt_v04_copy;
+        k2rt_v04_bind;
+        k2rt_v04_bind_sd;
+        k2rt_v04_validate_launch;
+        k2rt_v04_launch;
+        k2rt_v04_wait;
+        k2rt_v04_graph_prepare;
+        k2rt_v04_graph_execute;
+        k2rt_v04_report_state;
+        k2rt_v04_close;
+        k2rt_v04_matrix;
+        kl1m_pack;
+        kl1m_pack3;
+    local: *;
+};
+K2RT_V04_1.1 {
+    global: k2rt_v04_workspace_budget; k2rt_v04_workspace_alloc;
+} K2RT_V04_1.0;

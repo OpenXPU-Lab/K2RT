@@ -1,0 +1,130 @@
+// One cluster owner per N32 stripe. Up to 64 live (group, row) pairs.
+// DS selectors 0/1 select alternating banks. Addresses below are SRAM offsets.
+#include <xpu/kernel/sdcdnn_header.h>
+static __device__ inline void load_codes(_global_ptr_ const int8_t *p, int bytes) {
+    xfence_lock(DMAIN_0);
+    dma_cfg(DMA_L2_0|DMA_INT8,DMA_GM|DMA_INT8|highptr(p),0.f);
+    dma_i((int8_t*)0,lowptr(p),bytes);
+    xfence_unlock(DMAIN_0);
+}
+static __device__ inline void activations(_global_ptr_ const int8_t *x,int g,int dx) {
+    load_codes(x,g*dx*32);
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(DS_INT8);
+    ds_shuffle_cfg_blkx(dx);
+    ds_cfg_output_bank(16);
+    for(int i=0;i<g;i++) {
+        int off=i*dx*32;
+        ds_shuffle_batch((int8_t*)off,(int8_t*)off,dx,DS_L1D);
+        ds_shuffle_batch((int8_t*)(off+1),(int8_t*)(off+16*dx),dx,DS_L1D);
+    }
+    xfence_unlock(DS_0);
+}
+static __device__ inline void weights(_global_ptr_ const int8_t *w,int g,int dw) {
+    load_codes(w,g*dw*32);
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(DS_INT8);
+    ds_shuffle_cfg_blkx(32);
+    ds_cfg_output_bank(16);
+    ds_shuffle_coa(g*dw,(int8_t*)0,(int8_t*)0,DS_L1W);
+    ds_shuffle_coa(g*dw,(int8_t*)1,(int8_t*)16,DS_L1W);
+    xfence_unlock(DS_0);
+}
+static __device__ inline void coefficients(_global_ptr_ const unsigned short *s,int g,int m) {
+    xfence_lock(DMAIN_0);
+    dma_cfg(DMA_L2_0|DMA_FP32,DMA_GM|DMA_FP16|highptr(s),0.f);
+    dma_i((float*)0,lowptr(s),g*64);
+    xfence_unlock(DMAIN_0);
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(DS_FP32);
+    ds_shuffle_cfg_blkx(32);
+    ds_cfg_output_bank(16);
+    for(int b=0;b<g;b++) {
+        for(int i=0;i<m;i++) {
+            int addr=16384+64*(2*b*m+i);
+            ds_shuffle_coa(1,(float*)addr,(float*)(128*b),DS_L1E);
+            ds_shuffle_coa(1,(float*)(addr+64*m),(float*)(128*b+64),DS_L1E);
+        }
+    }
+    xfence_unlock(DS_0);
+}
+template<int F>
+static __device__ inline void dot(int g,int m) {
+    const int dx=32;
+    const int dw=F==16?32:16;
+    xfence_lock(MAC);
+    mm_cfg_stride(1);
+    mm_cfg_dequant_scale(1.0f);
+    mm_cfg_basic_int8(32,m,m);
+    for(int i=0;i<g;i++){
+        mm_int4((v16f32*)(i*128*m),(v32i8*)(i*32*dx),(v32i8*)(i*32*dw),F);
+    }
+    xfence_unlock(MAC);
+}
+static __device__ inline void fold(int groups,int m) {
+    xfence_lock(EW);
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0,0.0f);
+    ew_cfg_col_size(16);
+    // For each half of N32 the 2*M MAC rows are [M high, M low].
+    // A is signed Q13, with a balanced radix-128 digit decomposition.
+    ew_cfg_stream_size(m);
+    ew_cfg_coeff_scalar(1.0f/64.0f,1.0f/8192.0f,0.f);
+    for(int bank=0;bank<2*groups;bank++) {
+        int start=bank*128*m;
+        ew_dsmadd((v16f32*)(24576+bank*64*m),(v16f32*)start,(v16f32*)(start+64*m),EW_L1E);
+        xfence();
+    }
+    ew_cfg_stream_size(2*m*groups);
+    ew_cfg_coeff_scalar(0.f,0.f,1.f);
+    ew_dsmul((v16f32*)0,(v16f32*)24576,(v16f32*)16384,EW_L1E);
+    xfence();
+    ew_cfg_stream_size(2*m);
+    ew_cfg_coeff_scalar(1.f,1.f,0.f);
+    for(int i=1;i<groups;i++) {
+        ew_dsmadd((v16f32*)0,(v16f32*)0,(v16f32*)(128*m*i),EW_L1E);
+        xfence();
+    }
+    xfence_unlock(EW);
+}
+static __device__ inline void write_tile(_global_ptr_ float *p,int rows,int n) {
+    v16f32 *result=(v16f32*)0;
+    xfence_lock(EW);
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0,0.0f);
+    ew_cfg_stream_size(2*rows);
+    ew_cfg_col_size(16);
+    ew_cfg_coeff_scalar(1.0f,0.0f,0.0f);
+    ew_dsmadd((v16f32*)0,result,result,EW_L2E);
+    xfence_unlock(EW);
+    xfence_lock(RS);
+    rs_row_cfg_stride(1,2);
+    rs_row_cfg_loop(rows);
+    rs_row_batch((float*)0,(float*)0,16);
+    rs_row_batch((float*)64,(float*)(rows*64),16);
+    xfence_unlock(RS);
+    xfence_lock(DMAOUT);
+    dma_cfg(DMA_GM | DMA_FP32 | highptr(p),DMA_L2R | DMA_FP32,0.0f);
+    dma_cfg_2d(rows,n*4,128);
+    dma_o_2d(lowptr(p),(float*)0,128);
+    xfence_unlock(DMAOUT);
+}
+extern "C" __global__ void ENTRY(_global_ptr_ const int8_t *x,_global_ptr_ const int8_t *w,
+        _global_ptr_ const unsigned short *scales,_global_ptr_ float *y,
+        int rows,int n,int groups,int fmt,int scaled) {
+    if (core_id()!=0 || core_num()!=1 || cluster_num()!=4 || rows<1 || rows>16 ||
+        n<128 || n>4096 || (n&127) || groups<1 || groups>128 ||
+        (fmt!=16 && fmt!=18) || (scaled!=0 && scaled!=1)) return;
+    const int dx=32;
+    const int dw=fmt==16?32:16;
+    if(!scaled || rows*groups>64) return;
+    activations(x,groups,dx);
+    for(int col=cluster_id()*32;col<n;col+=128) {
+        weights(w+col*groups*dw,groups,dw);
+        coefficients(scales+col*groups,groups,rows);
+        if(fmt==16) dot<16>(groups,rows*2);
+        if(fmt==18) dot<18>(groups,rows*2);
+        fold(groups,rows);
+        write_tile(y+col,rows,n);
+    }
+}

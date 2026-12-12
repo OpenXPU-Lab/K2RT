@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.bin binary
+*.onnx binary
+*.pb binary
+*.tflite binary
+*.npy binary
+*.npz binary
+*.json -text

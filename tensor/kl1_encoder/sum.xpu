@@ -1,0 +1,56 @@
+#ifdef K2RT_MATRIX_HOST
+#include "host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+#include "contract.h"
+
+namespace {
+using namespace k2rt_matrix;
+
+static __device__ __attribute__((always_inline)) inline void add(
+        const float *x, const float *y, float *z, unsigned count) {
+    for (unsigned i = 0; i < count; i += 8) _x256_vvadd_ls(x + i, y + i, z + i);
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *a, _global_ptr_ const float *b, _global_ptr_ const float *c,
+        _global_ptr_ const float *d, _global_ptr_ float *out,
+        unsigned m, unsigned n, unsigned partial_stride, unsigned output_stride, unsigned terms) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != clusters || core_num() != cores || cluster >= clusters || core >= cores ||
+        !m || m > max_m || !n || n > max_n || n % f32_alignment ||
+        partial_stride < n || partial_stride > max_stride || partial_stride % f32_alignment ||
+        output_stride < n || output_stride > max_stride || output_stride % f32_alignment ||
+        (terms != 1 && terms != 3 && terms != 4)) return;
+    const unsigned worker = cluster * cores + core;
+    const unsigned tiles_per_row = (n + tile - 1) / tile;
+    __local__ __attribute__((aligned(64))) float x[tile], y[tile], z[tile];
+    unsigned row = 0, row_start = 0, row_end = tiles_per_row;
+    for (unsigned item = worker; item < m * tiles_per_row; item += workers) {
+        while (item >= row_end) {
+            ++row;
+            row_start = row_end;
+            row_end += tiles_per_row;
+        }
+        const unsigned column = (item - row_start) * tile;
+        const unsigned count = n - column < tile ? n - column : tile;
+        const unsigned bytes = count * sizeof(float);
+        const unsigned source = row * partial_stride + column;
+        const unsigned destination = row * output_stride + column;
+        GM2LM(a + source, x, bytes);
+        if (terms != 1) {
+            GM2LM(b + source, y, bytes);
+            add(x, y, z, count);
+            GM2LM(c + source, x, bytes);
+            add(z, x, y, count);
+            if (terms == 4) {
+                GM2LM(d + source, x, bytes);
+                add(y, x, z, count);
+            }
+        }
+        LM2GM(terms == 1 ? x : terms == 3 ? y : z, out + destination, bytes);
+    }
+}

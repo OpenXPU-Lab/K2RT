@@ -1,0 +1,27 @@
+# Third-party notices
+
+These notices accompany the K2RT source distribution. The licenses listed below apply to their identified components. Keep the corresponding license files and notices with copies of those components.
+
+## ggml and the OpenXPU-Lab KL1 SIMD adaptation
+
+`tensor/simd/add.xpu` and `tensor/simd/ggml-k200-f32-bits.h` carry the MIT license. The source headers credit the OpenXPU-Lab contributors and identify portions derived from llama.cpp and ggml. Copyright (c) 2023–2026 The ggml authors and Copyright (c) 2026 OpenXPU-Lab contributors. The complete MIT notice is provided with this component. [MIT license](tensor/simd/LICENSE) · [Component provenance](tensor/simd/README.md) · [llama.cpp and ggml](https://github.com/ggml-org/llama.cpp)
+
+## ONNX MatMulInteger test fixture
+
+`tensor/onnx/` contains the ONNX 1.19.1 `test_matmulinteger` model, five TensorProto inputs and outputs, and `fixture.h` generated from those test tensors. The extraction recipe pins the upstream distribution and independently checks the expected integer output. Copyright (c) ONNX Project Contributors. The fixture retains its Apache License, Version 2.0. [Upstream attribution](https://github.com/onnx/onnx/blob/v1.19.1/REUSE.toml) [Upstream fixture](https://github.com/onnx/onnx/tree/v1.19.1/onnx/backend/test/data/node/test_matmulinteger) · [Apache license](tensor/onnx/LICENSE) · [Extraction recipe](tensor/extract_onnx.py)
+
+## TensorFlow Lite Micro Hello World model
+
+`examples/third_party/hello_world_int8.tflite` is the upstream TensorFlow Lite Micro INT8 sine regression model from commit `dfa2fe57c3cb6bb3460dac5e3d001176349ae8f1`. K2RT generates `sine_data.h` from the model by transposing weights, folding the input zero-point correction into bias, and precomputing fixed-point multipliers. The original TensorFlow Lite Micro example is by The TensorFlow Authors. The model and derived fixture retain the Apache License, Version 2.0. [Pinned upstream model](https://github.com/tensorflow/tflite-micro/blob/dfa2fe57c3cb6bb3460dac5e3d001176349ae8f1/tensorflow/lite/micro/examples/hello_world/models/hello_world_int8.tflite) · [Apache license](examples/third_party/LICENSE) · [Changes and provenance](examples/third_party/README.md)
+
+## UCI Optical Recognition of Handwritten Digits
+
+The source dataset is *Optical Recognition of Handwritten Digits* by E. Alpaydin and C. Kaynak, distributed via the UCI Machine Learning Repository under Creative Commons Attribution 4.0 International. K2RT repackaged eight selected test examples as little-endian fixtures and generated the associated classifier weights and reference values. The distribution preserves the dataset attribution and identifies these project changes. [Dataset and citation](https://doi.org/10.24432/C50P49) · [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/) · [Fixture details](examples/digits/README.md)
+
+## External dependencies and research fixtures
+
+The Kunlun SDK, compiler toolchain, device CRT, drivers, firmware and vendor libraries are supplied by the user under their applicable terms. K2RT source recipes can build or link against them. Review the licenses and notices of the actual components before distributing resulting binaries or device images. [K2RT build inputs](tools/kl1/README.md)
+
+IREE, flatcc and torchtune are optional external dependencies used by particular build or validation recipes. Use the relevant upstream license and notice inventory when packaging a resulting artifact that includes their material. [IREE v3.12.0](https://github.com/iree-org/iree/tree/v3.12.0) · [Pinned flatcc](https://github.com/dvidelabs/flatcc/tree/9362cd00f0007d8cbee7bff86e90fb4b6b227ff3) · [torchtune v0.6.1](https://github.com/pytorch/torchtune/tree/v0.6.1)
+
+The Qwen `q_proj` examples refer to precise upstream checkpoint revisions and fixture ranges. Obtain any needed model assets under the terms of the specific model repository. The MiniCPM replay references project-external captures from a MiniCPM5-2B configuration. The model references identify provenance. [Qwen2.5 quantized checkpoint](https://huggingface.co/RedHatAI/Qwen2.5-7B-Instruct-quantized.w8a8/tree/ef9e1cca359fbad39c343f337023317444a5fe8a) · [Qwen3 quantized checkpoint](https://huggingface.co/ishita-codes-ai/Qwen3-1.7B-W8A8-INT8/tree/d05640e680ca0f0acdc3564cf998e8c15cc466) · [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B)

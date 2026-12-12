@@ -1,0 +1,54 @@
+{
+  "dataset_sha256": "0d7b054fea010270e9b3f06411c654c5e59547732ad626381980baffe0a23fb0",
+  "train_rows": 3823,
+  "test_rows": 1797,
+  "correct": 1623,
+  "accuracy": 0.9031719532554258,
+  "device_subset_index_label_pred": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      1
+    ],
+    [
+      2,
+      2,
+      1
+    ],
+    [
+      3,
+      3,
+      3
+    ],
+    [
+      4,
+      4,
+      4
+    ],
+    [
+      5,
+      5,
+      9
+    ],
+    [
+      6,
+      6,
+      6
+    ],
+    [
+      7,
+      7,
+      7
+    ]
+  ],
+  "weights": {
+    "w1.bin": "a9aa06b3d85bc5d9f0c7cd9e5c262e9f1ac600c8d2e30e004cf4753ff99f5a83",
+    "shifts.bin": "cb4cdf1351c7b7812e52b873640ab20bd748a7142ffec144b18439bc8b833924",
+    "w2.bin": "6536666bca26f54e6d3db875e7051a44c8d70e7a2e5f1fec541387891d368440"
+  }
+}

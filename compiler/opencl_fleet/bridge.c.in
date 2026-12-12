@@ -1,0 +1,45 @@
+/* Generated constants are in elements. API lengths are in bytes.
+ * Caller owns valid buffers. 'done' and 'global' must be separate metadata. */
+#include "matmul_integer.h"
+#include <stddef.h>
+#include <stdlib.h>
+
+static int overlap(uintptr_t a,uint64_t an,uintptr_t b,uint64_t bn) {
+    return a<=b ? b-a<an : a-b<bn;
+}
+
+int32_t k2rt_opencl_affine(int32_t hal,const uint64_t global[2],
+    const int8_t *a,uint64_t an,const int8_t *b,uint64_t bn,
+    int32_t *y,uint64_t yn,uint32_t *done) {
+    if (!done) return K2RT_INVALID;
+    *done=0;
+    uintptr_t ap=(uintptr_t)a, bp=(uintptr_t)b, yp=(uintptr_t)y;
+    if ((hal!=0 && hal!=1) || !global || global[0]!=CL_N || global[1]!=CL_M ||
+        !a || !b || !y || yp%4 || an<CL_A_MIN || bn<CL_B_MIN || yn<CL_Y_MIN ||
+        an>UINTPTR_MAX-ap || bn>UINTPTR_MAX-bp || yn>UINTPTR_MAX-yp ||
+        overlap(ap,an,bp,bn) || overlap(ap,an,yp,yn) || overlap(bp,bn,yp,yn))
+        return K2RT_INVALID;
+    const uint64_t na=CL_M*CL_K, nb=CL_K*CL_N, ny=4*CL_M*CL_N;
+    if (na>SIZE_MAX || nb>SIZE_MAX || ny>SIZE_MAX) return K2RT_INVALID;
+    int8_t *aa=malloc(na), *bb=malloc(nb);
+    int32_t *yy=malloc(ny);
+    int32_t rc=K2RT_NOMEM;
+    if (aa && bb && yy) {
+        for (uint64_t i=0;i<CL_M;i++)
+            for (uint64_t p=0;p<CL_K;p++)
+                aa[i*CL_K+p]=a[CL_A_OFF+i*CL_A_RS+p*CL_A_CS];
+        for (uint64_t p=0;p<CL_K;p++)
+            for (uint64_t j=0;j<CL_N;j++)
+                bb[p*CL_N+j]=b[CL_B_OFF+p*CL_B_RS+j*CL_B_CS];
+        rc=k2rt_matmul_integer(hal,CL_M,CL_K,CL_N,
+            K2RT_I8,aa,na,0,K2RT_I8,bb,nb,0,yy,ny,done);
+        if (rc==K2RT_OK)
+            for (uint64_t i=0;i<CL_M;i++)
+                for (uint64_t j=0;j<CL_N;j++)
+                    y[CL_Y_OFF+i*CL_Y_RS+j*CL_Y_CS]=yy[i*CL_N+j];
+    }
+    free(yy);
+    free(bb);
+    free(aa);
+    return rc;
+}

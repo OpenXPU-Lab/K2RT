@@ -1,0 +1,425 @@
+{
+  "scope": "K200 single PD, matched inputs and outputs per mode",
+  "series": {
+    "forward": [
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 16
+        },
+        "arm": "lock",
+        "elapsed_ns": 752105,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 16
+        },
+        "arm": "ds",
+        "elapsed_ns": 10231096,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 16
+        },
+        "arm": "weight",
+        "elapsed_ns": 15408349,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 16
+        },
+        "arm": "both",
+        "elapsed_ns": 19429802,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 18
+        },
+        "arm": "lock",
+        "elapsed_ns": 750950,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 18
+        },
+        "arm": "ds",
+        "elapsed_ns": 5564102,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 18
+        },
+        "arm": "weight",
+        "elapsed_ns": 8067729,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 18
+        },
+        "arm": "both",
+        "elapsed_ns": 12584575,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 19
+        },
+        "arm": "lock",
+        "elapsed_ns": 723370,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 19
+        },
+        "arm": "ds",
+        "elapsed_ns": 5552837,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 19
+        },
+        "arm": "weight",
+        "elapsed_ns": 8047599,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 19
+        },
+        "arm": "both",
+        "elapsed_ns": 10934459,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 0
+        },
+        "arm": "lock",
+        "elapsed_ns": 926584,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 0
+        },
+        "arm": "ds",
+        "elapsed_ns": 5774656,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 0
+        },
+        "arm": "weight",
+        "elapsed_ns": 10923008,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 0
+        },
+        "arm": "both",
+        "elapsed_ns": 18112335,
+        "launches": 8
+      }
+    ],
+    "reverse": [
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 0
+        },
+        "arm": "both",
+        "elapsed_ns": 18348483,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 0
+        },
+        "arm": "weight",
+        "elapsed_ns": 10922660,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 0
+        },
+        "arm": "ds",
+        "elapsed_ns": 5777445,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 0
+        },
+        "arm": "lock",
+        "elapsed_ns": 953581,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 19
+        },
+        "arm": "both",
+        "elapsed_ns": 10923648,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 19
+        },
+        "arm": "weight",
+        "elapsed_ns": 8047541,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 19
+        },
+        "arm": "ds",
+        "elapsed_ns": 5556041,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 19
+        },
+        "arm": "lock",
+        "elapsed_ns": 723061,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 18
+        },
+        "arm": "both",
+        "elapsed_ns": 12746593,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 18
+        },
+        "arm": "weight",
+        "elapsed_ns": 8049086,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 18
+        },
+        "arm": "ds",
+        "elapsed_ns": 5563885,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 18
+        },
+        "arm": "lock",
+        "elapsed_ns": 728360,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 16
+        },
+        "arm": "both",
+        "elapsed_ns": 19584429,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 16
+        },
+        "arm": "weight",
+        "elapsed_ns": 15762009,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 16
+        },
+        "arm": "ds",
+        "elapsed_ns": 10231712,
+        "launches": 8
+      },
+      {
+        "shape": {
+          "clusters": 4,
+          "m": 32,
+          "k": 1024,
+          "slots": 2,
+          "repeats": 256,
+          "mode": 16
+        },
+        "arm": "lock",
+        "elapsed_ns": 752376,
+        "launches": 8
+      }
+    ]
+  }
+}

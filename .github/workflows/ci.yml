@@ -1,0 +1,28 @@
+name: Host verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install the Rust toolchain
+        run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Build and test offline
+        env:
+          RUSTUP_TOOLCHAIN: 1.85.1
+        run: |
+          bash tools/verify_public.sh
+          python3 -IB tools/replay_public.py --self-test > /dev/null
+          python3 -B -m unittest runtime.transport.test_fabric9 compiler.v04.test_placement9

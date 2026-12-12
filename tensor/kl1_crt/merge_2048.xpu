@@ -1,0 +1,60 @@
+#ifdef K2RT_CRT_HOST
+#include "../perf_residual/sum_host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#endif
+
+namespace {
+constexpr unsigned chunk = 256, grid = 64, k = 2048;
+constexpr int product = 72865351, invalid = (-2147483647 - 1);
+constexpr int integer_bound = 16777216, original_bound = k * 128 * 128;
+using Index = unsigned long long;
+
+static __device__ __attribute__((always_inline)) inline int decode(float value) {
+    if (!(value >= -integer_bound && value <= integer_bound)) return invalid;
+    const int integer = static_cast<int>(value);
+    const float delta = value - static_cast<float>(integer);
+    // Adding 0.5 in FP32 before truncating can corrupt odd integers >= 2^23.
+    if (delta == 0.5f || delta == -0.5f) return invalid;
+    return integer + (delta > 0.5f) - (delta < -0.5f);
+}
+
+template<int prime, int prefix, int inverse>
+static __device__ __attribute__((always_inline)) inline int extend(float source, int current) {
+    constexpr int dot_bound = k * (prime / 2) * (prime / 2);
+    const int value = decode(source);
+    if (current == invalid || value < -dot_bound || value > dot_bound) return invalid;
+    const int digit = ((value % prime - current % prime) * inverse) % prime;
+    return current + prefix * (digit < 0 ? digit + prime : digit);
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *r181, _global_ptr_ const float *r179,
+        _global_ptr_ const float *r173, _global_ptr_ const float *r13,
+        _global_ptr_ int *output, unsigned elements) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 16 ||
+        !elements || elements % 16) return;
+    const unsigned worker = cluster * 16 + core;
+    __local__ __attribute__((aligned(64))) float residue[chunk];
+    __local__ __attribute__((aligned(64))) int combined[chunk];
+    for (Index offset = Index(worker) * chunk; offset < elements; offset += grid * chunk) {
+        const unsigned left = elements - static_cast<unsigned>(offset);
+        const unsigned count = left < chunk ? left : chunk;
+        const unsigned bytes = count * sizeof(float);
+        GM2LM(r181 + offset, residue, bytes);
+        for (unsigned i = 0; i < count; ++i) combined[i] = extend<181, 1, 1>(residue[i], 0);
+        GM2LM(r179 + offset, residue, bytes);
+        for (unsigned i = 0; i < count; ++i) combined[i] = extend<179, 181, 90>(residue[i], combined[i]);
+        GM2LM(r173 + offset, residue, bytes);
+        for (unsigned i = 0; i < count; ++i) combined[i] = extend<173, 32399, 155>(residue[i], combined[i]);
+        GM2LM(r13 + offset, residue, bytes);
+        for (unsigned i = 0; i < count; ++i) {
+            int value = extend<13, 5605027, 12>(residue[i], combined[i]);
+            if (value > product / 2) value -= product;
+            combined[i] = value < -original_bound || value > original_bound ? invalid : value;
+        }
+        LM2GM(combined, output + offset, bytes);
+    }
+}

@@ -1,0 +1,150 @@
+// Each logical cluster has one SDNN command issuer and its own result tiles.
+#include <xpu/kernel/sdcdnn_header.h>
+
+namespace {
+constexpr int bytes_per_vector = 64;
+constexpr int input_bank_budget = 65536;
+constexpr int output_sram_budget = 32768;
+
+template<int F> struct Format {
+    static constexpr int columns = F == 0 ? 16 : 32;
+    static constexpr int dma = F == 0 ? DMA_INT16 : DMA_INT8;
+    static constexpr int shuffle = F == 0 ? DS_INT16 : DS_INT8;
+    static constexpr int element = F == 0 ? 2 : 1;
+    static constexpr int a_packing = F == 19 ? 2 : 1;
+    static constexpr int w_packing = F == 18 || F == 19 ? 2 : 1;
+};
+
+template<int F>
+static __device__ inline void load(_global_ptr_ const unsigned char *p, int bytes) {
+    xfence_lock(DMAIN_0);
+    dma_cfg(DMA_L2_0 | Format<F>::dma, DMA_GM | Format<F>::dma | highptr(p), 0.0f);
+    dma_i((void *)0, lowptr(p), bytes);
+    xfence_unlock(DMAIN_0);
+}
+
+template<int F>
+static __device__ inline void load_a(_global_ptr_ const unsigned char *a, int k) {
+    constexpr int element = Format<F>::element;
+    const int pitch = k / Format<F>::a_packing;
+    const int second_panel = 16 * pitch * element;
+    load<F>(a, 2 * second_panel);
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(Format<F>::shuffle);
+    ds_shuffle_cfg_blkx(pitch);
+    ds_cfg_output_bank(16);
+    ds_shuffle_batch((void *)0, (void *)0, pitch, DS_L1D);
+    // For INT8 the low address bit selects the second bank of the v32i8 tile.
+    ds_shuffle_batch((void *)(F == 0 ? second_panel : 1), (void *)second_panel, pitch, DS_L1D);
+    xfence_unlock(DS_0);
+}
+
+template<int F>
+static __device__ inline void load_w(_global_ptr_ const unsigned char *w, int k, int slots, bool from_gm) {
+    constexpr int columns = Format<F>::columns;
+    const int pitch = k / Format<F>::w_packing;
+    const int bytes = columns * pitch * Format<F>::element;
+    if (from_gm) load<F>(w, slots * bytes);
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(Format<F>::shuffle);
+    ds_shuffle_cfg_blkx(columns);
+    ds_cfg_output_bank(16);
+    if (F == 0) {
+        for (int slot = 0; slot < slots; ++slot) {
+            const int offset = slot * bytes;
+            ds_shuffle_coa(pitch, (void *)offset, (void *)offset, DS_L1W);
+        }
+    } else {
+        ds_shuffle_coa(slots * pitch, (void *)0, (void *)0, DS_L1W);
+        ds_shuffle_coa(slots * pitch, (void *)1, (void *)16, DS_L1W);
+    }
+    xfence_unlock(DS_0);
+}
+
+template<int F>
+static __device__ inline void math(int m, int k, int slots, int repeats, bool initialize) {
+    constexpr int columns = Format<F>::columns;
+    const int w_bytes = columns * (k / Format<F>::w_packing) * Format<F>::element;
+    const int c_bytes = columns * m * sizeof(float);
+    xfence_lock(MAC);
+    mm_cfg_stride(1);
+    mm_cfg_dequant_scale(1.0f);
+    if (F == 0) mm_cfg_basic_int16(k, m);
+    else mm_cfg_basic_int8(k, m, m);
+    if (initialize) {
+        for (int slot = 0; slot < slots; ++slot) {
+            __builtin_xpu_mm((void *)(slot * c_bytes), (void *)0, (void *)(slot * w_bytes), F);
+        }
+        --repeats;
+    }
+    for (int cycle = 0; cycle < repeats; ++cycle) {
+        for (int slot = 0; slot < slots; ++slot) {
+            __builtin_xpu_mm_acc((void *)(slot * c_bytes), (void *)0, (void *)(slot * w_bytes), F);
+        }
+    }
+    xfence_unlock(MAC);
+}
+
+template<int F>
+static __device__ inline void write(_global_ptr_ float *y, int slot, int m) {
+    constexpr int columns = Format<F>::columns;
+    constexpr int banks = columns / 16;
+    constexpr int row_bytes = columns * sizeof(float);
+    auto *result = (v16f32 *)(slot * m * row_bytes);
+    xfence_lock(EW);
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0, 0.0f);
+    ew_cfg_stream_size(m * banks);
+    ew_cfg_col_size(16);
+    ew_cfg_coeff_scalar(1.0f, 0.0f, 0.0f);
+    ew_dsmadd((v16f32 *)0, result, result, EW_L2E);
+    xfence_unlock(EW);
+    xfence_lock(RS);
+    rs_row_cfg_stride(1, banks);
+    rs_row_cfg_loop(m);
+    for (int bank = 0; bank < banks; ++bank) {
+        rs_row_batch((void *)(bank * bytes_per_vector), (void *)(bank * m * bytes_per_vector), 16);
+    }
+    xfence_unlock(RS);
+    xfence_lock(DMAOUT);
+    dma_cfg(DMA_GM | DMA_FP32 | highptr(y), DMA_L2R | DMA_FP32, 0.0f);
+    dma_cfg_2d(m, row_bytes, row_bytes);
+    dma_o_2d(lowptr(y), (void *)0, row_bytes);
+    xfence_unlock(DMAOUT);
+}
+
+template<int F>
+static __device__ inline void execute(_global_ptr_ const unsigned char *a, _global_ptr_ const unsigned char *w,
+                                      _global_ptr_ float *y, int m, int k, int slots, int repeats, int reload) {
+    constexpr int columns = Format<F>::columns;
+    const int w_bytes = columns * (k / Format<F>::w_packing) * Format<F>::element;
+    if (slots * w_bytes > input_bank_budget || slots * m * columns * int(sizeof(float)) > output_sram_budget) return;
+    const int tile = cluster_id() * slots;
+    const auto *own_w = w + tile * w_bytes;
+    // 0 = L1 resident with repeated MAC config. 1 = re-shuffle W from L2.
+    // 2 = reload W from GM. 3 = reload both from GM.
+    for (int rep=0;rep<repeats;++rep) {
+        if (rep==0 || reload==3) load_a<F>(a,k);
+        if (rep==0 || reload!=0) load_w<F>(own_w,k,slots,rep==0 || reload>=2);
+        math<F>(m,k,slots,1,rep==0);
+    }
+    for (int slot = 0; slot < slots; ++slot) {
+        write<F>(y + (tile + slot) * m * columns, slot, m);
+    }
+}
+}
+
+extern "C" __global__ void ENTRY(_global_ptr_ const unsigned char *a, _global_ptr_ const unsigned char *w,
+                                  _global_ptr_ float *y, int m, int k, int slots, int repeats, int mode, int reload) {
+    const int clusters = cluster_num();
+    if (core_id() != 0 || core_num() != 1 || (clusters != 1 && clusters != 4) ||
+        m < 1 || m > 32 || k < 32 || k > 1024 || (k & 31) ||
+        slots < 1 || slots > 8 || repeats < 1 || repeats > 4096 || (reload < 0 || reload > 3)) return;
+    switch (mode) {
+        case 0: execute<0>(a, w, y, m, k, slots, repeats, reload); return;
+        case 16: execute<16>(a, w, y, m, k, slots, repeats, reload); return;
+        case 18: execute<18>(a, w, y, m, k, slots, repeats, reload); return;
+        case 19: execute<19>(a, w, y, m, k, slots, repeats, reload); return;
+        default: return;
+    }
+}

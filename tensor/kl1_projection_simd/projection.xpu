@@ -1,0 +1,130 @@
+#ifdef K2RT_SIMD_HOST
+#include "host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+#include "../kl1_quant/contract.h"
+
+namespace {
+constexpr unsigned lanes = 8, output_rows = 32, input_cols = 128;
+constexpr unsigned blocks = input_cols / k2rt_quant::block_cols;
+constexpr unsigned packet = blocks * k2rt_quant::Format<8>::block_bytes;
+constexpr unsigned simd_active_cores = 16, simd_workers = k2rt_quant::clusters * simd_active_cores;
+
+static __device__ __attribute__((always_inline)) inline void update(
+        float scalar, const float *vector, const float *sum, float *dst, float *product) {
+    _x256_svmul_ls(scalar, vector, product);
+    _x256_vvadd_ls(sum, product, dst);
+}
+
+static __device__ __attribute__((always_inline)) inline float positive_zero(float value) {
+    unsigned bits;
+    __builtin_memcpy(&bits, &value, sizeof(bits));
+    return bits == 0x80000000U ? 0.0f : value;
+}
+}
+
+// The caller admits finite Q8_0 scales and activations whose nonzero binary32
+// exponent is in [-79, 89]. Every nonzero intermediate then stays normal.
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned char *weights, _global_ptr_ const float *x,
+        _global_ptr_ float *out, unsigned rows, unsigned columns, unsigned tokens) {
+    using namespace k2rt_quant;
+    unsigned worker;
+    if (!worker_index<simd_active_cores>(worker) || !valid_projection(rows, columns) || rows % output_rows) return;
+    const unsigned groups = rows / output_rows, tiles = columns / input_cols;
+    if (worker >= groups) return;
+    __local__ __attribute__((aligned(64))) unsigned char w[output_rows][packet];
+    __local__ __attribute__((aligned(64))) float result[output_rows];
+    __local__ __attribute__((aligned(64))) float product[lanes];
+#if SIMD_DECODE
+    if (tokens != 1) return;
+    __local__ __attribute__((aligned(64))) float cached[2048], scales[output_rows];
+    __local__ __attribute__((aligned(64))) float vector[lanes], scratch[lanes];
+    const bool cached_all = columns <= 2048;
+    if (cached_all) GM2LM(x, cached, columns * sizeof(float));
+#else
+    if (tokens < 2 || tokens > max_tokens) return;
+    const unsigned padded = (tokens + lanes - 1) / lanes * lanes;
+    #if SIMD_PACKED_X
+    __local__ __attribute__((aligned(64))) float activation[32 * 32];
+    #else
+    __local__ __attribute__((aligned(64))) float input[32], activation[32][32];
+    #endif
+    __local__ __attribute__((aligned(64))) float sums[output_rows][32], scratch[lanes];
+    __local__ __attribute__((aligned(64))) float unpacked[32];
+#endif
+    for (unsigned group = worker; group < groups; group += simd_workers) {
+        for (unsigned row = 0; row < output_rows; ++row) {
+#if SIMD_DECODE
+            result[row] = 0.0f;
+#else
+            for (unsigned token = 0; token < padded; ++token) sums[row][token] = 0.0f;
+#endif
+        }
+        for (unsigned tile = 0; tile < tiles; ++tile) {
+            GM2LM(weights + (group * tiles + tile) * sizeof(w), &w[0][0], sizeof(w));
+#if SIMD_DECODE
+            if (!cached_all) GM2LM(x + tile * input_cols, cached, input_cols * sizeof(float));
+            const unsigned x_offset = cached_all ? tile * input_cols : 0;
+#endif
+            for (unsigned b = 0; b < blocks; ++b) {
+                constexpr unsigned block_bytes = Format<8>::block_bytes;
+#if SIMD_DECODE
+                for (unsigned row = 0; row < output_rows; ++row) scales[row] = unpack_scale(w[row] + b * block_bytes);
+                for (unsigned base = 0; base < output_rows; base += lanes) {
+                    for (unsigned col = 0; col < block_cols; ++col) {
+                        for (unsigned lane = 0; lane < lanes; ++lane) {
+                            const unsigned row = base + lane;
+                            vector[lane] = scales[row] * static_cast<float>(Format<8>::quant(w[row] + b * block_bytes + 2, col));
+                        }
+                        const float a = cached[x_offset + b * block_cols + col];
+                        const bool first = (col & 1) == 0;
+                        update(a, vector, first ? result + base : scratch, first ? scratch : result + base, product);
+                    }
+                }
+#else
+    #if SIMD_PACKED_X
+                GM2LM(x + (tile * input_cols + b * block_cols) * padded, activation,
+                      block_cols * padded * sizeof(float));
+    #else
+                for (unsigned token = 0; token < tokens; ++token) {
+                    GM2LM(x + token * columns + tile * input_cols + b * block_cols, input, sizeof(input));
+                    for (unsigned col = 0; col < block_cols; ++col) activation[col][token] = input[col];
+                }
+                for (unsigned col = 0; col < block_cols; ++col)
+                    for (unsigned token = tokens; token < padded; ++token) activation[col][token] = 0.0f;
+    #endif
+                for (unsigned row = 0; row < output_rows; ++row) {
+                    const unsigned char *block = w[row] + b * block_bytes;
+                    const float scale = unpack_scale(block);
+                    for (unsigned col = 0; col < block_cols; ++col)
+                        unpacked[col] = scale * static_cast<float>(Format<8>::quant(block + 2, col));
+                    for (unsigned base = 0; base < padded; base += lanes) {
+                        for (unsigned col = 0; col < block_cols; ++col) {
+                            const bool first = (col & 1) == 0;
+    #if SIMD_PACKED_X
+                            const float *vector = activation + col * padded + base;
+    #else
+                            const float *vector = activation[col] + base;
+    #endif
+                            update(unpacked[col], vector, first ? sums[row] + base : scratch,
+                                   first ? scratch : sums[row] + base, product);
+                        }
+                    }
+                }
+#endif
+            }
+        }
+#if SIMD_DECODE
+        for (unsigned row = 0; row < output_rows; ++row) result[row] = positive_zero(result[row]);
+        LM2GM(result, out + group * output_rows, sizeof(result));
+#else
+        for (unsigned token = 0; token < tokens; ++token) {
+            for (unsigned row = 0; row < output_rows; ++row) result[row] = positive_zero(sums[row][token]);
+            LM2GM(result, out + token * rows + group * output_rows, sizeof(result));
+        }
+#endif
+    }
+}

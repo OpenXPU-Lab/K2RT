@@ -1,0 +1,53 @@
+#include "vec_helpers.xpu"
+
+namespace {
+constexpr unsigned clustered_k = 6144;
+
+VEC_INLINE unsigned scan_core(const float *cache, unsigned k, unsigned core) {
+    VEC_LOCAL float values[tile];
+    unsigned maximum = 0;
+    for (unsigned base = core * tile; base < k; base += cores * tile) {
+        const unsigned count = smallest(tile, k - base);
+        SM2LM(cache + base, values, count * sizeof(float));
+        maximum = largest(maximum, full_peak(values, count));
+    }
+    return maximum;
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void k2rt_matrix_encode_triple_cluster_vec(
+        _global_ptr_ const float *input, _global_ptr_ unsigned char *high, _global_ptr_ unsigned char *low,
+        _global_ptr_ unsigned char *third, _global_ptr_ TripleMetadata *metadata,
+        unsigned k, unsigned physical_m) {
+    if (worker_id() >= workers || k > clustered_k || !valid_encode(k, 1, physical_m, 2)) return;
+    const unsigned core = core_id(), cluster = cluster_id(), worker = core * clusters + cluster;
+    __shared__ __attribute__((aligned(64))) float cache[clustered_k];
+    __shared__ __attribute__((aligned(64))) unsigned shared_max[cores * line_words];
+    // The archived DMA wrappers expect a generic pointer carrying the SM address.
+    // Keep the integer bridge local to those wrappers and never dereference these pointers normally.
+    auto *cache_dma = reinterpret_cast<float *>(reinterpret_cast<__UINTPTR_TYPE__>(cache));
+    auto *max_dma = reinterpret_cast<unsigned *>(reinterpret_cast<__UINTPTR_TYPE__>(shared_max));
+    if (!core) GM2SM(input, cache_dma, k * sizeof(float));
+    // Every core participates in both barriers. The GM2SM/LM2SM helpers fence each producer copy.
+    sync();
+    VEC_LOCAL unsigned maximum_slot[line_words];
+    maximum_slot[0] = scan_core(cache_dma, k, core);
+    for (unsigned v = 1; v < line_words; ++v) maximum_slot[v] = 0;
+    LM2SM(maximum_slot, max_dma + core * line_words, sizeof(maximum_slot));
+    sync();
+
+    const unsigned chunk = (k + workers * code_alignment - 1) / (workers * code_alignment) * code_alignment;
+    const unsigned first = worker * chunk;
+    if (first < k) {
+        VEC_LOCAL unsigned maxima[cores * line_words];
+        SM2LM(max_dma, maxima, sizeof(maxima));
+        unsigned maximum = 0;
+        for (unsigned id = 0; id < cores; ++id) maximum = peak_word(maximum, maxima[id * line_words]);
+        const auto q = triple(maximum, worker, metadata);
+        VEC_LOCAL float values[tile];
+        const unsigned count = smallest(chunk, k - first);
+        if (!q.zero_codes) SM2LM(cache_dma + first, values, count * sizeof(float));
+        pack_tile(values, count, first, q, high, low, third);
+    }
+    zero_tail(k, physical_m * k, worker, high, low, third);
+}

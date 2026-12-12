@@ -1,0 +1,12 @@
+K2RT_V04_APERTURE_PROBE_1.0 {
+    global:
+        k2rt_v04_open;
+        k2rt_v04_alloc;
+        k2rt_v04_release;
+        k2rt_v04_upload;
+        k2rt_v04_download;
+        k2rt_v04_probe_aperture;
+        k2rt_v04_report_state;
+        k2rt_v04_close;
+    local: *;
+};

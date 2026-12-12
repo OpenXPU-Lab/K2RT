@@ -1,0 +1,51 @@
+# K2RT 架构
+
+[English](architecture.md)
+
+K2RT 是面向第一代昆仑 K200 的可编程通用计算全栈。应用可以从逻辑整卡、带类型约束的张量算子或显式设备执行接口接入。原生入口和已支持的 IREE HAL 路径共用所有权模型。放置、精度、数据搬运与完成次序都属于执行契约。 [构建与验证](install.md)
+
+## 硬件与执行模型
+
+百度在 Hot Chips 2020 展示的架构图包含两个计算单元。每单元有 4 个 XPU cluster，每个 cluster 有 16 个标量与 SIMD 核，另有 4 个 XPU-SDNN 引擎、8 GB HBM（标称 256 GB/s）及 16 MB 片上存储。该图位于 PDF 第 11 页，幻灯片页脚编号为 10。K2RT 的低层接口将两域记为 PD0 和 PD1，分配归属实际的物理域。可分配容量、片上地址边界及传输速率见各自的实测口径。 [百度 Hot Chips 2020 架构图](https://hc32.hotchips.org/assets/program/conference/day2/HotChips2020_ML_Inference_Baidu_Kunlun_v5.pdf#page=11) · [K2RT 硬件证据](research/hardware.md)
+
+```mermaid
+flowchart TD
+    A[应用或框架适配器] --> B[张量调用或带类型的图降级]
+    B --> C[原生提交或已支持的 IREE HAL 路径]
+    C --> D[版本化 C ABI 与 Rust 所有者]
+    D --> E[逻辑整卡放置与本域缓冲视图]
+    E --> P0[PD0 流与缓冲区]
+    E --> P1[PD1 流与缓冲区]
+    P0 <--> T[显式张量传输]
+    T <--> P1
+```
+
+## 源码入口与分工
+
+| 层级 | 源码入口 | 职责 |
+| --- | --- | --- |
+| Runtime | [Rust 宿主库](../runtime/lib.rs)、[队列实现](../runtime/queue.rs)、[运行时契约](../runtime/README.md) | 持有设备分配、宿主暂存、后端上下文和流，记录已接收提交、完成不确定性和释放状态。 |
+| C ABI | [基础类型](../include/k2rt.h)、[缓冲区表](../include/k2rt_buffer.h)、[发射表](../include/k2rt_dispatch.h)、[队列表](../include/k2rt_queue.h)、[张量 API](../include/k2rt_tensor.h) | 协商完整的版本化函数表，对外提供不透明的所有者句柄、有界视图和显式提交及完成操作。 |
+| 编译器与执行接入 | [带类型的降级](../compiler/v02)、[KL1 命令生成](../compiler/v03/lower.py)、[原生命令契约](../compiler/v04/commands.py)、[IREE HAL 接入](../compiler/iree_platform) | 核验形状及布局，选择支持的算子，分配存储并生成有序计划。后端在发射前检查各项绑定。 |
+| 原生数值 | [KL1 provider](../backends/kl1/v04/provider.h)、[整数张量算子](../tensor/matmul_integer.c)、[矩阵打包](../tensor/kl1_matrix)、[SDNN 研究内核](../tensor/kl1_raw9)、[CL 对照](../tensor/kl1_vector9) | 执行已准入的 CL 或 SDNN 内核，以及已支持的厂商库算子。打包布局、累加类型、尺度顺序、舍入与精确性逐算子定义。 |
+| 存储 | [运行时 arena](../runtime/native_arena)、[provider](../backends/kl1/v04/provider.c)、[工作区规划](../compiler/v04/placement9.py)、[放置策略](../compiler/v04/policy9.py) | 分开管理设备缓冲与宿主数据，跟踪生命周期，按容量和匹配的成本样本显式准入 L3 放置。 |
+| 双 PD | [整卡规划](../include/k2rt_card_plan.h)、[整卡 API](../include/k2rt_card.h)、[逻辑后端](../backends/logical)、[原生图放置](../compiler/v04/auto_card.py) | 向普通调用者呈现一张物理卡。已支持负载可以在单域执行、跨双域分片或预驻留独立副本。 |
+| 传输 | [重分布 API](../include/k2rt_redistribute.h)、[集合接口](../include/k2rt_collective.h)、[传输实现](../runtime/transport)、[peer 基准](../tensor/kl1_fabric9/fabric.cpp) | 在所有者之间移动显式定界的张量区间。标准跨域复制使用宿主暂存，已获驱动证据的直连另列实测能力。 |
+| 框架 | [PyTorch](../frameworks/torch)、[ONNX Runtime](../frameworks/onnxruntime)、[GGML](../frameworks/ggml)、[vLLM 实验](../frameworks/vllm)、[OpenCL C 导入](../frameworks/opencl)、[Triton 导入](../frameworks/triton) | 将已支持调用或子图映射到 K2RT，在适配层报告不支持的算子。OpenCL C 和 Triton 导入覆盖特定的提前编译内核模式。 |
+
+## 所有权、顺序与故障
+
+成功打开后，后端对象由绑定到原线程、物理域、设备代际和流的所有者接管。缓冲区 ID 隶属该所有者。借用的设备地址只在分配范围和允许的使用区间内有效。跨所有者或跨 PD 访问走显式传输。提交成功后取得该流的尾票据，等待当前票据确认同一批次的完成。预录原生图减少宿主调用次数，同时保留设备提交和完成边界。 [运行时契约](../runtime/README.md) · [队列 ABI](../include/k2rt_queue.h) · [KL1 provider](../backends/kl1/v04/README.md)
+
+若后端在返回错误前可能已入队，运行时保留分配及暂存，记录已接收的前缀或末次提交的不确定状态。排空只在原所有者上确认完成。失败批次在排空后仍保持失败状态。如果完成情况未知，关闭会继续保留所有者。设备后端按准入范围核验镜像、参数布局和内存视图。 [C 所有权契约](../include/k2rt.h) · [本地设备验证](reproduce-device.md)
+
+## 默认能力与实验证据
+
+- **默认入口。** 源码可构建能在 CPU 上独立验证的 Rust 所有者和版本化 C 接口。逻辑整卡接口为已支持算子管理分域放置。原生 CL 绑定及显式宿主中转是现有基线。SDNN 绑定和高级放置实验须明确启用并通过相应准入。设备构建由使用方提供匹配的 SDK。 [安装说明](install.md) · [KL1 provider 契约](../backends/kl1/v04/README.md) · [第三方通知](../THIRD_PARTY_NOTICES.md)
+- **测量范围。** 带保护区的实测覆盖本域 CL 与 SDNN 运算、本域 HBM 与 L3 访问、各 HBM/L3 端点组合的对等传输、双域工作量及限定的工作区分配。改变数值契约的归约和失败的 CL 预取候选也纳入报告。结论以实际运行的配置、算子与负载为界。 [硬件报告](research/hardware.md) · [性能报告与复算](research/performance.md)
+
+## 相关实现
+
+Paddle Lite 的昆仑 XTCL 接入文档列出 K100 和 K200，配置目标为 `xpu1`。其 NNAdapter 适配器通过原厂图 API 构建支持的子图。文档列出的完整示例清单在 R200 上验证，一代设备覆盖其中部分模型。这是比较算子支持和数据搬运边界的原厂图接入参照。 [Paddle Lite XTCL 指南](https://github.com/PaddlePaddle/Paddle-Lite/blob/8c07d68f8508b722b903f366dc6a84efb2e086ef/docs/demo_guides/kunlunxin_xtcl.md) · [NNAdapter XTCL 引擎](https://github.com/PaddlePaddle/Paddle-Lite/blob/8c07d68f8508b722b903f366dc6a84efb2e086ef/lite/backends/nnadapter/nnadapter/src/driver/kunlunxin_xtcl/engine.cc)
+
+`kunlunK200_lib` 公开了独立的 C++ 设备库、原生内核和 KL1 基准。K2RT 的 SDNN 研究记录将其 Q4 布局和 N32 流水列为设计参考。K2RT 自身的执行契约由 Rust 所有权、带类型的降级、C ABI 和显式双 PD 放置组成。 [kunlunK200_lib](https://github.com/UnagiDojyou/kunlunK200_lib) · [K2RT SDNN 研究记录](../tensor/kl1_mac8/README.md)

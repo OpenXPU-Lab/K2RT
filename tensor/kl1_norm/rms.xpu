@@ -1,0 +1,109 @@
+#ifdef K2RT_NORM_HOST
+#include "../kl1_encoder/host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+
+namespace {
+constexpr unsigned row_cache = 2048, output_tile = 1024, lanes = 8;
+constexpr unsigned max_width = 16384, max_rows = 128, workers = 64;
+constexpr float epsilon = 1.0e-6f;
+#define NORM_INLINE static __device__ __attribute__((always_inline)) inline
+#define NORM_LOCAL __local__ __attribute__((aligned(64)))
+
+NORM_INLINE unsigned bits(float value) {
+    unsigned word;
+    __builtin_memcpy(&word, &value, sizeof(word));
+    return word;
+}
+
+NORM_INLINE float from_bits(unsigned word) {
+    float value;
+    __builtin_memcpy(&value, &word, sizeof(word));
+    return value;
+}
+
+NORM_INLINE unsigned min_width(unsigned a, unsigned b) { return a < b ? a : b; }
+
+NORM_INLINE float reciprocal_sqrt(float value) {
+    float factor = from_bits(0x5f3759dfU - (bits(value) >> 1));
+    factor *= 1.5f - (0.5f * factor) * (value * factor);
+    factor *= 1.5f - (0.5f * factor) * (value * factor);
+    factor *= 1.5f - (0.5f * factor) * (value * factor);
+    factor *= 1.5f - (0.5f * factor) * (value * factor);
+    return factor;
+}
+
+#if K2RT_NORM_VECTOR
+#ifdef K2RT_NORM_HOST
+NORM_INLINE void _x256_svmul_ls(float factor, const float *values, float *result) {
+    for (unsigned i = 0; i < lanes; ++i) result[i] = factor * values[i];
+}
+NORM_INLINE void _x256_vvmul_ls(const float *a, const float *b, float *out) {
+    for (unsigned i = 0; i < lanes; ++i) out[i] = a[i] * b[i];
+}
+#endif
+
+NORM_INLINE bool safe_for_vector(float value) {
+    const int magnitude = static_cast<int>(bits(value) & 0x7fffffffU);
+    return magnitude >= 0x2b800000 && magnitude <= 0x53800000;
+}
+#endif
+
+NORM_INLINE void scale(float *x, const float *weight, unsigned count, float inverse) {
+#if K2RT_NORM_VECTOR
+    const bool factor_safe = safe_for_vector(inverse);
+    NORM_LOCAL float intermediate[lanes];
+    for (unsigned i = 0; i < count; i += lanes) {
+        bool valid = factor_safe;
+        for (unsigned j = 0; j < lanes; ++j) valid &= safe_for_vector(x[i + j]) && safe_for_vector(weight[i + j]);
+        if (valid) {
+            _x256_svmul_ls(inverse, x + i, intermediate);
+            _x256_vvmul_ls(intermediate, weight + i, x + i);
+        } else {
+            for (unsigned j = 0; j < lanes; ++j) x[i + j] = (x[i + j] * inverse) * weight[i + j];
+        }
+    }
+#else
+    for (unsigned i = 0; i < count; ++i) x[i] = (x[i] * inverse) * weight[i];
+#endif
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *input, _global_ptr_ const float *weight, _global_ptr_ float *output,
+        unsigned rows, unsigned columns) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 16 ||
+        !rows || rows > max_rows || !columns || columns > max_width || columns % 16) return;
+    const unsigned worker = cluster * 16 + core;
+    if (worker >= rows) return;
+    const bool keep_row = columns <= row_cache;
+    const float inverse_width = 1.0f / static_cast<float>(static_cast<int>(columns));
+    NORM_LOCAL float x[row_cache], gamma[output_tile];
+    for (unsigned row = worker; row < rows; row += workers) {
+        const unsigned base = row * columns;
+        float sum0 = 0.0f, sum1 = 0.0f, sum2 = 0.0f, sum3 = 0.0f;
+        for (unsigned col = 0; col < columns; col += row_cache) {
+            const unsigned count = min_width(row_cache, columns - col);
+            GM2LM(input + base + col, x, count * sizeof(float));
+            for (unsigned i = 0; i < count; i += 4) {
+                sum0 += x[i] * x[i];
+                sum1 += x[i + 1] * x[i + 1];
+                sum2 += x[i + 2] * x[i + 2];
+                sum3 += x[i + 3] * x[i + 3];
+            }
+        }
+        const float mean = ((sum0 + sum1) + (sum2 + sum3)) * inverse_width;
+        const float inverse = reciprocal_sqrt(mean + epsilon);
+        for (unsigned col = 0; col < columns; col += output_tile) {
+            const unsigned count = min_width(output_tile, columns - col), bytes = count * sizeof(float);
+            float *segment = keep_row ? x + col : x;
+            if (!keep_row) GM2LM(input + base + col, segment, bytes);
+            GM2LM(weight + col, gamma, bytes);
+            scale(segment, gamma, count, inverse);
+            LM2GM(segment, output + base + col, bytes);
+        }
+    }
+}
