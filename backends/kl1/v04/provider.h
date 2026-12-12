@@ -97,6 +97,18 @@ k2rt_status k2rt_v04_wait(k2rt_v04_session*, uint32_t pd);
 k2rt_status k2rt_v04_graph_prepare(k2rt_v04_session*, const k2rt_v04_graph_command*,
                                    size_t count, uint64_t *id, size_t *failed_index);
 k2rt_status k2rt_v04_graph_execute(k2rt_v04_session*, uint64_t id, size_t *failed_index);
+/* Synchronous prevalidated graph cycle. All descriptors and buffers must
+ * remain valid and stable until return. The first inputs entries upload.
+ * Remaining entries name writable host memory. Descriptors, failed_index
+ * and output ranges must be mutually disjoint. Discard outputs on failure.
+ * Only independent local streams ending in waits are accepted. */
+typedef struct {
+    uint32_t pd, reserved;
+    uint64_t id, offset, bytes;
+    void *host;
+} k2rt_v04_io;
+k2rt_status k2rt_v04_graph_cycle(k2rt_v04_session*, uint64_t id, const k2rt_v04_io*,
+                                 size_t count, size_t inputs, size_t *failed_index);
 k2rt_status k2rt_v04_report_state(k2rt_v04_session*, k2rt_v04_report*);
 /* Pending compute can be drained with wait even after a sticky fault or
  * retained close. Missing SDK function retirement or uncertain SDK ownership

@@ -13,11 +13,13 @@ static _Thread_local unsigned char arguments[20];
 static _Thread_local int selected_cores;
 static struct mock_func *programs[128];
 static unsigned created, freed, destroyed, registered, allocated, invalid_frees;
+static unsigned uploads, downloads, launch_calls, stream_waits, premature_downloads, pending_compute;
 static int injected;
 static uintptr_t transfer_host_address;
 
 unsigned mock_count(unsigned i) {
-    const unsigned counts[] = {created, freed, destroyed, registered, allocated, invalid_frees};
+    const unsigned counts[] = {created, freed, destroyed, registered, allocated, invalid_frees,
+                               uploads, downloads, launch_calls, stream_waits, premature_downloads};
     return i < sizeof(counts) / sizeof(*counts) ? counts[i] : 0;
 }
 void mock_fault(int i) { injected = i; }
@@ -65,7 +67,14 @@ int xpu_free(void *base) {
 int xpu_memcpy(void *dst, const void *src, uint64_t bytes, XPUMemcpyKind kind) {
     if (kind != XPU_HOST_TO_DEVICE && kind != XPU_DEVICE_TO_HOST) return 906;
     transfer_host_address = (uintptr_t)(kind == XPU_HOST_TO_DEVICE ? src : dst);
-    if (injected == 2) return 992;
+    if (kind == XPU_HOST_TO_DEVICE) {
+        ++uploads;
+    } else {
+        ++downloads;
+        if (pending_compute) ++premature_downloads;
+    }
+    if (injected == 2 || (injected == 9 && device == 1 && kind == XPU_DEVICE_TO_HOST) ||
+        (injected == 10 && device == 1 && kind == XPU_HOST_TO_DEVICE)) return 992;
     memcpy(dst, src, (size_t)bytes);
     return 0;
 }
@@ -124,10 +133,17 @@ int xpu_launch_async(XPUFunc func) {
     memcpy(&value, (void *)(uintptr_t)src, 4);
     value += add;
     memcpy((void *)(uintptr_t)dst, &value, 4);
+    ++launch_calls;
+    pending_compute |= 1u << device;
     return injected == 1 ? 993 : 0;
 }
 int xpu_wait(XPUStream stream) {
     const struct mock_stream *s = stream;
     if (s && s->pd != device) return 913;
-    return (s && injected == 6) || (!s && injected == 3) ? 994 : 0;
+    const bool failed = (s && injected == 6) || (!s && injected == 3);
+    if (s) {
+        ++stream_waits;
+        if (!failed) pending_compute &= ~(1u << device);
+    }
+    return failed ? 994 : 0;
 }

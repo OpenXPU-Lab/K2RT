@@ -23,3 +23,6 @@ K2RT_V04_1.0 {
 K2RT_V04_1.1 {
     global: k2rt_v04_workspace_budget; k2rt_v04_workspace_alloc;
 } K2RT_V04_1.0;
+K2RT_V04_1.2 {
+    global: k2rt_v04_graph_cycle;
+} K2RT_V04_1.1;

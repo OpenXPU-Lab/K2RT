@@ -1,8 +1,19 @@
-# K2RT v0.4.0-rc.2
+# K2RT v0.5.0-rc.1
 
-This candidate corrects the local 256 KiB copy scope in rc.1. Both input seeds ran on **PD0 only**. The timing values and inter-domain results are unchanged. Offline replay now validates the copy domain, shape and forward/reverse SDNN path sweep. New negative controls reject misattributed domains and unequal matrix work.
+This source candidate integrates ordered K32 matrix products with native graph replay on one logical K200. The public host library still builds offline. Hardware execution requires a compatible SDK, admitted images and external device leases.
 
-## Included since v0.4.0-rc.1
+- Merge compatible products, reuse activations, place local allocations and choose domain count by execution objective. [Architecture](docs/architecture.md)
+- Compact A4/A8 tiles, exact FP16 scale folding and a separately admitted FP32 scale plane. The provider adds a synchronous graph cycle in its 1.2 symbol group.
+- Measure changed-input requests, resident graph throughput, small transfers and real application outputs. [Matrix evidence](docs/research/packed.md) · [Applications](docs/research/application10.md) · [Transport](docs/research/transport.md)
+- Reproduce the published measurements with the scripts in tools. [Installation](docs/install.md)
+
+The results cover specific shapes and one K200. Integer application chains use explicit host postprocessing. The direct transport setting stayed disabled for the new latency sweep. The historical undefined-instruction incident remains open.
+
+## Previous release v0.4.0-rc.2
+
+Version 0.4.0-rc.2 corrected the local 256 KiB copy scope in rc.1. Both input seeds ran on **PD0 only**. The timing values and inter-domain results are unchanged. Offline replay now validates the copy domain, shape and forward/reverse SDNN path sweep. New negative controls reject misattributed domains and unequal matrix work.
+
+### Included since v0.4.0-rc.1
 
 - Rust ownership and versioned C ABI, logical-card planning and per-domain execution.
 - Typed lowering, native KL1 and selected IREE HAL integrations, tensor operations and framework adapters.
@@ -17,4 +28,4 @@ Some integrations cover selected operators only. The measured route and workspac
 
 ## Provenance
 
-The development workspace began with a reservation for architecture review. The implementation accumulated in the working tree across internal milestones. This release imports the reviewed source in a new public history. Private setup instructions and site-specific evidence remain in the development archive. No retrospective commits were generated for the internal milestones.
+The development workspace began with a reservation for architecture review. The implementation accumulated in the working tree across internal milestones. The initial release imported the reviewed source into the public history. Private setup instructions and site-specific evidence remain in the development archive. No retrospective commits were generated for the internal milestones.

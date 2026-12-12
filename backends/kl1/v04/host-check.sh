@@ -17,6 +17,9 @@ python3 -B "$code/host_check.py" "$tmp/provider"
 for fault in '' launch wait copy upload download; do
     PYTHONPATH="$code/../../.." python3 -B "$code/host_graph.py" "$tmp/provider" $fault
 done
+for cycle_case in ready reject upload upload-wait launch wait download; do
+    PYTHONPATH="$code/../../.." python3 -B "$code/host_cycle.py" "$tmp/provider" "$cycle_case"
+done
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fPIC -shared -DK2RT_TEST_SDNN -I"$include" \
     "$code/host_xre.c" -Wl,-soname,libxpurt.so.1 -o "$tmp/libxpurt-sd-test.so"

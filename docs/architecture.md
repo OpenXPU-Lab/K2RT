@@ -4,6 +4,12 @@
 
 K2RT is a programmable computing stack for the first-generation Kunlun K200. It gives applications a logical card, typed tensor operations and an explicit device execution interface. The same ownership model applies to native execution and to the supported IREE HAL path. Placement, precision, data movement and completion are part of the execution contract. [Build and verify K2RT](install.md)
 
+## Ordered packed execution
+
+[Projection lowering](../compiler/v04/packed_graph.py) takes numeric contracts and GGML block inputs. A8W8, A8W4 and A4W4 share the same K32 schedule. The compiler folds factors exactly into binary16 when possible or selects a separately admitted binary32 scale image. Compact input storage uses aligned overlapping L2 windows and non-overlapping L1D destinations. It requires binary16 factors. Incompatible inputs fail before submission.
+
+A card plan groups compatible sibling products and constructs disjoint N slices. Local X storage is reused, allocations are translated into explicit software-managed L3 or HBM arenas, and each stream ends with a wait. The request planner estimates the extra input copy and host endpoint cost. The resident planner targets independent queue throughput. The [runtime](../runtime/packed.py) owns the physical schedule with the existing Rust buffer owner. A single provider call can perform the entire I/O cycle. The grants remain externally managed. Use separate worker lifetimes for changing the resident grant set. The native entry has its own evidence. IREE and framework adapters retain their existing coverage. [Results and limitations](research/packed.md)
+
 ## Hardware and execution model
 
 Baidu's Hot Chips 2020 architecture diagram shows two compute units. Each has four XPU clusters with 16 scalar/SIMD cores per cluster, four XPU-SDNN engines, 8 GB of HBM at a quoted 256 GB/s, and 16 MB of on-chip memory. The figure is on PDF page 11, numbered 10 on the slide. These are the vendor's hardware figures. K2RT exposes the two domains as PD0 and PD1 in its low-level interfaces, with each allocation owned by its physical domain. The measured allocator capacities, on-chip address observations and transfer rates have their own scopes. [Baidu architecture slide, Hot Chips 2020](https://hc32.hotchips.org/assets/program/conference/day2/HotChips2020_ML_Inference_Baidu_Kunlun_v5.pdf#page=11) · [K2RT hardware evidence](research/hardware.md)

@@ -4,4 +4,4 @@ version = 4
 
 [[package]]
 name = "k2rt"
-version = "0.4.0-rc.2"
+version = "0.5.0-rc.1"

@@ -4,6 +4,12 @@
 
 K2RT 是面向第一代昆仑 K200 的可编程通用计算全栈。应用可以从逻辑整卡、带类型约束的张量算子或显式设备执行接口接入。原生入口和已支持的 IREE HAL 路径共用所有权模型。放置、精度、数据搬运与完成次序都属于执行契约。 [构建与验证](install.md)
 
+## 紧凑矩阵执行
+
+[编译器](../compiler/v04/packed_graph.py)按数据类型、布局和精度合同选择 A8W8、A8W4 或 A4W4。K32 块尺度能精确折入 FP16 时可采用紧凑激活。否则自动选择已准入的 FP32 尺度镜像。两者均按原 K 顺序归约。紧凑布局在 L2 中允许相邻组的读取窗口重叠，DS 将它们重排到互不覆盖的 L1D 位置。
+
+同一输入的兼容投影可以合并，按列分片到独立地址空间。[运行时](../runtime/packed.py)复用 Rust 缓冲区所有权，按实际预算管理 L3 与 HBM，交错提交两个域的独立计算，每域末尾同步。驻留图与主机输入输出请求使用不同的分片策略。设备租约由外层控制器管理，变更驻留域集合时使用独立工作进程。当前实测覆盖原生入口，IREE 和框架适配的支持范围单独记录。[实测与限制](research/packed.md)
+
 ## 硬件与执行模型
 
 百度在 Hot Chips 2020 展示的架构图包含两个计算单元。每单元有 4 个 XPU cluster，每个 cluster 有 16 个标量与 SIMD 核，另有 4 个 XPU-SDNN 引擎、8 GB HBM（标称 256 GB/s）及 16 MB 片上存储。该图位于 PDF 第 11 页，幻灯片页脚编号为 10。K2RT 的低层接口将两域记为 PD0 和 PD1，分配归属实际的物理域。可分配容量、片上地址边界及传输速率见各自的实测口径。 [百度 Hot Chips 2020 架构图](https://hc32.hotchips.org/assets/program/conference/day2/HotChips2020_ML_Inference_Baidu_Kunlun_v5.pdf#page=11) · [K2RT 硬件证据](research/hardware.md)

@@ -8,6 +8,7 @@ For a direct step, verify one SSE acknowledgement per copy before exposing data.
 """
 
 from dataclasses import dataclass
+from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -16,6 +17,8 @@ from typing import Literal
 
 
 PUBLIC_SHA256 = "19f8768b59aade3215cc7e76dc41838eade11ad74e630cdd84fdd9952ec09908"
+PERSISTENT_SHA256 = "1075704651fc0a7e0f3bc2371f617ff3a98669ee75d4692635612f5c1ae1ddfe"
+PERSISTENT_DATA = Path(__file__).resolve().parents[2] / "docs/research/transport10.json"
 ALIGNMENT = 4096
 Tier = Literal["HBM", "L3"]
 Route = Literal["direct", "edma", "host"]
@@ -96,6 +99,7 @@ class Observation:
     channels: int
     workload: str
     critical_ns: tuple[int, ...]
+    dispatch_ns: tuple[int, ...] = ()
 
     @property
     def median_ns(self):
@@ -106,6 +110,7 @@ class Observation:
 class Calibration:
     observations: tuple[Observation, ...]
     verified_identity: Identity | None = None
+    score_by_dispatch: bool = False
 
     @classmethod
     def from_public(cls, path: Path, *, verified_identity: Identity | None = None):
@@ -129,6 +134,25 @@ class Calibration:
                                                 tuple(window["tiers"]), case["bytes_per_call"], case["channels"],
                                                 case["workload"], tuple(critical_ns)))
         return cls(tuple(observations), verified_identity)
+
+    @classmethod
+    def from_transport10(cls, path: Path = PERSISTENT_DATA, *, verified_identity: Identity | None = None):
+        """Use the four steady study rounds with one packet per direction and matching worker scope."""
+        raw = Path(path).read_bytes()
+        if sha256(raw).hexdigest() != PERSISTENT_SHA256:
+            raise ValueError("persistent transport calibration SHA-256 mismatch")
+        study, = (w for w in json.loads(raw)["windows"] if w["kind"] == "study")
+        observations = []
+        for case in study["cases"]:
+            if case["total_B"] != case["packet_B"]:
+                continue
+            rounds = case["rounds"][1:]
+            critical_ns = tuple(max(c[3] for c in sample["calls"])-min(c[2] for c in sample["calls"])
+                                for sample in rounds)
+            dispatch = tuple(sample["joined_ns"] for sample in rounds)
+            observations.append(Observation("persistent-study", case["route"], case["direction"], ("HBM", "HBM"),
+                                            case["packet_B"], 1, "idle", critical_ns, dispatch))
+        return cls(tuple(observations), verified_identity, score_by_dispatch=True)
 
     def lookup(self, route: Route, direction: Direction, tiers: tuple[Tier, Tier], size: int,
                *, workload: str = "idle", channels: int = 1) -> Observation | None:
@@ -154,24 +178,39 @@ class Step:
         return self.observation.median_ns if self.observation is not None else None
 
     @property
+    def dispatch_ns(self) -> int | float | None:
+        """Median kickoff-to-worker-join interval where the profile observed it."""
+        return median(self.observation.dispatch_ns) if self.observation and self.observation.dispatch_ns else None
+
+    @property
     def requires_sse_acknowledgements(self) -> int:
         return len(self.copies) if self.route == "direct" else 0
 
 
 def _merge(copies: tuple[Copy, ...], prefer_combined) -> list[Copy]:
     merged = []
-    for copy in copies:
-        if merged:
-            prior = merged[-1]
-            if (prior.source == copy.source and prior.destination == copy.destination and
-                    prior.source_offset + prior.size == copy.source_offset and
-                    prior.destination_offset + prior.size == copy.destination_offset):
-                combined = Copy(prior.source, prior.destination, prior.source_offset,
-                                prior.destination_offset, prior.size + copy.size)
-                if prefer_combined(prior, copy, combined):
-                    merged[-1] = combined
-                    continue
-        merged.append(copy)
+    first = 0
+    while first < len(copies):
+        start = copies[first]
+        stop = first + 1
+        while stop < len(copies):
+            previous, current = copies[stop-1], copies[stop]
+            if (previous.source != current.source or previous.destination != current.destination or
+                    previous.source_offset + previous.size != current.source_offset or
+                    previous.destination_offset + previous.size != current.destination_offset):
+                break
+            stop += 1
+        for end in range(stop, first+1, -1):
+            final = copies[end-1]
+            extent = final.source_offset+final.size-start.source_offset
+            combined = Copy(start.source, start.destination, start.source_offset, start.destination_offset, extent)
+            if prefer_combined(copies[first:end], combined):
+                merged.append(combined)
+                first = end
+                break
+        else:
+            merged.append(start)
+            first += 1
     return merged
 
 
@@ -220,6 +259,8 @@ def plan(copies, access: Access, calibration: Calibration | None = None, *, work
     if calibration is not None and calibration.verified_identity not in (None, access.identity):
         raise ValueError("calibration belongs to a different verified identity")
     calibrated = calibration is not None and calibration.verified_identity == access.identity
+    if calibrated and calibration.score_by_dispatch and access.direct_state != "disabled":
+        calibrated = False
 
     def choices(group):
         copy = group[0]
@@ -231,24 +272,30 @@ def plan(copies, access: Access, calibration: Calibration | None = None, *, work
             result.append(Step(route, group, row))
         return result
 
-    def fastest(candidates):
-        return min(candidates, key=lambda step: step.critical_ns if step.calibrated else float("inf"),
-                   default=None)
+    def score(step):
+        return step.dispatch_ns if calibration is not None and calibration.score_by_dispatch else step.critical_ns
 
-    def prefer_combined(first, second, combined):
-        whole = fastest(choices((combined,)))
+    def fastest(candidates):
+        return min(candidates, key=lambda step: score(step) if score(step) is not None else float("inf"), default=None)
+
+    @lru_cache(maxsize=None)
+    def best_copy(copy):
+        return fastest(choices((copy,)))
+
+    def prefer_combined(parts, combined):
+        whole = best_copy(combined)
         if whole is None:
             return False
-        parts = (fastest(choices((first,))), fastest(choices((second,))))
+        parts = [best_copy(copy) for copy in parts]
         if any(part is None for part in parts):
             return True
-        measured = [part.critical_ns for part in parts if part.calibrated]
-        if not whole.calibrated:
+        measured = [score(part) for part in parts if score(part) is not None]
+        if score(whole) is None:
             return not measured
-        return whole.critical_ns <= sum(measured) if measured else True
+        return score(whole) <= sum(measured) if measured else True
 
     pending = _merge(copies, prefer_combined)
-    solo = [fastest(choices((copy,))) for copy in pending]
+    solo = [best_copy(copy) for copy in pending]
     if any(step is None for step in solo):
         raise ValueError("no authorized route for one or more copy extents")
     steps = []
@@ -257,10 +304,9 @@ def plan(copies, access: Access, calibration: Calibration | None = None, *, work
         first = solo[index]
         if index + 1 < len(solo):
             second = solo[index + 1]
-            if first.calibrated and second.calibrated and _can_pair(pending[index], pending[index + 1]):
+            if score(first) is not None and score(second) is not None and _can_pair(pending[index], pending[index + 1]):
                 paired = fastest(choices((pending[index], pending[index + 1])))
-                if (paired is not None and paired.calibrated and
-                        paired.critical_ns < first.critical_ns + second.critical_ns):
+                if paired is not None and score(paired) is not None and score(paired) < score(first) + score(second):
                     steps.append(paired)
                     index += 2
                     continue

@@ -2,6 +2,10 @@
 
 Direct HBM peer copy reached a median **107.53 GB/s aggregate** with 128 MiB in each direction. At that packet size, the one-way medians were **62.85 GB/s** from PD0 to PD1 and **80.69 GB/s** in reverse. The 4 KiB comparison favored staged transfers on latency. Packet size, destination tier, concurrent callers and resident compute materially changed the observed results. [Public measurement data](public-measurements.json) · [Hardware evidence](hardware.md)
 
+## Matrix graphs and complete requests
+
+[Matched resident and request measurements](packed.md) include per-domain schedules, activation layout, panel and eight-role controls, input updates, terminal fences and logical FP32 outputs. [Application checks](application10.md) cover two integer networks and captured projection inputs. [Small transfers](transport.md) compare coalescing and host dispatch separately. The larger sweeps below retain their original timing scope.
+
 ## Cross-domain transfers
 
 All rates use decimal GB/s. Packet sizes use binary KiB and MiB. Peer timing runs from the first host copy call entering to the last copy call returning, with successful completion corroborated by the driver for the direct path. The independent readback and guard checks run after this interval. For duplex tests, the numerator adds the effective bytes in both directions once each. Each row below is from three measured rounds with one caller in each active direction. [Public measurement data](public-measurements.json)

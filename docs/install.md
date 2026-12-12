@@ -1,6 +1,6 @@
 # Build and verify K2RT
 
-K2RT v0.4.0-rc.2 is an Apache-2.0 source release. The Rust host library supports 64-bit Linux and exposes versioned C function tables. The host build has no third-party Rust crates. Start with an installed Rust and Cargo 1.85.1 toolchain, a C11 compiler, Bash and Python 3.10 or newer. [Third-party notices](../THIRD_PARTY_NOTICES.md)
+K2RT v0.5.0-rc.1 is an Apache-2.0 source release. The Rust host library supports 64-bit Linux and exposes versioned C function tables. The host build has no third-party Rust crates. Start with an installed Rust and Cargo 1.85.1 toolchain, a C11 compiler, Bash and Python 3.10 or newer. [Third-party notices](../THIRD_PARTY_NOTICES.md)
 
 From the root of the checked-out release, build the shared library and run the host checks as a regular user.
 
@@ -10,6 +10,10 @@ bash tools/verify_public.sh
 ```
 
 The first command writes `target/release/libk2rt.so`. The second builds in a temporary directory, runs the default and all-feature Rust tests, dynamically links four C callers to the Cargo-built library and checks the synthetic device-test reference on the CPU. Those checks use host memory and mock callbacks. A prepared toolchain is sufficient in a disconnected environment.
+
+## Native matrix and transfer checks
+
+The host suite also runs the typed projection, graph, linked-image and transfer tests and replays the four new measurement files. The optional NumPy packing parity check skips cleanly on standard-library-only systems. See [the packed execution guide](../examples/packed/README.md) for fixture generation, provider build, exact image review, logical-card submission and expected queue counts.
 
 ## Query the C buffer API
 

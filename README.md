@@ -6,7 +6,13 @@
 
 K2RT gives applications a single logical K200 card. On supported operations, the runtime places tensor shards in separate memory domains, schedules work and joins the results. A compiler can emit an ordered plan or use a supported IREE HAL path. Applications keep their tensor semantics and precision requirements. The runtime owns device resources and reports unsupported requests explicitly.
 
-**v0.4.0-rc.2** is a source release candidate. The host library builds without a vendor SDK. Running on KL1 needs a compatible Linux driver, the appropriate vendor components and admitted device programs. Hardware evidence covers one K200. Treat other KL1 variants as unverified.
+**v0.5.0-rc.1** is a source release candidate. The host library builds without a vendor SDK. Running on KL1 needs a compatible Linux driver, the appropriate vendor components and admitted device programs. Hardware evidence covers one K200. Treat other KL1 variants as unverified.
+
+## New in this candidate
+
+The [packed matrix path](examples/packed/README.md) shares one activation across compatible output projections, retains weight codes and scales, and chooses a different domain schedule for resident throughput and requests that cross the host boundary. The provider can upload, dispatch, wait and read back in one call. The compiler admits separate FP16-scale, compact activation and FP32-scale images.
+
+On one K200, an A8W4 M1/K2048/N4096 projection took **125.0 µs** per operation in an eight-repeat resident graph. A changed input from signed row codes through the complete FP32 output took **265.1 µs**. The small A8W8 batch selected one domain for request latency and two for resident throughput. [Compare timings and precision](docs/research/packed.md) · [Application checks](docs/research/application10.md) · [Transfer completion](docs/research/transport.md)
 
 ## Start on a CPU host
 

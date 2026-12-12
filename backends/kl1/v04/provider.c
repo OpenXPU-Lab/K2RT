@@ -784,3 +784,4 @@ k2rt_status k2rt_v04_close(k2rt_v04_session **out) {
 #include "provider_matrix.inc"
 #endif
 #include "provider_graph.inc"
+#include "provider_cycle.inc"

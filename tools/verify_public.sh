@@ -22,3 +22,12 @@ for name in caller buffer_caller queue_caller card_caller; do
 done
 python3 -IB tools/reproduce_device.py --self-test
 printf '%s\n' 'PASS K2RT host tests and dynamically linked public C ABI'
+
+python3 -B -m unittest compiler.v04.test_commands compiler.v04.test_packed_math \
+    compiler.v04.test_packed_graph compiler.v04.test_packed_policy \
+    tensor.kl1_flow9.test_proof runtime.transport.latency10_test
+for suite in resident10 requests10 applications10 transport10; do
+    python3 -IB "tools/replay_$suite.py" --self-test > "$work/$suite.json"
+    python3 -IB -m json.tool "$work/$suite.json" >/dev/null
+done
+printf '%s\n' 'PASS packed graph contracts and four measurement replays'

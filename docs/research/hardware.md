@@ -2,6 +2,18 @@
 
 The evaluation used one K200 card with two execution and allocation domains, labeled PD0 and PD1. We exercised local compute and memory on each domain and checked cross-domain transfers in both directions. The recorded hardware scope is one card and its tested software configuration. The [measurement data](public-measurements.json) contains only the inputs to the public calculations. [Timing and throughput results](performance.md)
 
+## Integrated native matrix scope
+
+| Capability | Qualified scope | Boundary |
+| --- | --- | --- |
+| Ordered K32 reduction | A8W8, A8W4 and A4W4 with FP16 factors | FP32 factors exercised with A8W8 and A8W4. No blanket mode claim. |
+| Compact X | Aligned group windows in L2, unchanged L1D stride, all three modes | FP16 scale plane only. |
+| Multiple roles | DMA in, DS, MAC, EW, row shuffle and DMA out under cluster synchronization | No simultaneous CL SIMD throughput claim. |
+| Residency | Local L3 or HBM views held across graph calls | K-local SRAM is populated by each launch. No implicit shared addresses. |
+| Application scheduling | Independent N shards and one final wait per active domain | Separate transfer policy for dependent graphs. |
+
+[Admission and shape limits](../../tensor/kl1_flow9/README.md) · [Matched device evidence](packed.md)
+
 ## Memory ownership and capacity evidence
 
 | Resource | Evidence | Scope |
