@@ -1,5 +1,14 @@
 # K200 storage hierarchy and interconnect
 
+## Application and reuse evidence
+
+| Interface | K200 evidence | Limit |
+| --- | --- | --- |
+| [Joined plane GEMM](scale13.md) | 96-row XDNN and 32-row controls, guarded buffers and FP64 comparison | Unit-scale intermediate with no live output maxima |
+| [16-token physical pages](../../examples/paged13/README.md) | D32 noncontiguous pool through 16,384 tokens | Shared pool, component only |
+| [External Q4 packer](math-reuse13.md) | Original host code feeding K2RT GEMV and GEMM | No new device image or memory owner |
+| [Peer completion](sse13-overlap.md) | 2,016 Direct completions matched in the accepted window | Driver ACK required, no new kernel module deployed |
+
 ## Native mixed-stream evidence
 
 | Path | K200 evidence | Limit |

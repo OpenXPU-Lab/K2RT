@@ -521,6 +521,7 @@ def timing_mode(args):
 
 
 def prepare(args):
+    from compiler.v04.matrix_usage import inventory
     images = a.load_images(args.assets)
 
     def include_images(additional):
@@ -707,7 +708,7 @@ def prepare(args):
             steps,capacities,weights,packing,chunk_layouts,card_decision=auto_card.plan(
                 steps,capacities,weights,packing,simd.KERNELS,args.simd_max_terms,
                 args.stacked_terms,args.wide_terms,reuse=not args.no_reuse,full_depth=args.full_depth,rect_mode=args.rect,
-                merge=args.merge,schedule=args.schedule)
+                merge=args.merge,schedule=args.schedule,join_rows=args.join_rows)
         else:
             steps,capacities,weights,packing = lower_matrix(
                 steps,capacities,weights,packing,simd.KERNELS,args.matrix_terms,
@@ -730,6 +731,8 @@ def prepare(args):
         if args.merge:
             from compiler.v04 import merge7
             include_images(merge7.image(args.matrix_images.parent/"merge7-general"/"cold-a"))
+        if args.join_rows and not args.auto_card:
+            steps = wide.join_rows(steps, capacities)
         if args.vec:
             from compiler.v04 import vector7
             include_images(vector7.images(args.matrix_images.parent/"vec7"/"cold-a"))
@@ -781,7 +784,7 @@ def prepare(args):
                    workers=args.workers, projection_fixture=args.projection,
                    panel=args.panel, panel_packed_spans=len(packing), panel_additional_weight_bytes=additional_bytes,
                    panel_weight_bytes=sum(p.destination.size for p in packing)+merged_bytes,
-                   merged_weight_bytes=merged_bytes,vector_encoder=args.vec,
+                   merged_weight_bytes=merged_bytes,vector_encoder=args.vec,joined_rows=args.join_rows,
                    secondary_pin=args.secondary_pin,
                    narrow_weight_bytes=sum(p.destination.size for p in packing if getattr(p, "narrow", False)),
                    rectangular_contract=args.rect,card_decision=card_decision,effective_shared_scales=bool(args.shared_scales or card_decision),
@@ -798,6 +801,7 @@ def prepare(args):
                    plan_sha256=a.PLANS[plan_source] if reference else None,
                    last_row_reference_plan_sha256=a.PLANS["last"] if args.profile == "single-last" else None,
                    plan_step_sha256=[step.digest for step in steps] if reference else [],
+                   plane_inventory=[inventory(cmds) for cmds in calls] if args.auto_card else [],
                    submitted_command_sha256=[command_digest(cmds) for cmds in calls],
                    weights_sha256=a.WEIGHTS if reference else None, reference_sha256=(ALTERNATE if args.alternate else a.REFERENCE) if reference else None,
                    repetitions=args.repeat, allocations=[dict(owner=owner, slot=slot, payload_bytes=size,
@@ -1046,8 +1050,9 @@ def main():
     parser.add_argument("--no-reuse",action="store_true")
     parser.add_argument("--matrix-limit",type=float,default=.01)
     parser.add_argument("--fixed-input",action="store_true")
-    parser.add_argument("--schedule", choices=("one","parallel","striped","cost-aware","siblings"), help="benchmark a specific feasible card plan")
+    parser.add_argument("--schedule", choices=("one","parallel","striped","cost-aware","siblings","expansion"), help="benchmark a specific feasible card plan")
     parser.add_argument("--vec", choices=("simd",), help="explicit vector activation encoding")
+    parser.add_argument("--join-rows", action="store_true", help="combine three unit-scale activation panels into one 96-row product")
     parser.add_argument("--merge", action="store_true", help="fuse independent same-input projections")
     parser.add_argument("--rect", choices=("all","wide","deep","body","extreme"), help="explicit three-activation, two-weight precision contract")
     parser.add_argument("--overlap",action="store_true",help="split host transfers across independent work")
@@ -1072,6 +1077,10 @@ def main():
         parser.error("shared scales require parallel three-plane projections without coalescing")
     if args.min_peer_bytes and (args.min_peer_bytes<0 or not args.fanout or not args.matrix_terms):
         parser.error("peer cutoff requires multi-domain matrix execution")
+    if args.schedule=="expansion" and not args.join_rows:
+        parser.error("expansion placement requires joined row planning")
+    if args.join_rows and not args.wide_terms:
+        parser.error("joining rows requires wide products")
     if (args.wide_terms or args.stack_chunks) and not args.stacked_terms:
         parser.error("additional plane layouts require stacking")
     if args.stacked_terms and (args.matrix_terms!=6 or args.fold_k or args.matrix_probe):

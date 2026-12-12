@@ -1,5 +1,9 @@
 # K200 measured performance
 
+## Larger applications
+
+[Transformer schedule and precision matrix](scale13.md) · [Pretrained ResNet-50](../../examples/vision13/README.md) · [Full diffusion](sd15-full13.md) · [Community Q4 adapter](math-reuse13.md) · [SSE and EDMA](sse13-overlap.md). The Transformer record separates resident and process timing. Each vision series includes JPEG decoding and ranking. Diffusion measures independent cold-start requests through PNG output.
+
 ## Whole graphs and scheduling
 
 [Trained networks](networks12.md) cover useful and padded throughput, wave latency, separate placement controls and matched stream counts. [Mixed Q4/Q8 residual graphs](residual12.md), [proof planning](reduce11-planner.md) and [same-payload communication](latency12.md) have different timing boundaries.

@@ -48,6 +48,27 @@ def alternatives(decision):
 
 
 class CardSelection(unittest.TestCase):
+    def test_join_scores_physical_calls_and_padding(self):
+        from .matrix_usage import inventory
+        for shape in ((28, 1), (4, 1)):
+            program = graph(rows=shape)
+            output = auto_card.plan(*program, PROJECTION.KERNELS, WORK_LIMIT, 9, 9,
+                                    card=FAST, join_rows=True)
+            stats = alternatives(output[-1])[output[-1]["selected"]]
+            count = 0
+            for step in output[0]:
+                for op in step.commands:
+                    if isinstance(op, Launch):
+                        count += op.arguments[-1] if op.kernel.symbol == "xdnn_i8_products" else 1
+                groups = inventory(step.commands)
+                self.assertEqual(sum(row["count"] for row in groups), 2)
+                for row in groups:
+                    self.assertEqual(row["calls"], 1)
+                    self.assertEqual(row["m"], 96 if step.tokens > 1 else 32)
+                    self.assertEqual(row["useful_int8_macs"]*32,
+                                     row["submitted_int8_macs"]*(step.tokens if step.tokens > 1 else 3))
+            self.assertEqual(stats["submissions"], count)
+
     def test_bridge_cost_changes_single_and_dual_selection_without_changing_terms(self):
         program = graph()
         single = compile_card(program, SLOW)

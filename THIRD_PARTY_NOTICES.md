@@ -31,3 +31,9 @@ The [whole-graph examples](examples/networks12/README.md) use the same UCI datas
 ## Dataflow and communication design references
 
 The [dataflow review](docs/research/dataflow.md) identifies the pinned kunlunK200_lib and KunlunK200 designs, upstream licenses, and FlashAttention references. The [transport review](docs/research/transport.md) links the external resource-lifetime and completion examples. The packed projection, image review and request code are K2RT implementations. These additions ship no upstream SDK archive, driver, linked device image or captured model weights.
+
+## Application inputs and external packing code
+
+The [ResNet-50 example](examples/vision13/README.md) uses the Torchvision API, operator-supplied ImageNet1K V2 weights and test photos. The Torchvision software license and the terms for pretrained weights and input images apply separately. [Torchvision model guidance](https://github.com/pytorch/vision/blob/main/docs/source/models.rst). The diffusion example requires a separately licensed SD1.5 checkpoint, historical archives and tokenizer. [Model card](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5) · [Reproduction requirements](docs/research/sd15-full13.md). No weights, original photos, tokenizer, generated images or historical archives are bundled here.
+
+The [Q4 bridge](docs/research/math-reuse13.md) links the original user-supplied MIT-licensed kunlunK200_lib host packer. Preserve its [upstream copyright and MIT notice](https://github.com/UnagiDojyou/kunlunK200_lib/blob/6c71021078922324176dfb38540399474d442a65/LICENSE) with compiled copies. The bridge sources in this repository do not include the upstream distribution.

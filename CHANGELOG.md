@@ -1,10 +1,10 @@
-# K2RT v0.7.0-rc.1
+# K2RT v0.8.0-rc.1
 
-This candidate adds resident tensor graphs with explicit multi-stream ownership, numerical planning and whole-graph measurements on a K200.
+This source candidate keeps the Rust owner and the public C ABI. It adds application-scale evidence and adapters for existing implementations on a K200.
 
-- Compile residuals, compact Q4/Q8 projections, tiled online attention, reductions and compact host endpoints. Reuse storage after its last read. [Architecture](docs/architecture.md)
-- Execute independent work on two streams per domain. Reject overlapping spans and incomplete fences. [Trained networks and overlap](docs/research/networks12.md)
-- Cache exact-reduction proofs over immutable packed bytes and retain ordered execution where the proof fails. [Planning](docs/research/reduce11-planner.md) · [Residual graphs](docs/research/residual12.md)
-- Compare SSE and staged EDMA using fixed payloads. Respect packet boundaries, leases and intermediate consumers. [Communication](docs/research/latency12.md)
+- Join three unit-scale activation panels in a single matrix call. A resident six-output Transformer request took 628 ms versus 747 ms with identical FP32 output words. The explicit two-plane route changes the numerical contract. [Timings, HBM, precision and controls](docs/research/scale13.md)
+- Run pretrained ResNet-50 and a two-request SD1.5 pipeline. Distinguish throughput, single-request latency and independent replicas. [Application boundaries](docs/research/scale13.md) · [Diffusion](docs/research/sd15-full13.md)
+- Reuse the original community Q4 host packer with existing device kernels. Verify noncontiguous D32 attention up to 16,384 tokens. [Math reuse](docs/research/math-reuse13.md) · [Hardware matrix](docs/research/hardware.md)
+- Compare EDMA and Direct with independent preparation and explicit completion checks. The installed driver is unchanged. [Communication](docs/research/sse13-overlap.md)
 
-The host library builds offline. Hardware execution needs external vendor components, explicit image admission and a device lease. The packaged evidence covers one card, short D32 attention and small trained classifiers. Long-context attention, arbitrary graph coverage and full framework integration remain open. [Build and reproduction](docs/install.md)
+The release includes source, measurement files and offline verification. Device runs require authorized external SDKs, model assets and reviewed device images. [Installation](docs/install.md)

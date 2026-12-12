@@ -1,0 +1,1925 @@
+{
+  "schema": "k2rt.resnet50.image-benchmark.v1",
+  "sources": {
+    "src/examples/vision13/resnet50.cpp": "f9f4f9af8cc5246bff404cf771422eb53eefff86a8370ab0a27e6377e3a3a0dd",
+    "src/examples/vision13/resnet50.py": "ca63f73852617b223e619bec9c226a0b2ce63343c158abe12993e9b2712dc122",
+    "src/examples/vision13/build.sh": "1e21d8be4e438d7ce7b0a620f501eba8839f1d7b828e354e9d820c0ae8d117ab",
+    "lib/libk2rt.so": "0de64c1a01716e52fd7aad35e34c413812c40d646e4dd60a0a91f86950440e8f",
+    "lib/libk2rt_native_arena.so": "9298fb23bc63f43260f110ff648b3358248e45893cceaee36fcbb4c564b249c8",
+    "lib/libk2rt_resnet50.so": "3feccb4f313764bd49415252af06455f4d5d877cb4dd09c327f6cfe5977b7161"
+  },
+  "workers": [
+    {
+      "contract": "torchvision-resnet50-imagenet1k-v2/jpeg-to-f32-logits-top5",
+      "mode": "cpu",
+      "pd": null,
+      "cpu_threads": 4,
+      "checkpoint_sha256": "11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca",
+      "image_sha256": [
+        "f3f87bb8ab3c26c7ecfd3ac60421d7f32b0503d1d6c5baf8bac42ed93d86351a",
+        "91c383f13fe7baf1c5306def5f50cc5bb0241e64065c081ad57671d33c503891"
+      ],
+      "torch": "2.14.1+cpu",
+      "torchvision": "0.29.1+cpu",
+      "pillow": "12.3.0",
+      "numeric_gates": {
+        "relative_l2": 0.015,
+        "max_absolute": 0.15,
+        "top1_equal": true
+      },
+      "device_ops_per_image": {},
+      "device_h2d_bytes_per_image": 0,
+      "device_d2h_bytes_per_image": 0,
+      "model_preparation": {
+        "model_load_ns": 614804883
+      },
+      "calls": 16,
+      "timed_ns": 1407242679,
+      "resnet50_samples": [
+        {
+          "image": 0,
+          "repeat": 0,
+          "phase": "warmup",
+          "latency_ns": 98870612,
+          "preprocess_ns": 27364991,
+          "execution_ns": 71430118,
+          "rank_ns": 75503,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 0,
+          "phase": "warmup",
+          "latency_ns": 78121532,
+          "preprocess_ns": 7272390,
+          "execution_ns": 70773082,
+          "rank_ns": 76060,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 1,
+          "phase": "warmup",
+          "latency_ns": 99219458,
+          "preprocess_ns": 27428946,
+          "execution_ns": 71715450,
+          "rank_ns": 75062,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 1,
+          "phase": "warmup",
+          "latency_ns": 78131331,
+          "preprocess_ns": 6768761,
+          "execution_ns": 71287126,
+          "rank_ns": 75444,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 0,
+          "phase": "timed",
+          "latency_ns": 98997758,
+          "preprocess_ns": 27117712,
+          "execution_ns": 71805795,
+          "rank_ns": 74251,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 0,
+          "phase": "timed",
+          "latency_ns": 77695129,
+          "preprocess_ns": 6790748,
+          "execution_ns": 70828166,
+          "rank_ns": 76215,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 1,
+          "phase": "timed",
+          "latency_ns": 97609810,
+          "preprocess_ns": 26315008,
+          "execution_ns": 71220704,
+          "rank_ns": 74098,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 1,
+          "phase": "timed",
+          "latency_ns": 77572247,
+          "preprocess_ns": 6774843,
+          "execution_ns": 70721579,
+          "rank_ns": 75825,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 2,
+          "phase": "timed",
+          "latency_ns": 99174097,
+          "preprocess_ns": 27751276,
+          "execution_ns": 71348196,
+          "rank_ns": 74625,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 2,
+          "phase": "timed",
+          "latency_ns": 77690548,
+          "preprocess_ns": 6945282,
+          "execution_ns": 70669199,
+          "rank_ns": 76067,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 3,
+          "phase": "timed",
+          "latency_ns": 98540367,
+          "preprocess_ns": 26749640,
+          "execution_ns": 71715791,
+          "rank_ns": 74936,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 3,
+          "phase": "timed",
+          "latency_ns": 76410048,
+          "preprocess_ns": 6850836,
+          "execution_ns": 69484721,
+          "rank_ns": 74491,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 4,
+          "phase": "timed",
+          "latency_ns": 98681895,
+          "preprocess_ns": 27497033,
+          "execution_ns": 71110301,
+          "rank_ns": 74561,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 4,
+          "phase": "timed",
+          "latency_ns": 76188052,
+          "preprocess_ns": 6719662,
+          "execution_ns": 69392455,
+          "rank_ns": 75935,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 5,
+          "phase": "timed",
+          "latency_ns": 98600095,
+          "preprocess_ns": 27077339,
+          "execution_ns": 71447282,
+          "rank_ns": 75474,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 5,
+          "phase": "timed",
+          "latency_ns": 77083268,
+          "preprocess_ns": 6761597,
+          "execution_ns": 70246439,
+          "rank_ns": 75232,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 6,
+          "phase": "timed",
+          "latency_ns": 99459470,
+          "preprocess_ns": 27588139,
+          "execution_ns": 71796720,
+          "rank_ns": 74611,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 6,
+          "phase": "timed",
+          "latency_ns": 76719240,
+          "preprocess_ns": 6890985,
+          "execution_ns": 69752353,
+          "rank_ns": 75902,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 7,
+          "phase": "timed",
+          "latency_ns": 98691895,
+          "preprocess_ns": 26921107,
+          "execution_ns": 71696250,
+          "rank_ns": 74538,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 7,
+          "phase": "timed",
+          "latency_ns": 78128760,
+          "preprocess_ns": 6847440,
+          "execution_ns": 71204862,
+          "rank_ns": 76458,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        }
+      ],
+      "task_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reference_sha256": [
+        "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3",
+        "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+      ],
+      "output_sha256": [
+        "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3",
+        "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+      ],
+      "sampled_peak_hbm_bytes": [
+        0,
+        0
+      ]
+    },
+    {
+      "contract": "torchvision-resnet50-imagenet1k-v2/jpeg-to-f32-logits-top5",
+      "mode": "device",
+      "pd": 0,
+      "cpu_threads": 4,
+      "checkpoint_sha256": "11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca",
+      "image_sha256": [
+        "f3f87bb8ab3c26c7ecfd3ac60421d7f32b0503d1d6c5baf8bac42ed93d86351a",
+        "91c383f13fe7baf1c5306def5f50cc5bb0241e64065c081ad57671d33c503891"
+      ],
+      "torch": "2.14.1+cpu",
+      "torchvision": "0.29.1+cpu",
+      "pillow": "12.3.0",
+      "numeric_gates": {
+        "relative_l2": 0.015,
+        "max_absolute": 0.15,
+        "top1_equal": true
+      },
+      "device_ops_per_image": {
+        "conv_bn": 53,
+        "residual_add": 16,
+        "explicit_relu": 16,
+        "pools": 2,
+        "classifier": 1
+      },
+      "device_h2d_bytes_per_image": 602112,
+      "device_d2h_bytes_per_image": 4000,
+      "model_preparation": {
+        "model_load_ns": 601053460,
+        "weight_export_ns": 108715580,
+        "weight_export_sha256": "166275a11c5c54daa9ebcee97169df36d8381a666a52402717b517cc4278524a",
+        "weight_export_bytes": 102121896,
+        "device_open_upload_ns": 66422437
+      },
+      "calls": 16,
+      "timed_ns": 388770564,
+      "resnet50_samples": [
+        {
+          "image": 0,
+          "repeat": 0,
+          "phase": "warmup",
+          "latency_ns": 35606669,
+          "preprocess_ns": 27289349,
+          "execution_ns": 8242172,
+          "rank_ns": 75148,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 231448,
+          "xdnn_wait_ns": 7830716,
+          "readback_ns": 11074
+        },
+        {
+          "image": 1,
+          "repeat": 0,
+          "phase": "warmup",
+          "latency_ns": 14622921,
+          "preprocess_ns": 6676141,
+          "execution_ns": 7875744,
+          "rank_ns": 71036,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 232463,
+          "xdnn_wait_ns": 7518099,
+          "readback_ns": 11213
+        },
+        {
+          "image": 0,
+          "repeat": 1,
+          "phase": "warmup",
+          "latency_ns": 34068903,
+          "preprocess_ns": 26078602,
+          "execution_ns": 7917851,
+          "rank_ns": 72450,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 225996,
+          "xdnn_wait_ns": 7565199,
+          "readback_ns": 11591
+        },
+        {
+          "image": 1,
+          "repeat": 1,
+          "phase": "warmup",
+          "latency_ns": 14608830,
+          "preprocess_ns": 6636397,
+          "execution_ns": 7902524,
+          "rank_ns": 69909,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 233206,
+          "xdnn_wait_ns": 7554329,
+          "readback_ns": 11185
+        },
+        {
+          "image": 0,
+          "repeat": 0,
+          "phase": "timed",
+          "latency_ns": 33891260,
+          "preprocess_ns": 25899231,
+          "execution_ns": 7921642,
+          "rank_ns": 70387,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 241127,
+          "xdnn_wait_ns": 7521336,
+          "readback_ns": 11430
+        },
+        {
+          "image": 1,
+          "repeat": 0,
+          "phase": "timed",
+          "latency_ns": 14795331,
+          "preprocess_ns": 6804776,
+          "execution_ns": 7919240,
+          "rank_ns": 71315,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 236929,
+          "xdnn_wait_ns": 7544111,
+          "readback_ns": 11217
+        },
+        {
+          "image": 0,
+          "repeat": 1,
+          "phase": "timed",
+          "latency_ns": 34443086,
+          "preprocess_ns": 26410203,
+          "execution_ns": 7961892,
+          "rank_ns": 70991,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 247007,
+          "xdnn_wait_ns": 7544453,
+          "readback_ns": 11185
+        },
+        {
+          "image": 1,
+          "repeat": 1,
+          "phase": "timed",
+          "latency_ns": 14601442,
+          "preprocess_ns": 6637095,
+          "execution_ns": 7892493,
+          "rank_ns": 71854,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 228499,
+          "xdnn_wait_ns": 7545884,
+          "readback_ns": 11211
+        },
+        {
+          "image": 0,
+          "repeat": 2,
+          "phase": "timed",
+          "latency_ns": 33495218,
+          "preprocess_ns": 25546967,
+          "execution_ns": 7877929,
+          "rank_ns": 70322,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 226755,
+          "xdnn_wait_ns": 7534307,
+          "readback_ns": 11417
+        },
+        {
+          "image": 1,
+          "repeat": 2,
+          "phase": "timed",
+          "latency_ns": 14566859,
+          "preprocess_ns": 6614178,
+          "execution_ns": 7880221,
+          "rank_ns": 72460,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 227201,
+          "xdnn_wait_ns": 7533698,
+          "readback_ns": 11447
+        },
+        {
+          "image": 0,
+          "repeat": 3,
+          "phase": "timed",
+          "latency_ns": 33904169,
+          "preprocess_ns": 25945364,
+          "execution_ns": 7887534,
+          "rank_ns": 71271,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 225388,
+          "xdnn_wait_ns": 7545762,
+          "readback_ns": 11298
+        },
+        {
+          "image": 1,
+          "repeat": 3,
+          "phase": "timed",
+          "latency_ns": 14658018,
+          "preprocess_ns": 6665699,
+          "execution_ns": 7921413,
+          "rank_ns": 70906,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 226900,
+          "xdnn_wait_ns": 7562642,
+          "readback_ns": 11042
+        },
+        {
+          "image": 0,
+          "repeat": 4,
+          "phase": "timed",
+          "latency_ns": 33907750,
+          "preprocess_ns": 25883141,
+          "execution_ns": 7951617,
+          "rank_ns": 72992,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 240421,
+          "xdnn_wait_ns": 7536370,
+          "readback_ns": 11840
+        },
+        {
+          "image": 1,
+          "repeat": 4,
+          "phase": "timed",
+          "latency_ns": 14552115,
+          "preprocess_ns": 6577134,
+          "execution_ns": 7904330,
+          "rank_ns": 70651,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 231580,
+          "xdnn_wait_ns": 7526337,
+          "readback_ns": 11184
+        },
+        {
+          "image": 0,
+          "repeat": 5,
+          "phase": "timed",
+          "latency_ns": 34273033,
+          "preprocess_ns": 26251880,
+          "execution_ns": 7949636,
+          "rank_ns": 71517,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 239865,
+          "xdnn_wait_ns": 7551842,
+          "readback_ns": 11670
+        },
+        {
+          "image": 1,
+          "repeat": 5,
+          "phase": "timed",
+          "latency_ns": 14563519,
+          "preprocess_ns": 6608153,
+          "execution_ns": 7884875,
+          "rank_ns": 70491,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 225563,
+          "xdnn_wait_ns": 7537203,
+          "readback_ns": 11101
+        },
+        {
+          "image": 0,
+          "repeat": 6,
+          "phase": "timed",
+          "latency_ns": 34001280,
+          "preprocess_ns": 26002972,
+          "execution_ns": 7922893,
+          "rank_ns": 75415,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 249552,
+          "xdnn_wait_ns": 7504824,
+          "readback_ns": 11343
+        },
+        {
+          "image": 1,
+          "repeat": 6,
+          "phase": "timed",
+          "latency_ns": 14613846,
+          "preprocess_ns": 6631392,
+          "execution_ns": 7912896,
+          "rank_ns": 69558,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 238657,
+          "xdnn_wait_ns": 7533676,
+          "readback_ns": 11139
+        },
+        {
+          "image": 0,
+          "repeat": 7,
+          "phase": "timed",
+          "latency_ns": 33777008,
+          "preprocess_ns": 25772636,
+          "execution_ns": 7933583,
+          "rank_ns": 70789,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 234152,
+          "xdnn_wait_ns": 7571206,
+          "readback_ns": 11482
+        },
+        {
+          "image": 1,
+          "repeat": 7,
+          "phase": "timed",
+          "latency_ns": 14726630,
+          "preprocess_ns": 6689788,
+          "execution_ns": 7964552,
+          "rank_ns": 72290,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 239862,
+          "xdnn_wait_ns": 7562640,
+          "readback_ns": 11178
+        }
+      ],
+      "task_delta": [
+        [
+          4000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reference_sha256": [
+        "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3",
+        "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+      ],
+      "output_sha256": [
+        "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+        "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422"
+      ],
+      "sampled_peak_hbm_bytes": [
+        201326592,
+        0
+      ]
+    },
+    {
+      "contract": "torchvision-resnet50-imagenet1k-v2/jpeg-to-f32-logits-top5",
+      "mode": "device",
+      "pd": 0,
+      "cpu_threads": 4,
+      "checkpoint_sha256": "11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca",
+      "image_sha256": [
+        "f3f87bb8ab3c26c7ecfd3ac60421d7f32b0503d1d6c5baf8bac42ed93d86351a",
+        "91c383f13fe7baf1c5306def5f50cc5bb0241e64065c081ad57671d33c503891"
+      ],
+      "torch": "2.14.1+cpu",
+      "torchvision": "0.29.1+cpu",
+      "pillow": "12.3.0",
+      "numeric_gates": {
+        "relative_l2": 0.015,
+        "max_absolute": 0.15,
+        "top1_equal": true
+      },
+      "device_ops_per_image": {
+        "conv_bn": 53,
+        "residual_add": 16,
+        "explicit_relu": 16,
+        "pools": 2,
+        "classifier": 1
+      },
+      "device_h2d_bytes_per_image": 602112,
+      "device_d2h_bytes_per_image": 4000,
+      "model_preparation": {
+        "model_load_ns": 600997077,
+        "weight_export_ns": 105761443,
+        "weight_export_sha256": "166275a11c5c54daa9ebcee97169df36d8381a666a52402717b517cc4278524a",
+        "weight_export_bytes": 102121896,
+        "device_open_upload_ns": 70269065
+      },
+      "calls": 16,
+      "timed_ns": 388647544,
+      "resnet50_samples": [
+        {
+          "image": 0,
+          "repeat": 0,
+          "phase": "warmup",
+          "latency_ns": 33941638,
+          "preprocess_ns": 25537316,
+          "execution_ns": 8331288,
+          "rank_ns": 73034,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 246020,
+          "xdnn_wait_ns": 7844519,
+          "readback_ns": 10842
+        },
+        {
+          "image": 1,
+          "repeat": 0,
+          "phase": "warmup",
+          "latency_ns": 14915680,
+          "preprocess_ns": 6923292,
+          "execution_ns": 7919943,
+          "rank_ns": 72445,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 237380,
+          "xdnn_wait_ns": 7530434,
+          "readback_ns": 11190
+        },
+        {
+          "image": 0,
+          "repeat": 1,
+          "phase": "warmup",
+          "latency_ns": 33961517,
+          "preprocess_ns": 25932899,
+          "execution_ns": 7958025,
+          "rank_ns": 70593,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 240248,
+          "xdnn_wait_ns": 7546910,
+          "readback_ns": 11201
+        },
+        {
+          "image": 1,
+          "repeat": 1,
+          "phase": "warmup",
+          "latency_ns": 14775951,
+          "preprocess_ns": 6789806,
+          "execution_ns": 7913683,
+          "rank_ns": 72462,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 229732,
+          "xdnn_wait_ns": 7564766,
+          "readback_ns": 11105
+        },
+        {
+          "image": 0,
+          "repeat": 0,
+          "phase": "timed",
+          "latency_ns": 34219379,
+          "preprocess_ns": 26248619,
+          "execution_ns": 7899084,
+          "rank_ns": 71676,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 228699,
+          "xdnn_wait_ns": 7547005,
+          "readback_ns": 11474
+        },
+        {
+          "image": 1,
+          "repeat": 0,
+          "phase": "timed",
+          "latency_ns": 14806188,
+          "preprocess_ns": 6844020,
+          "execution_ns": 7890079,
+          "rank_ns": 72089,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 231080,
+          "xdnn_wait_ns": 7523730,
+          "readback_ns": 11067
+        },
+        {
+          "image": 0,
+          "repeat": 1,
+          "phase": "timed",
+          "latency_ns": 33221873,
+          "preprocess_ns": 25210555,
+          "execution_ns": 7940408,
+          "rank_ns": 70910,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 248500,
+          "xdnn_wait_ns": 7520670,
+          "readback_ns": 10990
+        },
+        {
+          "image": 1,
+          "repeat": 1,
+          "phase": "timed",
+          "latency_ns": 14671753,
+          "preprocess_ns": 6717013,
+          "execution_ns": 7881964,
+          "rank_ns": 72776,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 225227,
+          "xdnn_wait_ns": 7539180,
+          "readback_ns": 11618
+        },
+        {
+          "image": 0,
+          "repeat": 2,
+          "phase": "timed",
+          "latency_ns": 33737004,
+          "preprocess_ns": 25699239,
+          "execution_ns": 7961172,
+          "rank_ns": 76593,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 252329,
+          "xdnn_wait_ns": 7522898,
+          "readback_ns": 11282
+        },
+        {
+          "image": 1,
+          "repeat": 2,
+          "phase": "timed",
+          "latency_ns": 14924936,
+          "preprocess_ns": 6916573,
+          "execution_ns": 7930366,
+          "rank_ns": 77997,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 241181,
+          "xdnn_wait_ns": 7528793,
+          "readback_ns": 11159
+        },
+        {
+          "image": 0,
+          "repeat": 3,
+          "phase": "timed",
+          "latency_ns": 33215107,
+          "preprocess_ns": 25166803,
+          "execution_ns": 7972890,
+          "rank_ns": 75414,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 248471,
+          "xdnn_wait_ns": 7545574,
+          "readback_ns": 11501
+        },
+        {
+          "image": 1,
+          "repeat": 3,
+          "phase": "timed",
+          "latency_ns": 14763297,
+          "preprocess_ns": 6783082,
+          "execution_ns": 7908670,
+          "rank_ns": 71545,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 229022,
+          "xdnn_wait_ns": 7549405,
+          "readback_ns": 11356
+        },
+        {
+          "image": 0,
+          "repeat": 4,
+          "phase": "timed",
+          "latency_ns": 33954549,
+          "preprocess_ns": 25935412,
+          "execution_ns": 7945976,
+          "rank_ns": 73161,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 234371,
+          "xdnn_wait_ns": 7540717,
+          "readback_ns": 11345
+        },
+        {
+          "image": 1,
+          "repeat": 4,
+          "phase": "timed",
+          "latency_ns": 14753438,
+          "preprocess_ns": 6742813,
+          "execution_ns": 7937699,
+          "rank_ns": 72926,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 240854,
+          "xdnn_wait_ns": 7545948,
+          "readback_ns": 11437
+        },
+        {
+          "image": 0,
+          "repeat": 5,
+          "phase": "timed",
+          "latency_ns": 34212971,
+          "preprocess_ns": 26176839,
+          "execution_ns": 7964820,
+          "rank_ns": 71312,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 242205,
+          "xdnn_wait_ns": 7554334,
+          "readback_ns": 11254
+        },
+        {
+          "image": 1,
+          "repeat": 5,
+          "phase": "timed",
+          "latency_ns": 14669037,
+          "preprocess_ns": 6725340,
+          "execution_ns": 7871766,
+          "rank_ns": 71931,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 230188,
+          "xdnn_wait_ns": 7525837,
+          "readback_ns": 11365
+        },
+        {
+          "image": 0,
+          "repeat": 6,
+          "phase": "timed",
+          "latency_ns": 34017466,
+          "preprocess_ns": 26005078,
+          "execution_ns": 7940789,
+          "rank_ns": 71599,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 241074,
+          "xdnn_wait_ns": 7526071,
+          "readback_ns": 11221
+        },
+        {
+          "image": 1,
+          "repeat": 6,
+          "phase": "timed",
+          "latency_ns": 14727575,
+          "preprocess_ns": 6718012,
+          "execution_ns": 7927081,
+          "rank_ns": 82482,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 241401,
+          "xdnn_wait_ns": 7536564,
+          "readback_ns": 11640
+        },
+        {
+          "image": 0,
+          "repeat": 7,
+          "phase": "timed",
+          "latency_ns": 33998569,
+          "preprocess_ns": 25983123,
+          "execution_ns": 7944738,
+          "rank_ns": 70708,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0010768121896700127,
+          "max_absolute": 0.003870368003845215,
+          "logit_sha256": "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+          "upload_ns": 247139,
+          "xdnn_wait_ns": 7527256,
+          "readback_ns": 11392
+        },
+        {
+          "image": 1,
+          "repeat": 7,
+          "phase": "timed",
+          "latency_ns": 14754402,
+          "preprocess_ns": 6771517,
+          "execution_ns": 7909154,
+          "rank_ns": 73731,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.001263108437002324,
+          "max_absolute": 0.0028611719608306885,
+          "logit_sha256": "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422",
+          "upload_ns": 229092,
+          "xdnn_wait_ns": 7557789,
+          "readback_ns": 11309
+        }
+      ],
+      "task_delta": [
+        [
+          0,
+          0,
+          0,
+          4000,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reference_sha256": [
+        "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3",
+        "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+      ],
+      "output_sha256": [
+        "0b11a1899c95f6e3dbc7a7340801d5b88aec93a0e79c31a36d19212b237b0731",
+        "260ffebfcf6e1e112ca3e940c10197c4073454e694af1b4e64a962a9c2720422"
+      ],
+      "sampled_peak_hbm_bytes": [
+        201326592,
+        0
+      ]
+    },
+    {
+      "contract": "torchvision-resnet50-imagenet1k-v2/jpeg-to-f32-logits-top5",
+      "mode": "cpu",
+      "pd": null,
+      "cpu_threads": 4,
+      "checkpoint_sha256": "11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca",
+      "image_sha256": [
+        "f3f87bb8ab3c26c7ecfd3ac60421d7f32b0503d1d6c5baf8bac42ed93d86351a",
+        "91c383f13fe7baf1c5306def5f50cc5bb0241e64065c081ad57671d33c503891"
+      ],
+      "torch": "2.14.1+cpu",
+      "torchvision": "0.29.1+cpu",
+      "pillow": "12.3.0",
+      "numeric_gates": {
+        "relative_l2": 0.015,
+        "max_absolute": 0.15,
+        "top1_equal": true
+      },
+      "device_ops_per_image": {},
+      "device_h2d_bytes_per_image": 0,
+      "device_d2h_bytes_per_image": 0,
+      "model_preparation": {
+        "model_load_ns": 597615401
+      },
+      "calls": 16,
+      "timed_ns": 1451366314,
+      "resnet50_samples": [
+        {
+          "image": 0,
+          "repeat": 0,
+          "phase": "warmup",
+          "latency_ns": 101199238,
+          "preprocess_ns": 26603563,
+          "execution_ns": 74520542,
+          "rank_ns": 75133,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 0,
+          "phase": "warmup",
+          "latency_ns": 80067514,
+          "preprocess_ns": 6702194,
+          "execution_ns": 73280422,
+          "rank_ns": 84898,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 1,
+          "phase": "warmup",
+          "latency_ns": 100458747,
+          "preprocess_ns": 25996333,
+          "execution_ns": 74386690,
+          "rank_ns": 75724,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 1,
+          "phase": "warmup",
+          "latency_ns": 80337227,
+          "preprocess_ns": 6713588,
+          "execution_ns": 73538965,
+          "rank_ns": 84674,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 0,
+          "phase": "timed",
+          "latency_ns": 100953701,
+          "preprocess_ns": 26631049,
+          "execution_ns": 74246300,
+          "rank_ns": 76352,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 0,
+          "phase": "timed",
+          "latency_ns": 81284705,
+          "preprocess_ns": 6883825,
+          "execution_ns": 74317496,
+          "rank_ns": 83384,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 1,
+          "phase": "timed",
+          "latency_ns": 101755106,
+          "preprocess_ns": 27263366,
+          "execution_ns": 74416749,
+          "rank_ns": 74991,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 1,
+          "phase": "timed",
+          "latency_ns": 79944423,
+          "preprocess_ns": 6789501,
+          "execution_ns": 73078806,
+          "rank_ns": 76116,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 2,
+          "phase": "timed",
+          "latency_ns": 101568616,
+          "preprocess_ns": 27214769,
+          "execution_ns": 74279189,
+          "rank_ns": 74658,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 2,
+          "phase": "timed",
+          "latency_ns": 80180464,
+          "preprocess_ns": 6773281,
+          "execution_ns": 73331312,
+          "rank_ns": 75871,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 3,
+          "phase": "timed",
+          "latency_ns": 99961794,
+          "preprocess_ns": 25970071,
+          "execution_ns": 73916267,
+          "rank_ns": 75456,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 3,
+          "phase": "timed",
+          "latency_ns": 80061176,
+          "preprocess_ns": 6779235,
+          "execution_ns": 73206492,
+          "rank_ns": 75449,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 4,
+          "phase": "timed",
+          "latency_ns": 100972144,
+          "preprocess_ns": 27148796,
+          "execution_ns": 73748509,
+          "rank_ns": 74839,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 4,
+          "phase": "timed",
+          "latency_ns": 80018610,
+          "preprocess_ns": 6804116,
+          "execution_ns": 73137939,
+          "rank_ns": 76555,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 5,
+          "phase": "timed",
+          "latency_ns": 101557484,
+          "preprocess_ns": 27366461,
+          "execution_ns": 74116036,
+          "rank_ns": 74987,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 5,
+          "phase": "timed",
+          "latency_ns": 80218266,
+          "preprocess_ns": 6796641,
+          "execution_ns": 73345206,
+          "rank_ns": 76419,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 6,
+          "phase": "timed",
+          "latency_ns": 101335136,
+          "preprocess_ns": 26948635,
+          "execution_ns": 74310755,
+          "rank_ns": 75746,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 6,
+          "phase": "timed",
+          "latency_ns": 80218841,
+          "preprocess_ns": 6758145,
+          "execution_ns": 73384274,
+          "rank_ns": 76422,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        },
+        {
+          "image": 0,
+          "repeat": 7,
+          "phase": "timed",
+          "latency_ns": 101151318,
+          "preprocess_ns": 27121760,
+          "execution_ns": 73954092,
+          "rank_ns": 75466,
+          "top5": [
+            258,
+            270,
+            259,
+            257,
+            248
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3"
+        },
+        {
+          "image": 1,
+          "repeat": 7,
+          "phase": "timed",
+          "latency_ns": 80184530,
+          "preprocess_ns": 6680293,
+          "execution_ns": 73427997,
+          "rank_ns": 76240,
+          "top5": [
+            235,
+            225,
+            676,
+            227,
+            273
+          ],
+          "relative_l2": 0.0,
+          "max_absolute": 0.0,
+          "logit_sha256": "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+        }
+      ],
+      "task_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reference_sha256": [
+        "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3",
+        "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+      ],
+      "output_sha256": [
+        "1f37bf7435133708603d76ef25d6fa8be36fed64922a61c67468dd2ac1b73ed3",
+        "915cf5cb4a59471042a49c69d7b06cdb2a0ced3aa4bee63dccae9d627bd1dbea"
+      ],
+      "sampled_peak_hbm_bytes": [
+        0,
+        0
+      ]
+    }
+  ]
+}

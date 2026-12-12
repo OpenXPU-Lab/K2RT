@@ -6,9 +6,17 @@
 
 K2RT gives applications a single logical K200 card. On supported operations, the runtime places tensor shards in separate memory domains, schedules work and joins the results. A compiler can emit an ordered plan or use a supported IREE HAL path. Applications keep their tensor semantics and precision requirements. The runtime owns device resources and reports unsupported requests explicitly.
 
-**v0.7.0-rc.1** is a source release candidate. The host library builds without a vendor SDK. Running on KL1 needs a compatible Linux driver, the appropriate vendor components and admitted device programs. Hardware evidence covers one K200. Treat other KL1 variants as unverified.
+**v0.8.0-rc.1** is a source release candidate. The host library builds without a vendor SDK. Running on KL1 needs a compatible Linux driver, the appropriate vendor components and admitted device programs. Hardware evidence covers one K200. Treat other KL1 variants as unverified.
 
-## New in this candidate
+## Full applications on K200
+
+The [matrix compiler](compiler/v04/wide.py) can join three activation panels in one vendor call while retaining the original reduction and existing resource owner. On a resident 2B Transformer, the 28-input, six-output request fell from **747 to 628 ms** with identical last-row logits. Decode stayed near 15 tokens/s. [Measured schedules, precision modes and padding](docs/research/scale13.md)
+
+[ResNet-50](examples/vision13/README.md) reached 54.7–56.1 images/s by overlapping JPEG preprocessing with execution. Single-image latency increased. [SD1.5](docs/research/sd15-full13.md) completed a pair of 20-step images in 26.06 s across two domains. These examples use different host and device boundaries.
+
+Explore the [original community Q4 packer](docs/research/math-reuse13.md), [historical framework adapters](examples/reuse13/README.md), [paged attention](examples/paged13/README.md) and [communication measurements](docs/research/sse13-overlap.md). These paths have separate admission and precision requirements.
+
+## Earlier graph work
 
 [Compile a tensor graph](compiler/v04/program.py) with fan-out, residuals, compact projections, tiled attention and reductions. The [runtime](runtime/program.py) places live tensors, validates disjoint work on independent streams and returns compact results with explicit status. The [hardware matrix](docs/research/hardware.md) separates device evidence from experimental paths.
 

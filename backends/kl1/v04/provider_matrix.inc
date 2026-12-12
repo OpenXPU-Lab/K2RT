@@ -18,7 +18,8 @@ static int prepare_matrix(k2rt_v04_session *s, uint32_t pd,
     const uint64_t f = count == 9 ? args[4].value : 1;
     const uint64_t m = args[count-4].value, n = args[count-3].value, k = args[count-2].value, terms = args[count-1].value;
     if (!f || f>8 || n*f>131072 || k%(64*f) || (count==9 && (f<2 || terms!=6))) return K2RT_INVALID;
-    if (m != 32 || !n || n > 131072 || n % 32 || !k || k > 16384 || k % 64 ||
+    const bool joined = count == 10 && m == 96 && terms == 1 && args[5].value == 1;
+    if ((!joined && m != 32) || !n || n > 131072 || n % 32 || !k || k > 16384 || k % 64 ||
         (terms != 1 && terms != 3 && terms != 4 && terms != 6) || n*k>INT32_MAX) return K2RT_INVALID;
     const int stacked = count == 10;
     const int wide = stacked && terms==3 && args[5].value==1;

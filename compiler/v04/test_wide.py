@@ -15,6 +15,28 @@ from .test_stacked import launches, lowered_fixture, modify
 
 
 class WideLowering(unittest.TestCase):
+    def test_join_keeps_fp32_extent_and_reduction(self):
+        for owner, m, n, k in ((0, 2, 256, 128), (1, 28, 6144, 2048), (0, 32, 2048, 6144)):
+            (raw,), caps, _, _ = lowered_fixture((owner, k, m, (n,)))
+            (step,), caps = wide.transform((raw,), caps, 9)
+            (joined,) = wide.join_rows((step,), caps)
+            old, = launches(step, wide.PRODUCT)
+            observed = replace(step, io={"max": replace(old.arguments[3], size=64)})
+            with self.assertRaisesRegex(ValueError, "observable"):
+                wide.join_rows((step, observed), caps)
+            with self.assertRaisesRegex(ValueError, "unpaired"):
+                wide.join_rows((replace(step, commands=(old,)),), caps)
+            fc, = launches(joined, wide.PRODUCT)
+            self.assertEqual(fc.arguments[:3], old.arguments[:3])
+            self.assertEqual(fc.arguments[4:], (3, 1, 96, n*3, k, 1))
+            self.assertEqual(fc.arguments[3], replace(old.arguments[3],
+                             offset=old.arguments[3].offset+128, size=old.arguments[3].size-128))
+            self.assertEqual(launches(step, wide.REDUCE), launches(joined, wide.REDUCE))
+            with self.assertRaises(ValueError):
+                wide.join_rows((joined,), caps)
+            with self.assertRaises(ValueError):
+                wide.spans((3, 3, 96, n*3, k, 1))
+
     def test_three_products_and_ordered_reduction_keep_original_views(self):
         for pd, m, n, k, terms in ((0, 2, 256, 2048, 6), (1, 28, 6144, 2048, 9),
                                    (1, 32, 2048, 6144, 9), (0, 13, 43680, 128, 6)):
@@ -241,6 +263,21 @@ class WideProvider(unittest.TestCase):
     def call(self, args, validate=1, pd=0):
         array = (self.Arg * len(args))(*args)
         return self.native.functions["matrix"](self.native.session, pd, array, len(array), validate)
+
+    def test_joined_rows_native_boundary(self):
+        args = self.allocate(0)
+        args[6].value = 96
+        args[9].value = 1
+        self.assertEqual(self.call(args), -1)
+        args[3].offset += 128
+        args[3].bytes -= 128
+        self.assertEqual(self.call(args), 0)
+        self.assertEqual(self.call(args, 0), 0)
+        self.assertEqual(self.mock.wide_test_count(2), 1)
+        self.assertEqual([self.mock.wide_test_shape(0, i) for i in range(4)], [96,768,128,1])
+        self.assertEqual(self.mock.wide_test_argument(0,8), self.mock.wide_test_argument(0,12)+64)
+        self.native.call("wait", self.native.session, 0)
+        self.assertEqual(self.native.close(), 0)
 
     def test_success_submits_three_exact_single_term_layouts(self):
         self.verify_success(768, 3)

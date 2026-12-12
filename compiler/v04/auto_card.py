@@ -55,7 +55,7 @@ def estimate(steps,caps,card):
                 cost=calls*card.submit_ns
                 if kind in (FC,stacked.PRODUCT,wide.PRODUCT):
                     weight=op.arguments[2].size
-                    passes=3 if kind==wide.PRODUCT else 2 if kind==FC else 1
+                    passes=calls if kind==wide.PRODUCT else 2 if kind==FC else 1
                     cost+=passes*weight//card.weight_bytes_per_ns
                 elif kind==TRIPLE:
                     cost+=45000
@@ -84,20 +84,26 @@ def estimate(steps,caps,card):
         score+=max(lanes)
     return dict(rank_cost=score,page_rounded_buffers=need,bridge_bytes=moved,copies=copies,submissions=launches)
 
-def plan(steps,caps,weights,packing,kernels,max_products,stack_terms,wide_terms,*,card=Card(),reuse=True,full_depth=False,rect_mode=None,merge=False,schedule=None):
+def plan(steps,caps,weights,packing,kernels,max_products,stack_terms,wide_terms,*,card=Card(),reuse=True,full_depth=False,rect_mode=None,merge=False,schedule=None,join_rows=False):
     """Try legal placements on one card without committing to either lane count."""
     require(stack_terms in (6,9) and wide_terms in (6,9),"unapproved matrix contract")
     table=[]
     feasible=[]
-    for name,cutoff,shard in (("one",None,False),("parallel",0,False),("striped",0,True),
-                              ("cost-aware",card.cutoff,True),("siblings",card.cutoff,False)):
+    variants=[("one",None,False),("parallel",0,False),("striped",0,True),
+              ("cost-aware",card.cutoff,True),("siblings",card.cutoff,False)]
+    if join_rows:
+        # Also test wide-output sharding without imposing a depth cutoff.
+        # Constants are split once, with scales shared across both slices.
+        variants.append(("expansion",card.cutoff,True))
+    for name,cutoff,shard in variants:
         try:
             graph,cap,wt,pk=steps,caps,weights,packing
             if cutoff is not None:
                 graph,cap,wt,pk=fanout.partition(graph,cap,wt,pk,kernels,max_products,
                                                   min_peer_bytes=cutoff,shared_scales=True)
             lower=split.compile if shard else compile_matrix
-            graph,cap,wt,pk=lower(graph,cap,wt,pk,kernels,6,reuse=reuse)
+            limits = dict(min_k=64, min_n=8192) if name=="expansion" else {}
+            graph,cap,wt,pk=lower(graph,cap,wt,pk,kernels,6,reuse=reuse,**limits)
             graph,cap=stacked.transform(graph,cap,stack_terms,require_change=False,full_depth=full_depth)
             graph,cap,layout=chunk_stack.transform(graph,cap,stack_terms)
             graph,cap=wide.transform(graph,cap,wide_terms,require_change=False)
@@ -110,6 +116,8 @@ def plan(steps,caps,weights,packing,kernels,max_products,stack_terms,wide_terms,
             if merge:
                 from . import merge7
                 graph,cap,wt,pk,layout=merge7.transform(graph,cap,wt,pk,layout)
+            if join_rows:
+                graph=wide.join_rows(graph,cap)
             row=dict(name=name,**estimate(graph,cap,card))
         except ValueError as exc:
             table.append(dict(name=name,rejected=str(exc)))
