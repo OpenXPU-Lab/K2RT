@@ -5,7 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct mock_stream { int pd; };
+struct mock_command { uint64_t src, dst; uint32_t operand; bool multiply; };
+struct mock_stream { int pd; unsigned pending; struct mock_command commands[64]; };
 struct mock_func { int pd; const char *name; const void *code; bool sdnn; };
 static _Thread_local int device;
 static _Thread_local struct mock_stream *selected;
@@ -16,6 +17,7 @@ static unsigned created, freed, destroyed, registered, allocated, invalid_frees;
 static unsigned uploads, downloads, launch_calls, stream_waits, premature_downloads, pending_compute;
 static int injected;
 static uintptr_t transfer_host_address;
+static bool mixed_fifo;
 
 unsigned mock_count(unsigned i) {
     const unsigned counts[] = {created, freed, destroyed, registered, allocated, invalid_frees,
@@ -23,6 +25,7 @@ unsigned mock_count(unsigned i) {
     return i < sizeof(counts) / sizeof(*counts) ? counts[i] : 0;
 }
 void mock_fault(int i) { injected = i; }
+void mock_mixed_fifo(void) { mixed_fifo = true; }
 uintptr_t mock_transfer_host_address(void) { return transfer_host_address; }
 
 int xpu_current_device(int *out) { *out = device; return 0; }
@@ -38,13 +41,14 @@ int xpu_stream_create(XPUStream *out) {
     struct mock_stream *s = malloc(sizeof(*s));
     if (!s) return 903;
     s->pd = device;
+    s->pending = 0;
     *out = s;
     ++created;
     return injected == 4 ? 990 : 0;
 }
 int xpu_stream_destroy(XPUStream stream) {
     struct mock_stream *s = stream;
-    if (s->pd != device) return 904;
+    if (s->pd != device || s->pending) return 904;
     ++destroyed;
     free(s);
     return injected == 5 ? 991 : 0;
@@ -88,6 +92,10 @@ static int create_function(XPUFunc *out, uint64_t addr, uint32_t bytes, uint32_t
                            uint32_t words, uint64_t hash, const char *name, bool on_xpu, bool sdnn) {
     if (memcmp((void *)(uintptr_t)addr, sdnn ? "sd!!" : "add!", 4) || bytes != 64 || pc || words != 5 || hash || !on_xpu)
         return 908;
+    if (injected == 11 && registered) {
+        *out = programs[0];
+        return 0;
+    }
     if (registered == sizeof(programs) / sizeof(*programs)) return 909;
     struct mock_func *f = malloc(sizeof(*f));
     if (!f) return 909;
@@ -121,29 +129,41 @@ int xpu_launch_argument_set(const void *arg, size_t bytes, size_t offset) {
     memcpy(arguments + offset, arg, bytes);
     return 0;
 }
+static void run_command(const struct mock_command *command) {
+    uint32_t value;
+    memcpy(&value, (void *)(uintptr_t)command->src, 4);
+    value = command->multiply ? value * command->operand : value + command->operand;
+    memcpy((void *)(uintptr_t)command->dst, &value, 4);
+}
 int xpu_launch_async(XPUFunc func) {
     const struct mock_func *f = func;
     if (!selected || selected->pd != device || f->pd != device || selected_cores != (f->sdnn ? 1 : 16) ||
         strcmp(f->name, f->sdnn ? "sd_word" : "add_word") || memcmp(f->code, f->sdnn ? "sd!!" : "add!", 4)) return 912;
-    uint64_t src, dst;
-    uint32_t value, add;
-    memcpy(&src, arguments, 8);
-    memcpy(&dst, arguments + 8, 8);
-    memcpy(&add, arguments + 16, 4);
-    memcpy(&value, (void *)(uintptr_t)src, 4);
-    value += add;
-    memcpy((void *)(uintptr_t)dst, &value, 4);
+    struct mock_command command = {.multiply = mixed_fifo && f->sdnn};
+    memcpy(&command.src, arguments, 8);
+    memcpy(&command.dst, arguments + 8, 8);
+    memcpy(&command.operand, arguments + 16, 4);
+    if (mixed_fifo) {
+        if (selected->pending == sizeof(selected->commands) / sizeof(*selected->commands)) return 914;
+        selected->commands[selected->pending++] = command;
+    } else {
+        run_command(&command);
+    }
     ++launch_calls;
     pending_compute |= 1u << device;
-    return injected == 1 ? 993 : 0;
+    return injected == 1 || (injected == 12 && !f->sdnn) ? 993 : 0;
 }
 int xpu_wait(XPUStream stream) {
-    const struct mock_stream *s = stream;
+    struct mock_stream *s = stream;
     if (s && s->pd != device) return 913;
     const bool failed = (s && injected == 6) || (!s && injected == 3);
     if (s) {
         ++stream_waits;
-        if (!failed) pending_compute &= ~(1u << device);
+        if (!failed) {
+            for (unsigned i = 0; i < s->pending; ++i) run_command(&s->commands[i]);
+            s->pending = 0;
+            pending_compute &= ~(1u << device);
+        }
     }
     return failed ? 994 : 0;
 }

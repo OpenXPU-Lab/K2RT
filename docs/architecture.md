@@ -2,6 +2,14 @@
 
 [简体中文](architecture.zh-CN.md)
 
+## Data dependencies across engines
+
+[Chain lowering](../compiler/v04/dataflow.py) partitions independent row tiles. Each tile keeps its producer, encoded activation, status or scale record, and all terminal readers on one owner. Matrix commands consume compact K32 codes directly. A fixed edge returns signed codes after an explicit power-of-two shift. A dynamic edge normalizes each row and schedules an FP32 SIMD multiply after each consumer. Compatible readers share the encoding. If their contracts differ the compiler rejects this plan.
+
+[Runtime](../runtime/dataflow.py) binds pinned CL and SDNN programs under the same Rust owner, with a single ordered stream per active domain. Registrations distinguish engine, symbol, digest, PC and argument layout. Independent domain submissions interleave. Only the terminal waits precede readback. A request uploads input codes and downloads physical score rows plus status records. The conformance pass also checks intermediate bytes outside timing. A runtime error invalidates the session and a failed close retains the lease.
+
+This path uses the native planner. IREE does not yet lower arbitrary graphs to these edges. The compiler needs validated images from the caller. There is no assumed coherence across domains, no simultaneous CL and SDNN execution guarantee, and no switch to a host encoder on failure. [Scope and reproduction](../examples/dataflow/README.md)
+
 K2RT is a programmable computing stack for the first-generation Kunlun K200. It gives applications a logical card, typed tensor operations and an explicit device execution interface. The same ownership model applies to native execution and to the supported IREE HAL path. Placement, precision, data movement and completion are part of the execution contract. [Build and verify K2RT](install.md)
 
 ## Ordered packed execution

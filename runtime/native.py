@@ -2,6 +2,7 @@
 
 import ctypes as c
 from hashlib import sha256
+import os
 from typing import NamedTuple
 from threading import get_ident
 
@@ -51,6 +52,7 @@ COUNTERS = tuple(name for name, field in Report._fields_ if field is U64)
 
 class _ImageBinding(NamedTuple):
     handle: int
+    engine: str
     digest: str
     pc: int
     abi: tuple[int, int, tuple[int, ...]]
@@ -66,9 +68,11 @@ class NativeError(RuntimeError):
 
 
 class Native:
-    def __init__(self, library, *, replay=False, overlap=False, sdnn=False):
+    def __init__(self, library, *, replay=False, overlap=False, sdnn=False, mixed=False):
         if overlap and not replay:
             raise ValueError("bridge overlap requires native replay")
+        if mixed and not (sdnn and replay):
+            raise ValueError("mixed engines require SDNN and native replay")
         self.lib = c.CDLL(str(library.resolve()))
         ptr = c.POINTER
         signatures = {
@@ -109,6 +113,7 @@ class Native:
         self.replay = replay
         self.overlap = overlap
         self.sdnn = sdnn
+        self.mixed = mixed
         self.graphs, self._graph_sequence_ids = {}, {}
         self._graph_schedules = {}
         self.execution_calls = 0
@@ -119,6 +124,9 @@ class Native:
             raise NativeError(name, code)
 
     def open(self, grants):
+        if self.mixed and any(os.environ.get(name) != "1" for name in
+                              ("K2RT_V04_MIXED_ENGINES", "K2RT_V04_ENABLE_SDNN", "K2RT_V04_RESIDENT_IMAGES")):
+            raise ValueError("mixed engines require explicit resident and SDNN opt-in")
         array = (Grant * len(grants))(*(Grant(**grant) for grant in grants))
         self.call("open", array, len(grants), c.byref(self.session))
         self.owner_thread = get_ident()
@@ -143,7 +151,8 @@ class Native:
         self.extents[owner, slot] = size
 
     def bind(self, owner, kernel, spec, payload, *, engine="cl"):
-        if engine != ("sdnn" if self.sdnn else "cl"):
+        available = ("cl", "sdnn") if self.mixed else (("sdnn",) if self.sdnn else ("cl",))
+        if engine not in available:
             raise ValueError("image engine does not match the process binding mode")
         digest = sha256(payload).hexdigest()
         if digest != spec["sha256"]:
@@ -153,15 +162,15 @@ class Native:
         key = owner, kernel.symbol
         registration = self.kernels.get(key)
         if registration is not None:
-            if (digest, pc, abi) != (registration.digest, registration.pc, registration.abi):
+            if (engine, digest, pc, abi) != (registration.engine, registration.digest, registration.pc, registration.abi):
                 raise ValueError(f"conflicting image binding for PD {owner}: {kernel.symbol}")
             return
         handle = U64()
         clusters, cores, kinds = abi
         image = Image(kernel.symbol.encode(), digest.encode(), pc, clusters, cores, len(kinds), (U8 * 16)(*kinds))
-        self.call("bind_sd" if self.sdnn else "bind", self.session, owner, c.byref(image),
+        self.call("bind_sd" if engine == "sdnn" else "bind", self.session, owner, c.byref(image),
                   c.c_char_p(payload), len(payload), c.byref(handle))
-        self.kernels[key] = _ImageBinding(handle.value, digest, pc, abi)
+        self.kernels[key] = _ImageBinding(handle.value, engine, digest, pc, abi)
 
     def location(self, view):
         return view.owner, self.buffers[view.owner, view.allocation], view.offset

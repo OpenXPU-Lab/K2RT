@@ -18,12 +18,18 @@ The community pipeline can overlap next-block KQ on its SDNN stream with current
 
 K2RT's paged Q8 path keeps a logical-to-physical page map, reads Q8_0 K/V from the bound allocation and updates its online state in logical position order. The current experiment shares a K/V read across a pair of query heads. It covers causal visibility for a single sequence and one PD with the documented shape and mask constraints. The six-head and multi-query sharing candidates have offline replay and capacity accounting. The community F16 layout, SDNN/CL score pipeline and grouped K/V kernels have not been integrated into that path. [K2RT paged attention source and evidence](../../tensor/paged_attention/README.md) · [K2RT residency and transport limits](hardware.md)
 
-## Experiments that would close the gaps
+## Integrated paths
+
+The [chain compiler](../../compiler/v04/dataflow.py) and [runtime](../../runtime/dataflow.py) now use an owner-local FP32 tile, a device-side repack and a compact activation consumed one or more times. The implementation keeps the community Q4 panel convention and separates quantization from placement. The mixed provider orders SDNN, CL, SDNN and optional FP32 restore on each active stream. The [two-reader control](fanout11.md) duplicates the conversion on purpose to measure its cost. [Linked-image checks](../../tools/check_dataflow.py) cover physical operand bounds.
+
+This is the producer and consumer discipline needed for tiled attention. A running softmax state across pages has a different numerical contract. These chains have no mask or KV state, and the timing cannot establish FlashAttention support or two-engine overlap.
+
+## Remaining experiments
 
 | Question | Candidate and comparison |
 | --- | --- |
 | Can a converted tile live long enough to repay its shuffle? | Measure repeated MAC work with resident L1 panels, a schedule that repacks from L2 and a schedule that refetches from global memory. Keep the weights, scale placement, output and launch count fixed. Record configured bytes, ready-to-done time and the added workspace. The existing SDNN path comparison provides a baseline for these choices. |
-| Can several projections share one activation conversion? | Reuse one admitted activation tile across separate resident weights on the same owner and input generation. Compare against repeated conversion with identical codes, scales and outputs. Measure preparation and upload separately from hot replay. Track scratch through completion and include the larger-M memory cost. |
+| Does reuse scale beyond two readers? | Measure workspace pressure, active rows and additional restore commands with three or four readers. |
 | Can the paged path amortize K/V reads for several heads or queries? | Compare one head pair with grouped heads or multiple queries under the same cache bytes, page map and causal boundary. Count requests and logical bytes separately. Include a query at a page boundary, stale and future rows, and page reordering. Keep the numerical order fixed where required and measure the effect of fewer runnable tasks. |
 | Can a safe two-slot attention schedule overlap compute and state update? | Establish the serial, same-PD path first. Check score/probability slot reuse, prior partial visibility and explicit stream completion. Compare the full allocated L3/HBM footprint and the matched serial and two-stream intervals. Report device or driver evidence separately from host overlap. A dual-PD version would also require owned endpoints and a verified completion handoff for each transfer. |
 

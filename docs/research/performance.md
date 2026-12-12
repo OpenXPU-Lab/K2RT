@@ -1,5 +1,9 @@
 # K200 measured performance
 
+## Resident dataflow
+
+The current [full-chain comparison](flow11.md) separates input packing, device requests, synchronization, preparation and explicit transfers. [Two-reader reuse](fanout11.md), [exact matrix reductions](reduce11.md) and [confirmed SSE completion](transport.md) use separate controls. Earlier packed measurements below describe the v0.5 series.
+
 Direct HBM peer copy reached a median **107.53 GB/s aggregate** with 128 MiB in each direction. At that packet size, the one-way medians were **62.85 GB/s** from PD0 to PD1 and **80.69 GB/s** in reverse. The 4 KiB comparison favored staged transfers on latency. Packet size, destination tier, concurrent callers and resident compute materially changed the observed results. [Public measurement data](public-measurements.json) · [Hardware evidence](hardware.md)
 
 ## Matrix graphs and complete requests

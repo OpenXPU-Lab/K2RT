@@ -1,5 +1,22 @@
 # K200 storage hierarchy and interconnect
 
+## Native mixed-stream evidence
+
+| Path | K200 evidence | Limit |
+| --- | --- | --- |
+| SDNN → CL → SDNN | Changed inputs and complete outputs on both domains, including a classifier and non-aligned terminal widths | Ordered dependencies on one stream per PD |
+| CL activation tile | Fixed shift, dynamic row exponent, A4/A8 layout conversion, nonfinite and geometry controls | Explicit precision contract, bounded K32 geometry |
+| FP32 SIMD restoration | One multiply after each dynamic consumer, checked against full references | General subnormal arithmetic remains unqualified |
+| Shared-scale accumulation | Three MAC formats with matching per-column scales and exact integer bounds | Captured nonuniform Q4 does not qualify |
+| Ordered tree alternative | Captured A4W4 operands passed the column proof and hardware comparison | Shape and actual bytes matter |
+| Dual-domain execution | Row-local chains and separate column stripes | Distinct allocations. No remote address assumption |
+| CL code size | [Reported SSE size exception](cl-limit.md) and pre-registration rejection | 16 KiB ceiling after alignment, independent of the image cache |
+| Direct SSE | Driver-confirmed calls, direction and coalescing controls | Higher small-message latency than EDMA here |
+
+[Chain measurements](flow11.md) · [Reduction checks](reduce11.md) · [SSE completion](transport.md)
+
+## Memory domains
+
 The evaluation used one K200 card with two execution and allocation domains, labeled PD0 and PD1. We exercised local compute and memory on each domain and checked cross-domain transfers in both directions. The recorded hardware scope is one card and its tested software configuration. The [measurement data](public-measurements.json) contains only the inputs to the public calculations. [Timing and throughput results](performance.md)
 
 ## Integrated native matrix scope

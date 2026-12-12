@@ -1,5 +1,6 @@
 #!/usr/bin/env sh
 set -eu
+unset K2RT_V04_MIXED_ENGINES
 
 if [ "$#" -ne 2 ]; then
     echo 'usage: sh host-check.sh XRE_INCLUDE ARCHIVED_RUST_LIBK2RT_SO' >&2
@@ -27,6 +28,10 @@ K2RT_ENABLE_SDNN_BIND=1 sh "$code/build.sh" "$include" "$tmp/libxpurt-sd-test.so
 for mode in disabled enabled; do
     PYTHONPATH="$code/../../.." python3 -B "$code/host_sdnn.py" "$tmp/provider-sd/libk2rt-v04-native.so" "$mode"
 done
+for mode in disabled enabled launch-fault registry-alias; do
+    PYTHONPATH="$code/../../.." python3 -B "$code/host_mixed.py" "$tmp/provider-sd/libk2rt-v04-native.so" "$mode"
+done
+PYTHONPATH="$code/../../.." python3 -B "$code/host_mixed.py" "$tmp/provider/libk2rt-v04-native.so" no-sd-build
 
 mkdir "$tmp/parameters"
 cc -std=c11 -Wall -Wextra -Werror -O2 -I"$include" \

@@ -25,9 +25,16 @@ printf '%s\n' 'PASS K2RT host tests and dynamically linked public C ABI'
 
 python3 -B -m unittest compiler.v04.test_commands compiler.v04.test_packed_math \
     compiler.v04.test_packed_graph compiler.v04.test_packed_policy \
-    tensor.kl1_flow9.test_proof runtime.transport.latency10_test
-for suite in resident10 requests10 applications10 transport10; do
+    tensor.kl1_flow9.test_proof runtime.transport.latency10_test \
+    tensor.kl1_isa8.test_admission tensor.kl1_bridge11.test_contract tensor.kl1_reduce11.test_reduce compiler.v04.test_dataflow
+for suite in resident10 requests10 applications10 transport10 flow11 sse11; do
     python3 -IB "tools/replay_$suite.py" --self-test > "$work/$suite.json"
     python3 -IB -m json.tool "$work/$suite.json" >/dev/null
 done
-printf '%s\n' 'PASS packed graph contracts and four measurement replays'
+python3 -IB tools/compare_flow11.py --table
+python3 -IB tools/replay_reduce11.py --self-test
+python3 -IB tools/replay_fanout11.py --self-test
+"${CC:-cc}" -std=c11 -O3 -Wall -Wextra -Werror -fPIC -shared examples/dataflow/encode.c -lm -o "$work/control.so"
+python3 -B -m examples.dataflow.fixtures "$work/fixtures" --bundle mix-small
+python3 -B -m examples.dataflow.fixtures "$work/fixtures" --bundle mix-small --verify
+printf '%s\n' 'PASS graph, encoding and device measurement replays'

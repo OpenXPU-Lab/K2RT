@@ -18,7 +18,9 @@ Rust owner 核验分配基址的 64 B 对齐。`k2rt_v04_validate_launch` 可以
 
 ## SDNN 绑定与图重放
 
-构建时向 `build.sh` 设置 `K2RT_ENABLE_SDNN_BIND=1`。首次打开前设置 `K2RT_V04_ENABLE_SDNN=1`，随后通过 `k2rt_v04_bind_sd` 绑定经独立准入的 SDNN 镜像。Python 入口使用 `Native(..., replay=True, sdnn=True)` 和 `bind(..., engine="sdnn")`。进程在首次打开时固定镜像引擎和驻留策略，CL 继续走 `k2rt_v04_bind`。引擎隔离覆盖整个进程的镜像注册生命周期。
+构建时向 `build.sh` 设置 `K2RT_ENABLE_SDNN_BIND=1`。首次打开前设置 `K2RT_V04_ENABLE_SDNN=1`，随后通过 `k2rt_v04_bind_sd` 绑定经独立准入的 SDNN 镜像。Python 入口使用 `Native(..., replay=True, sdnn=True)` 和 `bind(..., engine="sdnn")`。进程在首次打开时固定镜像引擎和驻留策略，CL 继续走 `k2rt_v04_bind`。默认单引擎模式的隔离覆盖整个进程的镜像注册生命周期。
+
+混合图需要在新进程首次打开前显式设置 `K2RT_V04_MIXED_ENGINES=1`、`K2RT_V04_RESIDENT_IMAGES=1` 和 `K2RT_V04_ENABLE_SDNN=1`，并使用 `Native(..., replay=True, sdnn=True, mixed=True)`。同一个域内的 CL 和 SDNN 共用有序流。注册同时检查镜像引擎、符号、摘要、PC 和参数布局，拒绝跨引擎复用同名程序。[跨算子驻留示例](../../../examples/dataflow/README.md)
 
 SDNN 和 CL 共用设备授予、Rust 代码与数据缓冲、显式流、代码摘要与填充读回、图预检、提交和完成边界。每个发过任务的流均在图内显式等待。驻留模式的关闭回收本轮数据，已注册代码与原流保持到进程退休。
 

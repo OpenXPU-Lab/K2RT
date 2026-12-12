@@ -6,9 +6,15 @@
 
 K2RT gives applications a single logical K200 card. On supported operations, the runtime places tensor shards in separate memory domains, schedules work and joins the results. A compiler can emit an ordered plan or use a supported IREE HAL path. Applications keep their tensor semantics and precision requirements. The runtime owns device resources and reports unsupported requests explicitly.
 
-**v0.5.0-rc.1** is a source release candidate. The host library builds without a vendor SDK. Running on KL1 needs a compatible Linux driver, the appropriate vendor components and admitted device programs. Hardware evidence covers one K200. Treat other KL1 variants as unverified.
+**v0.6.0-rc.1** is a source release candidate. The host library builds without a vendor SDK. Running on KL1 needs a compatible Linux driver, the appropriate vendor components and admitted device programs. Hardware evidence covers one K200. Treat other KL1 variants as unverified.
 
 ## New in this candidate
+
+The [native compiler](compiler/v04/dataflow.py) now keeps matrix outputs, activation tiles and dynamic row factors on the device across CL and SDNN commands. [Runtime](runtime/dataflow.py) supports a single terminal wait per active domain, different weight formats and independent readers. The [worked example](examples/dataflow/README.md) includes linked-program checks and a full classifier test.
+
+A captured A4W4 projection took **64.33 µs** on two domains with a proven exact reduction, down from 124.03 µs. That measures a resident product. The [full graph table](docs/research/flow11.md) includes input packing, transfers, waits, result assembly and the separate cost of session preparation. [Proof and limits](docs/research/reduce11.md) · [Two-reader test](docs/research/fanout11.md) · [Transfer controls](docs/research/transport.md)
+
+## Packed matrix baseline
 
 The [packed matrix path](examples/packed/README.md) shares one activation across compatible output projections, retains weight codes and scales, and chooses a different domain schedule for resident throughput and requests that cross the host boundary. The provider can upload, dispatch, wait and read back in one call. The compiler admits separate FP16-scale, compact activation and FP32-scale images.
 

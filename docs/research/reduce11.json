@@ -1,0 +1,4462 @@
+{
+  "schema": 1,
+  "scope": "resident-compact-k32",
+  "windows": [
+    {
+      "kind": "tree-smoke",
+      "proof_source_sha256": "59dcf0349139a33df47ae17c955ee91883c4fcc140bd33b4a51dbf381453f5e7",
+      "cases": [
+        {
+          "workload": "real-q4",
+          "logical": {
+            "m": 1,
+            "n": 4096,
+            "k": 2048,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "0": [
+              [
+                1,
+                4096,
+                64,
+                19,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                4544,
+                4194304,
+                524288,
+                16384
+              ]
+            ]
+          },
+          "bounds": {
+            "0": []
+          },
+          "setup_ns": 12754864,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 529088,
+              "ordinary": 4718848
+            }
+          },
+          "repeats": 2,
+          "queue_deltas": [
+            [
+              12,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                498674,
+                489032,
+                487275
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 16443,
+                "wait_ns": 1438525
+              },
+              "outputs": [
+                "8f6a7324300264beda851c10b3ad89160aa29d7c58472a0ac77758851ca53ada"
+              ]
+            },
+            {
+              "samples_ns": [
+                496047,
+                491432,
+                487291
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 16302,
+                "wait_ns": 1438313
+              },
+              "outputs": [
+                "1fe68a231bb6e9298a6aa76ad7faafafd3b8f7e56d82ad841ef93d9bc30d8c03"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "real-q4",
+          "logical": {
+            "m": 1,
+            "n": 4096,
+            "k": 2048,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "tree",
+          "plans": {
+            "0": [
+              [
+                1,
+                4096,
+                64,
+                19,
+                2
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                4544,
+                4194304,
+                524288,
+                16384
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [
+              13439552
+            ]
+          },
+          "setup_ns": 314409081,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 529088,
+              "ordinary": 4718848
+            }
+          },
+          "repeats": 2,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              12,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                230359,
+                250917,
+                249184
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 16466,
+                "wait_ns": 693693
+              },
+              "outputs": [
+                "8f6a7324300264beda851c10b3ad89160aa29d7c58472a0ac77758851ca53ada"
+              ]
+            },
+            {
+              "samples_ns": [
+                255743,
+                249157,
+                248610
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 16198,
+                "wait_ns": 719217
+              },
+              "outputs": [
+                "1fe68a231bb6e9298a6aa76ad7faafafd3b8f7e56d82ad841ef93d9bc30d8c03"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "real-q4",
+          "logical": {
+            "m": 1,
+            "n": 4096,
+            "k": 2048,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "tree",
+          "plans": {
+            "0": [
+              [
+                1,
+                4096,
+                64,
+                19,
+                2
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                4544,
+                4194304,
+                524288,
+                16384
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [
+              13439552
+            ]
+          },
+          "setup_ns": 312261957,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 529088,
+              "ordinary": 4718848
+            }
+          },
+          "repeats": 2,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              12,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                256396,
+                222825,
+                249065
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 16107,
+                "wait_ns": 692822
+              },
+              "outputs": [
+                "8f6a7324300264beda851c10b3ad89160aa29d7c58472a0ac77758851ca53ada"
+              ]
+            },
+            {
+              "samples_ns": [
+                265524,
+                251485,
+                248967
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 28757,
+                "wait_ns": 717259
+              },
+              "outputs": [
+                "1fe68a231bb6e9298a6aa76ad7faafafd3b8f7e56d82ad841ef93d9bc30d8c03"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "real-q4",
+          "logical": {
+            "m": 1,
+            "n": 4096,
+            "k": 2048,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "0": [
+              [
+                1,
+                4096,
+                64,
+                19,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                4544,
+                4194304,
+                524288,
+                16384
+              ]
+            ]
+          },
+          "bounds": {
+            "0": []
+          },
+          "setup_ns": 12624362,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 529088,
+              "ordinary": 4718848
+            }
+          },
+          "repeats": 2,
+          "queue_deltas": [
+            [
+              0,
+              12,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                496471,
+                485701,
+                487752
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 17211,
+                "wait_ns": 1431513
+              },
+              "outputs": [
+                "8f6a7324300264beda851c10b3ad89160aa29d7c58472a0ac77758851ca53ada"
+              ]
+            },
+            {
+              "samples_ns": [
+                495210,
+                490467,
+                487772
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 16920,
+                "wait_ns": 1436780
+              },
+              "outputs": [
+                "1fe68a231bb6e9298a6aa76ad7faafafd3b8f7e56d82ad841ef93d9bc30d8c03"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "shared-smoke",
+      "proof_source_sha256": "59dcf0349139a33df47ae17c955ee91883c4fcc140bd33b4a51dbf381453f5e7",
+      "cases": [
+        {
+          "workload": "shared-short",
+          "logical": {
+            "m": 1,
+            "n": 113,
+            "k": 96,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "0": [
+              [
+                1,
+                128,
+                3,
+                19,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                640,
+                6144,
+                768,
+                512
+              ]
+            ]
+          },
+          "bounds": {
+            "0": []
+          },
+          "setup_ns": 3269987,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 24448,
+              "ordinary": 0
+            }
+          },
+          "repeats": 2,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              12,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                51733,
+                66857,
+                66750
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 15557,
+                "wait_ns": 150976
+              },
+              "outputs": [
+                "fa00435eae794134f03c966007b961b839a3f8cebf783f600f138abfcf831343"
+              ]
+            },
+            {
+              "samples_ns": [
+                47924,
+                61977,
+                62530
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 14551,
+                "wait_ns": 141411
+              },
+              "outputs": [
+                "c0a15cb4d9e564c794467eda600c06d7db2c2311d9c684ac450ea2fcb95d4ab9"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-short",
+          "logical": {
+            "m": 1,
+            "n": 113,
+            "k": 96,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61",
+            "bytes": 2244
+          },
+          "policy": "shared",
+          "plans": {
+            "0": [
+              [
+                1,
+                128,
+                3,
+                19,
+                3
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                640,
+                6144,
+                256,
+                512
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [
+              23688
+            ]
+          },
+          "setup_ns": 6365830,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 23936,
+              "ordinary": 0
+            }
+          },
+          "repeats": 2,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              12
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                51842,
+                61771,
+                62566
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 15369,
+                "wait_ns": 141324
+              },
+              "outputs": [
+                "fa00435eae794134f03c966007b961b839a3f8cebf783f600f138abfcf831343"
+              ]
+            },
+            {
+              "samples_ns": [
+                47389,
+                65002,
+                62676
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 14882,
+                "wait_ns": 143936
+              },
+              "outputs": [
+                "c0a15cb4d9e564c794467eda600c06d7db2c2311d9c684ac450ea2fcb95d4ab9"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-short",
+          "logical": {
+            "m": 1,
+            "n": 113,
+            "k": 96,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61",
+            "bytes": 2244
+          },
+          "policy": "shared",
+          "plans": {
+            "0": [
+              [
+                1,
+                128,
+                3,
+                19,
+                3
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                640,
+                6144,
+                256,
+                512
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [
+              23688
+            ]
+          },
+          "setup_ns": 6367260,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 23936,
+              "ordinary": 0
+            }
+          },
+          "repeats": 2,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              12,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                51827,
+                61830,
+                62315
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 16055,
+                "wait_ns": 141006
+              },
+              "outputs": [
+                "fa00435eae794134f03c966007b961b839a3f8cebf783f600f138abfcf831343"
+              ]
+            },
+            {
+              "samples_ns": [
+                51263,
+                61699,
+                63052
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 14794,
+                "wait_ns": 144820
+              },
+              "outputs": [
+                "c0a15cb4d9e564c794467eda600c06d7db2c2311d9c684ac450ea2fcb95d4ab9"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-short",
+          "logical": {
+            "m": 1,
+            "n": 113,
+            "k": 96,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "0": [
+              [
+                1,
+                128,
+                3,
+                19,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                640,
+                6144,
+                768,
+                512
+              ]
+            ]
+          },
+          "bounds": {
+            "0": []
+          },
+          "setup_ns": 3185290,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 24448,
+              "ordinary": 0
+            }
+          },
+          "repeats": 2,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                53405,
+                60779,
+                62116
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 16191,
+                "wait_ns": 134737
+              },
+              "outputs": [
+                "fa00435eae794134f03c966007b961b839a3f8cebf783f600f138abfcf831343"
+              ]
+            },
+            {
+              "samples_ns": [
+                51634,
+                61131,
+                57866
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 6,
+                "launches": 6,
+                "waits": 3,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 14753,
+                "wait_ns": 139721
+              },
+              "outputs": [
+                "c0a15cb4d9e564c794467eda600c06d7db2c2311d9c684ac450ea2fcb95d4ab9"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tree-study",
+      "proof_source_sha256": "422aa1967a03ca5290241b930e68f7868e6f57f72b6eca052b0257c1f5254288",
+      "cases": [
+        {
+          "workload": "real-q4",
+          "logical": {
+            "m": 1,
+            "n": 4096,
+            "k": 2048,
+            "mode": 19
+          },
+          "strategy": "stripe",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "0": [
+              [
+                1,
+                2048,
+                64,
+                19,
+                1
+              ]
+            ],
+            "1": [
+              [
+                1,
+                2048,
+                64,
+                19,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                4544,
+                2097152,
+                262144,
+                8192
+              ]
+            ],
+            "1": [
+              [
+                4544,
+                2097152,
+                262144,
+                8192
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [],
+            "1": []
+          },
+          "setup_ns": 14274028,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 529216,
+              "ordinary": 2097280
+            },
+            "1": {
+              "budget": 1048576,
+              "active": 529216,
+              "ordinary": 2097280
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              96,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              96,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                975354,
+                968199,
+                992967,
+                992850,
+                992872,
+                967204
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 96,
+                "launches": 96,
+                "waits": 12,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 219935,
+                "wait_ns": 5611128
+              },
+              "outputs": [
+                "8f6a7324300264beda851c10b3ad89160aa29d7c58472a0ac77758851ca53ada"
+              ]
+            },
+            {
+              "samples_ns": [
+                974579,
+                995611,
+                967299,
+                966604,
+                966372,
+                992077
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 96,
+                "launches": 96,
+                "waits": 12,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 228271,
+                "wait_ns": 5579080
+              },
+              "outputs": [
+                "1fe68a231bb6e9298a6aa76ad7faafafd3b8f7e56d82ad841ef93d9bc30d8c03"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "real-q4",
+          "logical": {
+            "m": 1,
+            "n": 4096,
+            "k": 2048,
+            "mode": 19
+          },
+          "strategy": "stripe",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "tree",
+          "plans": {
+            "0": [
+              [
+                1,
+                2048,
+                64,
+                19,
+                2
+              ]
+            ],
+            "1": [
+              [
+                1,
+                2048,
+                64,
+                19,
+                2
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                4544,
+                2097152,
+                262144,
+                8192
+              ]
+            ],
+            "1": [
+              [
+                4544,
+                2097152,
+                262144,
+                8192
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [
+              13439552
+            ],
+            "1": [
+              13072800
+            ]
+          },
+          "setup_ns": 261482667,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 529216,
+              "ordinary": 2097280
+            },
+            "1": {
+              "budget": 1048576,
+              "active": 529216,
+              "ordinary": 2097280
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              96,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              96,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                510733,
+                520776,
+                502583,
+                514830,
+                516890,
+                515061
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 96,
+                "launches": 96,
+                "waits": 12,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 260268,
+                "wait_ns": 2758967
+              },
+              "outputs": [
+                "8f6a7324300264beda851c10b3ad89160aa29d7c58472a0ac77758851ca53ada"
+              ]
+            },
+            {
+              "samples_ns": [
+                520392,
+                514726,
+                513667,
+                514591,
+                513402,
+                521605
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 96,
+                "launches": 96,
+                "waits": 12,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 268453,
+                "wait_ns": 2784076
+              },
+              "outputs": [
+                "1fe68a231bb6e9298a6aa76ad7faafafd3b8f7e56d82ad841ef93d9bc30d8c03"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "real-q4",
+          "logical": {
+            "m": 1,
+            "n": 4096,
+            "k": 2048,
+            "mode": 19
+          },
+          "strategy": "stripe",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "tree",
+          "plans": {
+            "0": [
+              [
+                1,
+                2048,
+                64,
+                19,
+                2
+              ]
+            ],
+            "1": [
+              [
+                1,
+                2048,
+                64,
+                19,
+                2
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                4544,
+                2097152,
+                262144,
+                8192
+              ]
+            ],
+            "1": [
+              [
+                4544,
+                2097152,
+                262144,
+                8192
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [
+              13439552
+            ],
+            "1": [
+              13072800
+            ]
+          },
+          "setup_ns": 261671765,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 529216,
+              "ordinary": 2097280
+            },
+            "1": {
+              "budget": 1048576,
+              "active": 529216,
+              "ordinary": 2097280
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              96,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              96
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                483435,
+                503965,
+                515064,
+                516866,
+                522257,
+                516273
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 96,
+                "launches": 96,
+                "waits": 12,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 259586,
+                "wait_ns": 2745077
+              },
+              "outputs": [
+                "8f6a7324300264beda851c10b3ad89160aa29d7c58472a0ac77758851ca53ada"
+              ]
+            },
+            {
+              "samples_ns": [
+                489598,
+                476445,
+                477243,
+                478355,
+                478976,
+                478712
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 96,
+                "launches": 96,
+                "waits": 12,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 242548,
+                "wait_ns": 2571985
+              },
+              "outputs": [
+                "1fe68a231bb6e9298a6aa76ad7faafafd3b8f7e56d82ad841ef93d9bc30d8c03"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "real-q4",
+          "logical": {
+            "m": 1,
+            "n": 4096,
+            "k": 2048,
+            "mode": 19
+          },
+          "strategy": "stripe",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "0": [
+              [
+                1,
+                2048,
+                64,
+                19,
+                1
+              ]
+            ],
+            "1": [
+              [
+                1,
+                2048,
+                64,
+                19,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                4544,
+                2097152,
+                262144,
+                8192
+              ]
+            ],
+            "1": [
+              [
+                4544,
+                2097152,
+                262144,
+                8192
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [],
+            "1": []
+          },
+          "setup_ns": 14156404,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 529216,
+              "ordinary": 2097280
+            },
+            "1": {
+              "budget": 1048576,
+              "active": 529216,
+              "ordinary": 2097280
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              96,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              96,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                975878,
+                994430,
+                994262,
+                992425,
+                991653,
+                991821
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 96,
+                "launches": 96,
+                "waits": 12,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 270723,
+                "wait_ns": 5613183
+              },
+              "outputs": [
+                "8f6a7324300264beda851c10b3ad89160aa29d7c58472a0ac77758851ca53ada"
+              ]
+            },
+            {
+              "samples_ns": [
+                1001219,
+                994004,
+                992112,
+                991846,
+                992823,
+                992505
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 96,
+                "launches": 96,
+                "waits": 12,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 278944,
+                "wait_ns": 5631919
+              },
+              "outputs": [
+                "1fe68a231bb6e9298a6aa76ad7faafafd3b8f7e56d82ad841ef93d9bc30d8c03"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "short",
+          "logical": {
+            "m": 1,
+            "n": 113,
+            "k": 96,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "1": [
+              [
+                1,
+                128,
+                3,
+                19,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "1": [
+              [
+                640,
+                6144,
+                768,
+                512
+              ]
+            ]
+          },
+          "bounds": {
+            "1": []
+          },
+          "setup_ns": 3314857,
+          "placement": {
+            "1": {
+              "budget": 1048576,
+              "active": 24448,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              96,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                54915,
+                65972,
+                63161,
+                62760,
+                63466,
+                71612
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 155841,
+                "wait_ns": 179021
+              },
+              "outputs": [
+                "49d45fde890a939b3fbda39c9d48218db931ed5265ee019dfa90f09ffbe3c47f"
+              ]
+            },
+            {
+              "samples_ns": [
+                54946,
+                63648,
+                62521,
+                63094,
+                66355,
+                62390
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 156307,
+                "wait_ns": 173790
+              },
+              "outputs": [
+                "a09307d9483e20694d885c48c7e93d6a5daf5937ad4df5f1fb1bf1da1606ae13"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "short",
+          "logical": {
+            "m": 1,
+            "n": 113,
+            "k": 96,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "tree",
+          "plans": {
+            "1": [
+              [
+                1,
+                128,
+                3,
+                19,
+                2
+              ]
+            ]
+          },
+          "spans": {
+            "1": [
+              [
+                640,
+                6144,
+                768,
+                512
+              ]
+            ]
+          },
+          "bounds": {
+            "1": [
+              17776
+            ]
+          },
+          "setup_ns": 6715763,
+          "placement": {
+            "1": {
+              "budget": 1048576,
+              "active": 24448,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              96,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                54672,
+                64653,
+                63001,
+                62654,
+                63346,
+                50785
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 142856,
+                "wait_ns": 157229
+              },
+              "outputs": [
+                "49d45fde890a939b3fbda39c9d48218db931ed5265ee019dfa90f09ffbe3c47f"
+              ]
+            },
+            {
+              "samples_ns": [
+                54593,
+                61919,
+                51221,
+                50549,
+                50299,
+                50532
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 118466,
+                "wait_ns": 155775
+              },
+              "outputs": [
+                "a09307d9483e20694d885c48c7e93d6a5daf5937ad4df5f1fb1bf1da1606ae13"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "short",
+          "logical": {
+            "m": 1,
+            "n": 113,
+            "k": 96,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "tree",
+          "plans": {
+            "1": [
+              [
+                1,
+                128,
+                3,
+                19,
+                2
+              ]
+            ]
+          },
+          "spans": {
+            "1": [
+              [
+                640,
+                6144,
+                768,
+                512
+              ]
+            ]
+          },
+          "bounds": {
+            "1": [
+              17776
+            ]
+          },
+          "setup_ns": 6650367,
+          "placement": {
+            "1": {
+              "budget": 1048576,
+              "active": 24448,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              96,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                74977,
+                70656,
+                66973,
+                72799,
+                69147,
+                73293
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 321702,
+                "wait_ns": 73748
+              },
+              "outputs": [
+                "49d45fde890a939b3fbda39c9d48218db931ed5265ee019dfa90f09ffbe3c47f"
+              ]
+            },
+            {
+              "samples_ns": [
+                71673,
+                64561,
+                73590,
+                66341,
+                65748,
+                69412
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 318422,
+                "wait_ns": 62937
+              },
+              "outputs": [
+                "a09307d9483e20694d885c48c7e93d6a5daf5937ad4df5f1fb1bf1da1606ae13"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "short",
+          "logical": {
+            "m": 1,
+            "n": 113,
+            "k": 96,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "1": [
+              [
+                1,
+                128,
+                3,
+                19,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "1": [
+              [
+                640,
+                6144,
+                768,
+                512
+              ]
+            ]
+          },
+          "bounds": {
+            "1": []
+          },
+          "setup_ns": 3387478,
+          "placement": {
+            "1": {
+              "budget": 1048576,
+              "active": 24448,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              96,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                79257,
+                68531,
+                71198,
+                70874,
+                66972,
+                87229
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 339364,
+                "wait_ns": 70906
+              },
+              "outputs": [
+                "49d45fde890a939b3fbda39c9d48218db931ed5265ee019dfa90f09ffbe3c47f"
+              ]
+            },
+            {
+              "samples_ns": [
+                75560,
+                67837,
+                66678,
+                70362,
+                70818,
+                73082
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 308026,
+                "wait_ns": 85331
+              },
+              "outputs": [
+                "a09307d9483e20694d885c48c7e93d6a5daf5937ad4df5f1fb1bf1da1606ae13"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "rows",
+          "logical": {
+            "m": 7,
+            "n": 263,
+            "k": 160,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "1": [
+              [
+                7,
+                384,
+                5,
+                19,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "1": [
+              [
+                1024,
+                30720,
+                3840,
+                10752
+              ]
+            ]
+          },
+          "bounds": {
+            "1": []
+          },
+          "setup_ns": 3385265,
+          "placement": {
+            "1": {
+              "budget": 1048576,
+              "active": 85248,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              96,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                89083,
+                83384,
+                91975,
+                81821,
+                84309,
+                97806
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 271746,
+                "wait_ns": 195356
+              },
+              "outputs": [
+                "d0794ee5d14cd435db4bd6fe55a8d03878c12c3da6694979fe88837b5bac7a41"
+              ]
+            },
+            {
+              "samples_ns": [
+                86168,
+                82804,
+                81967,
+                81608,
+                92690,
+                84218
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 283885,
+                "wait_ns": 194072
+              },
+              "outputs": [
+                "b3d0e59b71b5d35550e5c08995b059cedf4378075f2d48e969c32042b22a71b1"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "rows",
+          "logical": {
+            "m": 7,
+            "n": 263,
+            "k": 160,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "tree",
+          "plans": {
+            "1": [
+              [
+                7,
+                384,
+                5,
+                19,
+                2
+              ]
+            ]
+          },
+          "spans": {
+            "1": [
+              [
+                1024,
+                30720,
+                3840,
+                10752
+              ]
+            ]
+          },
+          "bounds": {
+            "1": [
+              26640
+            ]
+          },
+          "setup_ns": 7541426,
+          "placement": {
+            "1": {
+              "budget": 1048576,
+              "active": 85248,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              96,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                89768,
+                83549,
+                82662,
+                81877,
+                81906,
+                81983
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 244454,
+                "wait_ns": 210677
+              },
+              "outputs": [
+                "d0794ee5d14cd435db4bd6fe55a8d03878c12c3da6694979fe88837b5bac7a41"
+              ]
+            },
+            {
+              "samples_ns": [
+                86871,
+                83745,
+                82686,
+                82210,
+                82307,
+                82114
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 242022,
+                "wait_ns": 219314
+              },
+              "outputs": [
+                "b3d0e59b71b5d35550e5c08995b059cedf4378075f2d48e969c32042b22a71b1"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "rows",
+          "logical": {
+            "m": 7,
+            "n": 263,
+            "k": 160,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "tree",
+          "plans": {
+            "1": [
+              [
+                7,
+                384,
+                5,
+                19,
+                2
+              ]
+            ]
+          },
+          "spans": {
+            "1": [
+              [
+                1024,
+                30720,
+                3840,
+                10752
+              ]
+            ]
+          },
+          "bounds": {
+            "1": [
+              26640
+            ]
+          },
+          "setup_ns": 7511292,
+          "placement": {
+            "1": {
+              "budget": 1048576,
+              "active": 85248,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              96
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                89590,
+                89047,
+                98893,
+                82522,
+                82024,
+                82246
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 317565,
+                "wait_ns": 166383
+              },
+              "outputs": [
+                "d0794ee5d14cd435db4bd6fe55a8d03878c12c3da6694979fe88837b5bac7a41"
+              ]
+            },
+            {
+              "samples_ns": [
+                86856,
+                96358,
+                84736,
+                82439,
+                82202,
+                81824
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 272702,
+                "wait_ns": 197407
+              },
+              "outputs": [
+                "b3d0e59b71b5d35550e5c08995b059cedf4378075f2d48e969c32042b22a71b1"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "rows",
+          "logical": {
+            "m": 7,
+            "n": 263,
+            "k": 160,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "1": [
+              [
+                7,
+                384,
+                5,
+                19,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "1": [
+              [
+                1024,
+                30720,
+                3840,
+                10752
+              ]
+            ]
+          },
+          "bounds": {
+            "1": []
+          },
+          "setup_ns": 3441853,
+          "placement": {
+            "1": {
+              "budget": 1048576,
+              "active": 85248,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              96,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                100054,
+                83514,
+                82352,
+                81804,
+                81730,
+                81554
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 283191,
+                "wait_ns": 194500
+              },
+              "outputs": [
+                "d0794ee5d14cd435db4bd6fe55a8d03878c12c3da6694979fe88837b5bac7a41"
+              ]
+            },
+            {
+              "samples_ns": [
+                86350,
+                83253,
+                82558,
+                82024,
+                82061,
+                81907
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 260046,
+                "wait_ns": 192578
+              },
+              "outputs": [
+                "b3d0e59b71b5d35550e5c08995b059cedf4378075f2d48e969c32042b22a71b1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "shared-study",
+      "proof_source_sha256": "422aa1967a03ca5290241b930e68f7868e6f57f72b6eca052b0257c1f5254288",
+      "cases": [
+        {
+          "workload": "shared-wide",
+          "logical": {
+            "m": 1,
+            "n": 4096,
+            "k": 2048,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "0": [
+              [
+                1,
+                4096,
+                64,
+                19,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                4544,
+                4194304,
+                524288,
+                16384
+              ]
+            ]
+          },
+          "bounds": {
+            "0": []
+          },
+          "setup_ns": 12891872,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 529088,
+              "ordinary": 4718848
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              96,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                1842940,
+                1836760,
+                1838869,
+                1835254,
+                1837693,
+                1834517
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 162031,
+                "wait_ns": 10810288
+              },
+              "outputs": [
+                "910141e2f89a13df568acccb2a86088c84eb8c6ee6d19469dc84187659a559eb"
+              ]
+            },
+            {
+              "samples_ns": [
+                1843591,
+                1835668,
+                1835311,
+                1836183,
+                1834174,
+                1835035
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 173092,
+                "wait_ns": 10807298
+              },
+              "outputs": [
+                "fb6b9744adeb6c95556d9a887347b541c3bec64367189071b64be76b171df375"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-wide",
+          "logical": {
+            "m": 1,
+            "n": 4096,
+            "k": 2048,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61",
+            "bytes": 2244
+          },
+          "policy": "shared",
+          "plans": {
+            "0": [
+              [
+                1,
+                4096,
+                64,
+                19,
+                3
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                4544,
+                4194304,
+                8192,
+                16384
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [
+              479864
+            ]
+          },
+          "setup_ns": 273609572,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 537408,
+              "ordinary": 4194432
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              96,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                757561,
+                750532,
+                747662,
+                747999,
+                744502,
+                748061
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 155979,
+                "wait_ns": 4295737
+              },
+              "outputs": [
+                "910141e2f89a13df568acccb2a86088c84eb8c6ee6d19469dc84187659a559eb"
+              ]
+            },
+            {
+              "samples_ns": [
+                753965,
+                749565,
+                747978,
+                749545,
+                747057,
+                750894
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 172935,
+                "wait_ns": 4284819
+              },
+              "outputs": [
+                "fb6b9744adeb6c95556d9a887347b541c3bec64367189071b64be76b171df375"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-wide",
+          "logical": {
+            "m": 1,
+            "n": 4096,
+            "k": 2048,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61",
+            "bytes": 2244
+          },
+          "policy": "shared",
+          "plans": {
+            "0": [
+              [
+                1,
+                4096,
+                64,
+                19,
+                3
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                4544,
+                4194304,
+                8192,
+                16384
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [
+              479864
+            ]
+          },
+          "setup_ns": 274145243,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 537408,
+              "ordinary": 4194432
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              96,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                755124,
+                750116,
+                748134,
+                747312,
+                748211,
+                747482
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 155553,
+                "wait_ns": 4287248
+              },
+              "outputs": [
+                "910141e2f89a13df568acccb2a86088c84eb8c6ee6d19469dc84187659a559eb"
+              ]
+            },
+            {
+              "samples_ns": [
+                755090,
+                748846,
+                720694,
+                747092,
+                721141,
+                720906
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 131480,
+                "wait_ns": 4238985
+              },
+              "outputs": [
+                "fb6b9744adeb6c95556d9a887347b541c3bec64367189071b64be76b171df375"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-wide",
+          "logical": {
+            "m": 1,
+            "n": 4096,
+            "k": 2048,
+            "mode": 19
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "0": [
+              [
+                1,
+                4096,
+                64,
+                19,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                4544,
+                4194304,
+                524288,
+                16384
+              ]
+            ]
+          },
+          "bounds": {
+            "0": []
+          },
+          "setup_ns": 12832117,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 529088,
+              "ordinary": 4718848
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              96
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                1843820,
+                1836743,
+                1835253,
+                1834512,
+                1835214,
+                1834929
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 173473,
+                "wait_ns": 10805143
+              },
+              "outputs": [
+                "910141e2f89a13df568acccb2a86088c84eb8c6ee6d19469dc84187659a559eb"
+              ]
+            },
+            {
+              "samples_ns": [
+                1842427,
+                1836045,
+                1834794,
+                1839692,
+                1835383,
+                1834812
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 172643,
+                "wait_ns": 10810542
+              },
+              "outputs": [
+                "fb6b9744adeb6c95556d9a887347b541c3bec64367189071b64be76b171df375"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-mixed",
+          "logical": {
+            "m": 3,
+            "n": 263,
+            "k": 160,
+            "mode": 18
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "0": [
+              [
+                3,
+                384,
+                5,
+                18,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                1536,
+                30720,
+                3840,
+                4608
+              ]
+            ]
+          },
+          "bounds": {
+            "0": []
+          },
+          "setup_ns": 3304281,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 85760,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              96,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                80832,
+                74374,
+                72944,
+                72796,
+                79402,
+                72894
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 115540,
+                "wait_ns": 303822
+              },
+              "outputs": [
+                "fd042e0f3c389f52acfc1b13896e8a3363d55f0bee5a6b5a01767b98f3e55a53"
+              ]
+            },
+            {
+              "samples_ns": [
+                79845,
+                75077,
+                77856,
+                72855,
+                73250,
+                73221
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 156954,
+                "wait_ns": 264130
+              },
+              "outputs": [
+                "a904c4ad84d049254d3997ff93fa64cbfff1a69c815819cab0cf096525da21ca"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-mixed",
+          "logical": {
+            "m": 3,
+            "n": 263,
+            "k": 160,
+            "mode": 18
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61",
+            "bytes": 2244
+          },
+          "policy": "shared",
+          "plans": {
+            "0": [
+              [
+                3,
+                384,
+                5,
+                18,
+                3
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                1536,
+                30720,
+                768,
+                4608
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [
+              638848
+            ]
+          },
+          "setup_ns": 7980213,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 82688,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              96,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                64130,
+                62518,
+                63355,
+                64226,
+                62671,
+                62967
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 157349,
+                "wait_ns": 162694
+              },
+              "outputs": [
+                "fd042e0f3c389f52acfc1b13896e8a3363d55f0bee5a6b5a01767b98f3e55a53"
+              ]
+            },
+            {
+              "samples_ns": [
+                68379,
+                69857,
+                63079,
+                64136,
+                62759,
+                62945
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 177920,
+                "wait_ns": 181959
+              },
+              "outputs": [
+                "a904c4ad84d049254d3997ff93fa64cbfff1a69c815819cab0cf096525da21ca"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-mixed",
+          "logical": {
+            "m": 3,
+            "n": 263,
+            "k": 160,
+            "mode": 18
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61",
+            "bytes": 2244
+          },
+          "policy": "shared",
+          "plans": {
+            "0": [
+              [
+                3,
+                384,
+                5,
+                18,
+                3
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                1536,
+                30720,
+                768,
+                4608
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [
+              638848
+            ]
+          },
+          "setup_ns": 8147537,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 82688,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              96,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                64060,
+                62243,
+                63210,
+                63213,
+                63123,
+                63028
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 169984,
+                "wait_ns": 176364
+              },
+              "outputs": [
+                "fd042e0f3c389f52acfc1b13896e8a3363d55f0bee5a6b5a01767b98f3e55a53"
+              ]
+            },
+            {
+              "samples_ns": [
+                61087,
+                61549,
+                62943,
+                65036,
+                63074,
+                62875
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 144077,
+                "wait_ns": 177447
+              },
+              "outputs": [
+                "a904c4ad84d049254d3997ff93fa64cbfff1a69c815819cab0cf096525da21ca"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-mixed",
+          "logical": {
+            "m": 3,
+            "n": 263,
+            "k": 160,
+            "mode": 18
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "0": [
+              [
+                3,
+                384,
+                5,
+                18,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                1536,
+                30720,
+                3840,
+                4608
+              ]
+            ]
+          },
+          "bounds": {
+            "0": []
+          },
+          "setup_ns": 3402250,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 85760,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              96,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                79708,
+                74307,
+                73824,
+                72199,
+                72811,
+                73142
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 158210,
+                "wait_ns": 243142
+              },
+              "outputs": [
+                "fd042e0f3c389f52acfc1b13896e8a3363d55f0bee5a6b5a01767b98f3e55a53"
+              ]
+            },
+            {
+              "samples_ns": [
+                76998,
+                75463,
+                74142,
+                73615,
+                73928,
+                73543
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 110707,
+                "wait_ns": 306360
+              },
+              "outputs": [
+                "a904c4ad84d049254d3997ff93fa64cbfff1a69c815819cab0cf096525da21ca"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-i8",
+          "logical": {
+            "m": 4,
+            "n": 259,
+            "k": 224,
+            "mode": 16
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "0": [
+              [
+                4,
+                384,
+                7,
+                16,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                1792,
+                86016,
+                5376,
+                6144
+              ]
+            ]
+          },
+          "bounds": {
+            "0": []
+          },
+          "setup_ns": 3377781,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 142848,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              96,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                92273,
+                87726,
+                86027,
+                85825,
+                85683,
+                85627
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 134027,
+                "wait_ns": 355563
+              },
+              "outputs": [
+                "b597fc5b83c9fda435936280aec16dcdaee264a6ca904eafaca8d0a445b45826"
+              ]
+            },
+            {
+              "samples_ns": [
+                94453,
+                86135,
+                85173,
+                85171,
+                85704,
+                85284
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 109176,
+                "wait_ns": 382129
+              },
+              "outputs": [
+                "182003613c6487fc7e35ff1a2baafbbc57532b746ccfb5cd40c9052ab5b80ee1"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-i8",
+          "logical": {
+            "m": 4,
+            "n": 259,
+            "k": 224,
+            "mode": 16
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61",
+            "bytes": 2244
+          },
+          "policy": "shared",
+          "plans": {
+            "0": [
+              [
+                4,
+                384,
+                7,
+                16,
+                3
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                1792,
+                86016,
+                768,
+                6144
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [
+              13608448
+            ]
+          },
+          "setup_ns": 9997669,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 138240,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              96,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                71603,
+                64625,
+                63197,
+                63212,
+                64710,
+                63023
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 145067,
+                "wait_ns": 187992
+              },
+              "outputs": [
+                "b597fc5b83c9fda435936280aec16dcdaee264a6ca904eafaca8d0a445b45826"
+              ]
+            },
+            {
+              "samples_ns": [
+                70841,
+                67325,
+                66546,
+                65219,
+                65686,
+                66032
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 109258,
+                "wait_ns": 261249
+              },
+              "outputs": [
+                "182003613c6487fc7e35ff1a2baafbbc57532b746ccfb5cd40c9052ab5b80ee1"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-i8",
+          "logical": {
+            "m": 4,
+            "n": 259,
+            "k": 224,
+            "mode": 16
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61",
+            "bytes": 2244
+          },
+          "policy": "shared",
+          "plans": {
+            "0": [
+              [
+                4,
+                384,
+                7,
+                16,
+                3
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                1792,
+                86016,
+                768,
+                6144
+              ]
+            ]
+          },
+          "bounds": {
+            "0": [
+              13608448
+            ]
+          },
+          "setup_ns": 9714803,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 138240,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              96,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                74717,
+                65708,
+                66331,
+                63898,
+                64279,
+                64974
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 110151,
+                "wait_ns": 256574
+              },
+              "outputs": [
+                "b597fc5b83c9fda435936280aec16dcdaee264a6ca904eafaca8d0a445b45826"
+              ]
+            },
+            {
+              "samples_ns": [
+                70180,
+                65494,
+                65796,
+                63160,
+                63224,
+                62954
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 144049,
+                "wait_ns": 190490
+              },
+              "outputs": [
+                "182003613c6487fc7e35ff1a2baafbbc57532b746ccfb5cd40c9052ab5b80ee1"
+              ]
+            }
+          ]
+        },
+        {
+          "workload": "shared-i8",
+          "logical": {
+            "m": 4,
+            "n": 259,
+            "k": 224,
+            "mode": 16
+          },
+          "strategy": "single",
+          "image": {
+            "sha256": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+            "bytes": 2584
+          },
+          "policy": "ordered",
+          "plans": {
+            "0": [
+              [
+                4,
+                384,
+                7,
+                16,
+                1
+              ]
+            ]
+          },
+          "spans": {
+            "0": [
+              [
+                1792,
+                86016,
+                5376,
+                6144
+              ]
+            ]
+          },
+          "bounds": {
+            "0": []
+          },
+          "setup_ns": 3459047,
+          "placement": {
+            "0": {
+              "budget": 1048576,
+              "active": 142848,
+              "ordinary": 0
+            }
+          },
+          "repeats": 8,
+          "queue_deltas": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              96
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "rows": [
+            {
+              "samples_ns": [
+                93141,
+                87636,
+                85483,
+                85872,
+                85555,
+                85585
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 122578,
+                "wait_ns": 366584
+              },
+              "outputs": [
+                "b597fc5b83c9fda435936280aec16dcdaee264a6ca904eafaca8d0a445b45826"
+              ]
+            },
+            {
+              "samples_ns": [
+                88910,
+                87139,
+                85902,
+                85565,
+                85513,
+                85496
+              ],
+              "counters": {
+                "h2d_bytes": 0,
+                "d2h_bytes": 0,
+                "copy_bytes": 0,
+                "code_h2d_bytes": 0,
+                "code_d2h_bytes": 0,
+                "allocations": 0,
+                "releases": 0,
+                "bindings": 0,
+                "launch_attempts": 48,
+                "launches": 48,
+                "waits": 6,
+                "alloc_ns": 0,
+                "upload_ns": 0,
+                "download_ns": 0,
+                "bind_ns": 0,
+                "launch_ns": 133826,
+                "wait_ns": 353530
+              },
+              "outputs": [
+                "182003613c6487fc7e35ff1a2baafbbc57532b746ccfb5cd40c9052ab5b80ee1"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: Apache-2.0
+// Exact shared-scale K32 path. Four buffer and five scalar ABI words.
+#include <xpu/kernel/sdcdnn_header.h>
+
+static __device__ inline void activate(_global_ptr_ const int8_t *x, int g, int m, int dx) {
+    const int rows = (m + 3) & ~3;
+    xfence_lock(DMAIN_0);
+    dma_cfg(DMA_L2_0|DMA_INT8,DMA_GM|DMA_INT8|highptr(x),0.f);
+    dma_i((int8_t*)0,lowptr(x),((g-1)*rows+32)*dx);
+    xfence_unlock(DMAIN_0);
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(DS_INT8);
+    ds_shuffle_cfg_blkx(dx);
+    ds_cfg_output_bank(16);
+    for (int i = 0; i < g; i++) {
+        const int src = i*rows*dx, dst = i*32*dx;
+        ds_shuffle_batch((int8_t*)dst,(int8_t*)src,dx,DS_L1D);
+        ds_shuffle_batch((int8_t*)(dst+1),(int8_t*)(src+16*dx),dx,DS_L1D);
+    }
+    xfence_unlock(DS_0);
+}
+
+template<int F>
+static __device__ inline void accumulate(int g,int m,int slot) {
+    const int dx = F == 19 ? 16 : 32, dw = F == 16 ? 32 : 16;
+    v16f32 *accumulator = (v16f32*)(slot*8192);
+    mm_cfg_stride(1);
+    mm_cfg_dequant_scale(1.0f);
+    mm_cfg_basic_int8(32,m,m);
+    mm_int4(accumulator,(v32i8*)0,(v32i8*)(slot*32768),F);
+    for (int i = 1; i < g; i++)
+        mm_acc_int4(accumulator,(v32i8*)(i*32*dx),(v32i8*)(slot*32768+i*32*dw),F);
+}
+
+extern "C" __global__ void ENTRY(_global_ptr_ const int8_t *x,_global_ptr_ const int8_t *w,
+    _global_ptr_ const unsigned short *scales,_global_ptr_ float *y,
+    int m,int n,int g,int fmt,int order) {
+    if (core_num()!=8 || cluster_num()!=4 || m<1 || m>32 || n<128 || n>4096 || (n&127) ||
+        g<2 || g>64 || g*m>64 || (fmt!=16 && fmt!=18 && fmt!=19) || (fmt==16 && g>32) || order!=3) return;
+    const int lane = core_id(), tiles = n>>7, dw = fmt==16 ? 32 : 16;
+    if (lane==0) activate(x,g,m,fmt==19 ? 16 : 32);
+    int phase=0, engine=DMAIN_0;
+    if (lane==1) { phase=0; engine=DMAIN_1; }
+    if (lane==2) { phase=1; engine=DS_0; }
+    if (lane==3) { phase=1; engine=DS_1; }
+    if (lane==4) { phase=2; engine=MAC; }
+    if (lane==5) { phase=3; engine=EW; }
+    if (lane==6) { phase=4; engine=RS; }
+    if (lane==7) { phase=5; engine=DMAOUT; }
+    int scale_slot=0;
+    for (int step=0; step<tiles+5; ++step) {
+        sync();
+        const int t=step-phase;
+        if (t<0 || t>=tiles) continue;
+        const int col=cluster_id()*32+128*t, b=t&1, out=b*4096;
+        const int meta=16384+scale_slot*8192;
+        if (++scale_slot==3) scale_slot=0;
+        xfence_lock(engine);
+        if (lane==0) {
+            const auto *p=w+col*g*dw;
+            dma_cfg(DMA_L2_0|DMA_INT8,DMA_GM|DMA_INT8|highptr(p),0.f);
+            dma_i((int8_t*)(b*32768),lowptr(p),g*dw*32);
+        }
+        if (lane==1) {
+            const auto *p=scales+col;
+            dma_cfg(DMA_L2_1|DMA_FP32,DMA_GM|DMA_FP16|highptr(p),0.f);
+            dma_i((float*)(b*8192),lowptr(p),64);
+        }
+        if (lane==2) {
+            ds_shuffle_cfg_datatype(DS_INT8);
+            ds_shuffle_cfg_blkx(32);
+            ds_cfg_output_bank(16);
+            const int off=b*32768;
+            ds_shuffle_coa(g*dw,(int8_t*)off,(int8_t*)off,DS_L1W);
+            ds_shuffle_coa(g*dw,(int8_t*)(off+1),(int8_t*)(off+16),DS_L1W);
+        }
+        if (lane==3) {
+            ds_shuffle_cfg_datatype(DS_FP32);
+            ds_shuffle_cfg_blkx(32);
+            ds_cfg_output_bank(16);
+            for (int row=0; row<m; ++row) {
+                ds_shuffle_coa(1,(float*)(meta+64*row),(float*)(b*8192),DS_L1E);
+                ds_shuffle_coa(1,(float*)(meta+64*(m+row)),(float*)(b*8192+64),DS_L1E);
+            }
+        }
+        if (lane==4) {
+            if (fmt==16) accumulate<16>(g,m,b);
+            if (fmt==18) accumulate<18>(g,m,b);
+            if (fmt==19) accumulate<19>(g,m,b);
+        }
+        if (lane==5) {
+            ew_cfg_activation_type(EW_NOACT);
+            ew_cfg_findmax(0,0.f);
+            ew_cfg_col_size(16);
+            ew_cfg_stream_size(2*m);
+            ew_cfg_coeff_scalar(0.f,0.f,1.f);
+            ew_dsmul((v16f32*)out,(v16f32*)(b*8192),(v16f32*)meta,EW_L2E);
+        }
+        if (lane==6) {
+            rs_row_cfg_stride(1,2);
+            rs_row_cfg_loop(m);
+            rs_row_batch((float*)out,(float*)out,16);
+            rs_row_batch((float*)(out+64),(float*)(out+m*64),16);
+        }
+        if (lane==7) {
+            auto *p=y+col;
+            dma_cfg(DMA_GM|DMA_FP32|highptr(p),DMA_L2R|DMA_FP32,0.f);
+            dma_cfg_2d(m,n*4,128);
+            dma_o_2d(lowptr(p),(float*)out,128);
+        }
+        xfence_unlock(engine);
+    }
+    sync();
+}

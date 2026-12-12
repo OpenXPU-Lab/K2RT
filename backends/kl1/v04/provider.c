@@ -35,6 +35,7 @@ typedef struct {
     char *symbol;
     char sha256[65];
     size_t bytes;
+    bool sdnn;
     uint32_t pc, clusters, cores, arg_count;
     uint8_t kinds[K2RT_V04_ARGS];
 } resident_image;
@@ -71,7 +72,7 @@ struct k2rt_v04_session {
     pid_t process;
     uint64_t next_kernel;
     struct replay_graph *graphs;
-    bool resident, resident_trace, sdnn;
+    bool resident, resident_trace, sdnn, mixed;
 };
 
 static void clear_graphs(k2rt_v04_session *s);
@@ -473,7 +474,7 @@ static k2rt_status bind_image(k2rt_v04_session *s, uint32_t pd, const k2rt_v04_i
                               const void *payload, size_t bytes, uint64_t *id, bool sdnn) {
     int rc = check_pd(s, pd, true, true);
     if (rc) return rc;
-    if (s->sdnn != sdnn) return K2RT_UNSUPPORTED;
+    if (!s->mixed && s->sdnn != sdnn) return K2RT_UNSUPPORTED;
     if (!image || !payload || !id || *id || !bytes || bytes > UINT32_MAX - (CODE_ALIGN - 1) ||
         bytes % 4 || image->pc % 4 || image->pc >= bytes || !image->symbol || !image->symbol[0] ||
         !image->clusters || image->clusters > 4 || !image->cores || image->cores > 16 ||
@@ -483,17 +484,30 @@ static k2rt_status bind_image(k2rt_v04_session *s, uint32_t pd, const k2rt_v04_i
     domain *d = &s->pd[pd];
     resident_domain *r = s->resident ? &resident_pool.pd[pd] : NULL;
     const uint32_t extent = (uint32_t)((bytes + CODE_ALIGN - 1) & ~(size_t)(CODE_ALIGN - 1));
+    /* Bound the submitted image, independently of the resident pool size.
+     * The KL1 queue reports an oversize task as a domain-wide SSE fault. */
+    if (extent > 16u * 1024u) return K2RT_UNSUPPORTED;
     if (r && (extent > RESIDENT_BYTES || strnlen(image->symbol, RESIDENT_NAME + 1) > RESIDENT_NAME))
         return K2RT_UNSUPPORTED;
     if (!image_hash_matches_with(payload, bytes, image->sha256, SHA256)) return K2RT_FAILED;
     size_t i = 0;
     while (i < BUFFER_SLOTS && d->programs[i].id) ++i;
+    if (s->mixed) {
+        /* Do not infer a separate XRE symbol namespace for the other engine
+         * or assume different images may safely share a name across PDs. */
+        const resident_domain *other = &resident_pool.pd[1u - pd];
+        for (size_t j = 0; j < other->count; ++j) {
+            const resident_image *known = &other->images[j];
+            if (!strcmp(known->symbol, image->symbol) && !image_matches(known, image, bytes, sdnn))
+                return K2RT_UNSUPPORTED;
+        }
+    }
     if (r) {
         for (size_t j = 0; j < r->count; ++j) {
             const resident_image *known = &r->images[j];
             if (strcmp(known->symbol, image->symbol)) continue;
             /* SDK registration has no proved same-name replacement contract. */
-            if (!image_matches(known, image, bytes)) return K2RT_UNSUPPORTED;
+            if (!image_matches(known, image, bytes, sdnn)) return K2RT_UNSUPPORTED;
             rc = select_owner(s, pd);
             if (rc) return rc;
             for (size_t j = 0; j < i; ++j) {
@@ -545,7 +559,7 @@ static k2rt_status bind_image(k2rt_v04_session *s, uint32_t pd, const k2rt_v04_i
     /* The archived XRE stores the name pointer and has no retirement API. */
     kernel *k = &d->programs[i];
     resident_image *entry = r ? &r->images[r->count] : NULL;
-    if (r) retain_image(r, entry, d->stream, symbol, image, bytes, extent);
+    if (r) retain_image(r, entry, d->stream, symbol, image, bytes, extent, sdnn);
     else k->symbol = symbol;
     d->registered = true;
     s->report.pinned_mask |= 1u << pd;
@@ -561,6 +575,11 @@ static k2rt_status bind_image(k2rt_v04_session *s, uint32_t pd, const k2rt_v04_i
     if (r) {
         for (size_t j = 0; j + 1 < r->count; ++j)
             if (k->function == r->images[j].function) return fault(s, pd, K2RT_V04_BIND, K2RT_BACKEND, 0);
+        if (s->mixed) {
+            const resident_domain *other = &resident_pool.pd[1u - pd];
+            for (size_t j = 0; j < other->count; ++j)
+                if (k->function == other->images[j].function) return fault(s, pd, K2RT_V04_BIND, K2RT_BACKEND, 0);
+        }
         entry->function = k->function;
     } else {
         for (size_t j = 0; j < i; ++j)

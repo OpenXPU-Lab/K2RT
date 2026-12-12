@@ -1,3 +1,14 @@
+# K2RT v0.6.0-rc.1
+
+This source candidate adds owner-local dataflow across CL and SDNN. The Rust core, versioned C ABI and public single-engine calls remain available.
+
+- Keep intermediate products and activations on the card. Restore dynamic scales on the SIMD path and share encoded tiles across compatible projections. [Run a graph](examples/dataflow/README.md) · [Measured scope](docs/research/flow11.md)
+- Select exact compact reductions from the actual packed operands. [Limits and timings](docs/research/reduce11.md) · [Two-reader controls](docs/research/fanout11.md)
+- Check aligned program size before native registration. An oversized experimental program triggered an SSE exception and was retired. The release provider passed post-recovery device regression. [Admission](docs/research/cl-limit.md)
+- Keep small-message SSE and EDMA costs separate. [Transport](docs/research/transport.md)
+
+Evidence covers one K200. The release excludes the vendor SDK, compiled device programs and restricted model assets. The general graph path and device execution remain experimental. [Build](docs/install.md) · [Source and evidence](docs/research/performance.md)
+
 # K2RT v0.5.0-rc.1
 
 This source candidate integrates ordered K32 matrix products with native graph replay on one logical K200. The public host library still builds offline. Hardware execution requires a compatible SDK, admitted images and external device leases.

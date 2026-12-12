@@ -1,0 +1,2859 @@
+{
+  "schema": 1,
+  "scope": "device-fanout-fresh-request",
+  "samples_per_input": 12,
+  "input_count": 2,
+  "source_sha256": {
+    "compiler": "8ac036349f5a1bd6f5ec275916e9a379b5a6f3d27fc016f368effc355493e0d1",
+    "runtime": "1e54b37b7275cb8ee9096d3fad6df3758b99023b39128f005e5ac48b4a0c5ae3",
+    "runner": "de2e1687ea6ead0fd94de498109369f7d6f5c9857b9b2b6d10756bd5e950e3bc"
+  },
+  "workloads": {
+    "mix-small": {
+      "k": 64,
+      "m": 8,
+      "layers": [
+        {
+          "mode": 18,
+          "n": 64,
+          "relu": true,
+          "shift": 5
+        },
+        {
+          "mode": 16,
+          "n": 129
+        }
+      ],
+      "peer_n": 65,
+      "input_sha256": [
+        "d3a969639eff1fe5ec1e18a3f7800eaa533dde613b75591ae5368997529fc921",
+        "dd3b1feb5784017266ff95f5d074bf38e0a30d4bb492b2c2be67614ae5d1dd1d"
+      ],
+      "reference_sha256": [
+        "d89cb2274492526b0626ade28682b62d6e70c1153d9ecf92ccfc18986dec6ea1",
+        "4159b1cf31aaea14558bd66b60512fa4cd3a7f783d11d44fe540b60e95b0099b"
+      ],
+      "output_sha256": "778ccd238ff3cbbc66f36ffdff9b7381934034df7ea0a6242744376c5b525480"
+    },
+    "dynamic-three": {
+      "k": 128,
+      "m": 4,
+      "layers": [
+        {
+          "mode": 18,
+          "n": 160,
+          "relu": true,
+          "shift": null
+        },
+        {
+          "mode": 19,
+          "n": 256,
+          "relu": false,
+          "shift": 6
+        },
+        {
+          "mode": 16,
+          "n": 1024
+        }
+      ],
+      "peer_n": 512,
+      "input_sha256": [
+        "a0af6a2a76d8728353b4096eb262bd10b15a4db999a29fc023a21cd12a9800c4",
+        "789a866e978f636531053dfaa0ec043627a1c68f45a300973a9ad929268b5813"
+      ],
+      "reference_sha256": [
+        "bb0f6affca6b7b172081d88cea1639846fe3cda5b0e19bba797609c564a488fb",
+        "f79c2732d00690c378528f2c90fd3afb798c475e1b43cd7ea330fc63afd13b46"
+      ],
+      "output_sha256": "b7e1328dbceac5fb0b88979f874ba4f3b35f7ba32c84239bee886854eacf4148"
+    },
+    "dynamic-wide": {
+      "k": 1024,
+      "m": 2,
+      "layers": [
+        {
+          "mode": 16,
+          "n": 1024,
+          "relu": false,
+          "shift": null
+        },
+        {
+          "mode": 19,
+          "n": 4096
+        }
+      ],
+      "peer_n": 2048,
+      "input_sha256": [
+        "22861fdd657f55b67e6ef778265e2734bb4ef3bf5eef578c12816a8eeb571a3d",
+        "f7ca1a0c85b06c96e209f019232b83207ad29c507fde2a7a86a8845b61e85d7a"
+      ],
+      "reference_sha256": [
+        "d36e4f238e4925941d2795aa4818d4e385d2f8f369b2f14bb24a7cba0f42592f",
+        "2c42a82eac7a81a068620b16ef90c3268eb1e8425ec9e4a9ca1f8e3e54431897"
+      ],
+      "output_sha256": "68805c7c1f3a6a9eafa07e6c5b653780ef9655a88b7fa37a9610a557f1dec575"
+    }
+  },
+  "cases": [
+    {
+      "workload": "mix-small",
+      "policy": "duplicate",
+      "images": {
+        "fast": "2aa66fce9d8b4e1b654ace2cb8d4a3cc8c4fb77d5846c0e4f990cd0fa7ec629d",
+        "shared": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61"
+      },
+      "output_sha256": "778ccd238ff3cbbc66f36ffdff9b7381934034df7ea0a6242744376c5b525480",
+      "output_bytes": 12416,
+      "retired": true,
+      "storage_verified": true,
+      "original_readback_rehashed": false,
+      "queue_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          120,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "plans": {
+        "0": [
+          [
+            "k2rt_shared11",
+            8,
+            128,
+            2,
+            18,
+            3
+          ],
+          [
+            "k2rt_bridge11_fast",
+            8,
+            64,
+            128,
+            5,
+            6
+          ],
+          [
+            "k2rt_shared11",
+            8,
+            256,
+            2,
+            16,
+            3
+          ],
+          [
+            "k2rt_bridge11_fast",
+            8,
+            64,
+            128,
+            5,
+            6
+          ],
+          [
+            "k2rt_shared11",
+            8,
+            128,
+            2,
+            16,
+            3
+          ]
+        ]
+      },
+      "storage": {
+        "0": {
+          "active": 101120,
+          "ordinary": 0,
+          "budget": 1048576,
+          "allocations": 1
+        }
+      },
+      "counters": {
+        "h2d_bytes": 30720,
+        "d2h_bytes": 301056,
+        "copy_bytes": 0,
+        "code_h2d_bytes": 0,
+        "code_d2h_bytes": 0,
+        "allocations": 0,
+        "releases": 0,
+        "bindings": 0,
+        "launch_attempts": 120,
+        "launches": 120,
+        "waits": 24,
+        "alloc_ns": 0,
+        "upload_ns": 245530,
+        "download_ns": 829920,
+        "bind_ns": 0,
+        "launch_ns": 298098,
+        "wait_ns": 1306501
+      },
+      "calls": 24,
+      "setup_ns": 8651448,
+      "pack_request_ns": [
+        [
+          23882,
+          153675
+        ],
+        [
+          8041,
+          199949
+        ],
+        [
+          6652,
+          146584
+        ],
+        [
+          6194,
+          192403
+        ],
+        [
+          6004,
+          133612
+        ],
+        [
+          5867,
+          147945
+        ],
+        [
+          5639,
+          132647
+        ],
+        [
+          5652,
+          144740
+        ],
+        [
+          5381,
+          137839
+        ],
+        [
+          5476,
+          142791
+        ],
+        [
+          5379,
+          127339
+        ],
+        [
+          5564,
+          161927
+        ],
+        [
+          5328,
+          132345
+        ],
+        [
+          5508,
+          134972
+        ],
+        [
+          5466,
+          167561
+        ],
+        [
+          5725,
+          191674
+        ],
+        [
+          5256,
+          142793
+        ],
+        [
+          5506,
+          191889
+        ],
+        [
+          5265,
+          179252
+        ],
+        [
+          6528,
+          154510
+        ],
+        [
+          5786,
+          179757
+        ],
+        [
+          5664,
+          168901
+        ],
+        [
+          5693,
+          132179
+        ],
+        [
+          5594,
+          135246
+        ]
+      ]
+    },
+    {
+      "workload": "mix-small",
+      "policy": "reuse",
+      "images": {
+        "fast": "2aa66fce9d8b4e1b654ace2cb8d4a3cc8c4fb77d5846c0e4f990cd0fa7ec629d",
+        "shared": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61"
+      },
+      "output_sha256": "778ccd238ff3cbbc66f36ffdff9b7381934034df7ea0a6242744376c5b525480",
+      "output_bytes": 12416,
+      "retired": true,
+      "storage_verified": true,
+      "original_readback_rehashed": false,
+      "queue_delta": [
+        [
+          96,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "plans": {
+        "0": [
+          [
+            "k2rt_shared11",
+            8,
+            128,
+            2,
+            18,
+            3
+          ],
+          [
+            "k2rt_bridge11_fast",
+            8,
+            64,
+            128,
+            5,
+            6
+          ],
+          [
+            "k2rt_shared11",
+            8,
+            256,
+            2,
+            16,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            8,
+            128,
+            2,
+            16,
+            3
+          ]
+        ]
+      },
+      "storage": {
+        "0": {
+          "active": 99456,
+          "ordinary": 0,
+          "budget": 1048576,
+          "allocations": 1
+        }
+      },
+      "counters": {
+        "h2d_bytes": 30720,
+        "d2h_bytes": 297984,
+        "copy_bytes": 0,
+        "code_h2d_bytes": 0,
+        "code_d2h_bytes": 0,
+        "allocations": 0,
+        "releases": 0,
+        "bindings": 0,
+        "launch_attempts": 96,
+        "launches": 96,
+        "waits": 24,
+        "alloc_ns": 0,
+        "upload_ns": 242630,
+        "download_ns": 731934,
+        "bind_ns": 0,
+        "launch_ns": 213025,
+        "wait_ns": 814465
+      },
+      "calls": 24,
+      "setup_ns": 8544612,
+      "pack_request_ns": [
+        [
+          23619,
+          144635
+        ],
+        [
+          7765,
+          126719
+        ],
+        [
+          6329,
+          122240
+        ],
+        [
+          5816,
+          121845
+        ],
+        [
+          5525,
+          103872
+        ],
+        [
+          5726,
+          112651
+        ],
+        [
+          5726,
+          128705
+        ],
+        [
+          5343,
+          118738
+        ],
+        [
+          5099,
+          117430
+        ],
+        [
+          5158,
+          117922
+        ],
+        [
+          5264,
+          117891
+        ],
+        [
+          5177,
+          119016
+        ],
+        [
+          5158,
+          105580
+        ],
+        [
+          5550,
+          123329
+        ],
+        [
+          5639,
+          157334
+        ],
+        [
+          5409,
+          122256
+        ],
+        [
+          5191,
+          121286
+        ],
+        [
+          5375,
+          122457
+        ],
+        [
+          5124,
+          121878
+        ],
+        [
+          5083,
+          110660
+        ],
+        [
+          5217,
+          106012
+        ],
+        [
+          5270,
+          159923
+        ],
+        [
+          5017,
+          118526
+        ],
+        [
+          5018,
+          117008
+        ]
+      ]
+    },
+    {
+      "workload": "mix-small",
+      "policy": "reuse",
+      "images": {
+        "fast": "2aa66fce9d8b4e1b654ace2cb8d4a3cc8c4fb77d5846c0e4f990cd0fa7ec629d",
+        "shared": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61"
+      },
+      "output_sha256": "778ccd238ff3cbbc66f36ffdff9b7381934034df7ea0a6242744376c5b525480",
+      "output_bytes": 12416,
+      "retired": true,
+      "storage_verified": true,
+      "original_readback_rehashed": false,
+      "queue_delta": [
+        [
+          0,
+          0,
+          0,
+          96,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "plans": {
+        "0": [
+          [
+            "k2rt_shared11",
+            8,
+            128,
+            2,
+            18,
+            3
+          ],
+          [
+            "k2rt_bridge11_fast",
+            8,
+            64,
+            128,
+            5,
+            6
+          ],
+          [
+            "k2rt_shared11",
+            8,
+            256,
+            2,
+            16,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            8,
+            128,
+            2,
+            16,
+            3
+          ]
+        ]
+      },
+      "storage": {
+        "0": {
+          "active": 99456,
+          "ordinary": 0,
+          "budget": 1048576,
+          "allocations": 1
+        }
+      },
+      "counters": {
+        "h2d_bytes": 30720,
+        "d2h_bytes": 297984,
+        "copy_bytes": 0,
+        "code_h2d_bytes": 0,
+        "code_d2h_bytes": 0,
+        "allocations": 0,
+        "releases": 0,
+        "bindings": 0,
+        "launch_attempts": 96,
+        "launches": 96,
+        "waits": 24,
+        "alloc_ns": 0,
+        "upload_ns": 267408,
+        "download_ns": 706048,
+        "bind_ns": 0,
+        "launch_ns": 219903,
+        "wait_ns": 792515
+      },
+      "calls": 24,
+      "setup_ns": 8612247,
+      "pack_request_ns": [
+        [
+          22726,
+          143653
+        ],
+        [
+          7739,
+          127466
+        ],
+        [
+          6470,
+          123017
+        ],
+        [
+          6009,
+          106227
+        ],
+        [
+          5945,
+          112506
+        ],
+        [
+          5861,
+          131981
+        ],
+        [
+          5516,
+          118773
+        ],
+        [
+          5448,
+          118950
+        ],
+        [
+          5525,
+          118119
+        ],
+        [
+          5331,
+          119068
+        ],
+        [
+          5678,
+          103761
+        ],
+        [
+          5705,
+          108238
+        ],
+        [
+          5568,
+          122692
+        ],
+        [
+          5797,
+          129592
+        ],
+        [
+          5481,
+          119510
+        ],
+        [
+          5172,
+          122881
+        ],
+        [
+          5214,
+          119002
+        ],
+        [
+          5117,
+          106238
+        ],
+        [
+          5522,
+          106723
+        ],
+        [
+          5391,
+          108410
+        ],
+        [
+          5512,
+          106614
+        ],
+        [
+          10177,
+          123593
+        ],
+        [
+          5625,
+          142026
+        ],
+        [
+          5335,
+          152788
+        ]
+      ]
+    },
+    {
+      "workload": "mix-small",
+      "policy": "duplicate",
+      "images": {
+        "fast": "2aa66fce9d8b4e1b654ace2cb8d4a3cc8c4fb77d5846c0e4f990cd0fa7ec629d",
+        "shared": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61"
+      },
+      "output_sha256": "778ccd238ff3cbbc66f36ffdff9b7381934034df7ea0a6242744376c5b525480",
+      "output_bytes": 12416,
+      "retired": true,
+      "storage_verified": true,
+      "original_readback_rehashed": false,
+      "queue_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          120,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "plans": {
+        "0": [
+          [
+            "k2rt_shared11",
+            8,
+            128,
+            2,
+            18,
+            3
+          ],
+          [
+            "k2rt_bridge11_fast",
+            8,
+            64,
+            128,
+            5,
+            6
+          ],
+          [
+            "k2rt_shared11",
+            8,
+            256,
+            2,
+            16,
+            3
+          ],
+          [
+            "k2rt_bridge11_fast",
+            8,
+            64,
+            128,
+            5,
+            6
+          ],
+          [
+            "k2rt_shared11",
+            8,
+            128,
+            2,
+            16,
+            3
+          ]
+        ]
+      },
+      "storage": {
+        "0": {
+          "active": 101120,
+          "ordinary": 0,
+          "budget": 1048576,
+          "allocations": 1
+        }
+      },
+      "counters": {
+        "h2d_bytes": 30720,
+        "d2h_bytes": 301056,
+        "copy_bytes": 0,
+        "code_h2d_bytes": 0,
+        "code_d2h_bytes": 0,
+        "allocations": 0,
+        "releases": 0,
+        "bindings": 0,
+        "launch_attempts": 120,
+        "launches": 120,
+        "waits": 24,
+        "alloc_ns": 0,
+        "upload_ns": 241941,
+        "download_ns": 842901,
+        "bind_ns": 0,
+        "launch_ns": 275039,
+        "wait_ns": 1312268
+      },
+      "calls": 24,
+      "setup_ns": 8714012,
+      "pack_request_ns": [
+        [
+          23698,
+          162753
+        ],
+        [
+          8146,
+          191350
+        ],
+        [
+          6782,
+          135006
+        ],
+        [
+          6475,
+          153685
+        ],
+        [
+          6355,
+          129725
+        ],
+        [
+          6020,
+          164397
+        ],
+        [
+          5698,
+          143584
+        ],
+        [
+          5505,
+          190569
+        ],
+        [
+          5423,
+          140376
+        ],
+        [
+          5582,
+          148555
+        ],
+        [
+          5828,
+          157438
+        ],
+        [
+          5425,
+          189716
+        ],
+        [
+          5351,
+          137790
+        ],
+        [
+          5415,
+          183075
+        ],
+        [
+          5243,
+          167626
+        ],
+        [
+          5416,
+          138765
+        ],
+        [
+          5690,
+          131764
+        ],
+        [
+          5689,
+          161647
+        ],
+        [
+          5596,
+          227309
+        ],
+        [
+          5998,
+          136047
+        ],
+        [
+          5969,
+          131967
+        ],
+        [
+          5771,
+          139779
+        ],
+        [
+          6050,
+          132168
+        ],
+        [
+          5713,
+          134757
+        ]
+      ]
+    },
+    {
+      "workload": "dynamic-three",
+      "policy": "duplicate",
+      "images": {
+        "dynamic_fast": "2dcb0f8247f01cbf65a9f569190cc6cb5fc339050c63e7cab664c838d88a240d",
+        "fixed": "ff785543b8986606be67c6cdf0e859e90e49a3b23bb1eb39c2f3c331c43add18",
+        "rowscale": "d14106ab5b64de275145d9d925342b4d345e6928473a19bcb4fa7e3d82933665",
+        "shared": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61"
+      },
+      "output_sha256": "b7e1328dbceac5fb0b88979f874ba4f3b35f7ba32c84239bee886854eacf4148",
+      "output_bytes": 49152,
+      "retired": true,
+      "storage_verified": true,
+      "original_readback_rehashed": false,
+      "queue_delta": [
+        [
+          0,
+          192,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "plans": {
+        "0": [
+          [
+            "k2rt_shared11",
+            4,
+            256,
+            4,
+            18,
+            3
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            4,
+            160,
+            256,
+            7
+          ],
+          [
+            "k2rt_shared11",
+            4,
+            256,
+            5,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            4,
+            256
+          ],
+          [
+            "k2rt_bridge11",
+            4,
+            256,
+            256,
+            6,
+            2
+          ],
+          [
+            "k2rt_shared11",
+            4,
+            1024,
+            8,
+            16,
+            3
+          ],
+          [
+            "k2rt_bridge11",
+            4,
+            256,
+            256,
+            6,
+            2
+          ],
+          [
+            "k2rt_shared11",
+            4,
+            512,
+            8,
+            16,
+            3
+          ]
+        ]
+      },
+      "storage": {
+        "0": {
+          "active": 710272,
+          "ordinary": 0,
+          "budget": 1048576,
+          "allocations": 1
+        }
+      },
+      "counters": {
+        "h2d_bytes": 33792,
+        "d2h_bytes": 620544,
+        "copy_bytes": 0,
+        "code_h2d_bytes": 0,
+        "code_d2h_bytes": 0,
+        "allocations": 0,
+        "releases": 0,
+        "bindings": 0,
+        "launch_attempts": 192,
+        "launches": 192,
+        "waits": 24,
+        "alloc_ns": 0,
+        "upload_ns": 283210,
+        "download_ns": 1264257,
+        "bind_ns": 0,
+        "launch_ns": 418342,
+        "wait_ns": 4729578
+      },
+      "calls": 24,
+      "setup_ns": 27089907,
+      "pack_request_ns": [
+        [
+          17523,
+          339426
+        ],
+        [
+          8973,
+          337411
+        ],
+        [
+          7442,
+          331655
+        ],
+        [
+          6738,
+          329438
+        ],
+        [
+          6399,
+          368228
+        ],
+        [
+          6700,
+          330102
+        ],
+        [
+          6571,
+          347488
+        ],
+        [
+          18786,
+          322407
+        ],
+        [
+          6099,
+          325454
+        ],
+        [
+          6381,
+          357816
+        ],
+        [
+          6173,
+          326501
+        ],
+        [
+          6263,
+          323951
+        ],
+        [
+          6108,
+          325145
+        ],
+        [
+          6421,
+          324714
+        ],
+        [
+          6354,
+          328043
+        ],
+        [
+          6238,
+          329261
+        ],
+        [
+          6494,
+          326580
+        ],
+        [
+          6417,
+          325574
+        ],
+        [
+          6126,
+          323073
+        ],
+        [
+          6012,
+          324898
+        ],
+        [
+          6236,
+          325307
+        ],
+        [
+          6073,
+          328085
+        ],
+        [
+          6214,
+          325193
+        ],
+        [
+          6290,
+          320813
+        ]
+      ]
+    },
+    {
+      "workload": "dynamic-three",
+      "policy": "reuse",
+      "images": {
+        "dynamic_fast": "2dcb0f8247f01cbf65a9f569190cc6cb5fc339050c63e7cab664c838d88a240d",
+        "fixed": "ff785543b8986606be67c6cdf0e859e90e49a3b23bb1eb39c2f3c331c43add18",
+        "rowscale": "d14106ab5b64de275145d9d925342b4d345e6928473a19bcb4fa7e3d82933665",
+        "shared": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61"
+      },
+      "output_sha256": "b7e1328dbceac5fb0b88979f874ba4f3b35f7ba32c84239bee886854eacf4148",
+      "output_bytes": 49152,
+      "retired": true,
+      "storage_verified": true,
+      "original_readback_rehashed": false,
+      "queue_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          168,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "plans": {
+        "0": [
+          [
+            "k2rt_shared11",
+            4,
+            256,
+            4,
+            18,
+            3
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            4,
+            160,
+            256,
+            7
+          ],
+          [
+            "k2rt_shared11",
+            4,
+            256,
+            5,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            4,
+            256
+          ],
+          [
+            "k2rt_bridge11",
+            4,
+            256,
+            256,
+            6,
+            2
+          ],
+          [
+            "k2rt_shared11",
+            4,
+            1024,
+            8,
+            16,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            4,
+            512,
+            8,
+            16,
+            3
+          ]
+        ]
+      },
+      "storage": {
+        "0": {
+          "active": 707584,
+          "ordinary": 0,
+          "budget": 1048576,
+          "allocations": 1
+        }
+      },
+      "counters": {
+        "h2d_bytes": 33792,
+        "d2h_bytes": 608256,
+        "copy_bytes": 0,
+        "code_h2d_bytes": 0,
+        "code_d2h_bytes": 0,
+        "allocations": 0,
+        "releases": 0,
+        "bindings": 0,
+        "launch_attempts": 168,
+        "launches": 168,
+        "waits": 24,
+        "alloc_ns": 0,
+        "upload_ns": 259586,
+        "download_ns": 1095858,
+        "bind_ns": 0,
+        "launch_ns": 374172,
+        "wait_ns": 3498781
+      },
+      "calls": 24,
+      "setup_ns": 27347914,
+      "pack_request_ns": [
+        [
+          17552,
+          289340
+        ],
+        [
+          8936,
+          267668
+        ],
+        [
+          7139,
+          256847
+        ],
+        [
+          6403,
+          261315
+        ],
+        [
+          6360,
+          261547
+        ],
+        [
+          6807,
+          258540
+        ],
+        [
+          6282,
+          262143
+        ],
+        [
+          6111,
+          256709
+        ],
+        [
+          6037,
+          278565
+        ],
+        [
+          5950,
+          259607
+        ],
+        [
+          5991,
+          258776
+        ],
+        [
+          5961,
+          259122
+        ],
+        [
+          6415,
+          255405
+        ],
+        [
+          6081,
+          260099
+        ],
+        [
+          6108,
+          260167
+        ],
+        [
+          6132,
+          260482
+        ],
+        [
+          5773,
+          262866
+        ],
+        [
+          5981,
+          260547
+        ],
+        [
+          5966,
+          258889
+        ],
+        [
+          5960,
+          257466
+        ],
+        [
+          6065,
+          260944
+        ],
+        [
+          5996,
+          262214
+        ],
+        [
+          5882,
+          262074
+        ],
+        [
+          6048,
+          258855
+        ]
+      ]
+    },
+    {
+      "workload": "dynamic-three",
+      "policy": "reuse",
+      "images": {
+        "dynamic_fast": "2dcb0f8247f01cbf65a9f569190cc6cb5fc339050c63e7cab664c838d88a240d",
+        "fixed": "ff785543b8986606be67c6cdf0e859e90e49a3b23bb1eb39c2f3c331c43add18",
+        "rowscale": "d14106ab5b64de275145d9d925342b4d345e6928473a19bcb4fa7e3d82933665",
+        "shared": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61"
+      },
+      "output_sha256": "b7e1328dbceac5fb0b88979f874ba4f3b35f7ba32c84239bee886854eacf4148",
+      "output_bytes": 49152,
+      "retired": true,
+      "storage_verified": true,
+      "original_readback_rehashed": false,
+      "queue_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          168
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "plans": {
+        "0": [
+          [
+            "k2rt_shared11",
+            4,
+            256,
+            4,
+            18,
+            3
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            4,
+            160,
+            256,
+            7
+          ],
+          [
+            "k2rt_shared11",
+            4,
+            256,
+            5,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            4,
+            256
+          ],
+          [
+            "k2rt_bridge11",
+            4,
+            256,
+            256,
+            6,
+            2
+          ],
+          [
+            "k2rt_shared11",
+            4,
+            1024,
+            8,
+            16,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            4,
+            512,
+            8,
+            16,
+            3
+          ]
+        ]
+      },
+      "storage": {
+        "0": {
+          "active": 707584,
+          "ordinary": 0,
+          "budget": 1048576,
+          "allocations": 1
+        }
+      },
+      "counters": {
+        "h2d_bytes": 33792,
+        "d2h_bytes": 608256,
+        "copy_bytes": 0,
+        "code_h2d_bytes": 0,
+        "code_d2h_bytes": 0,
+        "allocations": 0,
+        "releases": 0,
+        "bindings": 0,
+        "launch_attempts": 168,
+        "launches": 168,
+        "waits": 24,
+        "alloc_ns": 0,
+        "upload_ns": 263386,
+        "download_ns": 1089912,
+        "bind_ns": 0,
+        "launch_ns": 370608,
+        "wait_ns": 3581981
+      },
+      "calls": 24,
+      "setup_ns": 27321649,
+      "pack_request_ns": [
+        [
+          17002,
+          287180
+        ],
+        [
+          9039,
+          268337
+        ],
+        [
+          7461,
+          251035
+        ],
+        [
+          7037,
+          281723
+        ],
+        [
+          6656,
+          261633
+        ],
+        [
+          6601,
+          257828
+        ],
+        [
+          6420,
+          289493
+        ],
+        [
+          6484,
+          255058
+        ],
+        [
+          5982,
+          260913
+        ],
+        [
+          6342,
+          256145
+        ],
+        [
+          6381,
+          260340
+        ],
+        [
+          6509,
+          262407
+        ],
+        [
+          6279,
+          260648
+        ],
+        [
+          6103,
+          260847
+        ],
+        [
+          6085,
+          319376
+        ],
+        [
+          6074,
+          258571
+        ],
+        [
+          6144,
+          260593
+        ],
+        [
+          6191,
+          261917
+        ],
+        [
+          6395,
+          262962
+        ],
+        [
+          6238,
+          257799
+        ],
+        [
+          6244,
+          258950
+        ],
+        [
+          6250,
+          247338
+        ],
+        [
+          6606,
+          263497
+        ],
+        [
+          6460,
+          284395
+        ]
+      ]
+    },
+    {
+      "workload": "dynamic-three",
+      "policy": "duplicate",
+      "images": {
+        "dynamic_fast": "2dcb0f8247f01cbf65a9f569190cc6cb5fc339050c63e7cab664c838d88a240d",
+        "fixed": "ff785543b8986606be67c6cdf0e859e90e49a3b23bb1eb39c2f3c331c43add18",
+        "rowscale": "d14106ab5b64de275145d9d925342b4d345e6928473a19bcb4fa7e3d82933665",
+        "shared": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61"
+      },
+      "output_sha256": "b7e1328dbceac5fb0b88979f874ba4f3b35f7ba32c84239bee886854eacf4148",
+      "output_bytes": 49152,
+      "retired": true,
+      "storage_verified": true,
+      "original_readback_rehashed": false,
+      "queue_delta": [
+        [
+          0,
+          0,
+          192,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "plans": {
+        "0": [
+          [
+            "k2rt_shared11",
+            4,
+            256,
+            4,
+            18,
+            3
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            4,
+            160,
+            256,
+            7
+          ],
+          [
+            "k2rt_shared11",
+            4,
+            256,
+            5,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            4,
+            256
+          ],
+          [
+            "k2rt_bridge11",
+            4,
+            256,
+            256,
+            6,
+            2
+          ],
+          [
+            "k2rt_shared11",
+            4,
+            1024,
+            8,
+            16,
+            3
+          ],
+          [
+            "k2rt_bridge11",
+            4,
+            256,
+            256,
+            6,
+            2
+          ],
+          [
+            "k2rt_shared11",
+            4,
+            512,
+            8,
+            16,
+            3
+          ]
+        ]
+      },
+      "storage": {
+        "0": {
+          "active": 710272,
+          "ordinary": 0,
+          "budget": 1048576,
+          "allocations": 1
+        }
+      },
+      "counters": {
+        "h2d_bytes": 33792,
+        "d2h_bytes": 620544,
+        "copy_bytes": 0,
+        "code_h2d_bytes": 0,
+        "code_d2h_bytes": 0,
+        "allocations": 0,
+        "releases": 0,
+        "bindings": 0,
+        "launch_attempts": 192,
+        "launches": 192,
+        "waits": 24,
+        "alloc_ns": 0,
+        "upload_ns": 251286,
+        "download_ns": 1083018,
+        "bind_ns": 0,
+        "launch_ns": 461633,
+        "wait_ns": 4199929
+      },
+      "calls": 24,
+      "setup_ns": 27166599,
+      "pack_request_ns": [
+        [
+          17388,
+          347276
+        ],
+        [
+          8249,
+          290858
+        ],
+        [
+          7464,
+          305174
+        ],
+        [
+          6699,
+          326799
+        ],
+        [
+          6583,
+          305674
+        ],
+        [
+          6775,
+          311791
+        ],
+        [
+          6384,
+          299552
+        ],
+        [
+          6370,
+          289475
+        ],
+        [
+          6505,
+          288637
+        ],
+        [
+          6669,
+          316653
+        ],
+        [
+          6401,
+          288259
+        ],
+        [
+          6280,
+          288907
+        ],
+        [
+          6503,
+          310285
+        ],
+        [
+          6200,
+          314938
+        ],
+        [
+          6404,
+          291418
+        ],
+        [
+          6537,
+          294700
+        ],
+        [
+          6271,
+          283489
+        ],
+        [
+          6240,
+          327406
+        ],
+        [
+          6358,
+          319165
+        ],
+        [
+          6404,
+          288278
+        ],
+        [
+          6560,
+          288968
+        ],
+        [
+          6617,
+          287442
+        ],
+        [
+          6311,
+          287346
+        ],
+        [
+          6411,
+          286341
+        ]
+      ]
+    },
+    {
+      "workload": "dynamic-wide",
+      "policy": "duplicate",
+      "images": {
+        "dynamic_fast": "2dcb0f8247f01cbf65a9f569190cc6cb5fc339050c63e7cab664c838d88a240d",
+        "rowscale": "d14106ab5b64de275145d9d925342b4d345e6928473a19bcb4fa7e3d82933665",
+        "shared": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61"
+      },
+      "output_sha256": "68805c7c1f3a6a9eafa07e6c5b653780ef9655a88b7fa37a9610a557f1dec575",
+      "output_bytes": 98304,
+      "retired": true,
+      "storage_verified": true,
+      "original_readback_rehashed": false,
+      "queue_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          168,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          168,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "plans": {
+        "0": [
+          [
+            "k2rt_shared11",
+            1,
+            1024,
+            32,
+            16,
+            3
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            1,
+            1024,
+            1024,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            4096,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            4096
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            1,
+            1024,
+            1024,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            2048,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            2048
+          ]
+        ],
+        "1": [
+          [
+            "k2rt_shared11",
+            1,
+            1024,
+            32,
+            16,
+            3
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            1,
+            1024,
+            1024,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            4096,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            4096
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            1,
+            1024,
+            1024,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            2048,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            2048
+          ]
+        ]
+      },
+      "storage": {
+        "0": {
+          "active": 968192,
+          "ordinary": 4194688,
+          "budget": 1048576,
+          "allocations": 4
+        },
+        "1": {
+          "active": 968192,
+          "ordinary": 4194688,
+          "budget": 1048576,
+          "allocations": 4
+        }
+      },
+      "counters": {
+        "h2d_bytes": 239616,
+        "d2h_bytes": 1185792,
+        "copy_bytes": 0,
+        "code_h2d_bytes": 0,
+        "code_d2h_bytes": 0,
+        "allocations": 0,
+        "releases": 0,
+        "bindings": 0,
+        "launch_attempts": 336,
+        "launches": 336,
+        "waits": 48,
+        "alloc_ns": 0,
+        "upload_ns": 486105,
+        "download_ns": 1591169,
+        "bind_ns": 0,
+        "launch_ns": 940195,
+        "wait_ns": 6484854
+      },
+      "calls": 24,
+      "setup_ns": 247008103,
+      "pack_request_ns": [
+        [
+          33072,
+          485968
+        ],
+        [
+          21227,
+          465247
+        ],
+        [
+          19664,
+          453933
+        ],
+        [
+          19379,
+          462635
+        ],
+        [
+          19152,
+          457581
+        ],
+        [
+          18852,
+          449745
+        ],
+        [
+          22576,
+          456068
+        ],
+        [
+          18784,
+          456248
+        ],
+        [
+          18732,
+          459730
+        ],
+        [
+          18954,
+          450833
+        ],
+        [
+          18594,
+          457226
+        ],
+        [
+          18818,
+          450096
+        ],
+        [
+          18703,
+          450449
+        ],
+        [
+          18784,
+          449845
+        ],
+        [
+          18639,
+          457699
+        ],
+        [
+          19165,
+          449558
+        ],
+        [
+          18802,
+          457019
+        ],
+        [
+          18716,
+          449852
+        ],
+        [
+          18576,
+          449204
+        ],
+        [
+          18722,
+          456212
+        ],
+        [
+          18739,
+          456331
+        ],
+        [
+          18386,
+          456181
+        ],
+        [
+          18428,
+          458389
+        ],
+        [
+          18394,
+          448492
+        ]
+      ]
+    },
+    {
+      "workload": "dynamic-wide",
+      "policy": "reuse",
+      "images": {
+        "dynamic_fast": "2dcb0f8247f01cbf65a9f569190cc6cb5fc339050c63e7cab664c838d88a240d",
+        "rowscale": "d14106ab5b64de275145d9d925342b4d345e6928473a19bcb4fa7e3d82933665",
+        "shared": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61"
+      },
+      "output_sha256": "68805c7c1f3a6a9eafa07e6c5b653780ef9655a88b7fa37a9610a557f1dec575",
+      "output_bytes": 98304,
+      "retired": true,
+      "storage_verified": true,
+      "original_readback_rehashed": false,
+      "queue_delta": [
+        [
+          144,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          144,
+          0,
+          0
+        ]
+      ],
+      "plans": {
+        "0": [
+          [
+            "k2rt_shared11",
+            1,
+            1024,
+            32,
+            16,
+            3
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            1,
+            1024,
+            1024,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            4096,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            4096
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            2048,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            2048
+          ]
+        ],
+        "1": [
+          [
+            "k2rt_shared11",
+            1,
+            1024,
+            32,
+            16,
+            3
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            1,
+            1024,
+            1024,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            4096,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            4096
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            2048,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            2048
+          ]
+        ]
+      },
+      "storage": {
+        "0": {
+          "active": 965376,
+          "ordinary": 4194688,
+          "budget": 1048576,
+          "allocations": 4
+        },
+        "1": {
+          "active": 965376,
+          "ordinary": 4194688,
+          "budget": 1048576,
+          "allocations": 4
+        }
+      },
+      "counters": {
+        "h2d_bytes": 239616,
+        "d2h_bytes": 1182720,
+        "copy_bytes": 0,
+        "code_h2d_bytes": 0,
+        "code_d2h_bytes": 0,
+        "allocations": 0,
+        "releases": 0,
+        "bindings": 0,
+        "launch_attempts": 288,
+        "launches": 288,
+        "waits": 48,
+        "alloc_ns": 0,
+        "upload_ns": 487602,
+        "download_ns": 1580649,
+        "bind_ns": 0,
+        "launch_ns": 635622,
+        "wait_ns": 4611761
+      },
+      "calls": 24,
+      "setup_ns": 246271062,
+      "pack_request_ns": [
+        [
+          35424,
+          411045
+        ],
+        [
+          21915,
+          361592
+        ],
+        [
+          19878,
+          341859
+        ],
+        [
+          20217,
+          361468
+        ],
+        [
+          19196,
+          358046
+        ],
+        [
+          18473,
+          357073
+        ],
+        [
+          18831,
+          357215
+        ],
+        [
+          18689,
+          359467
+        ],
+        [
+          18854,
+          357971
+        ],
+        [
+          19148,
+          360332
+        ],
+        [
+          18505,
+          356974
+        ],
+        [
+          19074,
+          362923
+        ],
+        [
+          18282,
+          357037
+        ],
+        [
+          18602,
+          358675
+        ],
+        [
+          18541,
+          355855
+        ],
+        [
+          19010,
+          357354
+        ],
+        [
+          18546,
+          355548
+        ],
+        [
+          18695,
+          355968
+        ],
+        [
+          18375,
+          356699
+        ],
+        [
+          18688,
+          356117
+        ],
+        [
+          18233,
+          336497
+        ],
+        [
+          19268,
+          343113
+        ],
+        [
+          19365,
+          348153
+        ],
+        [
+          18545,
+          351500
+        ]
+      ]
+    },
+    {
+      "workload": "dynamic-wide",
+      "policy": "reuse",
+      "images": {
+        "dynamic_fast": "2dcb0f8247f01cbf65a9f569190cc6cb5fc339050c63e7cab664c838d88a240d",
+        "rowscale": "d14106ab5b64de275145d9d925342b4d345e6928473a19bcb4fa7e3d82933665",
+        "shared": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61"
+      },
+      "output_sha256": "68805c7c1f3a6a9eafa07e6c5b653780ef9655a88b7fa37a9610a557f1dec575",
+      "output_bytes": 98304,
+      "retired": true,
+      "storage_verified": true,
+      "original_readback_rehashed": false,
+      "queue_delta": [
+        [
+          0,
+          0,
+          0,
+          144,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          144,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "plans": {
+        "0": [
+          [
+            "k2rt_shared11",
+            1,
+            1024,
+            32,
+            16,
+            3
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            1,
+            1024,
+            1024,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            4096,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            4096
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            2048,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            2048
+          ]
+        ],
+        "1": [
+          [
+            "k2rt_shared11",
+            1,
+            1024,
+            32,
+            16,
+            3
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            1,
+            1024,
+            1024,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            4096,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            4096
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            2048,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            2048
+          ]
+        ]
+      },
+      "storage": {
+        "0": {
+          "active": 965376,
+          "ordinary": 4194688,
+          "budget": 1048576,
+          "allocations": 4
+        },
+        "1": {
+          "active": 965376,
+          "ordinary": 4194688,
+          "budget": 1048576,
+          "allocations": 4
+        }
+      },
+      "counters": {
+        "h2d_bytes": 239616,
+        "d2h_bytes": 1182720,
+        "copy_bytes": 0,
+        "code_h2d_bytes": 0,
+        "code_d2h_bytes": 0,
+        "allocations": 0,
+        "releases": 0,
+        "bindings": 0,
+        "launch_attempts": 288,
+        "launches": 288,
+        "waits": 48,
+        "alloc_ns": 0,
+        "upload_ns": 480531,
+        "download_ns": 1589439,
+        "bind_ns": 0,
+        "launch_ns": 629889,
+        "wait_ns": 4654776
+      },
+      "calls": 24,
+      "setup_ns": 246457504,
+      "pack_request_ns": [
+        [
+          34701,
+          393437
+        ],
+        [
+          22315,
+          365799
+        ],
+        [
+          19808,
+          353943
+        ],
+        [
+          18765,
+          359132
+        ],
+        [
+          18678,
+          358848
+        ],
+        [
+          18675,
+          359810
+        ],
+        [
+          18614,
+          361500
+        ],
+        [
+          18468,
+          364537
+        ],
+        [
+          18407,
+          357033
+        ],
+        [
+          18511,
+          358019
+        ],
+        [
+          18192,
+          356643
+        ],
+        [
+          18277,
+          362423
+        ],
+        [
+          18123,
+          356627
+        ],
+        [
+          18431,
+          357111
+        ],
+        [
+          18173,
+          355465
+        ],
+        [
+          18414,
+          362301
+        ],
+        [
+          18352,
+          357854
+        ],
+        [
+          18149,
+          356440
+        ],
+        [
+          18079,
+          356873
+        ],
+        [
+          18231,
+          360323
+        ],
+        [
+          18113,
+          357115
+        ],
+        [
+          18436,
+          362966
+        ],
+        [
+          18296,
+          356415
+        ],
+        [
+          18206,
+          355754
+        ]
+      ]
+    },
+    {
+      "workload": "dynamic-wide",
+      "policy": "duplicate",
+      "images": {
+        "dynamic_fast": "2dcb0f8247f01cbf65a9f569190cc6cb5fc339050c63e7cab664c838d88a240d",
+        "rowscale": "d14106ab5b64de275145d9d925342b4d345e6928473a19bcb4fa7e3d82933665",
+        "shared": "de560527ef574966c8580e89856abb9b053a7ce5338da027e2e9a900d5df9b61"
+      },
+      "output_sha256": "68805c7c1f3a6a9eafa07e6c5b653780ef9655a88b7fa37a9610a557f1dec575",
+      "output_bytes": 98304,
+      "retired": true,
+      "storage_verified": true,
+      "original_readback_rehashed": false,
+      "queue_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          168,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          168,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "plans": {
+        "0": [
+          [
+            "k2rt_shared11",
+            1,
+            1024,
+            32,
+            16,
+            3
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            1,
+            1024,
+            1024,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            4096,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            4096
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            1,
+            1024,
+            1024,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            2048,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            2048
+          ]
+        ],
+        "1": [
+          [
+            "k2rt_shared11",
+            1,
+            1024,
+            32,
+            16,
+            3
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            1,
+            1024,
+            1024,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            4096,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            4096
+          ],
+          [
+            "k2rt_bridge11_dynamic_fast",
+            1,
+            1024,
+            1024,
+            3
+          ],
+          [
+            "k2rt_shared11",
+            1,
+            2048,
+            32,
+            19,
+            3
+          ],
+          [
+            "k2rt_rowscale11",
+            1,
+            2048
+          ]
+        ]
+      },
+      "storage": {
+        "0": {
+          "active": 968192,
+          "ordinary": 4194688,
+          "budget": 1048576,
+          "allocations": 4
+        },
+        "1": {
+          "active": 968192,
+          "ordinary": 4194688,
+          "budget": 1048576,
+          "allocations": 4
+        }
+      },
+      "counters": {
+        "h2d_bytes": 239616,
+        "d2h_bytes": 1185792,
+        "copy_bytes": 0,
+        "code_h2d_bytes": 0,
+        "code_d2h_bytes": 0,
+        "allocations": 0,
+        "releases": 0,
+        "bindings": 0,
+        "launch_attempts": 336,
+        "launches": 336,
+        "waits": 48,
+        "alloc_ns": 0,
+        "upload_ns": 480359,
+        "download_ns": 1836937,
+        "bind_ns": 0,
+        "launch_ns": 727730,
+        "wait_ns": 6611782
+      },
+      "calls": 24,
+      "setup_ns": 246671655,
+      "pack_request_ns": [
+        [
+          33756,
+          499918
+        ],
+        [
+          21758,
+          471225
+        ],
+        [
+          19634,
+          472615
+        ],
+        [
+          19083,
+          466411
+        ],
+        [
+          19117,
+          462163
+        ],
+        [
+          18683,
+          465360
+        ],
+        [
+          18666,
+          461073
+        ],
+        [
+          18497,
+          463467
+        ],
+        [
+          18402,
+          446488
+        ],
+        [
+          19229,
+          453106
+        ],
+        [
+          19008,
+          464782
+        ],
+        [
+          18412,
+          466567
+        ],
+        [
+          18249,
+          465705
+        ],
+        [
+          18894,
+          465344
+        ],
+        [
+          18767,
+          457877
+        ],
+        [
+          19025,
+          465136
+        ],
+        [
+          18916,
+          457153
+        ],
+        [
+          18603,
+          465251
+        ],
+        [
+          18771,
+          459671
+        ],
+        [
+          18644,
+          464599
+        ],
+        [
+          18695,
+          457223
+        ],
+        [
+          18524,
+          457522
+        ],
+        [
+          18367,
+          465068
+        ],
+        [
+          18292,
+          464547
+        ]
+      ]
+    }
+  ]
+}

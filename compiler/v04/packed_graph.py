@@ -21,6 +21,7 @@ class Domain:
     regions: list
     activations: list
     outputs: list
+    reductions: tuple = ()
 
 
 def _groups(a, matrices, fuse):
@@ -71,7 +72,8 @@ def worth_striping(a, panels, objective):
     return panels >= 8 and saved > extra
 
 
-def compile_card(a, matrices, owners, *, strategy="auto", fuse=True, panel=False, objective="resident"):
+def compile_card(a, matrices, owners, *, strategy="auto", fuse=True, panel=False, objective="resident",
+                 reduction="ordered"):
     """Build owner-local streams and a routing map for logical FP32 results.
 
     'auto' uses column parallelism for wide work. 'single' and 'stripe'
@@ -81,7 +83,8 @@ def compile_card(a, matrices, owners, *, strategy="auto", fuse=True, panel=False
     if (not matrices or not owners or len(set(owners)) != len(owners)
             or any(type(p) is not int or p not in (0, 1) for p in owners)
             or objective not in ("resident", "request")
-            or strategy not in ("auto", "single", "stripe")):
+            or strategy not in ("auto", "single", "stripe")
+            or reduction not in ("ordered", "auto", "tree", "shared")):
         raise ValueError("physical device or planning contract")
     dtype = matrices[0].scale_dtype
     if dtype not in ("f16", "f32") or any(w.scale_dtype != dtype for w in matrices) or (panel and dtype != "f16"):
@@ -135,7 +138,50 @@ def compile_card(a, matrices, owners, *, strategy="auto", fuse=True, panel=False
             domain.commands += lower(ops, kernels, sizes, {pd: kernels[0].capabilities})[:-1]
     for domain in streams.values():
         domain.commands += (Wait(domain.owner),)
-    return tuple(streams.values())
+    domains = tuple(streams.values())
+    if reduction != "ordered" and (reduction != "auto" or objective == "resident"):
+        if a.layout == "compact":
+            _reduce_compact(domains, reduction)
+        elif reduction != "auto":
+            raise ValueError("explicit K32 reduction requires the compact FP16 ABI")
+    return domains
+
+
+def _reduce_compact(domains, policy):
+    from .reduce11 import EXACT_TREE, SHARED_SCALE, bound_spans, calibrated_tree, choose
+
+    required = {"tree": EXACT_TREE, "shared": SHARED_SCALE}.get(policy)
+    for domain in domains:
+        cache, commands, decisions = {}, [], []
+        for command in domain.commands[:-1]:
+            x, w, s, y, *shape = command.arguments
+            if policy == "auto" and not calibrated_tree(shape):
+                commands.append(command)
+                continue
+            key = (w, s, *shape[1:])
+            decision = cache.get(key)
+            if decision is None:
+                def operand(view):
+                    _, data, _ = domain.regions[view.allocation]
+                    return data[view.offset:view.offset + view.size]
+
+                decision = choose(shape, operand(w), operand(s), allow_mac_acc=policy == "shared")
+                cache[key] = decision
+            physical = (shape[0], *decision.shape[1:])
+            if required is not None and physical[-1] != required:
+                raise ValueError(f"K32 operand proof rejected explicit {policy} route for {physical[:4]}")
+            if physical[-1] == SHARED_SCALE:
+                region, _, output = domain.regions[s.allocation]
+                payload = GUARD + decision.scales + GUARD
+                domain.regions[s.allocation] = replace(region, size=len(payload)), payload, output
+                s = replace(s, size=len(decision.scales))
+            kernel = command.kernel
+            if physical[-1] != shape[-1]:
+                kernel = replace(kernel, pointer_spans=bound_spans(*physical[3:]))
+            commands.append(replace(command, kernel=kernel, arguments=(x, w, s, y, *physical)))
+            decisions.append(replace(decision, shape=physical))
+        domain.commands = (*commands, domain.commands[-1])
+        domain.reductions = tuple(decisions)
 
 
 def join_streams(streams, repeats=1):

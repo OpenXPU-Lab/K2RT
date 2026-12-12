@@ -81,8 +81,11 @@ k2rt_status k2rt_v04_copy(k2rt_v04_session*, uint32_t src_pd, uint64_t src_id, u
                           uint32_t dst_pd, uint64_t dst_id, uint64_t dst_offset, uint64_t bytes);
 k2rt_status k2rt_v04_bind(k2rt_v04_session*, uint32_t pd, const k2rt_v04_image*,
                           const void *image, size_t bytes, uint64_t *kernel_id);
-/* An SDNN-enabled build exposes this bind. Set K2RT_V04_ENABLE_SDNN=1
- * before the first open to select SDNN for the process's XRE image registry. */
+/* An SDNN-enabled build exposes this bind. Set K2RT_V04_ENABLE_SDNN=1 before
+ * the first open to select SDNN. Also set K2RT_V04_MIXED_ENGINES=1 and
+ * K2RT_V04_RESIDENT_IMAGES=1 to admit both bind paths on each owner's stream.
+ * In mixed mode a symbol identifies the same engine and image across PDs.
+ * Registration mode cannot change after the first admitted open. */
 k2rt_status k2rt_v04_bind_sd(k2rt_v04_session*, uint32_t pd, const k2rt_v04_image*,
                              const void *image, size_t bytes, uint64_t *kernel_id);
 /* Validates the exact physical argument spans without invoking the SDK. */

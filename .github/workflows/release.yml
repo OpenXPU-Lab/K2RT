@@ -47,7 +47,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           mkdir dist
           git archive --format=tar --prefix="K2RT-$tag/" HEAD | gzip -n -9 > "dist/K2RT-$tag.tar.gz"
-          cp docs/research/{public-measurements,path-sweep,resident10,requests10,applications10,transport10}.json dist/
+          cp docs/research/{public-measurements,path-sweep,resident10,requests10,applications10,transport10,flow11,fanout11,reduce11,sse11}.json dist/
           (cd dist && sha256sum *.tar.gz *.json > SHA256SUMS && sha256sum -c SHA256SUMS)
           sed -E "s@\\]\\((docs/[^)]+)\\)@](https://github.com/OpenXPU-Lab/K2RT/blob/$tag/\\1)@g" CHANGELOG.md > "$RUNNER_TEMP/notes.md"
       - name: Create release from existing tag

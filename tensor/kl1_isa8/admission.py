@@ -12,12 +12,14 @@ SECTION = Struct("<10I")
 INSTRUCTION = re.compile(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}[ \t]+){4})(\S+)(.*)", re.I)
 KNOWN_CROSS_ARCH = {bytes.fromhex("ab22030a"): "XPU2 fix2float_u.rz r5, r6"}
 RETIRED_CL_IMAGES = {
+    "09d142a649832e8be2766b127dd7e3e4d23b3398754d3a6952c86d8807ff5e18": (18740, "KL1 SSE oversize fault"),
     "8df397aec10df4ec09f920ba596dfe6e17f7113fb7a38d318d980d2385585245": (2284, "2026-11-23 typed SM fault"),
     "bdbc6e36d88be15d01de00152e3ed8bce65708a6cd0448285d0f28cb6d75b581": (1532, "hw8isaq typed SM fault"),
 }
 # The six most significant bits distinguish the five KL1 SM transfer opcodes.
 SM_OPCODE = {0x16: "l_sm2lm", 0x17: "s_lm2sm", 0x1a: "l_gm2sm", 0x1b: "s_sm2gm", 0x1c: "bl_sm2lm"}
 SM_MNEMONICS = frozenset(SM_OPCODE.values())
+CL_SSE_CODE_LIMIT = 16 * 1024
 
 
 @dataclass(frozen=True)
@@ -115,19 +117,22 @@ def _kernel(blob, sections):
     return blob[start:start + size]
 
 
-def admit_linked(elf, assembly, *, image=None):
+def admit_linked(elf, assembly, *, image=None, engine=None):
     """Validate a linked ELF and, when supplied, the exact unpadded runtime image.
 
     Pass a listing from the platform's pinned KL1 decoder. Each listed word is
     bound to the linked ELF. Raw SM transfer classes and the known XPU2 word
     are checked independently of those labels. This policy has no SM proof
-    provider and defers hardware behavior and numerical correctness to the
-    caller's launch qualification.
+    provider. Pass ``engine="cl"`` for a KL1 CL submission to check its padded
+    SSE code size. The caller qualifies hardware behavior and numerical results.
     """
     if image is not None:
         require_nonretired_image(image)
     sections = _sections(elf)
     linked = _kernel(elf, sections)
+    if engine == "cl":
+        submitted = (len(linked) + 63) & ~63
+        require(submitted <= CL_SSE_CODE_LIMIT, "KL1 CL SSE code exceeds 16 KiB after 64-byte alignment")
     require_nonretired_image(linked)
     require(image is None or image == linked, "runtime image differs from linked ELF KERNEL")
     require(not any(row[1] in (4, 9) and row[5] for _, row in sections), "unresolved ELF relocations")
@@ -143,6 +148,7 @@ def admit_linked(elf, assembly, *, image=None):
     return Admission(sha256(elf).hexdigest(), sha256(linked).hexdigest(), len(linked), len(listing))
 
 
-def admit_files(elf, assembly, *, image=None):
+def admit_files(elf, assembly, *, image=None, engine=None):
     """Path entry point for a build/window guard."""
-    return admit_linked(Path(elf).read_bytes(), Path(assembly), image=None if image is None else Path(image).read_bytes())
+    runtime_image = None if image is None else Path(image).read_bytes()
+    return admit_linked(Path(elf).read_bytes(), Path(assembly), image=runtime_image, engine=engine)

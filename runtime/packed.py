@@ -27,7 +27,8 @@ class PackedSession:
     Input scales must remain constant across activation updates.
     """
     def __init__(self, native_path, native_hash, grants, image, activations, weights, *,
-                 strategy="auto", fuse=True, panel=False, memory="auto", repeats=1, objective="resident"):
+                 strategy="auto", fuse=True, panel=False, memory="auto", repeats=1, objective="resident",
+                 reduction="ordered"):
         self.weights = tuple(weights)
         if not self.weights:
             raise ValueError("empty graph")
@@ -35,13 +36,17 @@ class PackedSession:
         self.image = bytes(image)
         kind = "compact" if activations.layout == "compact" else self.weights[0].scale_dtype
         self.pin = PINS["panel" if panel else kind]
+        if reduction == "shared":
+            from compiler.v04.reduce11 import SHARED_IMAGE_SHA256
+            self.pin = SHARED_IMAGE_SHA256
         if sha256(self.image).hexdigest() != self.pin:
             raise ValueError("incorrect image for ordered projection ABI")
         self.path = Path(native_path).resolve(strict=True)
         self.digest = native_hash
         grants = tuple(map(dict, grants))
         self.domains = compile_card(self.a, self.weights, [g["pd"] for g in grants],
-                                    strategy=strategy, fuse=fuse, panel=panel, objective=objective)
+                                    strategy=strategy, fuse=fuse, panel=panel, objective=objective,
+                                    reduction=reduction)
         self.grants = [g for g in grants if g["pd"] in {d.owner for d in self.domains}]
         if len({g["ordinal"] for g in grants}) != len(grants) or len({g["pci"] for g in grants}) != 1:
             raise ValueError("expected distinct physical grants on one card")
@@ -58,6 +63,13 @@ class PackedSession:
                    activation_scales=1.0, scale_dtype="auto", layout="auto", objective="request", **options):
         """One logical device, explicitly supplied set of admitted variants."""
         from compiler.v04.packed_graph import prepare_card
+        if options.get("reduction") == "shared":
+            if layout == "padded" or scale_dtype == "f32" or "reduce11-shared" not in images:
+                raise ValueError("shared K32 requires its admitted image and compact FP16 layout")
+            _, a, weights = prepare_card(codes, m, k, projections, activation_scales=activation_scales,
+                                         scale_dtype="f16", layout="compact", available=("compact",))
+            return cls(native_path, native_hash, grants, images["reduce11-shared"], a, weights,
+                       objective=objective, **options)
         variant, a, weights = prepare_card(codes, m, k, projections, activation_scales=activation_scales,
                                            scale_dtype=scale_dtype, layout=layout, available=images.keys())
         return cls(native_path, native_hash, grants, images[variant], a, weights, objective=objective, **options)

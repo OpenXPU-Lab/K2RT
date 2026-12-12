@@ -1,6 +1,6 @@
 /* Included by provider.c. Registered code and its original stream remain
  * owned by this process, under one admitted grant and one opening thread. */
-enum { MODE_LEGACY = 1, MODE_RESIDENT, MODE_SDNN = 4 };
+enum { MODE_LEGACY = 1, MODE_RESIDENT, MODE_SDNN = 4, MODE_MIXED = 8 };
 static atomic_uint provider_mode;
 static atomic_int resident_process;
 static _Thread_local bool opening_thread;
@@ -60,17 +60,21 @@ static int configure_lifetime(k2rt_v04_session *s, const k2rt_v04_grant *grants,
     const unsigned lifetime = flag && !strcmp(flag, "1") ? MODE_RESIDENT : MODE_LEGACY;
     const char *engine = getenv("K2RT_V04_ENABLE_SDNN");
     const bool sdnn = engine && !strcmp(engine, "1");
+    const char *mixed_flag = getenv("K2RT_V04_MIXED_ENGINES");
+    const bool mixed = mixed_flag && !strcmp(mixed_flag, "1");
+    if (mixed && (!sdnn || lifetime != MODE_RESIDENT)) return K2RT_UNSUPPORTED;
 #ifndef K2RT_ENABLE_SDNN_BIND
     if (sdnn) return K2RT_UNSUPPORTED;
 #endif
-    /* XRE registrations can survive a session. Keep the image engine and
+    /* XRE registrations can survive a session. Keep the engine mode and
      * lifetime fixed together from the first admitted open in the process. */
-    const unsigned requested = lifetime | (sdnn ? MODE_SDNN : 0);
+    const unsigned requested = lifetime | (sdnn ? MODE_SDNN : 0) | (mixed ? MODE_MIXED : 0);
     unsigned mode = 0;
     if (!atomic_compare_exchange_strong(&provider_mode, &mode, requested) && mode != requested)
         return K2RT_OWNER;
     s->resident = lifetime == MODE_RESIDENT;
     s->sdnn = sdnn;
+    s->mixed = mixed;
     const char *trace = getenv("K2RT_V04_RESIDENT_TRACE");
     s->resident_trace = s->resident && trace && !strcmp(trace, "1");
     return s->resident ? enter_resident(grants, count) : 0;
@@ -115,18 +119,18 @@ static k2rt_context *transfer_owner(const k2rt_v04_session *s, uint32_t pd, bool
     return s->resident && code ? resident_pool.pd[pd].image_owner : s->pd[pd].owner;
 }
 
-static bool image_matches(const resident_image *r, const k2rt_v04_image *image, size_t bytes) {
-    return r->bytes == bytes && !strcmp(r->sha256, image->sha256) && r->pc == image->pc &&
+static bool image_matches(const resident_image *r, const k2rt_v04_image *image, size_t bytes, bool sdnn) {
+    return r->sdnn == sdnn && r->bytes == bytes && !strcmp(r->sha256, image->sha256) && r->pc == image->pc &&
            r->clusters == image->clusters && r->cores == image->cores &&
            r->arg_count == image->arg_count && !memcmp(r->kinds, image->kinds, image->arg_count);
 }
 
 static void retain_image(resident_domain *r, resident_image *entry, XPUStream stream, char *symbol,
-                         const k2rt_v04_image *image, size_t bytes, uint32_t extent) {
+                         const k2rt_v04_image *image, size_t bytes, uint32_t extent, bool sdnn) {
     r->stream = stream;
     r->count++;
     r->bytes += extent;
-    *entry = (resident_image){.symbol = symbol, .bytes = bytes, .pc = image->pc,
+    *entry = (resident_image){.symbol = symbol, .bytes = bytes, .sdnn = sdnn, .pc = image->pc,
         .clusters = image->clusters, .cores = image->cores, .arg_count = image->arg_count};
     memcpy(entry->sha256, image->sha256, sizeof(entry->sha256));
     memcpy(entry->kinds, image->kinds, image->arg_count);
