@@ -29,8 +29,7 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def request(device, name):
-    out = device / name / "outputs"
+def output_request(out, name):
     prepare = read(out / "light.json")
     pipeline = read(out / "pipeline.json")
     values = {file: digest(out / file) for file in (*INPUTS, *OUTPUTS)}
@@ -52,6 +51,29 @@ def request(device, name):
                 trajectory_ms=float(trajectory),
                 legacy_ops=dict(resident_softmax=0, reverse_qk=0, fullpv=1440, crosspv=640, geglu=320),
                 k2rt_scratch=dict(re.findall(r"(\w+)=(\d+)", arena[1])) if arena else None)
+
+
+def request(device, name):
+    return output_request(device / name / "outputs", name)
+
+
+def provider_output(out, host_euler):
+    result = output_request(out, "admitted W53")
+    cases = read(HERE.parents[1]/"docs/research/sd14.json")["cases"]
+    rows = [row["outputs"] for row in cases if row["profile"]=="w53"]
+    require(rows and all(row==result["artifact_sha256"] for row in rows), "W53 fixed request artifacts differ")
+    unet, vae = ((out/name).read_text() for name in ("device.log", "vae-device.log"))
+    require(re.findall(r"(?m)^SD14_IMAGE_BOUND (\w+)$",unet)==["resident","reverse","full","cross","geglu"] and
+            re.findall(r"(?m)^step=(\d+) ",unet)==[str(i) for i in range(1,21)] and
+            "SD14_DISPATCH_COMPLETE resident=0 reverse=0 full=1440 cross=640 geglu=320" in unet,
+            "W53 admitted dispatch inventory")
+    for worker,log in (("unet",unet),("vae",vae)):
+        require(f"SD14_OWNER_ENTER {worker} pd=0 pci=256" in log and f"SD14_OWNER_EXIT {worker}" in log and
+                re.search(r"(?m)^k2rt_scratch .*\blive=0 retired=0$",log), "W53 owner completion: " + worker)
+    points = re.findall(r"\bpointwise_submits=(\d+)\b",unet)
+    require(points==([] if host_euler else ["300"]), "W53 Euler route mismatch")
+    result["scope"] = "fixed PD0 request, application output and worker completion logs"
+    return result
 
 
 def review(device):
@@ -87,10 +109,14 @@ def review(device):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("device", type=Path)
+    cli.add_argument("device", nargs="?", type=Path)
+    cli.add_argument("--provider-output", type=Path)
+    cli.add_argument("--host-euler", action="store_true")
     args = cli.parse_args()
+    if bool(args.device)==bool(args.provider_output) or (args.host_euler and not args.provider_output):
+        cli.error("supply the historical evidence directory or --provider-output")
     try:
-        result = review(args.device)
+        result = provider_output(args.provider_output,args.host_euler) if args.provider_output else review(args.device)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         cli.exit(2, f"REJECT: {exc}\n")
     print(json.dumps(result, indent=2))

@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: Apache-2.0
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#define K2RT_STACKED_DEVICE_SOURCE
+#include "../kl1_stacked/contract.h"
+
+namespace {
+using namespace k2rt_stacked;
+constexpr unsigned max_fold_tile = 64, folds = 3;
+#define STACKED_LOCAL __local__ __attribute__((aligned(64)))
+
+template<typename T>
+static __device__ inline bool aperture(_global_ptr_ T *ptr, unsigned bytes) {
+    const unsigned long long address = reinterpret_cast<unsigned long long>(ptr);
+    const unsigned low = static_cast<unsigned>(address);
+    return address && (address >> 36) == 0 && !(low & 63u) && low <= 0xffffffffu - (bytes - 1);
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *products, _global_ptr_ const float *amax,
+        _global_ptr_ const float *wmax, _global_ptr_ float *output,
+        unsigned n, unsigned terms) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != clusters || core_num() != cores || cluster >= clusters || core >= cores ||
+        !valid(n, folds, terms) || (n % 64)) return;
+    if (!aperture(products, folds * planes * planes * n * sizeof(float)) ||
+        !aperture(amax, planes * scale_words * sizeof(float)) ||
+        !aperture(wmax, planes * scale_words * sizeof(float)) ||
+        !aperture(output, n * sizeof(float))) return;
+    const unsigned worker = cluster * cores + core;
+    const unsigned rounded_tile = (n + workers * cache_words - 1) / (workers * cache_words) * cache_words;
+    const unsigned tile = rounded_tile < max_fold_tile ? rounded_tile : max_fold_tile;
+    const unsigned first = worker * tile;
+    if (first >= n) return;
+
+    STACKED_LOCAL float a_scales[planes * scale_words], w_scales[planes * scale_words];
+    GM2LM(amax, a_scales, sizeof(a_scales));
+    GM2LM(wmax, w_scales, sizeof(w_scales));
+    for (unsigned plane = 0; plane < planes; ++plane) {
+        a_scales[plane * scale_words] /= 127.0f;
+        w_scales[plane * scale_words] /= 127.0f;
+    }
+    float coefficient[9];
+    for (unsigned term = 0; term < terms; ++term) {
+        const unsigned a = activation_plane(term), w = weight_plane(term);
+        coefficient[term] = a_scales[a * scale_words] * w_scales[w * scale_words];
+    }
+
+    const unsigned row_pitch = planes * n;
+    STACKED_LOCAL float selected[max_fold_tile], scaled[vector_words];
+    STACKED_LOCAL float part[2][max_fold_tile], combined[2][max_fold_tile];
+    for (unsigned offset = first; offset < n; offset += workers * tile) {
+        const unsigned count = n - offset < tile ? n - offset : tile;
+        const unsigned bytes = count * sizeof(float);
+        for (unsigned f = 0; f < folds; ++f) {
+            for (unsigned term = 0; term < terms; ++term) {
+                const unsigned a = activation_plane(term), w = weight_plane(term);
+                const unsigned row_start = (f * planes + a) * row_pitch;
+                const unsigned col_start = w * n + offset;
+                GM2LM(products + row_start + col_start, selected, bytes);
+                if (term == 0) {
+                    for (unsigned i = 0; i < count; i += vector_words)
+                        _x256_svmul_ls(coefficient[term], selected + i, part[0] + i);
+                } else {
+                    const unsigned from = (term - 1) & 1, to = term & 1;
+                    for (unsigned i = 0; i < count; i += vector_words) {
+                        _x256_svmul_ls(coefficient[term], selected + i, scaled);
+                        _x256_vvadd_ls(part[from] + i, scaled, part[to] + i);
+                    }
+                }
+            }
+            const float *last = part[(terms - 1) & 1];
+            if (f == 0) {
+                for (unsigned i = 0; i < count; ++i) combined[0][i] = last[i];
+            } else {
+                const unsigned from = (f - 1) & 1, to = f & 1;
+                for (unsigned i = 0; i < count; i += vector_words)
+                    _x256_vvadd_ls(combined[from] + i, last + i, combined[to] + i);
+                if (f + 1 == folds) LM2GM(combined[to], output + offset, bytes);
+            }
+        }
+    }
+}

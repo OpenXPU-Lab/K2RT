@@ -1,0 +1,1543 @@
+{
+  "schema": 1,
+  "images": {
+    "mac": "cbec7a7cb6f47d07b85a594f4ab83fac2adb9e84b2f48290f566fb119801dfa1",
+    "pipe": "aeac250fd21721d92f2286116fe658e64a30e913a5f708352fdb5f3898ea0507",
+    "batch": "cf34ddbfcab202e94872a43b09c2d5666d74cbecbad52edeb09119fe1012d7b6"
+  },
+  "cases": [
+    {
+      "pd": 0,
+      "shape": [
+        96,
+        64
+      ],
+      "output_sha256": "f7fc70652f4ea02bf6cd94c9c3b86f9697c07863e36769a527ab3b1b4be8d395",
+      "logical_weight_bytes": 6144,
+      "physical_tasks": [
+        3,
+        0
+      ],
+      "runs": [
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 259043,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 239426,
+            "wait_ns": 973
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 18767,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2562,
+            "wait_ns": 10669
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 17466,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2321,
+            "wait_ns": 11112
+          }
+        }
+      ],
+      "high_magnitude": false
+    },
+    {
+      "pd": 0,
+      "shape": [
+        192,
+        1024
+      ],
+      "output_sha256": "1288315f8d56b384fe546d0220626783466c0d2df1de39c944d41400ee74deb3",
+      "logical_weight_bytes": 196608,
+      "physical_tasks": [
+        3,
+        0
+      ],
+      "runs": [
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 226251,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 207784,
+            "wait_ns": 9702
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 24694,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2670,
+            "wait_ns": 16529
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 21725,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2354,
+            "wait_ns": 15401
+          }
+        }
+      ],
+      "high_magnitude": false
+    },
+    {
+      "pd": 0,
+      "shape": [
+        384,
+        2048
+      ],
+      "output_sha256": "99bdc7a3c609c117d901872fad81ca38e94b4f82f97b90fd4d7cc48bfd994450",
+      "logical_weight_bytes": 786432,
+      "physical_tasks": [
+        3,
+        0
+      ],
+      "runs": [
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 243594,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 205590,
+            "wait_ns": 14086
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 37516,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2695,
+            "wait_ns": 28806
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 29024,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2298,
+            "wait_ns": 22498
+          }
+        }
+      ],
+      "high_magnitude": true
+    },
+    {
+      "pd": 0,
+      "shape": [
+        97920,
+        2048
+      ],
+      "output_sha256": "c98a4fd0639ddeb3065b4945743f62ce4f13b712d65840d0180cc11ad7d9947c",
+      "logical_weight_bytes": 200540160,
+      "physical_tasks": [
+        6,
+        0
+      ],
+      "runs": [
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 1823941,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 351101,
+            "wait_ns": 1461298
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 4002626,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 3146,
+            "wait_ns": 3990194
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 2012559,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2856,
+            "wait_ns": 2003518
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 2013320,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2664,
+            "wait_ns": 2003939
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 4002878,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2972,
+            "wait_ns": 3991236
+          }
+        },
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 1511311,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 17972,
+            "wait_ns": 1485201
+          }
+        }
+      ],
+      "high_magnitude": true
+    },
+    {
+      "pd": 0,
+      "shape": [
+        192,
+        64
+      ],
+      "output_sha256": "ec3840d40a088532f51955bc7261e4a25e50971b444be90f01d7078b632adfe5",
+      "logical_weight_bytes": 12288,
+      "physical_tasks": [
+        4,
+        0
+      ],
+      "runs": [
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 261261,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 219153,
+            "wait_ns": 33313
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 17640,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2918,
+            "wait_ns": 9321
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 20624,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2336,
+            "wait_ns": 14082
+          }
+        },
+        {
+          "kernel": "batch",
+          "elapsed_ns": 42017,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2454,
+            "wait_ns": 35544
+          }
+        }
+      ],
+      "high_magnitude": false
+    },
+    {
+      "pd": 0,
+      "shape": [
+        576,
+        1024
+      ],
+      "output_sha256": "eaed7fa1e5a058258137d78a17b9e0f792103f46b03770123f4f02e965a092de",
+      "logical_weight_bytes": 589824,
+      "physical_tasks": [
+        4,
+        0
+      ],
+      "runs": [
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 265023,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 219526,
+            "wait_ns": 36816
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 58637,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2960,
+            "wait_ns": 49926
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 64123,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2295,
+            "wait_ns": 45257
+          }
+        },
+        {
+          "kernel": "batch",
+          "elapsed_ns": 64196,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 14637,
+            "wait_ns": 45493
+          }
+        }
+      ],
+      "high_magnitude": false
+    },
+    {
+      "pd": 0,
+      "shape": [
+        384,
+        2048
+      ],
+      "output_sha256": "99bdc7a3c609c117d901872fad81ca38e94b4f82f97b90fd4d7cc48bfd994450",
+      "logical_weight_bytes": 786432,
+      "physical_tasks": [
+        4,
+        0
+      ],
+      "runs": [
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 312960,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 265594,
+            "wait_ns": 37767
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 62049,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2765,
+            "wait_ns": 53519
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 70591,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2293,
+            "wait_ns": 51609
+          }
+        },
+        {
+          "kernel": "batch",
+          "elapsed_ns": 68410,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2161,
+            "wait_ns": 50131
+          }
+        }
+      ],
+      "high_magnitude": true
+    },
+    {
+      "pd": 0,
+      "shape": [
+        97920,
+        2048
+      ],
+      "output_sha256": "c98a4fd0639ddeb3065b4945743f62ce4f13b712d65840d0180cc11ad7d9947c",
+      "logical_weight_bytes": 200540160,
+      "physical_tasks": [
+        8,
+        0
+      ],
+      "runs": [
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 1712878,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 252521,
+            "wait_ns": 1450505
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 3998726,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2855,
+            "wait_ns": 3989207
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 2010828,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2498,
+            "wait_ns": 2003392
+          }
+        },
+        {
+          "kernel": "batch",
+          "elapsed_ns": 1841028,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2373,
+            "wait_ns": 1833947
+          }
+        },
+        {
+          "kernel": "batch",
+          "elapsed_ns": 1832570,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2303,
+            "wait_ns": 1825804
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 2009984,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2306,
+            "wait_ns": 2003238
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 3996127,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2282,
+            "wait_ns": 3989461
+          }
+        },
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 1483497,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 8434,
+            "wait_ns": 1470415
+          }
+        }
+      ],
+      "high_magnitude": true
+    },
+    {
+      "pd": 1,
+      "shape": [
+        6144,
+        2048
+      ],
+      "output_sha256": "c91fe676428d0fad5885e744411a09d0a1eac982b64e6dacad7e5dbd6129859b",
+      "logical_weight_bytes": 12582912,
+      "physical_tasks": [
+        0,
+        8
+      ],
+      "runs": [
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 361439,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 225499,
+            "wait_ns": 126506
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 294151,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2901,
+            "wait_ns": 285868
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 182207,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2311,
+            "wait_ns": 163516
+          }
+        },
+        {
+          "kernel": "batch",
+          "elapsed_ns": 171003,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2189,
+            "wait_ns": 152620
+          }
+        },
+        {
+          "kernel": "batch",
+          "elapsed_ns": 131055,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2237,
+            "wait_ns": 125168
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 172483,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2467,
+            "wait_ns": 166022
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 296242,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2476,
+            "wait_ns": 290032
+          }
+        },
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 155318,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 20622,
+            "wait_ns": 130471
+          }
+        }
+      ],
+      "high_magnitude": true
+    },
+    {
+      "pd": 1,
+      "shape": [
+        7680,
+        2048
+      ],
+      "output_sha256": "96714f4e4cdcca8018f3a5c786ff49f9346fb3ac479a749c2b70ad6caa31fc82",
+      "logical_weight_bytes": 15728640,
+      "physical_tasks": [
+        0,
+        8
+      ],
+      "runs": [
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 377164,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 225725,
+            "wait_ns": 142208
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 356463,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2706,
+            "wait_ns": 348517
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 180684,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2448,
+            "wait_ns": 173671
+          }
+        },
+        {
+          "kernel": "batch",
+          "elapsed_ns": 189584,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 15130,
+            "wait_ns": 169965
+          }
+        },
+        {
+          "kernel": "batch",
+          "elapsed_ns": 199123,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 14514,
+            "wait_ns": 180865
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 212874,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 14488,
+            "wait_ns": 194700
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 391169,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 14587,
+            "wait_ns": 372676
+          }
+        },
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 155407,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 7965,
+            "wait_ns": 143057
+          }
+        }
+      ],
+      "high_magnitude": true
+    },
+    {
+      "pd": 1,
+      "shape": [
+        18432,
+        2048
+      ],
+      "output_sha256": "33baeda09f9b63ce2a847b2c9cd9d623c1d7ac4df6ab071d59e8f35e00439333",
+      "logical_weight_bytes": 37748736,
+      "physical_tasks": [
+        0,
+        8
+      ],
+      "runs": [
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 581501,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 259583,
+            "wait_ns": 312765
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 791358,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2998,
+            "wait_ns": 782389
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 413426,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2607,
+            "wait_ns": 406162
+          }
+        },
+        {
+          "kernel": "batch",
+          "elapsed_ns": 393303,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2281,
+            "wait_ns": 374522
+          }
+        },
+        {
+          "kernel": "batch",
+          "elapsed_ns": 393184,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 14785,
+            "wait_ns": 374532
+          }
+        },
+        {
+          "kernel": "pipe",
+          "elapsed_ns": 422401,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 14710,
+            "wait_ns": 403773
+          }
+        },
+        {
+          "kernel": "mac",
+          "elapsed_ns": 787348,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 2407,
+            "wait_ns": 780656
+          }
+        },
+        {
+          "kernel": "xdnn",
+          "elapsed_ns": 331098,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 1,
+            "launches": 1,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 8997,
+            "wait_ns": 317058
+          }
+        }
+      ],
+      "high_magnitude": true
+    }
+  ]
+}

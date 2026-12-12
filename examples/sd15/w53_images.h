@@ -63,7 +63,8 @@ struct Payload {
 };
 
 inline Payload checked_payload(const RecordedAsset& asset,const char *path,image_sha256_fn hash,
-                               const image_policy *reviewed,const image_route *actual) {
+                               const image_policy *reviewed,const image_route *actual,
+                               image_use use=IMAGE_DISPATCH) {
     if(!path|| !*path || asset.bytes==0 || asset.bytes+512>=16384 || !asset.entry_bytes ||
        asset.entry_bytes>256)
         throw std::runtime_error(std::string("W53 image configuration ")+asset.option);
@@ -81,7 +82,7 @@ inline Payload checked_payload(const RecordedAsset& asset,const char *path,image
     binding.entry=entry.c_str();
     bytes.resize(((asset.bytes+255)&~size_t(255))+256,0);
     if(binding.origin!=IMAGE_EXTERNAL ||
-       !image_admits_with(reviewed,&binding,IMAGE_DISPATCH,bytes.data(),asset.bytes,bytes.size(),hash))
+       !image_admits_with(reviewed,&binding,use,bytes.data(),asset.bytes,bytes.size(),hash))
         throw std::runtime_error(std::string("W53 image dispatch rejected ")+asset.option);
     return Payload{entry,std::move(bytes)};
 }

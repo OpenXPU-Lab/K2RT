@@ -142,8 +142,9 @@ def program(decoded):
     return code, frame
 
 
-def walk(code, frame, shape, pointers, cluster, lane):
-    params = (cluster, CLUSTERS, CORES,
+def walk(code, frame, shape, pointers, cluster, lane, *, clusters=CLUSTERS, cores=CORES,
+         scalar=SCALAR, branch=BRANCH, engines=ENGINES):
+    params = (cluster, clusters, cores,
               *(word for pointer in pointers for word in (pointer & MASK, pointer >> 32)), *shape)
     registers, local, events = {"zero": 0}, {}, []
     pc, engine, fenced, ew_pending = 0, None, False, False
@@ -168,8 +169,8 @@ def walk(code, frame, shape, pointers, cluster, lane):
         if op == "ret":
             require(engine is None and registers.get("sp") == STACK_TOP, "return with live engine or stack frame")
             return events
-        if op in BRANCH:
-            if BRANCH[op](value(args[0]), value(args[1])):
+        if op in branch:
+            if branch[op](value(args[0]), value(args[1])):
                 next_pc = pc + value(args[2])
         elif op == "j":
             next_pc = pc + value(args[0])
@@ -194,8 +195,8 @@ def walk(code, frame, shape, pointers, cluster, lane):
         elif op == "unlock":
             require(engine == value(args[1]) and fenced, "engine unlock before fence or from a different owner")
             engine = None
-        elif op in ENGINES:
-            require(engine in ENGINES[op], f"{op} outside its engine lock")
+        elif op in engines:
+            require(engine in engines[op], f"{op} outside its engine lock")
             if op in ("dsmul", "dsmadd"):
                 require(not ew_pending, "dependent EW command issued before fence")
                 ew_pending = True
@@ -209,7 +210,7 @@ def walk(code, frame, shape, pointers, cluster, lane):
         elif op == "andi" and args[0] == "zero" and args[2] == "0":
             pass
         else:
-            store(args[0], SCALAR[op](value(args[1]), value(args[2])))
+            store(args[0], scalar[op](value(args[1]), value(args[2])))
         pc = next_pc
     raise ValueError("ordered flow exceeded its scalar replay bound")
 

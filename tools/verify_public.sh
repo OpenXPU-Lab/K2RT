@@ -34,6 +34,17 @@ python3 -B -m unittest compiler.v04.test_wide.WideLowering compiler.v04.test_aut
 python3 -B -m examples.paged13.replay --recorded docs/research/paged13.json > "$work/paged13.json"
 python3 -B -m tools.reuse13.q4_replay --recorded docs/research/math-reuse13.json > "$work/q4-reuse13.json"
 python3 -IB tools/replay_scale13.py --self-test > "$work/scale13.json"
+python3 -B -m unittest compiler.v04.test_mac14 compiler.v04.test_mac14_policy \
+    compiler.v04.test_mac14_pipe compiler.v04.test_mac14_fold compiler.v04.test_sharded_output \
+    compiler.v04.test_stacked examples.reuse13.test_flash14
+python3 -IB tools/replay_provider14.py > "$work/provider14.txt"
+python3 -IB tools/replay_vllm14.py --recorded docs/research/vllm14.json > "$work/vllm14.json"
+python3 -IB tools/replay_flash14.py verify > "$work/flash14.json"
+for suite in q414 sd14 sse14; do
+    python3 -IB "tools/replay_$suite.py" > "$work/$suite.json"
+done
+"${CXX:-c++}" -std=c++17 -Wall -Wextra -Werror examples/sd15/provider_admission_test.cpp -o "$work/admission14"
+"$work/admission14"
 python3 -IB tools/replay_sd15_full13.py --self-test > "$work/sd15-full13.json"
 python3 -IB tools/replay_sse13.py --self-test > "$work/sse13.json"
 for evidence in recorded-pd0 recorded-pd1-fusion recorded-pd0-overlap; do

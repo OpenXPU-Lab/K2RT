@@ -303,7 +303,12 @@ def run_model(native, steps, blocks, reference, args, journal):
             exec_delta = counter_delta(execute_before, native.report())
             target, = (view for (_, name), view in step.io.items() if name == "logits")
             start = perf_counter_ns()
-            raw = native.download(target)
+            if getattr(args, "sharded_output", False):
+                from compiler.v04.sharded_output import download
+                raw = download(native, args._output_parts[index])
+                a.require(len(raw) == target.size, "terminal output size changed")
+            else:
+                raw = native.download(target)
             if args.matrix_terms:
                 downloaded += check_status(native,metadata[index],args.matrix_terms)
             mark = perf_counter_ns()
@@ -518,6 +523,27 @@ def timing_mode(args):
     if args.trace_ops:
         return "per_operation_diagnostic"
     return "layer_diagnostic" if args.capture_layers else "tail_wait"
+
+
+def verify_xdnn_mapping(expected):
+    """Verify the actual executable mapping used for the timing profile."""
+    mapped = set()
+    for line in Path("/proc/self/maps").read_text(encoding="utf8", errors="surrogateescape").splitlines():
+        fields = line.split(maxsplit=5)
+        if len(fields) != 6 or "x" not in fields[1]:
+            continue
+        path = Path(fields[5])
+        if not path.name.startswith("libxpuapi.so"):
+            continue
+        major, minor = (int(part, 16) for part in fields[3].split(":"))
+        with path.open("rb") as library:
+            state = os.fstat(library.fileno())
+            identity = (state.st_dev, state.st_ino)
+            a.require(identity == (os.makedev(major, minor), int(fields[4])), "stale XDNN library mapping")
+            if identity not in mapped:
+                a.require(a.file_hash(library) == expected, "XDNN timing profile does not match loaded library")
+                mapped.add(identity)
+    a.require(len(mapped) == 1, "expected one executable XDNN mapping")
 
 
 def prepare(args):
@@ -740,6 +766,30 @@ def prepare(args):
         if args.rect:
             from compiler.v04 import rect
             include_images(rect.image(args.matrix_images.parent/"compact7"/"rect"/"cold-a"))
+        if getattr(args, 'mac14', None):
+            from compiler.v04 import mac14
+            if args.mac14_pipe:
+                from compiler.v04 import mac14_pipe
+                verified = mac14_pipe.image(args.mac14, args.mac14_pipe, batch_directory=args.mac14_batch,
+                                               dual_directory=args.mac14_dual)
+                include_images(verified)
+                if args.mac14_profile:
+                    from compiler.v04 import mac14_policy
+                    pins = {name: verified[op.symbol][0]["sha256"]
+                            for name, op in mac14_policy.NATIVE.items() if op.symbol in verified}
+                    pins["xdnn"] = args.xdnn_sha256
+                    choices = mac14_policy.decide(json.loads(args.mac14_profile.read_bytes()), pins)
+                    steps, capacities = mac14_policy.transform(steps, capacities, choices)
+                else:
+                    steps, capacities = mac14_pipe.transform(
+                        steps, capacities, batch=bool(args.mac14_batch), dual=bool(args.mac14_dual))
+            else:
+                steps, capacities = mac14.transform(steps, capacities)
+                include_images(mac14.image(args.mac14))
+            if args.mac14_fold:
+                from compiler.v04 import mac14_fold
+                steps, capacities = mac14_fold.transform(steps, capacities)
+                include_images(mac14_fold.image(args.mac14_fold))
         if args.fold_k:
             from compiler.v04 import fold
             include_images(fold.image(args.matrix_images/"folded"))
@@ -761,6 +811,9 @@ def prepare(args):
             steps=tuple(map(boundary,steps))
         if args.trace_ops:
             steps=tuple(replace(st,commands=fence_each_launch(st.commands)) for st in steps)
+        if getattr(args, "sharded_output", False):
+            from compiler.v04 import sharded_output
+            steps, args._output_parts = sharded_output.transform(steps, capacities)
         blocks=tuple(diagnostic_matrix(step) if args.capture_layers else ((step.commands,None),) for step in steps)
         calls=tuple(tuple(cmd for block,_ in batches for cmd in block) for batches in blocks)
     kernels = {(cmd.owner, cmd.kernel.symbol): cmd.kernel for commands in calls for cmd in commands
@@ -814,6 +867,13 @@ def prepare(args):
                                 argument_kinds=k.kinds, clusters=k.cluster_count, cores=k.core_count,
                                 elf_sha256=images[symbol][0].get("elf_sha256"))
                            for (owner, symbol), k in sorted(kernels.items())])
+    if getattr(args, "sharded_output", False):
+        planned["output_shards"] = [[vars(v) for v in parts] for parts in args._output_parts]
+    if getattr(args, 'mac14', None):
+        engines = mac14_pipe.engines() if args.mac14_pipe else mac14.engines()
+        if args.mac14_fold:
+            engines.update(mac14_fold.engines())
+        planned["resident_engines"] = {name: engines.get(name, "cl") for _, name in kernels}
     return planned, images, kernels, capacities, guards, weights, reference, steps, blocks, subset, calls, packing, mixed_b
 
 
@@ -872,7 +932,12 @@ def operate(args):
             fixtures, expected = workers.fixture_data(args.assets, model, args.projection, reference, subset)
             verify_weight_identity(model, identity)
             subset = subset[0], subset[1], fixtures, subset[3], subset[4], expected
-        native = Native(args.native, replay=args.replay, overlap=args.overlap)
+        engines = planned.get("resident_engines", {})
+        options = dict(sdnn=True, mixed=True) if getattr(args, 'mac14', None) else {}
+        native = Native(args.native, replay=args.replay, overlap=args.overlap, **options)
+        if getattr(args, "mac14_profile", None):
+            verify_xdnn_mapping(args.xdnn_sha256)
+            journal.add("calibration_verified", xdnn_sha256=args.xdnn_sha256)
         journal.add("open_begin")
         native.open(grants)
         journal.add("opened", provider=native.report())
@@ -884,7 +949,10 @@ def operate(args):
         baseline = native.report()
         for (owner, symbol), kernel in sorted(kernels.items()):
             journal.add("bind_begin", pd=owner, symbol=symbol)
-            native.bind(owner, kernel, *images[symbol])
+            if engines.get(symbol) == "sdnn":
+                native.bind(owner, kernel, *images[symbol], engine="sdnn")
+            else:
+                native.bind(owner, kernel, *images[symbol])
         post_bind = native.report()
         padded_image_bytes = sum((len(images[symbol][1]) + 63) // 64 * 64 for _, symbol in kernels)
         delta = counter_delta(baseline, post_bind)
@@ -924,6 +992,9 @@ def operate(args):
                 if args.stacked_terms:
                     from compiler.v04 import stacked
                     stacked.initialize(native,calls)
+                    if getattr(args, "mac14_fold", None):
+                        from compiler.v04 import mac14_fold
+                        mac14_fold.initialize(native, calls)
                 journal.add("matrix_initialized",provider=native.report())
                 post_bind=native.report()
                 compact=[p.destination for p in packing if args.rect and
@@ -1052,6 +1123,14 @@ def main():
     parser.add_argument("--fixed-input",action="store_true")
     parser.add_argument("--schedule", choices=("one","parallel","striped","cost-aware","siblings","expansion"), help="benchmark a specific feasible card plan")
     parser.add_argument("--vec", choices=("simd",), help="explicit vector activation encoding")
+    parser.add_argument("--sharded-output", action="store_true", help="materialize proven terminal slices directly from their owners")
+    parser.add_argument("--mac14-fold", type=Path, help="compute the matching depth partitions of three-fold products")
+    parser.add_argument("--mac14-dual", type=Path, help="issue the two-tile product on paired DMA ports")
+    parser.add_argument("--mac14-profile", type=Path, help="per-domain measured hot timings for admitted SDNN versus XDNN")
+    parser.add_argument("--xdnn-sha256", help="XDNN identity verified by the operator for the timing profile")
+    parser.add_argument("--mac14-batch", type=Path, help="enable two-tile issue for aligned eight-role products")
+    parser.add_argument("--mac14-pipe", type=Path, help="substitute verified eight-role short products when eligible")
+    parser.add_argument("--mac14", type=Path, help="use verified mixed-engine three-row products from this dual build")
     parser.add_argument("--join-rows", action="store_true", help="combine three unit-scale activation panels into one 96-row product")
     parser.add_argument("--merge", action="store_true", help="fuse independent same-input projections")
     parser.add_argument("--rect", choices=("all","wide","deep","body","extreme"), help="explicit three-activation, two-weight precision contract")
@@ -1103,6 +1182,23 @@ def main():
         os.environ["K2RT_V04_RESIDENT_TRACE"]="1"
     if not 1 <= args.repeat <= 100 or not 1 <= args.steps <= len(a.CALL_HASHES):
         parser.error("repeat or step count outside the supported range")
+    if args.sharded_output and not (args.auto_card and args.matrix_terms and args.replay
+                                    and not (args.capture_layers or args.matrix_probe or args.overlap)):
+        parser.error("--sharded-output requires automatic matrix replay with terminal outputs")
+    if args.mac14_fold and not args.mac14:
+        parser.error("--mac14-fold requires --mac14")
+    if args.mac14_profile and not (args.mac14_pipe and args.xdnn_sha256 and len(args.xdnn_sha256) == 64
+                                   and all(c in "0123456789abcdef" for c in args.xdnn_sha256)):
+        parser.error("--mac14-profile requires the verified XDNN SHA-256 and --mac14-pipe")
+    if args.mac14_dual and not args.mac14_batch:
+        parser.error("--mac14-dual requires --mac14-batch")
+    if args.mac14_batch and not args.mac14_pipe:
+        parser.error("--mac14-batch requires --mac14-pipe")
+    if args.mac14_pipe and not args.mac14:
+        parser.error("--mac14-pipe requires --mac14")
+    if args.mac14 and not (args.auto_card and args.matrix_terms and args.replay and args.resident
+                           and not (args.matrix_probe or args.overlap or args.capture_layers or args.rect or args.fold_k)):
+        parser.error("--mac14 requires resident automatic card matrix replay without probes or secondary transformations")
     if (args.merge or args.schedule or args.vec) and not args.auto_card:
         parser.error("requested lowering requires card planning")
     if args.overlap and (not args.replay or args.capture_layers):

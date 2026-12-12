@@ -1,5 +1,7 @@
 # Reuse the verified hybrid compute paths
 
+[Community FlashAttention device-graph build and replay](FLASH14.md)
+
 The first reusable compute entry is the historical vLLM W8A16 FC and gated MLP ABI. The existing K2RT adapter exports its seven host-facing functions and calls the K2RT W8A16 provider. A compatible CPU vLLM plugin can select the adapter using the existing shared-library option. K2RT owns the allocations and SDK context. The Python plugin keeps its existing batching, CPU attention, KV storage and sampling. This connection needs no copy of the historical provider source. [Adapter](../minicpm/vllm.cpp) · [Provider](../../tensor/xdnn/w8a16/session.cpp) · [ABI](../../include/k2rt_w8a16.h)
 
 | Entry and source | Proven execution boundary | Buffer, precision and ownership | License and packaging |

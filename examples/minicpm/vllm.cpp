@@ -1,14 +1,22 @@
 // Optional adapter for the historical vLLM W8A16 ABI. No legacy engine DSO.
 #include "k2rt_w8a16.h"
+#include <charconv>
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
+#include <cstring>
 
 using S=k2rt_w8_session;
 extern "C" int k200_w8a16_init(void **out,int pd) {
     if(!out || pd<0 || pd>1) return K2RT_INVALID;
+    uint64_t arena_mib=3584;
+    if(const char *budget=std::getenv("K2RT_W8_ARENA_MIB")) {
+        const char *end=budget+std::strlen(budget);
+        const auto parsed=std::from_chars(budget,end,arena_mib);
+        if(parsed.ec!=std::errc{} || parsed.ptr!=end || arena_mib<128 || arena_mib>3584) return K2RT_INVALID;
+    }
     S *s=nullptr;
-    int rc=k2rt_w8_open_v1(&s,0,pd,3584ull<<20);
+    int rc=k2rt_w8_open_v1(&s,0,pd,arena_mib<<20);
     if(rc) return rc;
     // Two explicit FC warmups match the release initialization protocol.
     int8_t w[128*896]{};
@@ -24,7 +32,7 @@ extern "C" int k200_w8a16_init(void **out,int pd) {
         int close=k2rt_w8_close_v1(&s);
         return close ? close : rc;
     }
-    std::fprintf(stderr,"K2RT_W8 initialized ordinal=0 pd=%d warmup=2 mixed=1\n",pd);
+    std::fprintf(stderr,"K2RT_W8 initialized ordinal=0 pd=%d warmup=2 mixed=1 arena_mib=%lu\n",pd,arena_mib);
     *out=s;
     return 0;
 }

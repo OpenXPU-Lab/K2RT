@@ -1,3 +1,9 @@
+# Unreleased
+
+- Added opt-in three-row and diagonal INT8 matrix providers, mixed SDNN and CL replay, per-domain timing selection and guarded terminal readback. [Full-network comparison](docs/research/provider14.md)
+- Integrated external Q4 and FlashAttention programs through typed image contracts. Added W53 image admission and online vLLM comparisons with bounded scratch reuse. [Evidence index](docs/research/performance.md)
+- Recorded a temporary Direct SSE driver experiment. No driver, SDK, model weights or device binaries are distributed.
+
 # K2RT v0.8.0-rc.1
 
 This source candidate keeps the Rust owner and the public C ABI. It adds application-scale evidence and adapters for existing implementations on a K200.

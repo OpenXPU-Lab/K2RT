@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Apache-2.0
+// Merge exact, at-most-1024-term integer products in int32 before one FP32 cast.
+#include <xpu/kernel/cluster_header.h>
+
+namespace {
+constexpr unsigned lanes = 16, rows = 3;
+template<typename T>
+static __device__ inline bool aperture(_global_ptr_ T *ptr, unsigned bytes) {
+    const unsigned long long address = reinterpret_cast<unsigned long long>(ptr);
+    const unsigned low = static_cast<unsigned>(address);
+    return address && (address >> 36) == 0 && !(low & 63u) && low <= 0xffffffffu - (bytes - 1);
+}
+}
+
+extern "C" __global__ void ENTRY(_global_ptr_ const float *parts, _global_ptr_ float *out,
+                                 unsigned n, unsigned count) {
+    if (cluster_num() != 4 || core_num() != 16 || n < 32 || n > 131072 ||
+        (n & 31) || count < 3 || count > 6) return;
+    const unsigned pitch = n * rows;
+    if (!aperture(parts, count * pitch * 4) || !aperture(out, pitch * 4)) return;
+    __local__ __attribute__((aligned(64))) float result[lanes], chunk[lanes];
+    __local__ __attribute__((aligned(64))) int sum[lanes];
+    for (unsigned start = (core_id() * 4 + cluster_id()) * lanes;
+         start < pitch; start += 64 * lanes) {
+        for (unsigned j = 0; j < lanes; ++j) sum[j] = 0;
+        for (unsigned p = 0; p < count; ++p) {
+            GM2LM(parts + p * pitch + start, chunk, lanes * 4);
+            for (unsigned j = 0; j < lanes; ++j) sum[j] += static_cast<int>(chunk[j]);
+        }
+        for (unsigned j = 0; j < lanes; ++j) result[j] = static_cast<float>(sum[j]);
+        LM2GM(result, out + start, lanes * 4);
+    }
+}

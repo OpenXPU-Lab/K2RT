@@ -8,7 +8,16 @@ K2RT gives applications a single logical K200 card. On supported operations, the
 
 **v0.8.0-rc.1** is a source release candidate. The host library builds without a vendor SDK. Running on KL1 needs a compatible Linux driver, the appropriate vendor components and admitted device programs. Hardware evidence covers one K200. Treat other KL1 variants as unverified.
 
-## Full applications on K200
+## Provider integration on main
+
+The [resident graph comparison](docs/research/provider14.md) exercises an eight-role MAC pipeline, measured algorithm selection and diagonal depth products. Together the native providers replaced all 256 matrix products per decode step on two domains and preserved the last-row FP32 logits bit for bit. For a 42-layer network with 28 input and six generated tokens, resident-request latency fell from 656.65 to 617.52 ms. Prefill keeps the vendor matrix provider. These paths are opt-in and keep the three-plane weight representation.
+
+The [W53 integration](docs/research/sd14.md) reproduced all 20 diffusion steps and the historical PNG in 12.05 s end to end, within the historical timing range. The [vLLM comparison](docs/research/vllm14.md) measures two real serving implementations with a common CPU frontend. K2RT retains accelerator offload for FC and gated MLP. Its eight-request throughput still trails the old ABI.
+
+- [Community Q4 programs](docs/research/q414.md) and [FlashAttention with a resident consumer](docs/research/flash14.md) have device evidence at the subgraph level.
+- [Direct SSE](docs/research/sse14.md) uses a separately tested, temporary driver. The standard runtime keeps the existing transport.
+
+## v0.8 application baselines on K200
 
 The [matrix compiler](compiler/v04/wide.py) can join three activation panels in one vendor call while retaining the original reduction and existing resource owner. On a resident 2B Transformer, the 28-input, six-output request fell from **747 to 628 ms** with identical last-row logits. Decode stayed near 15 tokens/s. [Measured schedules, precision modes and padding](docs/research/scale13.md)
 

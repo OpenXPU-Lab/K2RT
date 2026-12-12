@@ -1,5 +1,11 @@
 # K200 measured performance
 
+## Provider integration on main
+
+[Resident decode](provider14.md) · [Two real vLLM implementations](vllm14.md) · [W53 and SD1.5](sd14.md) · [Q4 device programs](q414.md) · [FlashAttention](flash14.md) · [Bounded SSE polling](sse14.md)
+
+The resident model, HTTP, independent diffusion process and device subgraph clocks have separate denominators. The earlier release measurements follow.
+
 ## Larger applications
 
 [Transformer schedule and precision matrix](scale13.md) · [Pretrained ResNet-50](../../examples/vision13/README.md) · [Full diffusion](sd15-full13.md) · [Community Q4 adapter](math-reuse13.md) · [SSE and EDMA](sse13-overlap.md). The Transformer record separates resident and process timing. Each vision series includes JPEG decoding and ranking. Diffusion measures independent cold-start requests through PNG output.

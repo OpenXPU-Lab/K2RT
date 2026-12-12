@@ -1,0 +1,72 @@
+[
+  {
+    "role": "resident",
+    "stem": "resident",
+    "entry": "_Z8residentPKfS0_Pfii",
+    "symbol_pc": 4,
+    "pc": 0,
+    "extent": 4352,
+    "extent_sha": "373d27639d24a100adb546f58041d0e219829a4be09f9c2a780f441411ded008",
+    "pins": {
+      "bin": "c98f2e2b7ceded8512c29a462ce407e929bfcf0aaf91812bc4a2e7b662e726fe",
+      "entry": "13e72a0b73f4818fb670405a1f287c23bff2fe541e6630725628b79bd38929f3",
+      "linked.elf": "bb3b8dbcc122ec9f4c317fa44ada3a133257f211256563e1eb305f2067d22d69"
+    }
+  },
+  {
+    "role": "reverse",
+    "stem": "pipeout",
+    "entry": "_Z7pipeoutPKfS0_S0_PKsPfifi",
+    "symbol_pc": 4,
+    "pc": 0,
+    "extent": 4864,
+    "extent_sha": "38223cc656f74a2fffc4fa50344c0bf5be3231e3f819cfeb6dac9afbf985adcc",
+    "pins": {
+      "bin": "61e76713aa5b4f7dd6f40b1b776f489566ad5f3f3774bef6d0fc3e0825ea1c24",
+      "entry": "5bda629a8eb587d99f229a84f13bec3524b12da7bea832ecefa70b86e27603be",
+      "linked.elf": "865f51347a1739db48b38a156d427bb442961842ff7da2ed338485e3cb1e8e11"
+    }
+  },
+  {
+    "role": "full",
+    "stem": "fullhead51q",
+    "entry": "_Z8fullheadPKfS0_S0_S0_PKsPfifi",
+    "symbol_pc": 4,
+    "pc": 0,
+    "extent": 6400,
+    "extent_sha": "6b36e79fa4c2d413972946ef92d0f4ca1b04bfab1bde15d03a982e57ae192b8a",
+    "pins": {
+      "bin": "06170b92dd651df7931e1540ed75844db0f99a54eafa2219c3949bc18eabbaac",
+      "entry": "5891a90740af85ade4bb66d8b15d076a776743f6182fcf5207268501dd3d3125",
+      "linked.elf": "dd8bf344f9beafd66154ebaaad723690417157311ecd2a2a1c1b864274bbddeb"
+    }
+  },
+  {
+    "role": "cross",
+    "stem": "batched47",
+    "entry": "_Z7batchedPKfS0_S0_S0_PKsPfiifi",
+    "symbol_pc": 4,
+    "pc": 0,
+    "extent": 5376,
+    "extent_sha": "a3d4a4596c2aeed6335037a0f6fdbb46333f555fd6f8b307c9c06a8a99f17902",
+    "pins": {
+      "bin": "caf596e14c704a1d56419ca7a85c22677b50334da14d2a32d6fb4ec98e09d4cc",
+      "entry": "bddf1338d6f6015a793a396c5c3c569de15cb169453ec9fd33074f06b116c440",
+      "linked.elf": "ef75bafbe26b51ea9c963b59e63f50af5b117a10bda1e48b49307b4e886d2eda"
+    }
+  },
+  {
+    "role": "geglu",
+    "stem": "natural",
+    "entry": "_Z7naturalPKfS0_Pfiiii",
+    "symbol_pc": 4,
+    "pc": 0,
+    "extent": 2048,
+    "extent_sha": "70fc7bd6073da4323f04bfc95bda57cd8ccc1b1c7082b50b66280785e18f7ed0",
+    "pins": {
+      "bin": "7ba12c83853d3d4463837f0392abe5e06ddb5399bd6ecac02a455a860034467b",
+      "entry": "b4a4054b59656cf90146d0d2d3d258eae6fa631e9564b86476423542a3ae0896",
+      "linked.elf": "16fe24dcc0b4ec9238da3fe297428e1f21f88fef4617e936b305abbe2f5027c9"
+    }
+  }
+]

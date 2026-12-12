@@ -1,0 +1,517 @@
+{
+  "schema": 1,
+  "upstream": "bd99c9dd4423d41ec2e76b1ce5d582bd19ad85bc",
+  "images": {
+    "range": "213a964b156346cb237a5823803d3775179e24badf43f9da5a48c3b391a8756c",
+    "kq-reuse1024": "e479fc3f1ae3c07c6418a3807ba46a2191de8e3c07d6c0e6c7f1d312d7a964ab",
+    "online-ordered": "ef58f531898508cba8857b41e0a895687337e3af746c4308365d6edc5c37f9e1",
+    "pv-wide": "27ef3d64e7ebae74bc85eab0df83db19288f1d19c8ceefab2d7739ff0a83a088"
+  },
+  "cases": [
+    {
+      "event": "flash14_pass",
+      "pd": 0,
+      "keys": 64,
+      "block": 32,
+      "visible": [
+        0,
+        17,
+        33,
+        64
+      ],
+      "paired_bitwise": false,
+      "outputs": {
+        "fenced": {
+          "rel_l2": 1.88110806502817e-05,
+          "max_abs": 3.645253967583112e-06,
+          "output_sha256": "47e2f6482ee0df3f9548973df4bab1563f1cd7b199ebc70fd7efaa4235185f78"
+        }
+      },
+      "median_ns": {
+        "fenced": 155200
+      },
+      "runs": [
+        {
+          "mode": "fenced",
+          "host_launch_and_wait_ns": 155200,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 8,
+            "launches": 8,
+            "waits": 8,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 20037,
+            "wait_ns": 122112
+          }
+        }
+      ],
+      "physical_tasks": [
+        8,
+        0
+      ],
+      "independent_readback_replay": false,
+      "case": "attention-64",
+      "readback_mode": "last_run_per_arm",
+      "readback_run_index": {
+        "fenced": 0
+      }
+    },
+    {
+      "event": "flash14_pass",
+      "pd": 0,
+      "keys": 128,
+      "block": 64,
+      "visible": [
+        17,
+        63,
+        65,
+        128
+      ],
+      "paired_bitwise": true,
+      "outputs": {
+        "fenced": {
+          "rel_l2": 1.7131122595846258e-05,
+          "max_abs": 3.2517244800064904e-06,
+          "output_sha256": "96829484aa9e3a5b59f58b736e13359ef868b9e7bc1a930e90cfefedbbafa53d"
+        },
+        "continuous": {
+          "rel_l2": 1.7131122595846258e-05,
+          "max_abs": 3.2517244800064904e-06,
+          "output_sha256": "96829484aa9e3a5b59f58b736e13359ef868b9e7bc1a930e90cfefedbbafa53d"
+        }
+      },
+      "median_ns": {
+        "fenced": 143008,
+        "continuous": 94179
+      },
+      "runs": [
+        {
+          "mode": "fenced",
+          "host_launch_and_wait_ns": 143008,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 8,
+            "launches": 8,
+            "waits": 8,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 20932,
+            "wait_ns": 106453
+          }
+        },
+        {
+          "mode": "continuous",
+          "host_launch_and_wait_ns": 94179,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 8,
+            "launches": 8,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 72158,
+            "wait_ns": 12192
+          }
+        }
+      ],
+      "physical_tasks": [
+        16,
+        0
+      ],
+      "independent_readback_replay": true,
+      "case": "attention-128",
+      "readback_mode": "last_run_per_arm",
+      "readback_run_index": {
+        "fenced": 0,
+        "continuous": 1
+      }
+    },
+    {
+      "event": "flash14_pass",
+      "pd": 0,
+      "keys": 4096,
+      "block": 512,
+      "visible": [
+        0,
+        511,
+        2051,
+        4096
+      ],
+      "paired_bitwise": true,
+      "outputs": {
+        "fenced": {
+          "rel_l2": 1.7849090379202306e-05,
+          "max_abs": 6.271135956775753e-07,
+          "output_sha256": "0d35003c458262ffde1810a6e12d4586c5ed5ed8e4faa4b3da300f790d1d0495"
+        },
+        "continuous": {
+          "rel_l2": 1.7849090379202306e-05,
+          "max_abs": 6.271135956775753e-07,
+          "output_sha256": "0d35003c458262ffde1810a6e12d4586c5ed5ed8e4faa4b3da300f790d1d0495"
+        }
+      },
+      "median_ns": {
+        "fenced": 702962.5,
+        "continuous": 447595.5
+      },
+      "runs": [
+        {
+          "mode": "fenced",
+          "host_launch_and_wait_ns": 713554,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 26,
+            "launches": 26,
+            "waits": 26,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 63852,
+            "wait_ns": 619233
+          }
+        },
+        {
+          "mode": "continuous",
+          "host_launch_and_wait_ns": 447751,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 26,
+            "launches": 26,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 89242,
+            "wait_ns": 351355
+          }
+        },
+        {
+          "mode": "continuous",
+          "host_launch_and_wait_ns": 447440,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 26,
+            "launches": 26,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 88648,
+            "wait_ns": 352083
+          }
+        },
+        {
+          "mode": "fenced",
+          "host_launch_and_wait_ns": 692371,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 26,
+            "launches": 26,
+            "waits": 26,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 60853,
+            "wait_ns": 607949
+          }
+        }
+      ],
+      "physical_tasks": [
+        104,
+        0
+      ],
+      "independent_readback_replay": true,
+      "case": "attention-4096",
+      "readback_mode": "last_run_per_arm",
+      "readback_run_index": {
+        "fenced": 3,
+        "continuous": 2
+      }
+    },
+    {
+      "event": "flash14_pass",
+      "pd": 0,
+      "keys": 8192,
+      "block": 512,
+      "visible": [
+        0,
+        1993,
+        4117,
+        8192
+      ],
+      "paired_bitwise": true,
+      "outputs": {
+        "fenced": {
+          "rel_l2": 1.7660850857662437e-05,
+          "max_abs": 3.9630506993356285e-07,
+          "output_sha256": "376af276851d6134611de2154beeaceda47118105c5dd9eee01ad77fb7c6e437"
+        },
+        "continuous": {
+          "rel_l2": 1.7660850857662437e-05,
+          "max_abs": 3.9630506993356285e-07,
+          "output_sha256": "376af276851d6134611de2154beeaceda47118105c5dd9eee01ad77fb7c6e437"
+        }
+      },
+      "median_ns": {
+        "fenced": 3078344.0,
+        "continuous": 872930.0
+      },
+      "runs": [
+        {
+          "mode": "fenced",
+          "host_launch_and_wait_ns": 2965980,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 50,
+            "launches": 50,
+            "waits": 50,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 121851,
+            "wait_ns": 2797187
+          }
+        },
+        {
+          "mode": "continuous",
+          "host_launch_and_wait_ns": 866588,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 50,
+            "launches": 50,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 131541,
+            "wait_ns": 725356
+          }
+        },
+        {
+          "mode": "continuous",
+          "host_launch_and_wait_ns": 879272,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 50,
+            "launches": 50,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 98344,
+            "wait_ns": 757324
+          }
+        },
+        {
+          "mode": "fenced",
+          "host_launch_and_wait_ns": 3190708,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 50,
+            "launches": 50,
+            "waits": 50,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 117939,
+            "wait_ns": 3017638
+          }
+        }
+      ],
+      "physical_tasks": [
+        200,
+        0
+      ],
+      "independent_readback_replay": true,
+      "case": "attention-8192",
+      "readback_mode": "last_run_per_arm",
+      "readback_run_index": {
+        "fenced": 3,
+        "continuous": 2
+      }
+    },
+    {
+      "event": "flash14_pass",
+      "pd": 0,
+      "keys": 4096,
+      "block": 512,
+      "visible": [
+        0,
+        511,
+        2051,
+        4096
+      ],
+      "paired_bitwise": true,
+      "outputs": {
+        "fenced": {
+          "rel_l2": 1.7849090379202306e-05,
+          "max_abs": 6.271135956775753e-07,
+          "output_sha256": "0d35003c458262ffde1810a6e12d4586c5ed5ed8e4faa4b3da300f790d1d0495",
+          "residual_output_sha256": "409af9caa82d7287aabeac1574dfb157193d50747811e12aa4dbe943733a93c7"
+        },
+        "continuous": {
+          "rel_l2": 1.7849090379202306e-05,
+          "max_abs": 6.271135956775753e-07,
+          "output_sha256": "0d35003c458262ffde1810a6e12d4586c5ed5ed8e4faa4b3da300f790d1d0495",
+          "residual_output_sha256": "409af9caa82d7287aabeac1574dfb157193d50747811e12aa4dbe943733a93c7"
+        }
+      },
+      "median_ns": {
+        "fenced": 873269,
+        "continuous": 619528
+      },
+      "runs": [
+        {
+          "mode": "fenced",
+          "host_launch_and_wait_ns": 873269,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 27,
+            "launches": 27,
+            "waits": 27,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 62872,
+            "wait_ns": 782148
+          }
+        },
+        {
+          "mode": "continuous",
+          "host_launch_and_wait_ns": 619528,
+          "counters": {
+            "h2d_bytes": 0,
+            "d2h_bytes": 0,
+            "copy_bytes": 0,
+            "code_h2d_bytes": 0,
+            "code_d2h_bytes": 0,
+            "allocations": 0,
+            "releases": 0,
+            "bindings": 0,
+            "launch_attempts": 27,
+            "launches": 27,
+            "waits": 1,
+            "alloc_ns": 0,
+            "upload_ns": 0,
+            "download_ns": 0,
+            "bind_ns": 0,
+            "launch_ns": 87459,
+            "wait_ns": 524359
+          }
+        }
+      ],
+      "residual_image_sha256": "a78a17dc38730884a35a56692f534e1357e2cecae30c68cc1eb8dcaffda11b16",
+      "physical_tasks": [
+        54,
+        0
+      ],
+      "independent_readback_replay": true,
+      "case": "residual-4096",
+      "readback_mode": "last_run_per_arm",
+      "readback_run_index": {
+        "fenced": 0,
+        "continuous": 1
+      }
+    }
+  ]
+}

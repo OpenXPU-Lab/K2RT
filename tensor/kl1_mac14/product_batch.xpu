@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: Apache-2.0
+// Two adjacent 32-column MAC tiles share one DMA, barrier cycle and output DMA.
+#include <xpu/kernel/sdcdnn_header.h>
+
+namespace {
+constexpr int rows = 3, cols = 32, group = 2 * cols, max_k = 2048;
+constexpr int w_slot = group * max_k, w_tile = cols * max_k;
+constexpr int e_slot = 8192, output_slot = 4096, e_tile = rows * cols * sizeof(float);
+
+template<typename T>
+static __device__ inline bool aperture(_global_ptr_ T *ptr, unsigned bytes) {
+    const unsigned long long address = reinterpret_cast<unsigned long long>(ptr);
+    const unsigned low = static_cast<unsigned>(address);
+    return address && (address >> 36) == 0 && !(low & 63u) && low <= 0xffffffffu - (bytes - 1);
+}
+
+static __device__ inline void dma_panel(_global_ptr_ const int8_t *ptr, int bytes, int bank) {
+    dma_cfg((bank ? DMA_L2_1 : DMA_L2_0) | DMA_INT8, DMA_GM | DMA_INT8 | highptr(ptr), 0.0f);
+    dma_i((void *)0, lowptr(ptr), bytes);
+}
+
+static __device__ inline void ds_config(int k) {
+    ds_shuffle_cfg_datatype(DS_INT8);
+    ds_shuffle_cfg_blkx(k);
+    ds_cfg_output_bank(16);
+}
+
+static __device__ inline void shuffle(int k, int source, int destination, int bank) {
+    ds_shuffle_batch((void *)destination, (void *)source, k, bank);
+    ds_shuffle_batch((void *)(destination + 1), (void *)(source + 16 * k), k, bank);
+}
+
+static __device__ inline void activate(_global_ptr_ const int8_t *a, int k) {
+    xfence_lock(DMAIN_0);
+    dma_panel(a, cols * k, 0);
+    xfence_unlock(DMAIN_0);
+    xfence_lock(DS_0);
+    ds_config(k);
+    shuffle(k, 0, 0, DS_L1D);
+    xfence_unlock(DS_0);
+}
+
+static __device__ inline void weights(int k, int slot) {
+    ds_config(k);
+    shuffle(k, 0, slot * w_slot, DS_L1W);
+    shuffle(k, cols * k, slot * w_slot + w_tile, DS_L1W);
+}
+
+static __device__ inline void multiply(int k, int slot) {
+    mm_cfg_stride(1);
+    mm_cfg_dequant_scale(1.0f);
+    mm_cfg_basic_int8(k, rows, rows);
+    mm_int4((v16f32 *)(slot * e_slot), (v32i8 *)0, (v32i8 *)(slot * w_slot), 16);
+    mm_int4((v16f32 *)(slot * e_slot + e_tile), (v32i8 *)0, (v32i8 *)(slot * w_slot + w_tile), 16);
+}
+
+static __device__ inline void move_product(int slot) {
+    auto *source = (v16f32 *)(slot * e_slot);
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0, 0.0f);
+    ew_cfg_col_size(16);
+    ew_cfg_stream_size(4 * rows);
+    ew_cfg_coeff_scalar(1.0f, 0.0f, 0.0f);
+    ew_dsmadd((v16f32 *)(slot * output_slot), source, source, EW_L2E);
+}
+
+static __device__ inline void row_order(int slot) {
+    const int out = slot * output_slot;
+    rs_row_cfg_stride(1, 4);
+    rs_row_cfg_loop(rows);
+    for (int bank = 0; bank < 4; ++bank)
+        rs_row_batch((void *)(out + bank * 64), (void *)(out + bank * rows * 64), 16);
+}
+
+static __device__ inline void store(_global_ptr_ float *y, int n, int slot) {
+    dma_cfg(DMA_GM | DMA_FP32 | highptr(y), DMA_L2R | DMA_FP32, 0.0f);
+    dma_cfg_2d(rows, n * sizeof(float), group * sizeof(float));
+    dma_o_2d(lowptr(y), (void *)(slot * output_slot), group * sizeof(float));
+}
+}
+
+extern "C" __global__ void ENTRY(_global_ptr_ const int8_t *a, _global_ptr_ const int8_t *w,
+                                 _global_ptr_ float *y, int n, int k) {
+    if (core_num() != 8 || cluster_num() != 4 || n < group || n > 131072 ||
+        (n & (group - 1)) || k < 64 || k > max_k || (k & 63))
+        return;
+    if (!aperture(a, cols * k) || !aperture(w, n * k) || !aperture(y, rows * n * sizeof(float)))
+        return;
+    const int first = cluster_id() * group;
+    if (first >= n) return;
+    const int count = (n - first + 4 * group - 1) / (4 * group);
+    const int lane = core_id();
+    if (lane == 0) activate(a, k);
+
+    int phase = 0, engine = DMAIN_0;
+    if (lane == 1) engine = DMAIN_1;
+    if (lane == 2) { phase = 1; engine = DS_0; }
+    if (lane == 3) { phase = 1; engine = DS_1; }
+    if (lane == 4) { phase = 2; engine = MAC; }
+    if (lane == 5) { phase = 3; engine = EW; }
+    if (lane == 6) { phase = 4; engine = RS; }
+    if (lane == 7) { phase = 5; engine = DMAOUT; }
+    for (int step = 0; step < count + 5; ++step) {
+        sync();
+        const int tile = step - phase;
+        if (tile < 0 || tile >= count) continue;
+        const int slot = tile & 1, col = first + tile * 4 * group;
+        if ((lane < 2 && lane != slot) || (lane >= 2 && lane < 4 && lane - 2 != slot)) continue;
+        xfence_lock(engine);
+        if (lane < 2) dma_panel(w + col * k, group * k, slot);
+        if (lane == 2 || lane == 3) weights(k, slot);
+        if (lane == 4) multiply(k, slot);
+        if (lane == 5) move_product(slot);
+        if (lane == 6) row_order(slot);
+        if (lane == 7) store(y + col, n, slot);
+        xfence_unlock(engine);
+    }
+    sync();
+}
