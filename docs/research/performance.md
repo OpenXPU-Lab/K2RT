@@ -1,5 +1,9 @@
 # K200 measured performance
 
+## Whole graphs and scheduling
+
+[Trained networks](networks12.md) cover useful and padded throughput, wave latency, separate placement controls and matched stream counts. [Mixed Q4/Q8 residual graphs](residual12.md), [proof planning](reduce11-planner.md) and [same-payload communication](latency12.md) have different timing boundaries.
+
 ## Resident dataflow
 
 The current [full-chain comparison](flow11.md) separates input packing, device requests, synchronization, preparation and explicit transfers. [Two-reader reuse](fanout11.md), [exact matrix reductions](reduce11.md) and [confirmed SSE completion](transport.md) use separate controls. Earlier packed measurements below describe the v0.5 series.

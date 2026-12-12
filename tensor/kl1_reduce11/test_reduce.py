@@ -3,7 +3,9 @@
 import random
 from struct import pack, unpack
 import unittest
+from unittest.mock import patch
 
+from compiler.v04 import reduce11
 from compiler.v04.packed_graph import compile_card
 from compiler.v04.packed_math import pack_activation_codes, prepare_weights
 from compiler.v04.reduce11 import EXACT_TREE, ORDERED, SHARED_SCALE, bound_spans, choose, compact_spans
@@ -133,6 +135,44 @@ class ReductionTests(unittest.TestCase):
                 for wrong in ((*valid[:3],16,order),(*valid[:3],19,ORDERED)):
                     with self.assertRaises(ValueError):
                         span(wrong)
+
+    def test_cache_binds_content_policy_and_independent_row_geometry(self):
+        shape,w,s = q4_fixture(3,[1/32]*3)
+        changed_w = b"\xf0"+w[1:]
+        changed_s = pack("<e",1/16)+s[2:]
+        with patch.object(reduce11,"_PROOF_CACHE",reduce11.OrderedDict()), \
+             patch.object(reduce11,"_prove",wraps=reduce11._prove) as proof:
+            first = choose(shape,w,s)
+            equal = choose((2,*shape[1:]),bytearray(w),bytearray(s))
+            self.assertEqual(proof.call_count,1)
+            self.assertEqual(equal.bound,first.bound)
+            self.assertEqual(equal.shape,(2,128,3,19,EXACT_TREE))
+            self.assertEqual(choose(shape,w,s,allow_mac_acc=True).shape[-1],SHARED_SCALE)
+            self.assertEqual(choose(shape,changed_w,s).weights_sha256 != first.weights_sha256,True)
+            self.assertEqual(choose(shape,w,changed_s).scale_sha256 != first.scale_sha256,True)
+            self.assertEqual(proof.call_count,4)
+            with self.assertRaises(ValueError):
+                choose((32,*shape[1:]),w,s)
+            self.assertEqual(proof.call_count,4)
+
+    def test_cache_retains_only_bounded_certificates_and_shared_plane(self):
+        shape,w,s = q4_fixture(3,[1/32]*3)
+        _,_,inexact = q4_fixture(3,[65504,2**-24,65504])
+        with patch.object(reduce11,"_PROOF_CACHE",reduce11.OrderedDict()), \
+             patch.object(reduce11,"_PROOF_CACHE_LIMIT",2), \
+             patch.object(reduce11,"_prove",wraps=reduce11._prove) as proof:
+            for _ in range(2):
+                self.assertEqual(choose(shape,w,inexact).shape[-1],ORDERED)
+            self.assertEqual(proof.call_count,2)
+            self.assertFalse(reduce11._PROOF_CACHE)
+            first = choose(shape,w,s)
+            shared = choose(shape,w,s,allow_mac_acc=True)
+            self.assertEqual([entry[1] for entry in reduce11._PROOF_CACHE.values()],[None,shared.scales])
+            self.assertEqual(len(shared.scales),2*shape[1])
+            choose(shape,b"\x88"+w[1:],s)
+            self.assertEqual(len(reduce11._PROOF_CACHE),2)
+            self.assertEqual(choose(shape,w,s),first)
+            self.assertEqual(proof.call_count,6)
 
 
 if __name__ == "__main__":

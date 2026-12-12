@@ -26,6 +26,8 @@ IREE, flatcc and torchtune are optional external dependencies used by particular
 
 The Qwen `q_proj` examples refer to precise upstream checkpoint revisions and fixture ranges. Obtain any needed model assets under the terms of the specific model repository. The MiniCPM replay references project-external captures from a MiniCPM5-2B configuration. The model references identify provenance. [Qwen2.5 quantized checkpoint](https://huggingface.co/RedHatAI/Qwen2.5-7B-Instruct-quantized.w8a8/tree/ef9e1cca359fbad39c343f337023317444a5fe8a) · [Qwen3 quantized checkpoint](https://huggingface.co/ishita-codes-ai/Qwen3-1.7B-W8A8-INT8/tree/d05640e680ca0f0acdc3564cf998e8c15cc466) · [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B)
 
+The [whole-graph examples](examples/networks12/README.md) use the same UCI dataset. Their scripts train and quantize three networks, derive row and patch features, and produce local reference logits. The source archive excludes the original dataset, trained weight files and per-image outputs. It includes aggregate measurements, timing samples and verification hashes.
+
 ## Dataflow and communication design references
 
 The [dataflow review](docs/research/dataflow.md) identifies the pinned kunlunK200_lib and KunlunK200 designs, upstream licenses, and FlashAttention references. The [transport review](docs/research/transport.md) links the external resource-lifetime and completion examples. The packed projection, image review and request code are K2RT implementations. These additions ship no upstream SDK archive, driver, linked device image or captured model weights.

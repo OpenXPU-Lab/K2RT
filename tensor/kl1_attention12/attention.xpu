@@ -1,0 +1,133 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include <xpu/kernel/cluster_header.h>
+
+namespace {
+
+#define ATTN_INLINE static __device__ __attribute__((always_inline)) inline
+#define ATTN_LOCAL __local__ __attribute__((aligned(64)))
+
+constexpr unsigned stride = 128, head_width = 32, head_slots = 4, tile_rows = 4;
+constexpr unsigned tile_words = (tile_rows - 1) * stride + head_width;
+constexpr float attention_scale = 0.1767766952966369f;
+
+ATTN_INLINE unsigned bits(float value) {
+    unsigned word;
+    __builtin_memcpy(&word, &value, sizeof(word));
+    return word;
+}
+
+ATTN_INLINE float from_bits(unsigned word) {
+    float value;
+    __builtin_memcpy(&value, &word, sizeof(value));
+    return value;
+}
+
+template<typename T>
+ATTN_INLINE bool aperture(_global_ptr_ T *ptr, unsigned bytes) {
+    const unsigned long long address = reinterpret_cast<unsigned long long>(ptr);
+    const unsigned low = static_cast<unsigned>(address);
+    return address && (address >> 36) == 0 && !(low & 63U) && low <= 0xffffffffU - (bytes - 1);
+}
+
+ATTN_INLINE bool valid(float x) {
+    return (bits(x) & 0x7fffffffU) <= 0x41800000U;
+}
+
+// The fixed FP32 range reduction and coefficients also serve the SiLU epilogue.
+ATTN_INLINE float decay(float distance) {
+    if (distance >= 87.0f) return 0.0f;
+    const float rounded = 12582912.0f + distance * 1.4426950408889634f;
+    const float power = rounded - 12582912.0f;
+    const float x = (power * 0.693145751953125f - distance) + power * 1.428606765330187e-6f;
+    float t = 1.0f / 40320.0f;
+    t = t * x + 1.0f / 5040.0f;
+    t = t * x + 1.0f / 720.0f;
+    t = t * x + 1.0f / 120.0f;
+    t = t * x + 1.0f / 24.0f;
+    t = t * x + 1.0f / 6.0f;
+    t = t * x + 0.5f;
+    t = t * x + 1.0f;
+    t = t * x + 1.0f;
+    return t * from_bits(0x3f800000U - ((bits(rounded) & 255U) << 23));
+}
+
+ATTN_INLINE float reciprocal(float normal) {
+    float estimate = from_bits(0x7ef311c3U - bits(normal));
+    for (unsigned i = 0; i < 4; ++i) estimate *= 2.0f - normal * estimate;
+    return estimate;
+}
+
+ATTN_INLINE bool score_row(const float *q, const float *k, const float *v, float &result) {
+    float dot0 = 0.0f, dot1 = 0.0f, dot2 = 0.0f, dot3 = 0.0f;
+    for (unsigned c = 0; c < head_width; c += 4) {
+        if (!valid(k[c]) || !valid(k[c + 1]) || !valid(k[c + 2]) || !valid(k[c + 3]) ||
+            !valid(v[c]) || !valid(v[c + 1]) || !valid(v[c + 2]) || !valid(v[c + 3])) return false;
+        dot0 += q[c] * k[c];
+        dot1 += q[c + 1] * k[c + 1];
+        dot2 += q[c + 2] * k[c + 2];
+        dot3 += q[c + 3] * k[c + 3];
+    }
+    result = ((dot0 + dot1) + (dot2 + dot3)) * attention_scale;
+    return true;
+}
+
+ATTN_INLINE bool accumulate(_global_ptr_ const float *query,
+                            _global_ptr_ const float *keys, _global_ptr_ const float *values,
+                            unsigned visible, float *output) {
+    ATTN_LOCAL float q[head_width], k[tile_words], v[tile_words], scores[tile_rows];
+    GM2LM(query, q, head_width * 4);
+    for (unsigned c = 0; c < head_width; ++c)
+        if (!valid(q[c])) return false;
+
+    float maximum = 0.0f, normal = 0.0f;
+    for (unsigned first = 0; first < visible; first += tile_rows) {
+        const unsigned count = visible - first < tile_rows ? visible - first : tile_rows;
+        const unsigned bytes = ((count - 1) * stride + head_width) * 4;
+        GM2LM(keys + first * stride, k, bytes);
+        GM2LM(values + first * stride, v, bytes);
+        for (unsigned item = 0; item < count; ++item)
+            if (!score_row(q, k + item * stride, v + item * stride, scores[item])) return false;
+
+        float next = first ? maximum : scores[0];
+        for (unsigned item = 0; item < count; ++item)
+            if (scores[item] > next) next = scores[item];
+        if (first) {
+            const float carry = decay(next - maximum);
+            normal *= carry;
+            for (unsigned c = 0; c < head_width; ++c) output[c] *= carry;
+        }
+        maximum = next;
+        for (unsigned item = 0; item < count; ++item) {
+            const float probability = decay(maximum - scores[item]);
+            normal += probability;
+            for (unsigned c = 0; c < head_width; ++c) output[c] += probability * v[item * stride + c];
+        }
+    }
+
+    const float inverse = reciprocal(normal);
+    for (unsigned c = 0; c < head_width; ++c) output[c] *= inverse;
+    return true;
+}
+
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *q, _global_ptr_ const float *k,
+        _global_ptr_ const float *v, _global_ptr_ float *y, unsigned s, unsigned h, unsigned flags) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 16 ||
+        !s || s > 32 || !h || h > head_slots || flags > 1) return;
+    const unsigned bytes = s * stride * 4;
+    if (!aperture(q, bytes) || !aperture(k, bytes) || !aperture(v, bytes) || !aperture(y, bytes)) return;
+
+    ATTN_LOCAL float output[head_width];
+    for (unsigned job = core * 4 + cluster; job < s * head_slots; job += 64) {
+        const unsigned row = job / head_slots, head = job % head_slots;
+        const unsigned x = row * stride + head * head_width;
+        for (unsigned c = 0; c < head_width; ++c) output[c] = 0.0f;
+        if (head < h && !accumulate(q + x, k + head * head_width, v + head * head_width,
+                                   flags ? row + 1 : s, output))
+            for (unsigned c = 0; c < head_width; ++c) output[c] = from_bits(0x7fc00000U);
+        LM2GM(output, y + x, head_width * 4);
+    }
+}

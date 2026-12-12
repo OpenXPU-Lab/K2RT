@@ -2,7 +2,15 @@
 
 [简体中文](architecture.zh-CN.md)
 
-## Data dependencies across engines
+## Resident tensor programs
+
+[Program](../compiler/v04/program.py) describes physical views, typed operators and their explicit dependencies. Row slices extend the lifetime of the parent. Equal-sized fully defined scratch buffers can share a slot after the previous last read. Constants, guards, outputs and per-operation status remain protected. Matrix products consume compact activations. Single-consumer checks permit a tiled attention producer to emit A8 directly when the requested rounding and layout match.
+
+[ProgramSession](../runtime/program.py) groups independent graphs by domain. Each group is placed once in an explicit workspace or ordinary memory. Main and auxiliary commands use the same owner and disjoint ranges. A graph with auxiliary work admits only launches and terminal fences. The provider checks ranges before dispatch, rejects outstanding work at entry, and drains each active stream independently. Unresolved resources stay with the owner. This path currently requires external image admission and trusted compiler plans.
+
+[Wave selection](../compiler/v04/waves.py) ranks validated variants subject to storage and latency requirements, including the cost of the final partial batch. The [application adapter](../examples/networks12/graph.py) supplies network topology. The compiler and runtime contain no classifier-specific shapes. [Full graph evidence](research/networks12.md)
+
+## Earlier ordered chains
 
 [Chain lowering](../compiler/v04/dataflow.py) partitions independent row tiles. Each tile keeps its producer, encoded activation, status or scale record, and all terminal readers on one owner. Matrix commands consume compact K32 codes directly. A fixed edge returns signed codes after an explicit power-of-two shift. A dynamic edge normalizes each row and schedules an FP32 SIMD multiply after each consumer. Compatible readers share the encoding. If their contracts differ the compiler rejects this plan.
 

@@ -20,6 +20,8 @@ def stage(native,commands,regions,*,control=False,shadow=False):
     if query(native.session,pd,c.byref(capacity)):
         raise RuntimeError('unavailable workspace attributes')
     scheduled,translate,sizes,fast=relocate(commands,extents,{pd:0 if control else capacity.value})
+    if len(sizes) + sum(owner == pd for owner, _ in native.buffers) > 32:
+        raise ValueError("per-domain allocation table exhausted before staging")
     actual=0
     for (owner,slot),size in sizes.items():
         if (owner,slot) in native.buffers:

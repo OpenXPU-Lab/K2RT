@@ -27,7 +27,11 @@ python3 -B -m unittest compiler.v04.test_commands compiler.v04.test_packed_math 
     compiler.v04.test_packed_graph compiler.v04.test_packed_policy \
     tensor.kl1_flow9.test_proof runtime.transport.latency10_test \
     tensor.kl1_isa8.test_admission tensor.kl1_bridge11.test_contract tensor.kl1_reduce11.test_reduce compiler.v04.test_dataflow
-for suite in resident10 requests10 applications10 transport10 flow11 sse11; do
+python3 -B -m unittest compiler.v04.test_program examples.networks12.test_graph \
+    examples.networks12.test_batch_graph tensor.kl1_attention12.test_contract \
+    tensor.kl1_rows12.test_contract runtime.transport.test_packet12
+python3 -IB tools/bench_reduce11_plan.py --self-test --verify-recorded > "$work/proof-planning.json"
+for suite in networks12 latency12 overlap12 residual12 resident10 requests10 applications10 transport10 flow11 sse11; do
     python3 -IB "tools/replay_$suite.py" --self-test > "$work/$suite.json"
     python3 -IB -m json.tool "$work/$suite.json" >/dev/null
 done

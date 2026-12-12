@@ -1,0 +1,278 @@
+{
+  "schema": 1,
+  "scope": "host-only-reduction-plan",
+  "paired_measurement": [
+    "proof_cache_miss",
+    "proof_cache_hit"
+  ],
+  "machine_class": "local Windows development host",
+  "earlier_spot_check_ms": {
+    "numpy": [
+      22.1793,
+      3.0208
+    ],
+    "scalar": [
+      420.5744,
+      3.01115
+    ]
+  },
+  "earlier_spot_check_pairs": {
+    "numpy": 11,
+    "scalar": 8
+  },
+  "controls": {
+    "equal_content_hit": true,
+    "weight_change_miss": true,
+    "scale_change_miss": true,
+    "unsafe_bound": 4220063066359680,
+    "unsafe_order": 1,
+    "unsafe_reproved": true,
+    "invalid_extent_rejected": true
+  },
+  "results": {
+    "captured": [
+      {
+        "backend": "scalar",
+        "backend_version": null,
+        "python": "3.14.7",
+        "shape": [
+          1,
+          4096,
+          64,
+          19,
+          1
+        ],
+        "weight_bytes": 4194304,
+        "scale_bytes": 524288,
+        "weight_sha256": "87fa2aa638fdead6eb40b6c937b2786078aed67631faeddeac529c0cad07c239",
+        "scale_sha256": "71ebccd05cfc2117c50c6d0593175ef9fa8b856ed34a1d813a3f36a279a5ffb0",
+        "compiler_sha256": "424d9933156e87762d2b1f1427c8445fe8932fec2827d5f00daf4dd8faf723d0",
+        "exact_order": 2,
+        "bound": 13439552,
+        "discarded_pairs": 1,
+        "pairs_ns": [
+          [
+            434445700,
+            3078800
+          ],
+          [
+            430605300,
+            3002200
+          ],
+          [
+            438743000,
+            2993500
+          ],
+          [
+            429255900,
+            3005200
+          ],
+          [
+            435502500,
+            3039500
+          ],
+          [
+            431863200,
+            3025700
+          ],
+          [
+            426864800,
+            3076500
+          ]
+        ]
+      },
+      {
+        "backend": "numpy",
+        "backend_version": "2.5.5",
+        "python": "3.14.7",
+        "shape": [
+          1,
+          4096,
+          64,
+          19,
+          1
+        ],
+        "weight_bytes": 4194304,
+        "scale_bytes": 524288,
+        "weight_sha256": "87fa2aa638fdead6eb40b6c937b2786078aed67631faeddeac529c0cad07c239",
+        "scale_sha256": "71ebccd05cfc2117c50c6d0593175ef9fa8b856ed34a1d813a3f36a279a5ffb0",
+        "compiler_sha256": "424d9933156e87762d2b1f1427c8445fe8932fec2827d5f00daf4dd8faf723d0",
+        "exact_order": 2,
+        "bound": 13439552,
+        "discarded_pairs": 1,
+        "pairs_ns": [
+          [
+            22337100,
+            3151800
+          ],
+          [
+            21555000,
+            3007900
+          ],
+          [
+            23262000,
+            3108000
+          ],
+          [
+            21909700,
+            3084300
+          ],
+          [
+            22470200,
+            3055800
+          ],
+          [
+            21574600,
+            3217400
+          ],
+          [
+            22693100,
+            3005900
+          ],
+          [
+            21553000,
+            3067800
+          ],
+          [
+            21560600,
+            3044400
+          ],
+          [
+            21299100,
+            3070000
+          ],
+          [
+            21773700,
+            3015700
+          ],
+          [
+            21201300,
+            3032200
+          ]
+        ]
+      }
+    ],
+    "synthetic": [
+      {
+        "backend": "scalar",
+        "backend_version": null,
+        "python": "3.14.7",
+        "shape": [
+          1,
+          4096,
+          64,
+          19,
+          1
+        ],
+        "weight_bytes": 4194304,
+        "scale_bytes": 524288,
+        "weight_sha256": "6e74c32e75401829bf7e10be5e4dbd992d914c793e48894557702045f61c4e3c",
+        "scale_sha256": "f9c6ffd5c58c1e02876711eaedbbef49b7c76493abf63a61b2b2b5922007ce7d",
+        "compiler_sha256": "424d9933156e87762d2b1f1427c8445fe8932fec2827d5f00daf4dd8faf723d0",
+        "exact_order": 2,
+        "bound": 276384,
+        "discarded_pairs": 1,
+        "pairs_ns": [
+          [
+            415059500,
+            3086500
+          ],
+          [
+            419839900,
+            3081100
+          ],
+          [
+            424145700,
+            3136600
+          ],
+          [
+            425883600,
+            3001900
+          ],
+          [
+            415664800,
+            3104200
+          ],
+          [
+            421804000,
+            2991500
+          ],
+          [
+            425725000,
+            3056500
+          ]
+        ]
+      },
+      {
+        "backend": "numpy",
+        "backend_version": "2.5.5",
+        "python": "3.14.7",
+        "shape": [
+          1,
+          4096,
+          64,
+          19,
+          1
+        ],
+        "weight_bytes": 4194304,
+        "scale_bytes": 524288,
+        "weight_sha256": "6e74c32e75401829bf7e10be5e4dbd992d914c793e48894557702045f61c4e3c",
+        "scale_sha256": "f9c6ffd5c58c1e02876711eaedbbef49b7c76493abf63a61b2b2b5922007ce7d",
+        "compiler_sha256": "424d9933156e87762d2b1f1427c8445fe8932fec2827d5f00daf4dd8faf723d0",
+        "exact_order": 2,
+        "bound": 276384,
+        "discarded_pairs": 1,
+        "pairs_ns": [
+          [
+            22090100,
+            3012400
+          ],
+          [
+            21450900,
+            3094300
+          ],
+          [
+            21524400,
+            3053000
+          ],
+          [
+            21451700,
+            3365000
+          ],
+          [
+            21873700,
+            3020300
+          ],
+          [
+            21099600,
+            3030500
+          ],
+          [
+            21104400,
+            3042200
+          ],
+          [
+            21889600,
+            3016300
+          ],
+          [
+            21155900,
+            3034800
+          ],
+          [
+            21471400,
+            3029800
+          ],
+          [
+            21210200,
+            3268900
+          ],
+          [
+            21371800,
+            3215300
+          ]
+        ]
+      }
+    ]
+  }
+}

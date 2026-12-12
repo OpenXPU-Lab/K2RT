@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Exact numerical admission for compact native K32 reductions."""
+from collections import OrderedDict
 from dataclasses import dataclass
 from functools import lru_cache, reduce
 from hashlib import sha256
 from operator import or_
 from struct import iter_unpack, pack
+from threading import Lock
 
 from tensor.kl1_flow9.contract import formats, spans
 
@@ -18,6 +20,9 @@ IMAGE_FAMILY = {ORDERED: "flow9-compact", EXACT_TREE: "flow9-compact", SHARED_SC
 ABS_I8 = bytes(abs(x if x < 128 else x - 256) for x in range(256))
 NIBBLE_ABS = tuple(abs(x if x < 8 else x - 16) for x in range(16))
 ABS_I4X2 = bytes(NIBBLE_ABS[x & 15] + NIBBLE_ABS[x >> 4] for x in range(256))
+_PROOF_CACHE_LIMIT = 64
+_PROOF_CACHE = OrderedDict()
+_PROOF_LOCK = Lock()
 
 
 @dataclass(frozen=True)
@@ -198,6 +203,27 @@ def _prove(shape, weights, scales, can_share):
     return _scalar_proof(shape, weights, scales, can_share)
 
 
+def _certified_proof(shape, weights, scales, can_share, weight_sha, scale_sha):
+    # The proof bounds every valid row of activation codes. Only N, K32 groups,
+    # mode and the immutable operands matter after validating the launch geometry.
+    key = (*shape[1:4], can_share, weight_sha, scale_sha)
+    with _PROOF_LOCK:
+        result = _PROOF_CACHE.get(key)
+        if result is not None:
+            _PROOF_CACHE.move_to_end(key)
+            return result
+    result = _prove(shape, weights, scales, can_share)
+    bound, shared = result
+    if bound <= FP32_INT_LIMIT and (shape[3] == 19 or shared is not None):
+        # Retain the certificate and optional 2*N-byte shared plane only.
+        with _PROOF_LOCK:
+            _PROOF_CACHE[key] = result
+            _PROOF_CACHE.move_to_end(key)
+            if len(_PROOF_CACHE) > _PROOF_CACHE_LIMIT:
+                _PROOF_CACHE.popitem(last=False)
+    return result
+
+
 def choose(shape, weights, scales, *, allow_mac_acc=False):
     """Select a bit-exact reduction from the actual packed operand bytes.
 
@@ -211,13 +237,14 @@ def choose(shape, weights, scales, *, allow_mac_acc=False):
     weights, scales = bytes(weights), bytes(scales)
     if len(weights) != w_size or len(scales) != scale_size:
         raise ValueError("bound weights or scales differ from compact ABI spans")
+    weight_sha, scale_sha = sha256(weights).hexdigest(), sha256(scales).hexdigest()
     _, _, g, mode, _ = shape
     output_scales, order, bound = scales, ORDERED, None
     if g >= 2 and (mode == 19 or allow_mac_acc):
-        bound, shared = _prove(shape, weights, scales, allow_mac_acc)
+        bound, shared = _certified_proof(shape, weights, scales, allow_mac_acc, weight_sha, scale_sha)
         if bound <= FP32_INT_LIMIT:
             if shared is not None:
                 output_scales, order = shared, SHARED_SCALE
             elif mode == 19:
                 order = EXACT_TREE
-    return Decision((*shape[:4],order),sha256(weights).hexdigest(),sha256(scales).hexdigest(),output_scales,bound)
+    return Decision((*shape[:4],order),weight_sha,scale_sha,output_scales,bound)

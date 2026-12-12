@@ -25,6 +25,7 @@ typedef struct replay_graph {
     struct replay_graph *next;
     uint64_t id;
     size_t count;
+    uint32_t parallel_domains;
     void *staging;
     bool retain_staging;
     replay_command commands[];
@@ -63,6 +64,7 @@ static int prepare_command(k2rt_v04_session *s, const k2rt_v04_graph_command *in
     int rc;
     switch (in->kind) {
     case K2RT_V04_GRAPH_LAUNCH:
+    case K2RT_V04_GRAPH_AUX:
         return prepare_launch(s, pd, in->id, in->args, in->arg_count,
                               &out->operation.launch.program, out->operation.launch.packed);
     case K2RT_V04_GRAPH_MATRIX:
@@ -100,6 +102,86 @@ static bool same_bridge(const replay_command *read, const replay_command *write)
            a->bytes == b->bytes;
 }
 
+typedef struct {
+    uint64_t allocation, start, end;
+    size_t index;
+    uint32_t pd;
+    bool auxiliary;
+} graph_range;
+
+static int compare_ranges(const void *left, const void *right) {
+    const graph_range *a = left, *b = right;
+    if (a->pd != b->pd) return a->pd < b->pd ? -1 : 1;
+    if (a->allocation != b->allocation) return a->allocation < b->allocation ? -1 : 1;
+    return (a->start > b->start) - (a->start < b->start);
+}
+
+static int check_parallel_graph(const k2rt_v04_graph_command *commands, size_t count,
+                                uint32_t *domains, size_t *failed_index) {
+    uint32_t active = 0, waited = 0;
+    size_t first[K2RT_V04_PDS] = {0};
+    size_t pointers = 0;
+    for (size_t i = 0; i < count; ++i) {
+        const k2rt_v04_graph_command *cmd = &commands[i];
+        const uint32_t bit = 1u << cmd->pd;
+        if (cmd->kind == K2RT_V04_GRAPH_WAIT && (active & bit) && !(waited & bit)) {
+            waited |= bit;
+        } else if (!waited && (cmd->kind == K2RT_V04_GRAPH_LAUNCH || cmd->kind == K2RT_V04_GRAPH_AUX)) {
+            if (!(active & bit)) first[cmd->pd] = i;
+            active |= bit;
+            for (size_t a = 0; a < cmd->arg_count; ++a) {
+                if (cmd->args[a].kind == K2RT_V04_PTR && ++pointers > SIZE_MAX / sizeof(graph_range))
+                    return K2RT_NOMEM;
+            }
+        } else {
+            *failed_index = i;
+            return K2RT_INVALID;
+        }
+    }
+    if (waited != active) {
+        for (uint32_t pd = 0; pd < K2RT_V04_PDS; ++pd) {
+            if ((active & ~waited) & (1u << pd)) {
+                *failed_index = first[pd];
+                break;
+            }
+        }
+        return K2RT_INVALID;
+    }
+    *domains = active;
+    if (!pointers) return 0;
+
+    graph_range *ranges = malloc(pointers * sizeof(*ranges));
+    if (!ranges) return K2RT_NOMEM;
+    size_t used = 0;
+    for (size_t i = 0; i < count; ++i) {
+        const k2rt_v04_graph_command *cmd = &commands[i];
+        if (cmd->kind == K2RT_V04_GRAPH_WAIT) continue;
+        for (size_t a = 0; a < cmd->arg_count; ++a) {
+            const k2rt_v04_arg *arg = &cmd->args[a];
+            if (arg->kind != K2RT_V04_PTR) continue;
+            ranges[used++] = (graph_range){arg->value, arg->offset, arg->offset + arg->bytes,
+                                            i, cmd->pd, cmd->kind == K2RT_V04_GRAPH_AUX};
+        }
+    }
+    qsort(ranges, pointers, sizeof(*ranges), compare_ranges);
+    const graph_range *furthest[2] = {NULL, NULL};
+    for (size_t i = 0; i < pointers; ++i) {
+        const graph_range *range = &ranges[i];
+        if (i && (range->pd != ranges[i - 1].pd || range->allocation != ranges[i - 1].allocation))
+            furthest[0] = furthest[1] = NULL;
+        const graph_range *other = furthest[!range->auxiliary];
+        if (other && other->end > range->start) {
+            *failed_index = range->index > other->index ? range->index : other->index;
+            free(ranges);
+            return K2RT_INVALID;
+        }
+        const graph_range **same = &furthest[range->auxiliary];
+        if (!*same || (*same)->end < range->end) *same = range;
+    }
+    free(ranges);
+    return 0;
+}
+
 k2rt_status k2rt_v04_graph_prepare(k2rt_v04_session *s, const k2rt_v04_graph_command *commands,
                                    size_t count, uint64_t *id, size_t *failed_index) {
     if (!failed_index) return K2RT_INVALID;
@@ -113,11 +195,14 @@ k2rt_status k2rt_v04_graph_prepare(k2rt_v04_session *s, const k2rt_v04_graph_com
     if (!graph) return K2RT_NOMEM;
     graph->staging = NULL;
     graph->retain_staging = false;
+    graph->parallel_domains = 0;
+    bool has_aux = false;
     const replay_command *staged_read = NULL;
     size_t staging_bytes = 0;
     for (size_t i = 0; i < count; ++i) {
         replay_command *cmd = &graph->commands[i];
         rc = prepare_command(s, &commands[i], cmd);
+        has_aux |= cmd->kind == K2RT_V04_GRAPH_AUX;
         if (!rc && cmd->kind == GRAPH_COPY_READ) {
             if (staged_read) rc = K2RT_INVALID;
             else staged_read = cmd;
@@ -144,6 +229,13 @@ k2rt_status k2rt_v04_graph_prepare(k2rt_v04_session *s, const k2rt_v04_graph_com
         *failed_index = (size_t)(staged_read - graph->commands);
         free_graph(graph);
         return K2RT_INVALID;
+    }
+    if (has_aux) {
+        rc = check_parallel_graph(commands, count, &graph->parallel_domains, failed_index);
+        if (rc) {
+            free_graph(graph);
+            return rc;
+        }
     }
     if (staging_bytes) {
         graph->staging = malloc(staging_bytes);
@@ -200,6 +292,11 @@ static int execute_command(k2rt_v04_session *s, replay_graph *graph, const repla
     switch (cmd->kind) {
     case K2RT_V04_GRAPH_LAUNCH:
         return launch_prepared(s, pd, cmd->operation.launch.program, cmd->operation.launch.packed);
+    case K2RT_V04_GRAPH_AUX: {
+        const int rc = ensure_aux_stream(s, pd);
+        return rc ? rc : launch_on_stream(s, pd, s->pd[pd].aux_stream,
+                                         cmd->operation.launch.program, cmd->operation.launch.packed);
+    }
 #ifdef K2RT_ENABLE_XDNN_MATRIX
     case K2RT_V04_GRAPH_MATRIX:
         return matrix_prepared(s, pd, &cmd->operation.matrix);
@@ -234,6 +331,7 @@ k2rt_status k2rt_v04_graph_execute(k2rt_v04_session *s, uint64_t id, size_t *fai
     if (!graph) return K2RT_INVALID;
     if (graph->retain_staging) return K2RT_FAILED;
     if (graph->staging && s->report.pending_mask) return K2RT_BUSY;
+    if (graph->parallel_domains & s->report.pending_mask) return K2RT_BUSY;
     for (size_t i = 0; i < graph->count; ++i) {
         rc = execute_command(s, graph, &graph->commands[i]);
         if (rc) {

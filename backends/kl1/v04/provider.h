@@ -42,10 +42,13 @@ typedef struct {
 
 enum {
     K2RT_V04_GRAPH_LAUNCH = 1, K2RT_V04_GRAPH_MATRIX,
-    K2RT_V04_GRAPH_COPY, K2RT_V04_GRAPH_WAIT
+    K2RT_V04_GRAPH_COPY, K2RT_V04_GRAPH_WAIT, K2RT_V04_GRAPH_AUX = 7
 };
 
-/* These describe host commands on the existing streams. The provider owns
+/* AUX launches use a second stream on the same PD. An AUX graph admits only
+ * launches and a suffix of one wait per active PD. Main and AUX ranges on
+ * a PD must be disjoint and the active PDs must be idle before execution.
+ * The provider owns
  * the prepared graph. Releasing an allocation or closing its session
  * invalidates the graph ID. No device address crosses this ABI. */
 typedef struct {

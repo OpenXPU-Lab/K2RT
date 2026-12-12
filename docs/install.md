@@ -1,6 +1,6 @@
 # Build and verify K2RT
 
-K2RT v0.6.0-rc.1 is an Apache-2.0 source release. The Rust host library supports 64-bit Linux and exposes versioned C function tables. The host build has no third-party Rust crates. Start with an installed Rust and Cargo 1.85.1 toolchain, a C11 compiler, Bash and Python 3.10 or newer. [Third-party notices](../THIRD_PARTY_NOTICES.md)
+K2RT v0.7.0-rc.1 is an Apache-2.0 source release. The Rust host library supports 64-bit Linux and exposes versioned C function tables. The host build has no third-party Rust crates. Start with an installed Rust and Cargo 1.85.1 toolchain, a C11 compiler, Bash and Python 3.10 or newer. [Third-party notices](../THIRD_PARTY_NOTICES.md)
 
 From the root of the checked-out release, build the shared library and run the host checks as a regular user.
 
@@ -46,5 +46,7 @@ cc -std=c11 -Wall -Wextra -Werror -Iinclude "$work/query.c" \
 The host tests include an allocation, transfer, bounds and release example using the same public table. [C caller](../runtime/buffer_caller.c) · [ABI contract](../include/k2rt_buffer.h)
 
 For mixed CL and SDNN execution, follow the [resident chain example](../examples/dataflow/README.md) for fixture generation, linked-image admission, process flags and the matched control.
+
+For complete graph tests see [training and native execution](../examples/networks12/README.md). The standard host check recomputes measurements and runs negative controls. Device verification additionally requires the machine lease and approved local images.
 
 For a separately installed Kunlun device, use the vendor SDK bring-up check before attempting a K2RT device workload. Production and research kernels follow their existing build and image admission procedures. [Local device reproduction](reproduce-device.md) · [KL1 native provider](../backends/kl1/v04/README.md)

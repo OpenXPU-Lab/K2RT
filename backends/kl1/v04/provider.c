@@ -50,8 +50,8 @@ typedef struct {
     k2rt_v04_grant grant;
     k2rt_context *owner;
     k2rt_backend_v1 backend;
-    XPUStream stream;
-    bool registered, uncertain, pending, ambiguous, image_pending;
+    XPUStream stream, aux_stream;
+    bool registered, uncertain, pending, ambiguous, aux_pending, aux_ambiguous, image_pending;
 #ifdef K2RT_ENABLE_XDNN_MATRIX
     void *matrix;
 #endif
@@ -143,9 +143,9 @@ static void refresh(k2rt_v04_session *s, uint32_t pd, const k2rt_state_v1 *state
     const uint32_t bit = 1u << pd;
     const k2rt_v03_archived_pd *adapter = image_owner ? &resident_pool.pd[pd].adapter.pd[pd] : &s->adapter.pd[pd];
     if (image_owner) d->image_pending = state->channel != K2RT_IDLE;
-    if (d->pending || d->image_pending || state->channel != K2RT_IDLE) s->report.pending_mask |= bit;
+    if (d->pending || d->aux_pending || d->image_pending || state->channel != K2RT_IDLE) s->report.pending_mask |= bit;
     else s->report.pending_mask &= ~bit;
-    if (d->ambiguous || state->ambiguous) s->report.ambiguous_mask |= bit;
+    if (d->ambiguous || d->aux_ambiguous || state->ambiguous) s->report.ambiguous_mask |= bit;
     else s->report.ambiguous_mask &= ~bit;
     if (adapter->copy_uncertain || adapter->allocation_uncertain ||
         (state->operation == K2RT_OP_ALLOC && state->primary == K2RT_INVALID))
@@ -635,14 +635,40 @@ k2rt_status k2rt_v04_validate_launch(k2rt_v04_session *s, uint32_t pd, uint64_t 
     return prepare_launch(s, pd, id, args, count, &k, packed);
 }
 
-static int launch_prepared(k2rt_v04_session *s, uint32_t pd, const kernel *k,
+static int ensure_aux_stream(k2rt_v04_session *s, uint32_t pd) {
+    domain *d = &s->pd[pd];
+    if (d->aux_stream) return 0;
+    const int rc = select_owner(s, pd);
+    if (rc) return rc;
+    const int sdk = xpu_stream_create(&d->aux_stream);
+    if (d->aux_stream) {
+        for (uint32_t other = 0; other < K2RT_V04_PDS; ++other) {
+            domain *owner = &s->pd[other];
+            if (d->aux_stream != owner->stream && (other == pd || d->aux_stream != owner->aux_stream)) continue;
+            owner->uncertain = true;
+            d->uncertain = true;
+            s->report.pinned_mask |= (1u << pd) | (1u << other);
+            return fault(s, pd, K2RT_V04_STREAM, K2RT_BACKEND, sdk);
+        }
+    }
+    if (sdk || !d->aux_stream) {
+        if (d->aux_stream || !sdk) {
+            d->uncertain = true;
+            s->report.pinned_mask |= 1u << pd;
+        }
+        return fault(s, pd, K2RT_V04_STREAM, K2RT_BACKEND, sdk);
+    }
+    return 0;
+}
+
+static int launch_on_stream(k2rt_v04_session *s, uint32_t pd, XPUStream stream, const kernel *k,
                            const uint64_t packed[K2RT_V04_ARGS]) {
     domain *d = &s->pd[pd];
     const int rc = select_owner(s, pd);
     if (rc) return rc;
     const uint64_t start = now_ns();
     uint32_t operation = K2RT_V04_CONFIG;
-    int sdk = xpu_launch_config((int)k->clusters, (int)k->cores, d->stream);
+    int sdk = xpu_launch_config((int)k->clusters, (int)k->cores, stream);
     if (!sdk) {
         operation = K2RT_V04_SET_ARG;
         size_t offset = 0;
@@ -655,12 +681,15 @@ static int launch_prepared(k2rt_v04_session *s, uint32_t pd, const kernel *k,
     if (!sdk) {
         operation = K2RT_V04_LAUNCH;
         const uint32_t bit = 1u << pd;
-        d->pending = true;
+        const bool auxiliary = stream == d->aux_stream;
+        if (auxiliary) d->aux_pending = true;
+        else d->pending = true;
         s->report.pending_mask |= bit;
         s->report.launch_attempts++;
         sdk = xpu_launch_async(k->function);
         if (sdk) {
-            d->ambiguous = true;
+            if (auxiliary) d->aux_ambiguous = true;
+            else d->ambiguous = true;
             s->report.ambiguous_mask |= bit;
         } else {
             s->report.launches++;
@@ -670,12 +699,29 @@ static int launch_prepared(k2rt_v04_session *s, uint32_t pd, const kernel *k,
     return sdk ? fault(s, pd, operation, K2RT_BACKEND, sdk) : 0;
 }
 
+static int launch_prepared(k2rt_v04_session *s, uint32_t pd, const kernel *k,
+                           const uint64_t packed[K2RT_V04_ARGS]) {
+    return launch_on_stream(s, pd, s->pd[pd].stream, k, packed);
+}
+
 k2rt_status k2rt_v04_launch(k2rt_v04_session *s, uint32_t pd, uint64_t id,
                             const k2rt_v04_arg *args, size_t count) {
     const kernel *k = NULL;
     uint64_t packed[K2RT_V04_ARGS];
     const int rc = prepare_launch(s, pd, id, args, count, &k, packed);
     return rc ? rc : launch_prepared(s, pd, k, packed);
+}
+
+static int wait_compute(k2rt_v04_session *s, uint32_t pd, XPUStream stream, bool *pending, bool *ambiguous) {
+    if (!*pending) return 0;
+    const uint64_t start = now_ns();
+    const int sdk = xpu_wait(stream);
+    record_time(&s->report.wait_ns, start);
+    if (sdk) return fault(s, pd, K2RT_V04_WAIT, K2RT_BACKEND, sdk);
+    *pending = false;
+    *ambiguous = false;
+    s->report.waits++;
+    return 0;
 }
 
 k2rt_status k2rt_v04_wait(k2rt_v04_session *s, uint32_t pd) {
@@ -688,14 +734,12 @@ k2rt_status k2rt_v04_wait(k2rt_v04_session *s, uint32_t pd) {
     rc = select_owner(s, pd);
     if (rc) return rc;
     k2rt_state_v1 state = {0};
-    if (d->pending) {
-        const uint64_t start = now_ns();
-        const int sdk = xpu_wait(d->stream);
-        record_time(&s->report.wait_ns, start);
-        if (sdk) return fault(s, pd, K2RT_V04_WAIT, K2RT_BACKEND, sdk);
-        d->pending = false;
-        d->ambiguous = false;
-        s->report.waits++;
+    const bool aux_pending = d->aux_pending;
+    rc = wait_compute(s, pd, d->stream, &d->pending, &d->ambiguous);
+    const int aux_rc = wait_compute(s, pd, d->aux_stream, &d->aux_pending, &d->aux_ambiguous);
+    if (rc || aux_rc) {
+        if (aux_pending && !s->buffers.query(owner, &state)) refresh(s, pd, &state, image_owner);
+        return rc ? rc : aux_rc;
     }
     rc = s->buffers.query(owner, &state);
     if (rc) return fault(s, pd, K2RT_V04_WAIT, rc, 0);
@@ -738,6 +782,11 @@ static int close_domain(k2rt_v04_session *s, uint32_t pd) {
     }
     int rc = select_owner(s, pd);
     if (rc) return rc;
+    if (d->aux_stream) {
+        const int sdk = xpu_stream_destroy(d->aux_stream);
+        if (sdk) return release_fault(s, pd, K2RT_RELEASE, sdk);
+        d->aux_stream = NULL;
+    }
 #ifdef K2RT_ENABLE_XDNN_MATRIX
     if (d->matrix) {
         const int sdk = kl1m_destroy(d->matrix);

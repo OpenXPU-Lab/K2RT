@@ -6,9 +6,15 @@
 
 K2RT gives applications a single logical K200 card. On supported operations, the runtime places tensor shards in separate memory domains, schedules work and joins the results. A compiler can emit an ordered plan or use a supported IREE HAL path. Applications keep their tensor semantics and precision requirements. The runtime owns device resources and reports unsupported requests explicitly.
 
-**v0.6.0-rc.1** is a source release candidate. The host library builds without a vendor SDK. Running on KL1 needs a compatible Linux driver, the appropriate vendor components and admitted device programs. Hardware evidence covers one K200. Treat other KL1 variants as unverified.
+**v0.7.0-rc.1** is a source release candidate. The host library builds without a vendor SDK. Running on KL1 needs a compatible Linux driver, the appropriate vendor components and admitted device programs. Hardware evidence covers one K200. Treat other KL1 variants as unverified.
 
 ## New in this candidate
+
+[Compile a tensor graph](compiler/v04/program.py) with fan-out, residuals, compact projections, tiled attention and reductions. The [runtime](runtime/program.py) places live tensors, validates disjoint work on independent streams and returns compact results with explicit status. The [hardware matrix](docs/research/hardware.md) separates device evidence from experimental paths.
+
+On one K200, a two-block image Transformer sustained **10,326 images/s** with two streams per domain, compared with **9,551** for the same work interleaved on one stream per domain. The vision network reached **9,660 images/s**. These are batched, prepared-input measurements on small trained networks. [Full denominators, latency and memory](docs/research/networks12.md) · [Reproduction](examples/networks12/README.md) · [Communication](docs/research/latency12.md)
+
+## Earlier resident dataflow
 
 The [native compiler](compiler/v04/dataflow.py) now keeps matrix outputs, activation tiles and dynamic row factors on the device across CL and SDNN commands. [Runtime](runtime/dataflow.py) supports a single terminal wait per active domain, different weight formats and independent readers. The [worked example](examples/dataflow/README.md) includes linked-program checks and a full classifier test.
 

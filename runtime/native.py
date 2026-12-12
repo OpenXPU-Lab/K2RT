@@ -2,6 +2,7 @@
 
 import ctypes as c
 from hashlib import sha256
+from dataclasses import dataclass
 import os
 from typing import NamedTuple
 from threading import get_ident
@@ -27,7 +28,15 @@ class Arg(c.Structure):
 
 
 GRAPH_LAUNCH, GRAPH_MATRIX, GRAPH_COPY, GRAPH_WAIT = range(1, 5)
-GRAPH_OPERATIONS = {GRAPH_LAUNCH: "launch", GRAPH_MATRIX: "matrix", GRAPH_COPY: "copy", GRAPH_WAIT: "wait",
+GRAPH_AUX = 7
+
+
+@dataclass(frozen=True)
+class AuxiliaryLaunch(Launch):
+    """An independently placed native graph lane. No implicit dependency edges."""
+
+
+GRAPH_OPERATIONS = {GRAPH_AUX: "aux_launch", GRAPH_LAUNCH: "launch", GRAPH_MATRIX: "matrix", GRAPH_COPY: "copy", GRAPH_WAIT: "wait",
                     COPY_READ: "copy", COPY_WRITE: "copy"}
 
 
@@ -228,10 +237,12 @@ class Native:
                         args = launches[command] = self._launch_args(command)
                     record.pd = command.owner
                     if command.kernel.symbol == "xdnn_i8_products":
+                        if isinstance(command, AuxiliaryLaunch):
+                            raise ValueError("auxiliary matrix library call")
                         record.kind = GRAPH_MATRIX
                         array = args[2]
                     else:
-                        record.kind = GRAPH_LAUNCH
+                        record.kind = GRAPH_AUX if isinstance(command, AuxiliaryLaunch) else GRAPH_LAUNCH
                         record.id, array = args[2:4]
                     record.arg_count = len(array)
                     record.args[:len(array)] = array
@@ -267,6 +278,8 @@ class Native:
         for command in commands:
             if isinstance(command, Copy):
                 self._check_copy(command)
+            if isinstance(command, AuxiliaryLaunch):
+                raise ValueError("a second lane requires native graph replay")
             if not isinstance(command, Launch) or command in self.launches:
                 continue
             args = self._launch_args(command)

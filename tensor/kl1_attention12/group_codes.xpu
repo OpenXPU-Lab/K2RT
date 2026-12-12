@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+#undef ENTRY
+#define ENTRY k2rt_attention12_split_unused
+#include "attention.xpu"
+#undef ENTRY
+#include "../kl1_rows12/common.h"
+
+extern "C" __global__ __attribute__((aligned(4))) void k2rt_group_codes12(
+        _global_ptr_ const float *qkv, _global_ptr_ unsigned *codes, _global_ptr_ unsigned *status,
+        unsigned s, unsigned batches, unsigned flags, unsigned shift_biased) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 16 ||
+        !s || s > 32 || !batches || batches > 32 || s * batches > 32 || flags > 1 || shift_biased > 63) return;
+    const unsigned pair = core * 4 + cluster, rows = s * batches;
+    if (pair >= 16 || !aperture(qkv, rows * stride * 4) || !aperture(codes, 1024) ||
+        !aperture(status, rows * 64)) return;
+
+    const int shift = static_cast<int>(shift_biased) - 32;
+    const unsigned first = pair * 2;
+    ATTN_LOCAL unsigned packed[16], record[32];
+    ATTN_LOCAL float output[head_width];
+    for (unsigned i = 0; i < 16; ++i) packed[i] = 0;
+    for (unsigned i = 0; i < 32; ++i) record[i] = 0;
+    for (unsigned lane = 0; lane < 2 && first + lane < rows; ++lane) {
+        const unsigned row = first + lane;
+        unsigned relative = row;
+        while (relative >= s) relative -= s;
+        const auto *sequence = qkv + (row - relative) * stride;
+        for (unsigned c = 0; c < head_width; ++c) output[c] = 0.0f;
+        if (!accumulate(qkv + row * stride, sequence + head_width, sequence + 2 * head_width,
+                        flags ? relative + 1 : s, output)) {
+            record[lane * 16] = rows12::invalid_fp32;
+            continue;
+        }
+        for (unsigned w = 0; w < head_width / 4; ++w) {
+            unsigned word = 0;
+            for (unsigned byte = 0; byte < 4; ++byte)
+                word |= rows12::encode(output[w * 4 + byte], shift) << (byte * 8);
+            packed[lane * 8 + w] = word;
+        }
+    }
+    LM2GM(packed, codes + pair * 16, 64);
+    if (first < rows) LM2GM(record, status + first * 16, rows - first > 1 ? 128 : 64);
+}

@@ -1,5 +1,6 @@
 K2RT_V04_1.0 {
     global:
+        k2rt_study_pair;
         k2rt_v04_open;
         k2rt_v04_alloc;
         k2rt_v04_release;

@@ -11,6 +11,10 @@ sdk=$(realpath "$2")
 mkdir -p "$3"
 out=$(realpath "$3")
 
+source_file=provider.c
+if [ "${K2RT_ENABLE_PAIR_STUDY:-0}" = 1 ]; then
+    source_file=study_pair.c
+fi
 set --
 if [ "${K2RT_ENABLE_SDNN_BIND:-0}" = 1 ]; then
     set -- -DK2RT_ENABLE_SDNN_BIND
@@ -19,7 +23,7 @@ if [ "${K2RT_ENABLE_TIER9:-0}" = 1 ]; then
     set -- "$@" -DK2RT_ENABLE_TIER9
 fi
 cc -std=c11 -Wall -Wextra -Werror -O2 -fPIC -pthread "$@" \
-    -I"$include" -I"$code/../../../include" -c "$code/provider.c" -o "$out/provider.o"
+    -I"$include" -I"$code/../../../include" -c "$code/$source_file" -o "$out/provider.o"
 cc -std=c11 -Wall -Wextra -Werror -O2 -fPIC -pthread "$@" \
     -I"$include" -I"$code/../../../include" -c "$code/../v03/archived_owner.c" -o "$out/archived_owner.o"
 

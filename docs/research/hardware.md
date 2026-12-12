@@ -4,6 +4,10 @@
 
 | Path | K200 evidence | Limit |
 | --- | --- | --- |
+| Independent streams | [Graph comparisons](networks12.md) on both PDs, separate explicit waits, complete changing-input outputs and isolated SDNN/CL controls | Disjoint operands only. Concurrent work is inferred from time saved. No per-engine active-cycle counter |
+| Online tiled attention | Causal and noncausal CL trials, independent packed sequences and optional direct A8 output | D32, at most 32 physical rows. Packed single-head. No long-context claim |
+| Live storage | Independent PD workspaces and reused temporary slots with protected boundaries | Explicitly allocated, separate address spaces |
+| Compact mixed precision | [Residual graph](residual12.md) uses A8/W4 and A8/W8. Exact shared-scale eligibility checked per operand | Equal K32 scales and proof required for the shared route |
 | SDNN → CL → SDNN | Changed inputs and complete outputs on both domains, including a classifier and non-aligned terminal widths | Ordered dependencies on one stream per PD |
 | CL activation tile | Fixed shift, dynamic row exponent, A4/A8 layout conversion, nonfinite and geometry controls | Explicit precision contract, bounded K32 geometry |
 | FP32 SIMD restoration | One multiply after each dynamic consumer, checked against full references | General subnormal arithmetic remains unqualified |

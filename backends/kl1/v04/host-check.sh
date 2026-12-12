@@ -21,6 +21,9 @@ done
 for cycle_case in ready reject upload upload-wait launch wait download; do
     PYTHONPATH="$code/../../.." python3 -B "$code/host_cycle.py" "$tmp/provider" "$cycle_case"
 done
+for aux_case in ready both reject main-wait aux-wait aux-launch create-uncertain alias destroy; do
+    PYTHONPATH="$code/../../.." python3 -B "$code/host_aux.py" "$tmp/provider" "$aux_case"
+done
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fPIC -shared -DK2RT_TEST_SDNN -I"$include" \
     "$code/host_xre.c" -Wl,-soname,libxpurt.so.1 -o "$tmp/libxpurt-sd-test.so"

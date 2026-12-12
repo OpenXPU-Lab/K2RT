@@ -21,6 +21,8 @@ Each timing cell lists ordered / candidate. Initial is the first timed sample of
 
 The captured Q4 results are from separate one-PD and two-PD comparisons. The wide synthetic shared-scale comparison uses different weights. For the measured one-PD captured Q4 setup cost and warm saving, the arithmetic crossover is about 2,520 logical calculations per prepared session. The public selector includes a scalar implementation and an optional NumPy implementation for large proofs. The device samples retain the timing of their original setup code, identified by the compiler fingerprint in each window. [Measurements](reduce11.json)
 
+Repeated preparation can reuse a previously proved weight and scale pair. The host planner benchmark measures cold and warm proof caches independently from device execution. [Planner measurements and replay](reduce11-planner.md)
+
 ## Exactness and admission
 
 The **tree** reuses the compact FP16 image and all four operand layouts. It changes the order of FP32 additions after each K32 dot product has been multiplied by its own FP16 scale. For each physical column, the verifier decodes the actual packed scales into units of `2^-24`. It takes the largest power of two dividing every nonzero scale unit in the column as the common quantum. The sum of the weighted absolute code masses times the largest possible activation magnitude bounds every partial sum on that grid. Both evaluation orders are exact when that bound is at most `2^24`. Captured Q4 bounds were 13,439,552 on one PD and 13,439,552 and 13,072,800 on the two stripes. A test whose ordering changes the result exercises proof rejection. [Selector](../../compiler/v04/reduce11.py) [Arithmetic tests](../../tensor/kl1_reduce11/test_reduce.py)

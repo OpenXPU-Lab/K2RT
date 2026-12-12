@@ -20,7 +20,8 @@ k2rt_status k2rt_v04_graph_cycle(k2rt_v04_session *s, uint64_t id,
         const replay_command *cmd = g->commands + i;
         if (cmd->pd >= K2RT_V04_PDS) return K2RT_INVALID;
         const uint32_t bit = 1u << cmd->pd;
-        if (cmd->kind == K2RT_V04_GRAPH_LAUNCH || cmd->kind == K2RT_V04_GRAPH_MATRIX) {
+        if (cmd->kind == K2RT_V04_GRAPH_LAUNCH || cmd->kind == K2RT_V04_GRAPH_MATRIX ||
+            cmd->kind == K2RT_V04_GRAPH_AUX) {
             used |= bit;
             active |= bit;
         } else if (cmd->kind == K2RT_V04_GRAPH_WAIT) {
