@@ -1,6 +1,6 @@
 # Build and verify K2RT
 
-K2RT v0.4.0-rc.1 is an Apache-2.0 source release. The Rust host library supports 64-bit Linux and exposes versioned C function tables. The host build has no third-party Rust crates. Start with an installed Rust and Cargo 1.85.1 toolchain, a C11 compiler, Bash and Python 3.10 or newer. [Third-party notices](../THIRD_PARTY_NOTICES.md)
+K2RT v0.4.0-rc.2 is an Apache-2.0 source release. The Rust host library supports 64-bit Linux and exposes versioned C function tables. The host build has no third-party Rust crates. Start with an installed Rust and Cargo 1.85.1 toolchain, a C11 compiler, Bash and Python 3.10 or newer. [Third-party notices](../THIRD_PARTY_NOTICES.md)
 
 From the root of the checked-out release, build the shared library and run the host checks as a regular user.
 

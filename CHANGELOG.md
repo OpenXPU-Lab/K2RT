@@ -1,6 +1,8 @@
-# K2RT v0.4.0-rc.1
+# K2RT v0.4.0-rc.2
 
-First public source candidate for the OpenXPU-Lab KL1 general-purpose compute stack.
+This candidate corrects the local 256 KiB copy scope in rc.1. Both input seeds ran on **PD0 only**. The timing values and inter-domain results are unchanged. Offline replay now validates the copy domain, shape and forward/reverse SDNN path sweep. New negative controls reject misattributed domains and unequal matrix work.
+
+## Included since v0.4.0-rc.1
 
 - Rust ownership and versioned C ABI, logical-card planning and per-domain execution.
 - Typed lowering, native KL1 and selected IREE HAL integrations, tensor operations and framework adapters.

@@ -6,7 +6,7 @@
 
 K2RT gives applications a single logical K200 card. On supported operations, the runtime places tensor shards in separate memory domains, schedules work and joins the results. A compiler can emit an ordered plan or use a supported IREE HAL path. Applications keep their tensor semantics and precision requirements. The runtime owns device resources and reports unsupported requests explicitly.
 
-**v0.4.0-rc.1** is a source release candidate. The host library builds without a vendor SDK. Running on KL1 needs a compatible Linux driver, the appropriate vendor components and admitted device programs. Hardware evidence covers one K200. Treat other KL1 variants as unverified.
+**v0.4.0-rc.2** is a source release candidate. The host library builds without a vendor SDK. Running on KL1 needs a compatible Linux driver, the appropriate vendor components and admitted device programs. Hardware evidence covers one K200. Treat other KL1 variants as unverified.
 
 ## Start on a CPU host
 

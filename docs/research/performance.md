@@ -39,6 +39,18 @@ Each row uses direct peer copy, 512 KiB per request and three measured rounds pe
 | L3 → HBM | 0.57 GB/s | 0.57 GB/s | 1.49 GB/s |
 | L3 → L3 | 1.08 GB/s | 0.71 GB/s | 1.97 GB/s |
 
+### One engine per source in the measured driver
+
+When each caller transferred 8 MiB, the median payload rates below count all calls once over their joint host interval. The one-caller controls come from the route sweep. The two- and four-caller cases used three rounds each.
+
+| Callers per direction | PD0 → PD1 | PD1 → PD0 | Duplex total |
+| --- | ---: | ---: | ---: |
+| 1 | 14.67 GB/s | 16.43 GB/s | 19.65 GB/s |
+| 2 | 10.83 GB/s | 12.50 GB/s | 15.43 GB/s |
+| 4 | 8.29 GB/s | 8.77 GB/s | 19.19 GB/s |
+
+The source-side lock serializes callers of the direct driver route. Larger contiguous transfers were more promising than additional callers. For example, the single 32 MiB case from PD0 reached 28.60 GB/s, compared with 8.29 GB/s across four 8 MiB requests with the same total payload. These measurements exclude any application work needed to pack noncontiguous buffers. They do not prove the physical fabric has a single lane.
+
 ## Read, copy and computation measurements
 
 The read sweep used 256 MiB per active PD and a validated per-worker summary. Its numerator is configured logical input bytes. The result validation checks summaries and guards, with physical HBM transaction bytes outside the measurement scope. Medians below exclude the first launch of each six-round case. Copy and operand columns in other rows use separate byte conventions. [Public measurement data](public-measurements.json)
@@ -48,15 +60,15 @@ The read sweep used 256 MiB per active PD and a validated per-worker summary. It
 | Eight active DMAIN workers, 2 MiB per packet | 138.22 GB/s | 150.35 GB/s | 288.52 / 282.94 GB/s |
 | 32 active CL read workers, 8 KiB per packet | 88.60 GB/s | 88.63 GB/s | 177.51 / 177.47 GB/s |
 
-The synchronous CL copy measured 144.38 GB/s of logical GM reads plus writes, or 72.19 GB/s of copied payload. Independent FP32 add and integer XOR achieved 54.89 and 54.83 billion lane operations per second. The dependent versions achieved 37.92 and 37.90. Architectural LM operand rates count three 32-byte operand spans per vector instruction. These results include the configured program structure and host launch/completion interval. [Public measurement data](public-measurements.json)
+On PD1 with four clusters and 16 active cores per cluster, a validation launch preceded five timed launches with one tail wait. The synchronous CL copy measured 144.38 GB/s of logical GM reads plus writes, or 72.19 GB/s of copied payload. Independent FP32 add and integer XOR achieved 54.89 and 54.83 billion lane operations per second. The dependent versions achieved 37.92 and 37.90. Architectural LM operand rates count three 32-byte operand spans per vector instruction. These results include the configured program structure and host launch/completion interval. [Public measurement data](public-measurements.json)
 
-The same-domain 256 KiB native copy controls gave warm effective-payload medians of 6.16 GB/s for HBM → HBM, 6.08 for HBM → L3, 6.22 for L3 → HBM and 6.29 for L3 → L3. These short-copy medians pool the two domains and both test seeds. They include host submission and wait. [Public measurement data](public-measurements.json)
+The same-domain 256 KiB vendor XDNN copy controls gave warm effective-payload medians of 6.16 GB/s for HBM → HBM, 6.08 for HBM → L3, 6.22 for L3 → HBM and 6.29 for L3 → L3. These are PD0 results only. Each path has six warm observations from two input seeds. The 256 KiB local-copy experiment did not sample PD1. They include host submission and wait. [Public measurement data](public-measurements.json)
 
 At `M=32`, `K=1024`, four clusters and two result slots, the resident SDNN dual-domain tests reported 160.76 TOPS for INT8 × INT8, 170.42 for INT8 × INT4, and 175.21 for INT4 × INT4. The INT16 × INT16 case used 16 columns and reported 48.03 TOPS. These rates count two logical operations per multiply-accumulate. They use the span from the earliest timed host submission until the later completion. Each case had eight measured launches per active PD. Resident panels are reused across 256 repeats. [Public measurement data](public-measurements.json)
 
-The same four-cluster `K=1024` INT8 × INT8 work measured 84.98 TOPS with resident operands and 1.74 TOPS with full reload. The targeted path comparison retained the logical matrix work and measured 45.68 TOPS for repeated MAC lock/configuration with L1 inputs resident, 3.36 when re-shuffling weights from L2, 2.23 when also reloading weights from GM, and 1.77 when reloading both operands. These are whole-path changes, with individual instruction or engine costs unresolved. [Public measurement data](public-measurements.json)
+On PD0, the same four-cluster `K=1024` INT8 × INT8 work measured 84.98 TOPS with resident operands and 1.74 TOPS with full reload. The targeted path comparison retained the logical matrix work and measured 45.68 TOPS for repeated MAC lock/configuration with L1 inputs resident, 3.36 when re-shuffling weights from L2, 2.23 when also reloading weights from GM, and 1.77 when reloading both operands. These are whole-path changes, with individual instruction or engine costs unresolved. [Public measurement data](public-measurements.json)
 
-For the three 32-launch scaled matrix cases, the ordered pipeline was 2.20–2.66× faster than the baseline. Tree reduction was 3.66–4.72× faster under its own numerical contract. It changed 2,736–3,198 FP32 output words of 4,096. The tree relative L2 differences were about 1.04–1.42 × 10⁻⁷. The ordered variant owns the exact-order results. The data retains the reduced-precision counterexample alongside the timings. [Public measurement data](public-measurements.json)
+For the three 32-launch scaled matrix cases, the ordered pipeline was 2.20–2.66× faster than the baseline. Tree reduction was 3.66–4.72× faster under its own numerical contract. It changed 2,736–3,198 FP32 output words of 4,096. The tree relative L2 differences were about 1.04–1.42 × 10⁻⁷. The ordered variant owns the exact-order results. Reassociation changes the floating-point reduction order without changing the stored input type. [Public measurement data](public-measurements.json)
 
 ## Contention and placement
 
@@ -64,11 +76,11 @@ The same-PD tests compared each workload with two bracketed solo samples. The nu
 
 With 32 MiB of direct HBM payload per direction, two idle observations spanned 44.49–64.39 GB/s. With concurrent SDNN reload on both domains, two observations were 41.95 and 51.67 GB/s. The host compute intervals covered the peer interval in both loaded observations. The spread in the idle and loaded results limits the evidence for a stable slowdown estimate. Multiple-callers tests also showed that adding callers to one direction did not consistently improve the useful rate. [Public measurement data](public-measurements.json)
 
-The same three projections ran on both kernels, with (M,N,K/32,mode) equal to (1,512,64,18), (4,512,16,16) and (32,128,2,19). Each timed batch launched the sequence eight times followed by a single wait. Each arm ran four batches. On the eight-role flow9 kernel the hot workspace speedups were 1.04× and 1.02× across domains. With setup and the first batch included, the policy chose main memory for one batch and workspace for four or 64. The panel8 control selected workspace at all three counts. The 64-batch result is projected from observed setup, first and hot intervals. [Public measurement data](public-measurements.json)
+The same three projections ran on both kernels, with (M,N,K/32,mode) equal to (1,512,64,18), (4,512,16,16) and (32,128,2,19). Each timed batch launched the sequence eight times followed by a single wait. Each arm ran four batches. On the eight-role flow9 kernel the hot workspace speedups were 1.04× and 1.02× across domains. With setup and the first batch included, the policy chose main memory for one batch and workspace for four or 64. The panel8 control selected workspace at all three counts. All three decisions evaluate buffer staging plus the first interval plus (batch count − 1) times the hot median. The four-batch estimate uses a modeled hot cost, and 64 extrapolates beyond the four observed batches per arm. The estimates exclude context open and close, image binding, graph preparation and readback validation. [Public measurement data](public-measurements.json)
 
 ## Recalculate the published numbers
 
-From the source root, run `python -B tools/replay_public.py --self-test`. It verifies the dataset digest, derives the reported rates and timing ratios, and exercises counterexamples for a missing direct acknowledgement, a duplicate lane and an inverted interval. The bundled JSON keeps payload counts and relative host times. The original device recordings and payload bytes are outside this distribution. [Replay tool](../../tools/replay_public.py) · [Public measurement data](public-measurements.json)
+From the source root, run `python -B tools/replay_public.py --self-test`. It verifies the dataset digest, derives the reported rates and timing ratios, and exercises counterexamples for a missing direct acknowledgement, a duplicate lane, an inverted interval, a changed copy domain and a changed matrix dimension. The bundled JSON keeps payload counts and relative host times. The original device recordings and payload bytes are outside this distribution. [Replay tool](../../tools/replay_public.py) · [Public measurement data](public-measurements.json)
 
 ## Why data movement dominates a matrix kernel
 

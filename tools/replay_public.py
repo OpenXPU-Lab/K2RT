@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recalculate K2RT's public measurements. Uses only the bundled JSON."""
+"""Recalculate K2RT's public measurements. Uses only the bundled JSON files."""
 
 from argparse import ArgumentParser
 from collections import defaultdict
@@ -96,12 +96,18 @@ def memory_levels(data):
     require([row["domain"] for row in allocator] == [0, 1] and all(row["observed_retired_allocation_reuse"] for row in allocator),
             "allocator control inventory")
     local = defaultdict(list)
+    domains = []
     for trial in data["local_native_copy"]:
+        require(type(trial["domain"]) is int and trial["domain"] in (0, 1), "copy domain")
+        require(trial["payload_B"] == 256*1024, "local payload size")
+        domains.append(trial["domain"])
         require(sum(row[2] for row in trial["routes"]) == trial["logical_compute_tasks"], "same-PD copy submission count")
         for path, repeat, _, ns in trial["routes"]:
             if repeat:
                 local[path].append(trial["payload_B"]/ns)
-    return dict(observed_sdnn_L1_alias_B=dict(L1D=d["local_offset_B"]-d["lane_range"][0]//rows*activation_tile,
+    require(domains == [0, 0] and len(local) == 5 and all(len(v) == 6 for v in local.values()), "PD0 copy scope")
+    return dict(local_copy_domains=sorted(set(domains)), local_copy_trials=len(domains),
+                observed_sdnn_L1_alias_B=dict(L1D=d["local_offset_B"]-d["lane_range"][0]//rows*activation_tile,
                                                L1W=w["local_offset_B"]-w_ref["local_offset_B"], L1E=e),
                 allocator=allocator, local_256KiB_effective_median_GB_s={path: median(samples) for path, samples in local.items()})
 
@@ -216,6 +222,42 @@ def self_test(data, result):
         raise ValueError("negative control passed: " + fault)
 
 
+def path_sweep(data):
+    """Derive time and conditional increments from both matched input orders."""
+    arms = ["lock", "ds", "weight", "both"]
+    schedule = [(mode, arm) for mode in (16, 18, 19, 0) for arm in arms]
+    result = {}
+    for order, expected in (("forward", schedule), ("reverse", schedule[::-1])):
+        rows = data["series"][order]
+        require([(r["shape"]["mode"], r["arm"]) for r in rows] == expected, "SDNN path order")
+        groups = defaultdict(dict)
+        for row in rows:
+            mode = row["shape"]["mode"]
+            require(row["shape"] == dict(mode=mode, clusters=4, m=32, k=1024, slots=2, repeats=256)
+                    and row["launches"] == 8 and type(row["elapsed_ns"]) is int and row["elapsed_ns"] > 0,
+                    "matched matrix work")
+            groups[mode][row["arm"]] = row["elapsed_ns"] / (1000 * row["launches"])
+        result[order] = {}
+        for mode, values in groups.items():
+            increments = {b: values[b]-values[a] for a, b in zip(arms, arms[1:])}
+            result[order][mode] = dict(us_per_launch=values, conditional_extra_us=increments)
+    return result
+
+
+def scope_checks(data, paths):
+    for name, check, item in (("copy", memory_levels, data["memory_levels"]), ("path", path_sweep, paths)):
+        altered = deepcopy(item)
+        if name == "copy":
+            altered["local_native_copy"][1]["domain"] = 1
+        else:
+            altered["series"]["reverse"][0]["shape"]["k"] //= 2
+        try:
+            check(altered)
+        except ValueError:
+            continue
+        raise ValueError("accepted a changed measurement scope")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true", help="also exercise the counterexamples")
@@ -225,8 +267,13 @@ def main():
         require(sha256(raw).hexdigest() == DATA_SHA256, "public measurement file SHA-256 differs")
         data = json.loads(raw)
         result = calculate(data)
+        path_bytes = DATA.with_name("path-sweep.json").read_bytes()
+        require(sha256(path_bytes).hexdigest() == "853a486ab2a4486a86cb0799af68eafbf64bdc926cee2577e4765fec61a63d8c", "path measurement file SHA-256 differs")
+        paths = json.loads(path_bytes)
+        result["path_sweep"] = path_sweep(paths)
         if args.self_test:
             self_test(data, result)
+            scope_checks(data, paths)
     except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
         parser.exit(1, str(exc)+"\n")
     print(json.dumps(result, indent=2, allow_nan=False))
