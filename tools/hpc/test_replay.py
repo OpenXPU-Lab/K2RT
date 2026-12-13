@@ -40,3 +40,34 @@ class PairedEvidence(unittest.TestCase):
             rewrite(doc["cases"][0])
             with self.assertRaises(ValueError):
                 replay(doc)
+
+    def test_complete_inventory(self):
+        for key in self.doc["cases"][0]:
+            data = deepcopy(self.doc)
+            for case in data["cases"]:
+                case.pop(key, None)
+            with self.subTest(missing=key), self.assertRaises(ValueError):
+                replay(data)
+        for rewrite in (lambda d: d["cases"].pop(4),
+                        lambda d: d["cases"][4]["images"].update(k2rt_multi17_four_pack="a" * 64),
+                        lambda d: d["cases"][4]["outputs"].update(ordered="b" * 64),
+                        lambda d: d["cases"][4]["commands"].reverse(),
+                        lambda d: d["cases"][4].update(readbacks=51),
+                        lambda d: d["cases"][4].update(sampled_hbm_bytes=[5373952 * 131072, 0]),
+                        lambda d: d["cases"][4]["shape"].__setitem__(3, 2176),
+                        lambda d: d["cases"][4]["hbm_trace"].clear(),
+                        lambda d: d["cases"][4]["hbm_trace"][0].__setitem__(1, 1 << 35),
+                        lambda d: d["windows"]["fourconfirm01"].update(receipt_sha256="b" * 64)):
+            data = deepcopy(self.doc)
+            rewrite(data)
+            with self.assertRaises(ValueError):
+                replay(data)
+
+    def test_samples_are_already_bytes(self):
+        for row in self.doc["cases"]:
+            if row["window"] != "fourconfirm01":
+                continue
+            expected = {"q": 5373952, "down": 14417920, "hold": 11534336}[row["kind"]]
+            self.assertEqual(row["sampled_hbm_bytes"][row["pd"]], expected)
+            self.assertEqual(row["sampled_hbm_bytes"][1 - row["pd"]], 0)
+            self.assertEqual(expected, max(v[1 + row["pd"]] for v in row["hbm_trace"]))

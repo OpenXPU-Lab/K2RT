@@ -8,6 +8,16 @@ from math import isfinite
 from pathlib import Path
 from random import Random
 from statistics import median
+from .evidence import canonical, validate
+
+
+# Complete cases and original evidence identities must match this revision.
+# A new calibration needs an independent review before this inventory changes.
+PUBLISHED = {
+    "four": "79ed322884294baafa64a1e62df809bb8628579dbb1d77cb4fb9079cc4bb1097",
+    "exact": "77895c0741896d225ec7cd434ca35cfe70a92d24be52f2f524da20f1716ed888",
+    "vector": "4c57e34136c29c2947ce577de58545458b8adda8a174dde59b57bf35b1a4ea97",
+}
 
 
 def check(flag, reason):
@@ -77,8 +87,8 @@ def measure(case):
     return result
 
 
-def replay(doc):
-    check(doc["schema"] == "k2rt.hpc.pairs.v1" and doc["cases"], "paired ledger version or inventory")
+def analyze(doc):
+    validate(doc)
     output, ids = [], set()
     for case in doc["cases"]:
         identity = case["id"]
@@ -91,6 +101,15 @@ def replay(doc):
                   "numeric contract")
         output.append(measure(case))
     return output
+
+
+def replay(doc):
+    try:
+        result = analyze(doc)
+        check(PUBLISHED.get(doc["group"]) == canonical(doc), "unregistered or incomplete ledger")
+        return result
+    except (TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError) as exc:
+        raise ValueError("malformed paired ledger") from exc
 
 
 def main():
