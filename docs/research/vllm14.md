@@ -1,6 +1,6 @@
 # MiniCPM5-2B 在 vLLM 0.25.1 的在线对照
 
-对照使用 [vllm-k200 独立插件](https://github.com/OpenXPU-Lab/.github/blob/main/research/historical-evidence.md)及其原 W8A16 ABI。候选在同一 vLLM CPU 服务中以 `K200_W8A16_LIB` 选择 K2RT adapter。K200 PD1 执行 W8A16 FC 和融合 SwiGLU。vLLM 保留调度、分词、embedding、norm、RoPE、attention、KV 与采样。两臂使用同一 MiniCPM5-2B 检查点、量化缓存、FP16 和最大 512 上下文。
+对照使用 [历史 vllm-k200 独立插件](https://github.com/OpenXPU-Lab/.github/blob/main/research/historical-evidence.md)及其原 W8A16 ABI。候选在同一 vLLM CPU 服务中以 `K200_W8A16_LIB` 选择 K2RT adapter。K200 PD1 执行 W8A16 FC 和融合 SwiGLU。vLLM 保留调度、分词、embedding、norm、RoPE、attention、KV 与采样。两臂使用同一 MiniCPM5-2B 检查点、量化缓存、FP16 和最大 512 上下文。
 
 ## 真实请求结果
 

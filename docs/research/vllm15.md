@@ -1,6 +1,6 @@
 # vLLM CPU W8A16 的显式退场与按需 scale 表
 
-对照使用 vLLM CPU 0.25.1、公开 vllm-k200 插件、匹配的 MiniCPM5-2B 权重和缓存。两臂共享相同的 FP16 模型设置、512 上下文和 loopback API。旧 ABI 与 K2RT 都在物理 PD1 执行 W8A16 FC 和融合 SwiGLU。框架继续承担调度、attention、KV、采样和其余宿主操作。 [上轮同模型对照](vllm14.md) · [适配器说明](../../examples/minicpm/README.md)
+对照使用 vLLM CPU 0.25.1、历史 vllm-k200 插件、匹配的 MiniCPM5-2B 权重和缓存。两臂共享相同的 FP16 模型设置、512 上下文和 loopback API。旧 ABI 与 K2RT 都在物理 PD1 执行 W8A16 FC 和融合 SwiGLU。框架继续承担调度、attention、KV、采样和其余宿主操作。 [上轮同模型对照](vllm14.md) · [适配器说明](../../examples/minicpm/README.md)
 
 ## 执行合同
 

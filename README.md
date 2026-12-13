@@ -2,50 +2,69 @@
 
 [简体中文](README.zh-CN.md)
 
-K2RT is a general-purpose compute platform for Kunlun KL1 accelerators. Applications see one logical K200 card. The compiler plans work across its two physical domains (PDs), and the Rust runtime manages buffers, queues and completion through a versioned C ABI.
+K2RT is a general-purpose compute platform for Kunlun KL1 accelerators. It gives applications one logical K200 card and a choice of implementations for the work they submit. The compiler plans where tensors live and how operations run. The Rust runtime keeps memory and device programs alive until the work that uses them completes.
 
-[v0.8.0-rc.1](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.8.0-rc.1) · [Architecture](docs/architecture.md) · [架构](docs/architecture.zh-CN.md) · [Examples](examples) · [Research](docs/research/README.md)
+[Source candidate v0.8.0-rc.1](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.8.0-rc.1) · [Architecture](docs/architecture.md) · [Examples](examples) · [Measurements](docs/research/README.md)
 
-## Start on a CPU host
+## One card, two memory domains
 
-On Linux x86-64 with AVX and F16C, use Rust and Cargo 1.85.1, C11 and C++17 compilers, Bash and CPython 3.10–3.12. From the checkout, build the library and verify the C interface and published measurements.
+Each physical domain (PD) has its own queues, address ranges and memory budget. A single allocation belongs to one PD. A tensor that can be partitioned can use space on both. The [card planner](runtime/card) tracks the largest contiguous allocation separately from the capacity available to shards.
 
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install -r requirements-host.txt
-cargo build --release --offline --locked
-bash tools/verify_public.sh
-python3 -IB tools/replay_public.py --self-test
-```
-
-The build produces `target/release/libk2rt.so`. Try the [dataflow example](examples/dataflow/README.md), or follow the [offline install](docs/install.md) and [KL1 device setup](docs/reproduce-device.md) guides.
-
-## From graph to hardware
+For a group of projections that read the same activation, the [matrix planner](compiler/v04/auto_card.py) can group compatible products and split the output columns across PDs. It weighs the extra input copy and output assembly against parallel compute. Independent requests can instead run as replicas, each with its own weights and scratch space.
 
 ```mermaid
 flowchart TD
-  A[Frameworks and applications] --> B[Compiler and unified planner]
-  B --> C[Provider selection]
-  C --> D[Native math and KL1 commands]
-  C --> E[Host operations]
-  D --> F[Rust runtime and C ABI]
-  F --> G[PD0 · HBM and L3]
-  F --> H[PD1 · HBM and L3]
-  G <-->|Explicit transfers| H
+  A[Framework adapter or application] --> B[Typed graph and numerical contract]
+  B --> C[Compiler and scheduler]
+  P[Provider implementations and measured costs] --> C
+  C --> R[Rust runtime and versioned C ABI]
+  R --> D0[PD0 · local HBM and L3]
+  R --> D1[PD1 · local HBM and L3]
+  D0 <-->|Explicit copy and completion| D1
 ```
 
-- [Framework adapters](frameworks) connect selected PyTorch, ONNX Runtime and GGML operations. The [compiler](compiler/v04/commands.py) lowers supported graphs into typed commands.
-- The [unified planner](compiler/portfolio.py) compares eligible implementations by compute, setup and movement cost. [Providers](compiler/admission.py) declare supported shapes, memory layouts and numerical contracts.
-- [Native Math](tensor) supplies packed matrix products, reductions and vector operations. The [KL1 backend](backends/kl1/v04) submits device work.
-- The [runtime](runtime/lib.rs) exposes [C function tables](include/k2rt.h). [Card scheduling](runtime/card) distributes work across domain-local HBM, with explicit L3 workspace and [transfers](runtime/transport) for supported routes.
+## Try the host runtime
 
-## On one K200
+On Linux x86-64, use Rust and Cargo 1.85.1 and a C11 compiler. From the checkout root, build `libk2rt.so` and link the [C planning example](runtime/card_caller.c). This example uses two simulated domain descriptions and runs entirely on the CPU.
 
-**SD1.5** generated two 512 × 512 images in **26.06 s** with one request per PD, compared with **46.82 s** in sequence on PD0. Both runs used 20 Euler steps and timed the batch through the last PNG. [Pipeline and measurements](docs/research/sd15-full13.md)
+```sh
+cargo build --release --locked --offline
+cc -std=c11 -Iinclude runtime/card_caller.c -Ltarget/release \
+  -Wl,-rpath,"$PWD/target/release" -lk2rt -o target/card-plan
+./target/card-plan
+```
 
-**On main**, compact projections and split encoding reduced median resident request time from **837.66 to 760.80 ms** on input A. The 42-layer Q8_0 graph used 28 prompt IDs and five decode steps, with three runs per route after weight upload. [Graph comparison](docs/research/graph21.md)
+Look for `PASS card topology`. The example calls `discover`, `plan` and `validate` through the [card API](include/k2rt_card_plan.h). It checks that a 1024 × 4096 × 4096 product gets two shards, then changes the device generation and checks that the old plan is rejected. The two shards produce 16 MiB of output to gather. To integrate your own caller, obtain the table with `k2rt_card_planner_v1` and supply the domain descriptors for your session.
 
-## Develop with K2RT
+For the full host suite, follow [installation](docs/install.md) to prepare AVX/F16C, C++17, Bash, CPython 3.10–3.12 and NumPy. Run `bash tools/verify_public.sh` and `python3 -IB tools/replay_public.py --self-test`.
 
-[OpenXPU-Lab](https://github.com/OpenXPU-Lab) · [KL1 driver](https://github.com/OpenXPU-Lab/kunlun-kl1-driver) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Apache-2.0](LICENSE) · [NOTICE](NOTICE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+## How a graph runs on main
+
+**Compiler and unified planner.** The [compiler](compiler/v04/program.py) represents typed operations, tensor views and dependencies. The [Portfolio registry](compiler/portfolio.py) can offer several implementations of the same region. Shape, layout, precision and target determine which qualify. The [scheduler](compiler/dispatch.py) accounts for setup, conversion, transfers and live memory before choosing placements. A faster kernel can lose if its output requires an expensive conversion.
+
+**Providers and Native Math.** A [provider](compiler/admission.py) binds supported operations to a specific implementation and its execution requirements. Choices include [native kernels](tensor), XDNN operators and adapters for existing packed weights. In the [packed matrix path](examples/packed/README.md), several products can reuse one encoded activation while retaining separate weight codes and scales. Reduction order and scale precision are part of the choice.
+
+**Runtime and memory.** The [Rust owner](runtime/lib.rs) exposes [versioned C tables](include/k2rt.h) for resources and queues. A view keeps its parent allocation live. On supported paths, weights stay in HBM and the planner can assign temporary tiles to explicitly managed L3. The [transport layer](runtime/transport) tracks copies between owners. Consumers wait for completion before using a replica, and scratch becomes reusable after the last reader finishes.
+
+**Framework entry points.** Use [PyTorch PrivateUse1](frameworks/torch/README.md) for native tensor storage, the [ONNX Runtime custom operator](frameworks/onnxruntime/README.md) for a pair of quantized projections, or the [GGML backend](frameworks/ggml/README.md) for supported subgraphs. Each example defines the tensors that cross the framework boundary.
+
+## Run on K200
+
+Start with a compatible vendor Linux driver and XRE. The [SDK check](docs/reproduce-device.md) also uses XDNN. Set `XRE` and `XDNN` to the component directories and `DEVICE` to a reserved, idle XRE ordinal. The first command only compiles and links. The second submits a 32 × 4096 FP32 row reduction and checks the output, guards and resource release.
+
+```sh
+python3 -IB tools/reproduce_device.py --build-only --xre "$XRE" --xdnn "$XDNN"
+python3 -IB tools/reproduce_device.py --run --device "$DEVICE" --xre "$XRE" --xdnn "$XDNN"
+```
+
+For native execution, build the [KL1 provider](backends/kl1/v04/README.md) and follow the [dataflow example](examples/dataflow/README.md) with device programs approved for your target. The [OpenXPU-Lab driver patches](https://github.com/OpenXPU-Lab/kunlun-kl1-driver) are optional and enable specific same-card SSE-DMA experiments.
+
+## Applications and versions
+
+**[v0.8.0-rc.1](CHANGELOG.md) · Independent image requests.** The source candidate includes the host runtime, card planning, native math and application examples. In the [SD1.5 replicas example](examples/sd15/replicas/README.md), two 512 × 512 images took **26.06 s** with one request per PD and **46.82 s** in sequence on PD0. Both used 20 Euler steps. The [measurement](docs/research/sd15-full13.md) covers one paired comparison from launch to the last PNG. Each request used a fresh Python process. Both placements reproduced the reference images for their seeds.
+
+**Main · A resident Transformer request.** The unified planner and [provider registration](docs/research/provider-intake.md) are under active development. In a [42-layer Q8_0 comparison](docs/research/graph21.md), compact projections and split encoding reduced median request time from **837.66 to 760.80 ms** on input A. Each route ran three times with 28 input tokens and five decode steps, excluding startup and weight upload. FP32 logits matched the device control bit for bit.
+
+**Research candidates.** [Paged attention](docs/research/attention20.md) and [strict direct transfers](docs/research/flow16.md) have separate experiments and execution requirements. The [research guide](docs/research/README.md) groups the measurements by workload, memory placement and arithmetic.
+
+[Contribute](CONTRIBUTING.md) · [OpenXPU-Lab](https://github.com/OpenXPU-Lab) · [Apache-2.0](LICENSE) · [NOTICE](NOTICE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
