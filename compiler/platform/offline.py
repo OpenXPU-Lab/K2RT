@@ -30,6 +30,8 @@ python3 -B verify_routes.py /out > /out/verified.json
 hash=$(sha256sum /out/profile.json | cut -d' ' -f1)
 python3 -Bu run_routes.py /mock /model /upstream /out/replay --offline --profile /out/profile.json --sha256 "$hash"
 cmp /out/a0r3.f32 /out/replay/a0r3.f32
+python3 -Bu portfolio_routes.py execute /mock /model /upstream /out/portfolio --offline --profile /out/profile.json --sha256 "$hash"
+cmp /out/a0r3.f32 /out/portfolio/a0r3.f32
 """]
 elif sys.argv[2:] == ["--replicas"]:
     args = args[:args.index("python3")] + ["bash","-ec", """

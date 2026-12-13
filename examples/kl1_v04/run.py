@@ -726,9 +726,18 @@ def prepare(args):
             if getattr(args, "paired_images", None):
                 from compiler.v04 import paired_graph15
                 from compiler.v04 import paired_images15
-                include_images(paired_images15.catalog(args.paired_images))
+                use_stream = getattr(args, "stream16", False)
+                if use_stream:
+                    from compiler.v04 import stream16
+
+                    include_images(stream16.catalog(args.paired_images))
+                else:
+                    include_images(paired_images15.catalog(args.paired_images))
                 plan = paired_graph15.lower(steps, capacities, weights, packing, simd,
-                                            all_panels=args.paired_all)
+                                            all_panels=args.paired_all, stream16=use_stream,
+                                            stream16_reuse=getattr(args, "stream16_reuse", False))
+                if use_stream:
+                    a.require(bool(plan.constants), "stream16 found no admissible projection")
                 args._paired_plan = plan
                 steps, capacities = plan.steps, plan.capacities
             blocks = tuple(model_commands(step, capacities, args.capture_layers and not args.matrix_terms, compile_ops) for step in steps)
@@ -809,6 +818,9 @@ def prepare(args):
                 from compiler.v04 import mac14_fold
                 steps, capacities = mac14_fold.transform(steps, capacities)
                 include_images(mac14_fold.image(args.mac14_fold))
+            if getattr(args, "fast16_rect_mac", False):
+                from compiler.v04 import fast16_rect
+                steps, capacities = fast16_rect.transform(steps, capacities)
         if args.fold_k:
             from compiler.v04 import fold
             include_images(fold.image(args.matrix_images/"folded"))
@@ -895,7 +907,9 @@ def prepare(args):
         planned["resident_engines"] = {name: engines.get(name, "cl") for _, name in kernels}
     if getattr(args, "paired_images", None):
         planned["paired"] = args._paired_plan.summary()
-        routing = {symbol: engine for symbol, engine, _ in paired_images15.IMAGES.values()}
+        routing = stream16.engines() if getattr(args, "stream16", False) else {
+            symbol: engine for symbol, engine, _ in paired_images15.IMAGES.values()
+        }
         planned["resident_engines"] = {name: routing.get(name, "cl") for _, name in kernels}
         planned["numerical_contract"] = "K32 Q8 weights, paired A8 per K slice, ordered FP32 slice reductions"
     return planned, images, kernels, capacities, guards, weights, reference, steps, blocks, subset, calls, packing, mixed_b
@@ -1159,9 +1173,14 @@ def main():
     parser.add_argument("--vec", choices=("simd",), help="explicit vector activation encoding")
     parser.add_argument("--paired-all", action="store_true", help="also pair narrow and terminal single-row projections")
     parser.add_argument("--paired-images", type=Path, help="enable reviewed resident K-sliced SDNN projections")
+    parser.add_argument("--stream16", action="store_true",
+                        help="fuse paired K32 slices in the reviewed stream16 image catalog")
+    parser.add_argument("--stream16-reuse", action="store_true",
+                        help="reuse the stream16 encoding for consecutive projections of the same local input")
     parser.add_argument("--s4-study", choices=("packed", "widened"),
                         help="explicit Q8 to S4 fixed-trajectory comparison, requires paired output verification")
     parser.add_argument("--sharded-output", action="store_true", help="materialize proven terminal slices directly from their owners")
+    parser.add_argument("--fast16-rect-mac", action="store_true", help="native products on admitted rectangular panels")
     parser.add_argument("--mac14-fold", type=Path, help="compute the matching depth partitions of three-fold products")
     parser.add_argument("--mac14-dual", type=Path, help="issue the two-tile product on paired DMA ports")
     parser.add_argument("--mac14-profile", type=Path, help="per-domain measured hot timings for admitted SDNN versus XDNN")
@@ -1225,6 +1244,10 @@ def main():
         parser.error("--sharded-output requires automatic matrix replay with terminal outputs")
     if args.paired_all and not args.paired_images:
         parser.error("--paired-all requires a reviewed paired image catalog")
+    if args.stream16 and not args.paired_images:
+        parser.error("--stream16 requires --paired-images with the stream16 image catalog")
+    if args.stream16_reuse and not args.stream16:
+        parser.error("--stream16-reuse requires --stream16")
     if args.paired_images and not (
             args.stage == "model" and args.profile == "single-last" and args.lane_weights == "interleave"
             and args.fanout == "fuse" and args.replay and args.resident and args.reloads == 1
@@ -1247,8 +1270,10 @@ def main():
         parser.error("--mac14-batch requires --mac14-pipe")
     if args.mac14_pipe and not args.mac14:
         parser.error("--mac14-pipe requires --mac14")
+    if args.fast16_rect_mac and not (args.mac14 and args.mac14_dual and args.rect == "extreme"):
+        parser.error("--fast16-rect-mac requires extreme rectangular placement with dual MAC")
     if args.mac14 and not (args.auto_card and args.matrix_terms and args.replay and args.resident
-                           and not (args.matrix_probe or args.overlap or args.capture_layers or args.rect or args.fold_k)):
+                           and not (args.matrix_probe or args.overlap or args.capture_layers or (args.rect and args.rect != "extreme") or args.fold_k)):
         parser.error("--mac14 requires resident automatic card matrix replay without probes or secondary transformations")
     if (args.merge or args.schedule or args.vec) and not args.auto_card:
         parser.error("requested lowering requires card planning")

@@ -30,7 +30,9 @@ def spans(a):
 REDUCE=kernel("k2rt_rect_sum",4,3,spans)
 
 def compact(steps, capacities, weights, packing, layouts, mode):
-    require(mode in ("all","wide","deep","body","extreme"),"unknown rectangular policy")
+    """Take a historical preset or a qualified predicate receiving full (N, K)."""
+    custom = callable(mode)
+    require(custom or mode in ("all","wide","deep","body","extreme"),"unknown rectangular policy")
     caps=dict(capacities)
     panels={p.source:p for p in packing}
     require(len(panels)==len(packing) and all(p.source==p.destination for p in packing),"aliased packing")
@@ -44,6 +46,10 @@ def compact(steps, capacities, weights, packing, layouts, mode):
         # for both halves even when the physical partitions differ in width.
         shape=getattr(by_view.get(p.source),"full_shape",p.shape)
         n,k=shape.outputs,shape.inputs
+        if custom:
+            selected = mode(n, k)
+            require(type(selected) is bool, "rectangular shape policy must return a bool")
+            return selected
         if mode=="extreme":return n>=8*k
         return mode=="all" or (mode=="wide" and n>k) or (mode=="deep" and k>n) or (mode=="body" and n<=k)
     chosen={v for v,p in panels.items() if select(p)}

@@ -4,7 +4,11 @@
 
 | Workload and scope | Observed result | Evidence |
 |---|---|---|
-| Paired SDNN on every single-row decode projection | 2.825 tok/s, 5.137 s median full request, 5.099 GB sampled HBM. All last rows passed the FP64 tolerance on this trajectory. | [Device takeover](paired15.md) |
+| Eight resident Q4/Q8 projections on both domains | 4.963 ms alternating, 3.867 ms after placement, 3.072 ms with encoder reuse. Planning and uploads excluded. | [Placement and reuse](dispatch16.md) |
+| K32 compact projections, three warm greedy requests per route | 2.834 → 6.876 decode tok/s, 1.169 → 1.465 tok/s with prefill. All 2,350,080 FP32 words agree between these two arms. | [Greedy records](../../examples/reuse13/stream16_greedy.json) |
+| Automatic whole-request choice | Compare calibrated arithmetic, shape, residency and per-domain limits before binding the selected graph. | [Whole requests](portfolio-compare.md) |
+| Strict Direct graph receipts | 616.90 → 605.15 ms median six-result request. Includes confirmation. Experimental driver only. | [Host and Direct](flow16.md) |
+| Earlier paired SDNN on every single-row decode projection | 2.825 tok/s, 5.137 s median full request, 5.099 GB sampled HBM. All last rows passed the FP64 tolerance on this trajectory. | [Device takeover](paired15.md) |
 | Dual-domain 2B, 28 input positions and five later calls | Compact Q8_0 generated 1.396 decode tok/s. S4 saved 1.125 GB and missed the Q8 accuracy gate. | [Five placements and representations](block15.md) |
 | Same folded network and module, six generated IDs | Host 616.06 ms vs guarded Direct 699.17 ms. All 72 last-row captures match. | [SSE and host control](direct15.md) |
 | Synthetic two-block classifier on PD0 | Stage waits 3.423 ms vs terminal wait 2.879 ms. Paired activations tested separately on the uncalibrated graph. | [Attention](flash15.md) · [Residual precision](../../examples/reuse13/flash15/RESIDUAL.md) |

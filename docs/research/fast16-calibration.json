@@ -1,0 +1,553 @@
+{
+  "schema": "k2rt.fast16.calibration.v1",
+  "hardware": "kl1-k200-dual-pd",
+  "contract": "natural-greedy-fp64-top1-rel-l2-0.001",
+  "candidates": [
+    {
+      "recipe": "fold9",
+      "binding": {
+        "model_sha256": "c5415f8989bf88a8288f1b55a3cc371af53c07b0faa220a63bd7a990cfaba078",
+        "reference_sha256": "e7bd417db261b3ee18f5c32a2c5d3c625d2b3a447bd182ba5189838090d5ae3b",
+        "owner_sha256": "0de64c1a01716e52fd7aad35e34c413812c40d646e4dd60a0a91f86950440e8f",
+        "provider_sha256": "03fa64f86d7408f42558ab8848e28c17caa4b6c63092f465a415b67884aa9f6a",
+        "provider_sources_sha256": "33254d2b14c183c14686fcea850c896ce8d45a12953e8e1ba10a7fa6aa4459ac",
+        "hardware_stack_sha256": "46718c1ce9edff2118d77df4fc5dfc0a9dec1d111946ff3adbeb0a7f3e6eeb99",
+        "image_catalog_sha256": "c91c6effb0bbe2d08a739fc3853c16ea2a138e2ebe196b5b0a004e285460bb4f",
+        "command_sha256": [
+          "2f968cf8e6d101e5775ac48ce15b8664ccf1ef2a173184aeb40db84777b04731",
+          "91c41aaeb155f7d2a4a46519cbc27f0278a99ddd49ac50bfb671c16dc8777425",
+          "aaabea8bd687a3a11076f5aef307b3122267c4137bcfcbe0b51dce0ded28ecb5",
+          "a0cccea40e927aa94c3b68ee20ff478c9b6a1577dc028dd0376a2ce5ecb5c5bb",
+          "0deb2790543b2390579bd4f6bf1ea68eeb183e97a04af4961e9c0f663d5df741",
+          "4b6eaaed349f00658609f3d5b45c618f7e14ca845c73d5de2465c6c553ec888c"
+        ],
+        "page_bytes": [
+          131072,
+          131072
+        ],
+        "allocations": [
+          {
+            "allocation_bytes": 2799820800,
+            "owner": 0,
+            "payload_bytes": 2799820736,
+            "slot": 0
+          },
+          {
+            "allocation_bytes": 22020160,
+            "owner": 0,
+            "payload_bytes": 22020096,
+            "slot": 1
+          },
+          {
+            "allocation_bytes": 2809920,
+            "owner": 0,
+            "payload_bytes": 2809856,
+            "slot": 2
+          },
+          {
+            "allocation_bytes": 536768,
+            "owner": 0,
+            "payload_bytes": 536704,
+            "slot": 3
+          },
+          {
+            "allocation_bytes": 792731584,
+            "owner": 0,
+            "payload_bytes": 792731520,
+            "slot": 4
+          },
+          {
+            "allocation_bytes": 229440,
+            "owner": 0,
+            "payload_bytes": 229376,
+            "slot": 6
+          },
+          {
+            "allocation_bytes": 50729408,
+            "owner": 0,
+            "payload_bytes": 50729344,
+            "slot": 7
+          },
+          {
+            "allocation_bytes": 43328,
+            "owner": 0,
+            "payload_bytes": 43264,
+            "slot": 8
+          },
+          {
+            "allocation_bytes": 2359424,
+            "owner": 0,
+            "payload_bytes": 2359360,
+            "slot": 9
+          },
+          {
+            "allocation_bytes": 192,
+            "owner": 0,
+            "payload_bytes": 128,
+            "slot": 10
+          },
+          {
+            "allocation_bytes": 65600,
+            "owner": 0,
+            "payload_bytes": 65536,
+            "slot": 11
+          },
+          {
+            "allocation_bytes": 65600,
+            "owner": 0,
+            "payload_bytes": 65536,
+            "slot": 12
+          },
+          {
+            "allocation_bytes": 65600,
+            "owner": 0,
+            "payload_bytes": 65536,
+            "slot": 13
+          },
+          {
+            "allocation_bytes": 192,
+            "owner": 0,
+            "payload_bytes": 128,
+            "slot": 14
+          },
+          {
+            "allocation_bytes": 7078144,
+            "owner": 0,
+            "payload_bytes": 7078080,
+            "slot": 15
+          },
+          {
+            "allocation_bytes": 192,
+            "owner": 0,
+            "payload_bytes": 128,
+            "slot": 16
+          },
+          {
+            "allocation_bytes": 2949376,
+            "owner": 0,
+            "payload_bytes": 2949312,
+            "slot": 17
+          },
+          {
+            "allocation_bytes": 660627136,
+            "owner": 0,
+            "payload_bytes": 660627072,
+            "slot": 18
+          },
+          {
+            "allocation_bytes": 1986535552,
+            "owner": 1,
+            "payload_bytes": 1986535488,
+            "slot": 0
+          },
+          {
+            "allocation_bytes": 917568,
+            "owner": 1,
+            "payload_bytes": 917504,
+            "slot": 1
+          },
+          {
+            "allocation_bytes": 792731584,
+            "owner": 1,
+            "payload_bytes": 792731520,
+            "slot": 5
+          },
+          {
+            "allocation_bytes": 802880,
+            "owner": 1,
+            "payload_bytes": 802816,
+            "slot": 6
+          },
+          {
+            "allocation_bytes": 50729408,
+            "owner": 1,
+            "payload_bytes": 50729344,
+            "slot": 7
+          },
+          {
+            "allocation_bytes": 21824,
+            "owner": 1,
+            "payload_bytes": 21760,
+            "slot": 8
+          },
+          {
+            "allocation_bytes": 2359424,
+            "owner": 1,
+            "payload_bytes": 2359360,
+            "slot": 9
+          },
+          {
+            "allocation_bytes": 192,
+            "owner": 1,
+            "payload_bytes": 128,
+            "slot": 10
+          },
+          {
+            "allocation_bytes": 65600,
+            "owner": 1,
+            "payload_bytes": 65536,
+            "slot": 11
+          },
+          {
+            "allocation_bytes": 65600,
+            "owner": 1,
+            "payload_bytes": 65536,
+            "slot": 12
+          },
+          {
+            "allocation_bytes": 65600,
+            "owner": 1,
+            "payload_bytes": 65536,
+            "slot": 13
+          },
+          {
+            "allocation_bytes": 192,
+            "owner": 1,
+            "payload_bytes": 128,
+            "slot": 14
+          },
+          {
+            "allocation_bytes": 7078144,
+            "owner": 1,
+            "payload_bytes": 7078080,
+            "slot": 15
+          },
+          {
+            "allocation_bytes": 192,
+            "owner": 1,
+            "payload_bytes": 128,
+            "slot": 16
+          }
+        ],
+        "resident_weight_payload_bytes": 7032446336,
+        "lowering": {
+          "matrix_terms": 6,
+          "stack_terms": 9,
+          "wide_terms": 9,
+          "rectangular_mode": null,
+          "rect_dual_mac": false,
+          "schedule": "cost-aware"
+        }
+      },
+      "request_ns": [
+        625230755,
+        627111911,
+        626112995
+      ],
+      "planned_hbm_by_pd_bytes": [
+        4343857152,
+        2842951680
+      ],
+      "observed_hbm_by_pd_bytes": [
+        4413456384,
+        2910978048
+      ],
+      "evidence": {
+        "receipt_sha256": "1b0ce5a49006d2e39f749e89602fae89de793478ed1aea33065afea9fa4c2117",
+        "case": "simd-v2-model-single-last-0",
+        "tag": "fast16base",
+        "fp64_max_relative_l2": 0.0005515592204255606,
+        "fp64_gate_passes": 18,
+        "output_pins": [
+          "fce552d1a57af33100f6db2711b1a7dc61c43ac92b572eaf7d71e5e9aaabb9fe",
+          "0c18bdd455933de036b09bc687e136815df16a2725fd58810b941ebe72e81328",
+          "5877e321634c2db8142de198025d6247c23f0d979f83b5ecb1f6fec3bc521633",
+          "54f44ac8f7130a3b10ef468d29178057ffe7985c28ad2aa48430643432c153ef",
+          "9f415e92ef4fcda3788cc06e6a5bd6a2333156d5b009fd5804a71d36aceaa6bb",
+          "d1d12b689d6236b77661542f4bc15b98263b9cd798c91ac55549aae6afde4c7c",
+          "fce552d1a57af33100f6db2711b1a7dc61c43ac92b572eaf7d71e5e9aaabb9fe",
+          "0c18bdd455933de036b09bc687e136815df16a2725fd58810b941ebe72e81328",
+          "5877e321634c2db8142de198025d6247c23f0d979f83b5ecb1f6fec3bc521633",
+          "54f44ac8f7130a3b10ef468d29178057ffe7985c28ad2aa48430643432c153ef",
+          "9f415e92ef4fcda3788cc06e6a5bd6a2333156d5b009fd5804a71d36aceaa6bb",
+          "d1d12b689d6236b77661542f4bc15b98263b9cd798c91ac55549aae6afde4c7c",
+          "fce552d1a57af33100f6db2711b1a7dc61c43ac92b572eaf7d71e5e9aaabb9fe",
+          "0c18bdd455933de036b09bc687e136815df16a2725fd58810b941ebe72e81328",
+          "5877e321634c2db8142de198025d6247c23f0d979f83b5ecb1f6fec3bc521633",
+          "54f44ac8f7130a3b10ef468d29178057ffe7985c28ad2aa48430643432c153ef",
+          "9f415e92ef4fcda3788cc06e6a5bd6a2333156d5b009fd5804a71d36aceaa6bb",
+          "d1d12b689d6236b77661542f4bc15b98263b9cd798c91ac55549aae6afde4c7c"
+        ]
+      }
+    },
+    {
+      "recipe": "head6-dual",
+      "binding": {
+        "model_sha256": "c5415f8989bf88a8288f1b55a3cc371af53c07b0faa220a63bd7a990cfaba078",
+        "reference_sha256": "e7bd417db261b3ee18f5c32a2c5d3c625d2b3a447bd182ba5189838090d5ae3b",
+        "owner_sha256": "0de64c1a01716e52fd7aad35e34c413812c40d646e4dd60a0a91f86950440e8f",
+        "provider_sha256": "03fa64f86d7408f42558ab8848e28c17caa4b6c63092f465a415b67884aa9f6a",
+        "provider_sources_sha256": "15e0f5db72c77f61e63bf888cf051021093aaacd408a59c02f4d4c54d97405c8",
+        "hardware_stack_sha256": "46718c1ce9edff2118d77df4fc5dfc0a9dec1d111946ff3adbeb0a7f3e6eeb99",
+        "image_catalog_sha256": "8aa55ac37b3e0ad3d4642266239a87bca698ce196715a6eb1d31f9956a2f2186",
+        "command_sha256": [
+          "3c7127baded186d63ea1c62323eb9ceeb75ab6caa0eccfc4ff849e2def5d4965",
+          "adb805143b0ead0a2f3a02c7f76a12217a30c176238c995ad387d04befd2fd05",
+          "6bd0793116dc5b510a9af4c9857d68818103d61ed22e686f0ca1c503a2f79347",
+          "30694dde822cf17498b3711119df6679e5d812cbfea2908c60ad5c971e1d3996",
+          "31a733b2d730edb91f8a97a97ef0b999d25b4d4db69df58c9671bd65dc937ded",
+          "d4ff233a8664c9d908d459b5829e67cbd977af15a1157d38e88d2b2af3ed26b2"
+        ],
+        "page_bytes": [
+          131072,
+          131072
+        ],
+        "allocations": [
+          {
+            "allocation_bytes": 2666127296,
+            "owner": 0,
+            "payload_bytes": 2666127232,
+            "slot": 0
+          },
+          {
+            "allocation_bytes": 22020160,
+            "owner": 0,
+            "payload_bytes": 22020096,
+            "slot": 1
+          },
+          {
+            "allocation_bytes": 2809920,
+            "owner": 0,
+            "payload_bytes": 2809856,
+            "slot": 2
+          },
+          {
+            "allocation_bytes": 536768,
+            "owner": 0,
+            "payload_bytes": 536704,
+            "slot": 3
+          },
+          {
+            "allocation_bytes": 792731584,
+            "owner": 0,
+            "payload_bytes": 792731520,
+            "slot": 4
+          },
+          {
+            "allocation_bytes": 229440,
+            "owner": 0,
+            "payload_bytes": 229376,
+            "slot": 6
+          },
+          {
+            "allocation_bytes": 50729408,
+            "owner": 0,
+            "payload_bytes": 50729344,
+            "slot": 7
+          },
+          {
+            "allocation_bytes": 43328,
+            "owner": 0,
+            "payload_bytes": 43264,
+            "slot": 8
+          },
+          {
+            "allocation_bytes": 2359424,
+            "owner": 0,
+            "payload_bytes": 2359360,
+            "slot": 9
+          },
+          {
+            "allocation_bytes": 192,
+            "owner": 0,
+            "payload_bytes": 128,
+            "slot": 10
+          },
+          {
+            "allocation_bytes": 65600,
+            "owner": 0,
+            "payload_bytes": 65536,
+            "slot": 11
+          },
+          {
+            "allocation_bytes": 65600,
+            "owner": 0,
+            "payload_bytes": 65536,
+            "slot": 12
+          },
+          {
+            "allocation_bytes": 65600,
+            "owner": 0,
+            "payload_bytes": 65536,
+            "slot": 13
+          },
+          {
+            "allocation_bytes": 192,
+            "owner": 0,
+            "payload_bytes": 128,
+            "slot": 14
+          },
+          {
+            "allocation_bytes": 7078144,
+            "owner": 0,
+            "payload_bytes": 7078080,
+            "slot": 15
+          },
+          {
+            "allocation_bytes": 192,
+            "owner": 0,
+            "payload_bytes": 128,
+            "slot": 16
+          },
+          {
+            "allocation_bytes": 2949376,
+            "owner": 0,
+            "payload_bytes": 2949312,
+            "slot": 17
+          },
+          {
+            "allocation_bytes": 660627136,
+            "owner": 0,
+            "payload_bytes": 660627072,
+            "slot": 18
+          },
+          {
+            "allocation_bytes": 783424,
+            "owner": 0,
+            "payload_bytes": 783360,
+            "slot": 19
+          },
+          {
+            "allocation_bytes": 1852842048,
+            "owner": 1,
+            "payload_bytes": 1852841984,
+            "slot": 0
+          },
+          {
+            "allocation_bytes": 917568,
+            "owner": 1,
+            "payload_bytes": 917504,
+            "slot": 1
+          },
+          {
+            "allocation_bytes": 792731584,
+            "owner": 1,
+            "payload_bytes": 792731520,
+            "slot": 5
+          },
+          {
+            "allocation_bytes": 802880,
+            "owner": 1,
+            "payload_bytes": 802816,
+            "slot": 6
+          },
+          {
+            "allocation_bytes": 50729408,
+            "owner": 1,
+            "payload_bytes": 50729344,
+            "slot": 7
+          },
+          {
+            "allocation_bytes": 21824,
+            "owner": 1,
+            "payload_bytes": 21760,
+            "slot": 8
+          },
+          {
+            "allocation_bytes": 2359424,
+            "owner": 1,
+            "payload_bytes": 2359360,
+            "slot": 9
+          },
+          {
+            "allocation_bytes": 192,
+            "owner": 1,
+            "payload_bytes": 128,
+            "slot": 10
+          },
+          {
+            "allocation_bytes": 65600,
+            "owner": 1,
+            "payload_bytes": 65536,
+            "slot": 11
+          },
+          {
+            "allocation_bytes": 65600,
+            "owner": 1,
+            "payload_bytes": 65536,
+            "slot": 12
+          },
+          {
+            "allocation_bytes": 65600,
+            "owner": 1,
+            "payload_bytes": 65536,
+            "slot": 13
+          },
+          {
+            "allocation_bytes": 192,
+            "owner": 1,
+            "payload_bytes": 128,
+            "slot": 14
+          },
+          {
+            "allocation_bytes": 7078144,
+            "owner": 1,
+            "payload_bytes": 7078080,
+            "slot": 15
+          },
+          {
+            "allocation_bytes": 192,
+            "owner": 1,
+            "payload_bytes": 128,
+            "slot": 16
+          },
+          {
+            "allocation_bytes": 783424,
+            "owner": 1,
+            "payload_bytes": 783360,
+            "slot": 19
+          }
+        ],
+        "resident_weight_payload_bytes": 6765059328,
+        "lowering": {
+          "matrix_terms": 6,
+          "stack_terms": 9,
+          "wide_terms": 9,
+          "rectangular_mode": "extreme",
+          "rect_dual_mac": true,
+          "schedule": "cost-aware"
+        }
+      },
+      "request_ns": [
+        599508487,
+        601751363,
+        598441186
+      ],
+      "planned_hbm_by_pd_bytes": [
+        4210950144,
+        2710044672
+      ],
+      "observed_hbm_by_pd_bytes": [
+        4280680448,
+        2778202112
+      ],
+      "evidence": {
+        "receipt_sha256": "9c2d2060819d8f5ffe76aac95c2dada42674471b389d86c8f263c4aa02a5cfa6",
+        "case": "simd-v2-model-single-last-0",
+        "tag": "fast16headdual",
+        "fp64_max_relative_l2": 0.0005686566417872818,
+        "fp64_gate_passes": 18,
+        "output_pins": [
+          "eab283755184d5b814e1375c08085742935b2750ec7481d72f1dba19caaf2b01",
+          "628b448594fa316b940f8aaae7dc4075ebaf1eb31e590906cb9da95a711642ca",
+          "680476966c9d0325b74dac171df3904cb5a843f136ea24130fbe52e65bd140c1",
+          "6c432bfd8e4d95f9a4a5aab71fee8582642b9156b13a47c0daac7a7d5efa7956",
+          "eee60e042659b03e310b3c4d575db9683a74a8b66944327ad8d54f52939a0f3b",
+          "e0345a8dd4bc4e0e417693a31c21a2036e299b705f3894db6d637fd69e30f20f",
+          "eab283755184d5b814e1375c08085742935b2750ec7481d72f1dba19caaf2b01",
+          "628b448594fa316b940f8aaae7dc4075ebaf1eb31e590906cb9da95a711642ca",
+          "680476966c9d0325b74dac171df3904cb5a843f136ea24130fbe52e65bd140c1",
+          "6c432bfd8e4d95f9a4a5aab71fee8582642b9156b13a47c0daac7a7d5efa7956",
+          "eee60e042659b03e310b3c4d575db9683a74a8b66944327ad8d54f52939a0f3b",
+          "e0345a8dd4bc4e0e417693a31c21a2036e299b705f3894db6d637fd69e30f20f",
+          "eab283755184d5b814e1375c08085742935b2750ec7481d72f1dba19caaf2b01",
+          "628b448594fa316b940f8aaae7dc4075ebaf1eb31e590906cb9da95a711642ca",
+          "680476966c9d0325b74dac171df3904cb5a843f136ea24130fbe52e65bd140c1",
+          "6c432bfd8e4d95f9a4a5aab71fee8582642b9156b13a47c0daac7a7d5efa7956",
+          "eee60e042659b03e310b3c4d575db9683a74a8b66944327ad8d54f52939a0f3b",
+          "e0345a8dd4bc4e0e417693a31c21a2036e299b705f3894db6d637fd69e30f20f"
+        ]
+      }
+    }
+  ]
+}

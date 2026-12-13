@@ -1,5 +1,9 @@
 # K2RT 架构
 
+## 按实测规划计算区域
+
+[公共选择器](../compiler/portfolio.py) 根据算子、存储表示和精度合同匹配已有实现。[依赖调度器](../compiler/dispatch.py) 分别记录执行单元可用时间、搬运和每个资源池的预算。核心接口允许多个计算域，硬件验收限于单张 K200。[调度依据和实测边界](research/dispatch16.md) · [整图算术合同](research/portfolio-compare.md)
+
 ## 多实现与资源边界
 
 优先保留已有实现。先核对数值合同、布局、设备身份、镜像和资源归属，再比较整图时间与容量。[矩阵规划器](../compiler/v04/auto_card.py) 在可选的行合并后对完整计划评分。[社区 Q4 打包器](research/math-reuse13.md) 只交付权重数据，复用既有设备执行层。[框架适配](../examples/reuse13/README.md) 按原 ABI 传递宿主缓冲。[扩散应用](research/sd15-full13.md) 在独立进程内使用带围栏的工作区。当前自动选择限于合同相容的实现族。禁止跨所有者借用裸设备指针、自动加载未准入镜像或隐式回退 CPU。

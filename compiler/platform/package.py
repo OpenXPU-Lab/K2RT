@@ -20,8 +20,9 @@ for rel in ("compiler/platform/run_graph.py","compiler/platform/lower.py","compi
     (dest/rel).parent.mkdir(parents=True,exist_ok=True)
     shutil.copyfile(src/rel,dest/rel)
 if sys.argv[4:]:
-    for name in ("run_routes.py","routes.py","verify_routes.py"):
+    for name in ("run_routes.py","routes.py","verify_routes.py","portfolio_routes.py"):
         shutil.copyfile(src/"compiler/platform"/name,dest/"compiler/platform"/name)
+    shutil.copyfile(src/"compiler/portfolio.py",dest/"compiler/portfolio.py")
     shutil.copyfile(src/"compiler/platform/routes_window.sh",dest/"window.sh")
 else:
     shutil.copyfile(src/"compiler/platform/window.sh",dest/"window.sh")

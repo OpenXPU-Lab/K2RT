@@ -60,10 +60,12 @@ if __name__=="__main__":
             source=Path(__file__).resolve().parents[1]
             core=("auto_queue.py","resident_queue.py","chain.py","host_stream.py")
             graph=("run_auto.py","replica_calibration.py","run_replicas.py","verify_replicas.py","run_routes.py",
-                   "run_graph.py","verify_routes.py","verify.py","routes.py","resident.py","lower.py","account_graph.py")
+                   "run_graph.py","verify_routes.py","verify.py","routes.py","resident.py","lower.py","account_graph.py",
+                   "portfolio_routes.py")
             for folder,files in (("runtime/scheduler",core),("compiler/platform",graph)):
                 location=staged/folder;location.mkdir(parents=True)
                 for name in files:shutil.copy2(source/folder/name,location/name)
+            shutil.copy2(source/"compiler/portfolio.py",staged/"compiler/portfolio.py")
             env=dict(os.environ,PYTHONDONTWRITEBYTECODE="1")
             subprocess.run([sys.executable,"-B",staged/"compiler/platform/run_auto.py","--help"],
                            cwd=staged,env=env,check=True,stdout=subprocess.DEVNULL)

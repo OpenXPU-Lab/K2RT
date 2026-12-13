@@ -27,6 +27,8 @@
 
 区间均不含模型加载、图导出、提前生成输入与 CPU 参考、结果文件写入和外部窗口。只表示该子图请求的宿主耗时。两个反序对只能用于机会筛选。[routes.py](routes.py) 对每项目标独立裁决。只有双端在两个顺序都较快才因计时选择双端。没有有效计时或方向不一时优先可容纳整图的 PD0，若仅双端可容纳则按容量选择，均放不下则拒绝。模拟收据不能用于硬件计时决策。显式传入错误或过期的 profile 会报错。使用前先完成外部健康、身份和原始数组复核，保留已审核的 profile SHA-256。回放逐项核对主机、boot ID、PCI、驱动、SDK 链接解析与文件摘要、worker、运行库、编译代码、图、检查点、输入及参考、形状和预算。这里的 ldd 是依赖解析检查，实际运行时装载与设备健康由外层现场控制器独立核验。
 
+[portfolio_routes.py](portfolio_routes.py) 提供显式选用的通用 portfolio 入口。它先验证已审核的收据摘要，再执行原校准的完整 key、数值、传输、owner 释放及 AB/BA 审核。两顺序有严格一致的胜者时，把两种放置作为同一整图的两个候选，以两个顺序耗时的上中位数选路，并核对排序结果与原裁决一致。出现平局或方向不一致时，只有原默认回退可以入选。模拟收据保留原选择并跳过实测候选排序。`selection.json` 中的额外 `portfolio` 字段记录实际候选、采样值、实现摘要和方案摘要。原校准 key 及两份原入口的文件身份继续适用。
+
 ## 构建和复核
 
 从 K2RT 源码根目录运行下列命令。离线 Docker 入口使用本测试平台已准备好的 PyTorch 2.11.0+cpu、固定 Jammy 镜像、IREE 3.12.0rc20260917、只读模型和 r2 mock；只向新输出目录写入。第一组另测 [7,17] → [7,11] → [7,17] 两个带偏置的线性层、ReLU、残差和行广播，3+4 分片。该奇数尺寸仅在 CPU IREE 和模拟 owner 上验证。controls.json 记录 11 项导出拒绝及 4 项故障，routes 的 tests.json 记录 12 项容量、身份和收据拒绝检查。
@@ -55,4 +57,12 @@ python3 -Bs "$BASE/compiler/platform/verify.py" "$OUT" sdk
 python3 -Bs "$ROUTES/compiler/platform/run_routes.py" "$ROUTES" "$MODEL" "$ROUTES/upstream" "$CAL" --collect
 python3 -Bs "$ROUTES/compiler/platform/verify_routes.py" "$CAL"
 python3 -Bs "$ROUTES/compiler/platform/run_routes.py" "$ROUTES" "$MODEL" "$ROUTES/upstream" "$NEXT" --profile "$CAL/profile.json" --sha256 "$REVIEWED_DIGEST" --objective batch
+~~~
+
+在有已审核 key 和 profile 的机器上，可以离线重算 portfolio 选择。在获准的独占 SDK 窗口内使用 `execute`，入口先重新生成当前 key，再核对同一份校准。离线单测使用合成收据，无需 PyTorch、运行库或设备。
+
+~~~sh
+python3 -IB "$ROUTES/compiler/platform/portfolio_routes.py" replay "$CAL/key.json" --profile "$CAL/profile.json" --sha256 "$REVIEWED_DIGEST" --objective batch
+python3 -Bs "$ROUTES/compiler/platform/portfolio_routes.py" execute "$ROUTES" "$MODEL" "$ROUTES/upstream" "$NEXT" --profile "$CAL/profile.json" --sha256 "$REVIEWED_DIGEST" --objective batch
+python3 -B -m unittest compiler.platform.test_portfolio_routes
 ~~~

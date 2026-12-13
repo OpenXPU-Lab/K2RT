@@ -8,7 +8,11 @@ K2RT gives applications a single logical K200 card. On supported operations, the
 
 **v0.8.0-rc.1** is a source release candidate. The host library builds without a vendor SDK. Running on KL1 needs a compatible Linux driver, the appropriate vendor components and admitted device programs. Hardware evidence covers one K200. Treat other KL1 variants as unverified.
 
-## Provider integration on main
+## Measured planning on main
+
+[Graph scheduling](docs/research/dispatch16.md) places work using measured costs, independent memory budgets and explicit dependencies. In an eight-output Q4/Q8 graph, placement and activation reuse reduced resident execution from 4.963 to 3.072 ms. The [request planner](docs/research/portfolio-compare.md) compares whole implementations under the arithmetic contracts accepted by the caller. [Stream16](tensor/kl1_stream16/README.md) keeps K32 scales and reuses paired activations. A separate [strict Direct experiment](docs/research/flow16.md) verifies transfers at graph boundaries. These paths require matched assets and explicit admission.
+
+## Earlier provider measurements
 
 [Paired K32 execution](docs/research/paired15.md) replaced all 254 single-row projection dispatches per step on a 42-layer workload. Greedy decode rose from 1.40 to 2.83 tokens/s against the ordered Q8 route, with higher memory use, changed floating-point results and lower throughput than the folded INT8 route.
 

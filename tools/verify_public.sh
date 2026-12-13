@@ -87,3 +87,16 @@ python3 -IB tools/replay_fanout11.py --self-test
 python3 -B -m examples.dataflow.fixtures "$work/fixtures" --bundle mix-small
 python3 -B -m examples.dataflow.fixtures "$work/fixtures" --bundle mix-small --verify
 printf '%s\n' 'PASS graph, encoding and device measurement replays'
+
+python3 -B -m unittest examples.kl1_v04.test_joint_holdout examples.kl1_v04.test_portfolio_compare
+python3 -B -m unittest compiler.test_portfolio compiler.test_dispatch compiler.platform.test_portfolio_routes \
+    compiler.v04.test_fast16_portfolio compiler.v04.test_fast16_rect compiler.v04.test_stream16 \
+    examples.reuse13.test_stream16_portfolio runtime.transport.test_receipt16
+python3 -B -m examples.reuse13.stream16_replay > "$work/stream16.jsonl"
+python3 -B -m examples.reuse13.stream16_greedy > "$work/greedy16.json"
+python3 -B -m examples.reuse13.stream16_portfolio --budget-bytes 4000000000 2000000000 > "$work/paired-selection.json"
+python3 -IB examples/kl1_v04/fast16_review.py --recorded docs/research/fast16-abba.json > "$work/fast16.json"
+python3 -IB examples/kl1_v04/fast16_review.py --recorded docs/research/fast16-holdout.json \
+    --calibration docs/research/fast16-topology.json > "$work/holdout16.json"
+python3 -IB tools/replay_flow16.py --self-test > "$work/flow16.json"
+printf '%s\n' 'PASS provider selection, graph scheduling, resident execution and Direct receipts'

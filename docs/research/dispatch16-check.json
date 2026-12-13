@@ -1,0 +1,152 @@
+{
+  "report": {
+    "event": "dispatch16_pass",
+    "plans": {
+      "shared": [
+        [
+          3,
+          0
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "expected": [
+      72,
+      72
+    ],
+    "selection": {
+      "key": "c3583623b04586b969e246668daf98f85c76f3b58cc7a01652e4a5d57429fdb8",
+      "score_ns": 3071975,
+      "recipes": [
+        "shared"
+      ],
+      "proofs": [
+        "b2c6220a16bdbea071e19446908d71596d5f383d428a34390ecd5d6befa322c1"
+      ],
+      "selections": [
+        "a6be3f74e0b4254fedcf1e3f465cf7a9e6e1101ac02391630ff2a33d6c61a57a"
+      ],
+      "recipe": "shared",
+      "decision_sha256": "548a29417f60a94ec27f54d91ab827f8075c0749e5b064c64ba15aba9d3a4b26"
+    },
+    "full_planning_ns": 3817415,
+    "calibration": "3834fa91f1ee8d972c096dd76473d604fb2a618bb5b1adde5e3113d19fd8f4fc",
+    "estimated_ns": 3071975,
+    "planning_ns": 726751,
+    "combined_page_bytes": [
+      65798144,
+      44826624
+    ],
+    "runs": [
+      [
+        "shared",
+        3076063,
+        12,
+        2
+      ],
+      [
+        "shared",
+        3076699,
+        12,
+        2
+      ],
+      [
+        "shared",
+        3074696,
+        12,
+        2
+      ],
+      [
+        "shared",
+        3070348,
+        12,
+        2
+      ],
+      [
+        "shared",
+        3075929,
+        12,
+        2
+      ],
+      [
+        "shared",
+        3071289,
+        12,
+        2
+      ],
+      [
+        "shared",
+        3072037,
+        12,
+        2
+      ],
+      [
+        "shared",
+        3071554,
+        12,
+        2
+      ],
+      [
+        "shared",
+        3073097,
+        12,
+        2
+      ],
+      [
+        "shared",
+        3071455,
+        12,
+        2
+      ],
+      [
+        "shared",
+        3070972,
+        12,
+        2
+      ],
+      [
+        "shared",
+        3071692,
+        12,
+        2
+      ]
+    ],
+    "median_ns": {
+      "shared": 3071864.5
+    }
+  },
+  "queues": [
+    72,
+    72
+  ],
+  "receipt": "65298da8f5c6392ebbae352d55028f360bf63391da852fa8c98ff485b6ef4747",
+  "log": "af80f51bb3e66e196d0a5de0f62922f897d4b2f8069be2127f9c6d345bd4b3dc",
+  "native": "e4e4f5f7d63aef83858d729a346fea2846990e9ea63da971d17b88ac316d1cc2"
+}

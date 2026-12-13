@@ -283,7 +283,7 @@ static int copy_half(k2rt_v04_session *s, replay_graph *graph, const replay_comm
         rc = transfer(s, pd, copy->dst_id, copy->dst_offset, graph->staging, NULL, copy->bytes, false);
         if (!rc) {
             s->report.copy_bytes += copy->bytes;
-#ifdef K2RT_ENABLE_DIRECT15
+#if defined(K2RT_ENABLE_DIRECT15) || defined(K2RT_ENABLE_DIRECT16)
             graph_bridge_count(s, copy->bytes);
 #endif
         }
@@ -312,7 +312,7 @@ static int execute_command(k2rt_v04_session *s, replay_graph *graph, const repla
         if (rc) return rc;
         const int dst_rc = check_pd(s, dst_pd, true, true);
         if (dst_rc) return dst_rc;
-#ifdef K2RT_ENABLE_DIRECT15
+#if defined(K2RT_ENABLE_DIRECT15) || defined(K2RT_ENABLE_DIRECT16)
         return graph_copy_prepared(s, pd, cmd->operation.copy.id, cmd->operation.copy.offset,
                                    dst_pd, cmd->operation.copy.dst_id, cmd->operation.copy.dst_offset,
                                    cmd->operation.copy.bytes);
@@ -347,8 +347,14 @@ k2rt_status k2rt_v04_graph_execute(k2rt_v04_session *s, uint64_t id, size_t *fai
         rc = execute_command(s, graph, &graph->commands[i]);
         if (rc) {
             *failed_index = i;
+#ifdef K2RT_ENABLE_DIRECT16
+            if (s->direct16_pending) hold_direct(s, 0, 1, rc);
+#endif
             return rc;
         }
     }
+#ifdef K2RT_ENABLE_DIRECT16
+    direct16_graph_end(s);
+#endif
     return 0;
 }

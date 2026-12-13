@@ -47,15 +47,19 @@ class Template:
         return index
 
 
-def shape_projection(k, n, raw):
+def shape_projection(k, n, raw, stream16=False):
+    if stream16:
+        from .stream16 import model_projection
+
+        return model_projection(k, n, raw)
     return compile_projection(View(0, 0, 0, k*4), 1, 1, k, n, MODE, raw)
 
 
 @lru_cache(maxsize=16)
-def template(k, n):
+def template(k, n, stream16=False):
     # Keep only the shape-dependent plan. The temporary weights never leave
     # this CPU process and the resulting bytes are dropped after compilation.
-    projection = shape_projection(k, n, bytes(n * (k//32) * 34))
+    projection = shape_projection(k, n, None if stream16 else bytes(n * (k//32) * 34), stream16)
     guards = projection.guards
     boundaries = [i for i, (_, pattern) in enumerate(guards) if pattern == GUARD]
     if len(boundaries) % 2 or len(boundaries) == 0:
@@ -65,7 +69,12 @@ def template(k, n):
                     for first, last in zip(boundaries[::2], boundaries[1::2], strict=True))
     starts = tuple(region.start for region in regions)
     bare = Template(replace(projection, initial=b""), regions, starts, (), (), ())
-    constants = {bare.region(v) for cmd in projection.commands if cmd.kernel in KERNELS_COMPACT
+    weight_kernels = KERNELS_COMPACT
+    if stream16:
+        from .stream16 import PRODUCT
+
+        weight_kernels = (PRODUCT,)
+    constants = {bare.region(v) for cmd in projection.commands if cmd.kernel in weight_kernels
                  for v in cmd.arguments[1:3]}
     statuses = {bare.region(status.view) for status in projection.status}
     if constants & statuses or projection.row_stride != n:
@@ -100,9 +109,10 @@ class Plan:
     status_steps: tuple[tuple[Status, ...], ...]
     inventory: tuple[dict, ...]
     digest: str
+    stream16: bool = False
 
     def summary(self):
-        return dict(uploaded_bytes=sum(view.size for view, _ in self.fixed) +
+        result = dict(uploaded_bytes=sum(view.size for view, _ in self.fixed) +
                     sum(item.view.size for item in self.constants),
                     status_download_bytes=sum(view.size for view in self.status_views),
                     guards_download_bytes=sum(view.size for view, _ in self.guards),
@@ -110,6 +120,9 @@ class Plan:
                                       bytes=self.capacities[view.owner, view.allocation])
                                   for view, _ in self.fixed],
                     expected=list(self.inventory), sha256=self.digest)
+        if self.stream16:
+            result["stream16_shapes"] = sorted({(upload.constant.k, upload.constant.n) for upload in self.constants})
+        return result
 
     def upload(self, native, model):
         total = 0
@@ -131,8 +144,8 @@ class Plan:
                 if len(raw) != size:
                     raise ValueError("truncated paired graph Q8_0 weight span")
                 blocks.append(raw)
-            shape = template(constant.k, constant.n)
-            packed = shape_projection(constant.k, constant.n, b"".join(blocks))
+            shape = template(constant.k, constant.n, self.stream16)
+            packed = shape_projection(constant.k, constant.n, b"".join(blocks), self.stream16)
             payload = b"".join(packed.initial[shape.regions[i].start:shape.regions[i].end]
                                for i in shape.constants)
             if len(payload) != item.view.size:
@@ -313,17 +326,17 @@ class Arena:
         return View(self.owner, self.slot, start, size)
 
 
-def build_arena(owner, slot, constants, status_keys):
+def build_arena(owner, slot, constants, status_keys, stream16):
     arena = Arena(owner, slot)
-    scratch = {shape: arena.reserve(template(*shape), template(*shape).scratch, fixed=True)[0]
+    scratch = {shape: arena.reserve(template(*shape, stream16), template(*shape, stream16).scratch, fixed=True)[0]
                for shape in dict.fromkeys((c.k, c.n) for c in constants)}
     status_at = arena.cursor
-    status = {key: arena.reserve(template(*key[1:]), template(*key[1:]).statuses, fixed=True)[0]
+    status = {key: arena.reserve(template(*key[1:], stream16), template(*key[1:], stream16).statuses, fixed=True)[0]
               for key in status_keys}
     status_view = arena.view(status_at, arena.cursor-status_at)
     immutable, uploads = {}, []
     for constant in constants:
-        shape = template(constant.k, constant.n)
+        shape = template(constant.k, constant.n, stream16)
         immutable[constant], view = arena.reserve(shape, shape.constants)
         uploads.append(Upload(view, constant))
     if arena.cursor > APERTURE:
@@ -331,11 +344,24 @@ def build_arena(owner, slot, constants, status_keys):
     return arena, scratch, status, status_view, immutable, uploads
 
 
-def bind_pair(command, constant, ordinal, layout, capacities, column):
+def bind_pair(command, constant, ordinal, layout, capacities, column, stream16, encoder=None):
     arena, scratch, statuses, _, immutable, _ = layout
-    shape = template(constant.k, constant.n)
-    offsets = scratch[constant.k, constant.n] | statuses[ordinal, constant.k, constant.n] | immutable[constant]
+    shape = template(constant.k, constant.n, stream16)
+    offsets = scratch[constant.k, constant.n] | immutable[constant]
+    operations = shape.projection.commands
     source, original_destination = command.arguments[1:3]
+    borrowed = {}
+    if encoder is None:
+        offsets |= statuses[ordinal, constant.k, constant.n]
+    else:
+        pack, *operations = operations
+        if (not stream16 or ordinal is not None or encoder.owner != arena.owner or encoder.kernel != pack.kernel
+                or encoder.arguments[0] != source or encoder.arguments[3] != pack.arguments[3]):
+            raise ValueError("paired graph activation encoder identity")
+        for local, shared in zip(pack.arguments[1:3], encoder.arguments[1:3], strict=True):
+            if local.size != shared.size or shared.owner != arena.owner or shared.allocation != arena.slot:
+                raise ValueError("paired graph activation encoder extent")
+            borrowed[local] = shared
     if not 0 <= column*4 <= original_destination.size-constant.n*4:
         raise ValueError("paired graph partition exceeds the original output")
     destination = replace(original_destination, offset=original_destination.offset+column*4, size=constant.n*4)
@@ -345,6 +371,8 @@ def bind_pair(command, constant, ordinal, layout, capacities, column):
     def relocate(view):
         if not isinstance(view, View):
             return view
+        if view in borrowed:
+            return borrowed[view]
         if view.allocation == 0:
             return replace(source, offset=source.offset+view.offset, size=view.size)
         key = shape.region(view)
@@ -353,22 +381,26 @@ def bind_pair(command, constant, ordinal, layout, capacities, column):
         return arena.view(offsets[key] + view.offset-shape.regions[key].start, view.size)
 
     launches = tuple(replace(launch, owner=arena.owner, arguments=tuple(map(relocate, launch.arguments)))
-                     for launch in shape.projection.commands)
+                     for launch in operations)
     for launch in launches:
         check_launch(launch, launch.kernel, capacities)
-    states = tuple(Status(relocate(status.view), status.error_offsets) for status in shape.projection.status)
+    states = () if encoder is not None else tuple(Status(relocate(status.view), status.error_offsets)
+                                                  for status in shape.projection.status)
     return launches, states
 
 
-def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preserve_first=True):
+def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preserve_first=True, stream16=False,
+          stream16_reuse=False):
     """Rewrite eligible single-row steps without loading weights.
 
     By default the initial graph keeps the original representation. For a
     standalone projection program pass preserve_first=False and validate
     statuses on the initial step too.
     """
-    if type(all_panels) is not bool or type(preserve_first) is not bool:
+    if any(type(option) is not bool for option in (all_panels, preserve_first, stream16, stream16_reuse)):
         raise ValueError("paired scheduling flags must be booleans")
+    if stream16_reuse and not stream16:
+        raise ValueError("activation reuse requires stream16")
     steps = tuple(steps)
     capacities = dict(capacities)
     locations = panels_by_start(packing, weights, capacities)
@@ -376,18 +408,24 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
     for step_index, step in enumerate(steps):
         chosen = {}
         ordinals = Counter()
+        inputs = {}
         if (step_index or not preserve_first) and step.tokens == 1:
             for i, command in enumerate(step.commands):
                 constant = candidate(command, simd.KERNELS, step.io, locations, capacities, all_panels)
-                if constant is None:
+                if constant is None or (stream16 and constant.k not in (2048, 6144)):
+                    inputs.clear()
                     continue
                 pd = constant.owner
                 parts = []
+                source = command.arguments[1]
                 for part, column in bounded_parts(constant):
-                    ordinal = ordinals[pd]
-                    ordinals[pd] += 1
                     constants[pd][part] = None
-                    statuses[pd][ordinal, part.k, part.n] = None
+                    ordinal = None
+                    if not stream16_reuse or inputs.get(pd) != (source, part.k):
+                        ordinal = ordinals[pd]
+                        ordinals[pd] += 1
+                        statuses[pd][ordinal, part.k, part.n] = None
+                        inputs[pd] = source, part.k
                     parts.append((part, ordinal, column))
                 chosen[i] = tuple(parts)
         selections.append(chosen)
@@ -398,7 +436,7 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
         if len(used) >= SLOT_LIMIT:
             raise ValueError("paired graph exceeds provider data allocation limit")
         slot = max(used) + 1
-        layout = build_arena(pd, slot, constants[pd], statuses[pd])
+        layout = build_arena(pd, slot, constants[pd], statuses[pd], stream16)
         capacities[pd, slot] = layout[0].cursor
         layouts[pd] = layout
 
@@ -406,14 +444,24 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
     for step, selected in zip(steps, selections, strict=True):
         commands, check, replaced = [], [], Counter()
         step_identity = []
-        paired, tiles = Counter(), Counter()
+        paired, tiles, reused = Counter(), Counter(), Counter()
+        encoders = {}
         for i, command in enumerate(step.commands):
             if i not in selected:
                 commands.append(command)
+                encoders.clear()
                 continue
             replaced[command.owner] += 1
             for constant, ordinal, column in selected[i]:
-                launches, states = bind_pair(command, constant, ordinal, layouts[constant.owner], capacities, column)
+                pd = constant.owner
+                encoder = encoders[pd] if ordinal is None else None
+                launches, states = bind_pair(command, constant, ordinal, layouts[pd], capacities, column,
+                                             stream16, encoder)
+                if stream16_reuse:
+                    if encoder is None:
+                        encoders[pd] = launches[0]
+                    else:
+                        reused[pd] += 1
                 commands.extend(launches)
                 check.extend(states)
                 paired[command.owner] += len(launches)
@@ -429,12 +477,20 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
                                                      if isinstance(cmd, Launch) and cmd.owner == pd) for pd in (0, 1)]))
         if all_panels:
             inventory[-1]["paired_parts"] = [tiles[pd] for pd in (0, 1)]
+        if stream16_reuse:
+            inventory[-1]["stream16_reused_packs"] = [reused[pd] for pd in (0, 1)]
         identity.append(step_identity)
     fixed = tuple((a.view(0, len(a.fixed)), bytes(a.fixed)) for a, *_ in layouts.values())
     guards = tuple(guard for a, *_ in layouts.values() for guard in a.guards)
     transfers = tuple(upload for *_, group in layouts.values() for upload in group)
     status_views = tuple(layout[3] for layout in layouts.values())
-    seal = sha256(json.dumps([identity, [[*key, size] for key, size in sorted(capacities.items())],
-                              [list(row["physical_launches"]) for row in inventory]],
+    identity_inputs = [identity, [[*key, size] for key, size in sorted(capacities.items())],
+                       [list(row["physical_launches"]) for row in inventory]]
+    if stream16:
+        identity_inputs.append("stream16")
+    if stream16_reuse:
+        identity_inputs.append("stream16-reuse")
+    seal = sha256(json.dumps(identity_inputs,
                              separators=(",", ":")).encode()).hexdigest()
-    return Plan(tuple(outputs), capacities, fixed, transfers, guards, status_views, tuple(state), tuple(inventory), seal)
+    return Plan(tuple(outputs), capacities, fixed, transfers, guards, status_views, tuple(state), tuple(inventory),
+                seal, stream16)

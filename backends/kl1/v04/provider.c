@@ -13,6 +13,10 @@
 #include <time.h>
 #include <unistd.h>
 
+#if defined(K2RT_ENABLE_DIRECT15) && defined(K2RT_ENABLE_DIRECT16)
+#error Select one experimental Direct transport protocol
+#endif
+
 _Static_assert(sizeof(uintptr_t) == 8 && sizeof(int) == 4, "XRE host ABI");
 _Static_assert((int)K2RT_V04_PDS == (int)K2RT_V03_PDS, "archived owner domain ABI");
 #if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__
@@ -72,10 +76,16 @@ struct k2rt_v04_session {
     pid_t process;
     uint64_t next_kernel;
     struct replay_graph *graphs;
-#ifdef K2RT_ENABLE_DIRECT15
+#if defined(K2RT_ENABLE_DIRECT15) || defined(K2RT_ENABLE_DIRECT16)
     int direct_socket;
     uint64_t direct_calls, direct_bytes, direct_api_ns, bridge_calls, bridge_bytes;
     bool direct_requested;
+#endif
+#ifdef K2RT_ENABLE_DIRECT16
+    bool direct16_pending;
+    uint64_t direct16_batch;
+    uint64_t direct16_completed[K2RT_V04_PDS], direct16_bytes[K2RT_V04_PDS];
+    uint64_t direct16_digest[K2RT_V04_PDS];
 #endif
     bool resident, resident_trace, sdnn, mixed;
 };
@@ -198,7 +208,7 @@ k2rt_status k2rt_v04_open(const k2rt_v04_grant *grants, size_t count, k2rt_v04_s
     if (!s) return K2RT_NOMEM;
     s->thread = pthread_self();
     s->process = getpid();
-#ifdef K2RT_ENABLE_DIRECT15
+#if defined(K2RT_ENABLE_DIRECT15) || defined(K2RT_ENABLE_DIRECT16)
     s->direct_socket = -1;
     s->direct_requested = getenv("K2RT_V04_DIRECT_SOCKET") != NULL;
 #endif
@@ -447,7 +457,7 @@ static int copy_prepared(k2rt_v04_session *s, uint32_t src_pd, uint64_t src_id, 
     return rc;
 }
 
-#ifdef K2RT_ENABLE_DIRECT15
+#if defined(K2RT_ENABLE_DIRECT15) || defined(K2RT_ENABLE_DIRECT16)
 #include "provider_direct.inc"
 #endif
 
@@ -855,7 +865,7 @@ k2rt_status k2rt_v04_close(k2rt_v04_session **out) {
                 resident_pool.pd[0].bytes, resident_pool.pd[1].bytes);
     }
     if (rc) return rc;
-#ifdef K2RT_ENABLE_DIRECT15
+#if defined(K2RT_ENABLE_DIRECT15) || defined(K2RT_ENABLE_DIRECT16)
     direct_close(s);
 #endif
     if (s->resident) leave_resident();

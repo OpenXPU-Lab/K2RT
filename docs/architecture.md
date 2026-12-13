@@ -1,5 +1,9 @@
 # K2RT architecture
 
+## Measured region planning
+
+The [portfolio](../compiler/portfolio.py) matches operations and views against provider evidence. A [dependency scheduler](../compiler/dispatch.py) accounts for engine availability, explicit copies and separate budgets for each resource pool. The generic scheduler accepts any number of named domains. Only the K200 adapters have device evidence. [Policy, costs and measured boundaries](research/dispatch16.md) · [Arithmetic contracts](research/portfolio-compare.md)
+
 ## Provider boundaries
 
 Keep implementations that already work. Match numerical contract, layout, actual device, artifact and owner before comparing time or memory. The [matrix planner](../compiler/v04/auto_card.py) scores eligible whole-request layouts after optional row joining. The [community Q4 adapter](research/math-reuse13.md) supplies packed bytes to the same owner. The [framework adapters](../examples/reuse13/README.md) exchange approved host buffers only where that ABI permits it. The [diffusion pipeline](research/sd15-full13.md) runs in isolated processes with fenced scratch. Provider selection is local to these families. Cross-owner raw pointers, automatic loading of unreviewed images and implicit CPU substitution are unsupported.

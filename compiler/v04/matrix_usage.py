@@ -51,6 +51,13 @@ def inventory(commands):
             rows, _, terms = ep.arguments[8:11]
         elif ep.kernel == rect.REDUCE:
             rows, terms = ep.arguments[5], 6
+            if short:
+                # The native product has three activation rows, but a
+                # rectangular consumer names only two weight planes.
+                logical_width, _, declared_folds = ep.arguments[-3:]
+                if declared_folds != 1 or n != 2 * logical_width or ep.arguments[0] != op.arguments[2]:
+                    raise ValueError("unmatched rectangular native product")
+                planes = 2
         elif ep.kernel == wide.REDUCE:
             rows, terms = ep.arguments[-2:]
         elif ep.kernel == stacked.REDUCE:
