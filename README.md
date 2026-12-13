@@ -10,6 +10,8 @@ K2RT gives applications a single logical K200 card. On supported operations, the
 
 ## Measured planning on main
 
+[Whole-graph KL1 results](docs/research/graph20.md) cover shared W8 storage, multirow and grouped products, parallel encoding and placement. On a 28-token input with five decode steps, median resident request time fell from 3.121 s to 0.829 s with identical FP32 output words. [Paged attention](docs/research/attention20.md) is verified separately. These are bounded experiments on main.
+
 [Provider intake](docs/research/provider-intake.md) now binds reviewed images and shape-specific measurements to operator regions. [Shared W8 storage](docs/research/shared17.md) cut sampled peak HBM from 5.094 to 2.704 GB with bitwise agreement on the control. A separate three-digit prefill contract reduced median resident request time from 4.149 to 3.087 s. The faster two-digit prefill and a [PyTorch resident-wave configuration](compiler/platform/README.md) failed independent numerical gates.
 
 [Graph scheduling](docs/research/dispatch16.md) places work using measured costs, independent memory budgets and explicit dependencies. In an eight-output Q4/Q8 graph, placement and activation reuse reduced resident execution from 4.963 to 3.072 ms. The [request planner](docs/research/portfolio-compare.md) compares whole implementations under the arithmetic contracts accepted by the caller. [Stream16](tensor/kl1_stream16/README.md) keeps K32 scales and reuses paired activations. A separate [strict Direct experiment](docs/research/flow16.md) verifies transfers at graph boundaries. These paths require matched assets and explicit admission.

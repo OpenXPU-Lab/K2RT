@@ -11,7 +11,7 @@ from struct import unpack_from
 
 from tensor.kl1_flow9.contract import N_MAX
 
-from .commands import Launch, View, check_launch, check_view, overlaps
+from .commands import Copy, Launch, View, check_launch, check_view, overlaps
 from .paired_tiles15 import Status, compile_projection
 from .packed_graph import GUARD
 from .packed_math import KERNELS_COMPACT
@@ -84,7 +84,11 @@ def template(k, n, stream16=False, rows=1, multi_variant="paired"):
     starts = tuple(region.start for region in regions)
     bare = Template(replace(projection, initial=b""), regions, starts, (), (), ())
     weight_kernels = KERNELS_COMPACT
-    if rows > 1:
+    if rows == 28:
+        from tensor.kl1_hpc_dense import scaleadd
+
+        weight_kernels = (scaleadd.PRODUCT,)
+    elif rows > 1:
         from .shared17 import row_backend
 
         weight_kernels = (row_backend(multi_variant).PRODUCT,)
@@ -129,6 +133,7 @@ class Plan:
     digest: str
     stream16: bool = False
     shared_weights: dict | None = None
+    graph20: dict | None = None
 
     def summary(self):
         result = dict(uploaded_bytes=sum(view.size for view, _ in self.fixed) +
@@ -141,10 +146,18 @@ class Plan:
                     expected=list(self.inventory), sha256=self.digest)
         if self.stream16:
             result["stream16_shapes"] = sorted({(upload.constant.k, upload.constant.n) for upload in self.constants})
+            if self.graph20 is not None:
+                from .stream16 import GROUP, PRODUCT
+
+                result["stream16_shapes"] = sorted({(cmd.arguments[6]*GROUP, cmd.arguments[5]) for step in self.steps
+                                                    for cmd in step.commands
+                                                    if isinstance(cmd, Launch) and cmd.kernel == PRODUCT})
         if self.shared_weights is not None:
             result["shared_weights"] = self.shared_weights
             result["status_download_bytes_by_step"] = [sum(v.size for v in self._status_slabs(statuses))
                                                        for statuses in self.status_steps]
+        if self.graph20 is not None:
+            result["graph20"] = self.graph20
         return result
 
     def upload(self, native, model):
@@ -160,15 +173,12 @@ class Plan:
             total += view.size
         for item in self.constants:
             constant = item.constant
-            blocks = []
-            for offset, size in constant.fragments:
-                model.seek(offset)
-                raw = model.read(size)
-                if len(raw) != size:
-                    raise ValueError("truncated paired graph Q8_0 weight span")
-                blocks.append(raw)
+            if self.stream16 and constant.n > 6144:
+                upload_wide_stream(transfer, model, item)
+                total += item.view.size
+                continue
             shape = template(constant.k, constant.n, self.stream16)
-            packed = shape_projection(constant.k, constant.n, b"".join(blocks), self.stream16)
+            packed = shape_projection(constant.k, constant.n, read_fragments(model, constant), self.stream16)
             payload = b"".join(packed.initial[shape.regions[i].start:shape.regions[i].end]
                                for i in shape.constants)
             if len(payload) != item.view.size:
@@ -327,6 +337,55 @@ def bounded_parts(constant):
         yield replace(constant, n=n, fragments=tuple(fitted)), column
 
 
+def read_fragments(model, constant):
+    blocks = []
+    for offset, size in constant.fragments:
+        model.seek(offset)
+        raw = model.read(size)
+        if len(raw) != size:
+            raise ValueError("truncated paired graph Q8_0 weight span")
+        blocks.append(raw)
+    return b"".join(blocks)
+
+
+def upload_wide_stream(transfer, model, upload):
+    """Fill one guarded W/S pair from bounded blocks of canonical N32 columns."""
+    from .stream16 import prepare_stream_weights
+
+    constant = upload.constant
+    shape = template(constant.k, constant.n, True)
+    product = shape.projection.commands[-1]
+    positions = []
+    end = upload.view.offset
+    for argument, index in zip(product.arguments[1:3], shape.constants, strict=True):
+        region = shape.regions[index]
+        if shape.region(argument) != index or region.end - region.start != argument.size + 2*len(GUARD):
+            raise ValueError("wide Stream16 plane and guards differ from shape-only plan")
+        for guard, pattern in region.guards:
+            transfer(replace(upload.view, offset=end+guard.offset-region.start, size=guard.size), pattern)
+        positions.append((end + argument.offset-region.start, argument.size//constant.n))
+        end += region.end-region.start
+    if end != upload.view.offset + upload.view.size:
+        raise ValueError("wide Stream16 constant exceeds its resident extent")
+    for part, column in bounded_parts(constant):
+        planes = prepare_stream_weights(read_fragments(model, part), part.n, constant.k, MODE)
+        if planes.physical_n != part.n:
+            raise ValueError("wide Stream16 cannot pad a canonical block")
+        for (start, stride), payload in zip(positions, (planes.codes, planes.scales), strict=True):
+            if len(payload) != part.n*stride or column + part.n > constant.n:
+                raise ValueError("wide Stream16 packed block exceeds its resident plane")
+            transfer(replace(upload.view, offset=start + column*stride, size=len(payload)), payload)
+
+
+def terminal_output(step, index, target):
+    def exposed(view):
+        return any(overlaps(view, item) and item.offset <= view.offset
+                   and view.offset + view.size <= item.offset + item.size for item in step.io.values())
+
+    return exposed(target) or any(isinstance(cmd, Copy) and cmd.source == target and exposed(cmd.destination)
+                                  for cmd in step.commands[index+1:])
+
+
 def shape_guard_data(region):
     payload = bytearray(b"\xa5" * (region.end-region.start))
     for guard, pattern in region.guards:
@@ -433,7 +492,7 @@ def bind_pair(command, constant, ordinal, layout, capacities, column, stream16, 
     launches = []
     for launch in operations:
         arguments = tuple(map(relocate, launch.arguments))
-        if rows > 1 and launch.arguments[4] == out:
+        if 1 < rows < 28 and launch.arguments[4] == out:
             arguments = (*arguments[:-1], pitch)
         launch = replace(launch, owner=arena.owner, arguments=arguments)
         check_launch(launch, launch.kernel, capacities)
@@ -444,7 +503,8 @@ def bind_pair(command, constant, ordinal, layout, capacities, column, stream16, 
 
 
 def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preserve_first=True, stream16=False,
-          stream16_reuse=False, shared_weights=False, row_tile=None, exact_prefill=False, multi_variant="paired"):
+          stream16_reuse=False, shared_weights=False, row_tile=None, exact_prefill=False, multi_variant="paired",
+          graph20=None):
     """Rewrite eligible projection steps without loading weights.
 
     By default the initial graph keeps the original representation. For a
@@ -465,6 +525,8 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
         raise ValueError("ordered prefill requires shared Stream16 weights without paired row tiling")
     if multi_variant not in ("paired", "three") or (multi_variant == "three" and row_tile is None):
         raise ValueError("three-digit projection requires an explicit row tiling policy")
+    if graph20 is not None and not (shared_weights and multi_variant == "three" and row_tile is not None):
+        raise ValueError("W20 requires the shared three-digit Stream16 graph")
     steps = tuple(steps)
     capacities = dict(capacities)
     locations = panels_by_start(packing, weights, capacities)
@@ -486,24 +548,32 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
                     continue
                 pd = constant.owner
                 parts = []
-                panels = tuple(bounded_parts(constant))
+                full_head = (graph20 is not None and graph20.m1 and constant.n > 6144 and command.arguments[5] == 1
+                             and terminal_output(step, i, command.arguments[2])
+                             and graph20.use_m1(pd, constant.n, constant.k, output_head=True))
+                panels = ((constant, 0),) if full_head else tuple(bounded_parts(constant))
                 if exact_prefill and step_index == 0:
                     for part, column in panels:
                         constants[pd][part] = None
-                    chosen[i] = tuple((part, None, column, 0, command.arguments[5]) for part, column in panels)
+                    chosen[i] = tuple((part, None, column, 0, command.arguments[5], None) for part, column in panels)
                     continue
-                for part, column, row, tile_rows in row_partitions(command, panels, row_tile, multi_variant):
+                for part, column, row, tile_rows in row_partitions(command, panels, row_tile, multi_variant, graph20):
                     source = projection_rows(command, row, tile_rows).arguments[1]
                     constants[pd][part] = None
                     scratch[pd][part.k, part.n, tile_rows] = None
                     ordinal = None
                     key = source, part.k, tile_rows
-                    if not stream16_reuse or inputs.get(pd) != key:
+                    if not stream16_reuse or tile_rows == 28 or inputs.get(pd) != key:
                         ordinal = ordinals[pd]
                         ordinals[pd] += 1
-                        statuses[pd][ordinal, part.k, part.n, tile_rows] = None
+                        statuses[pd].setdefault((ordinal, part.k, part.n, tile_rows), []).append(step_index)
                         inputs[pd] = key
-                    parts.append((part, ordinal, column, row, tile_rows))
+                    m1_route = None
+                    if full_head:
+                        m1_route = "head"
+                    elif graph20 is not None and tile_rows == 1 and graph20.use_m1(pd, part.n, part.k):
+                        m1_route = "matrix"
+                    parts.append((part, ordinal, column, row, tile_rows, m1_route))
                 chosen[i] = tuple(parts)
         selections.append(chosen)
 
@@ -513,7 +583,10 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
         if len(used) >= SLOT_LIMIT:
             raise ValueError("paired graph exceeds provider data allocation limit")
         slot = max(used) + 1
-        keys = sorted(statuses[pd]) if shared_weights else statuses[pd]
+        if graph20 is not None:
+            keys = sorted(statuses[pd], key=lambda key: (statuses[pd][key][0], statuses[pd][key][-1], key))
+        else:
+            keys = sorted(statuses[pd]) if shared_weights else statuses[pd]
         layout = build_arena(pd, slot, constants[pd], keys, stream16, scratch[pd], multi_variant)
         capacities[pd, slot] = layout[0].cursor
         layouts[pd] = layout
@@ -523,7 +596,7 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
         commands, check, replaced = [], [], Counter()
         step_identity = []
         paired, tiles, reused, rows, row_tiles = Counter(), Counter(), Counter(), Counter(), Counter()
-        encoders = {}
+        encoders, routes = {}, Counter()
         for i, command in enumerate(step.commands):
             if i not in selected:
                 commands.append(command)
@@ -531,7 +604,7 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
                 continue
             replaced[command.owner] += 1
             rows[command.owner] += command.arguments[5]
-            for constant, ordinal, column, row, tile_rows in selected[i]:
+            for constant, ordinal, column, row, tile_rows, m1_route in selected[i]:
                 pd = constant.owner
                 if exact_prefill and step_index == 0:
                     from .shared17_exact import bind
@@ -549,6 +622,20 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
                         encoders[pd] = launches[0]
                     else:
                         reused[pd] += 1
+                if graph20 is not None and graph20.fast_pack and tile_rows == 1 and encoder is None:
+                    from . import encode20
+
+                    if encode20.supports(constant.k // 32):
+                        launches = (encode20.replace_pack(launches[0], capacities), *launches[1:])
+                        routes[pd, "encode"] += 1
+                if m1_route is not None:
+                    from .group20 import product_launches
+
+                    launches = (*launches[:-1], *product_launches(launches[-1], capacities,
+                                                                  output_head=m1_route == "head"))
+                    routes[pd, m1_route] += 1
+                if tile_rows == 28:
+                    routes[pd, "m28"] += 1
                 commands.extend(launches)
                 check.extend(states)
                 paired[command.owner] += len(launches)
@@ -561,6 +648,8 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
                     entry += (row,)
                 if row_tile is not None:
                     entry += (tile_rows,)
+                if graph20 is not None:
+                    entry += (m1_route,)
                 step_identity.append(entry)
         outputs.append(replace(step, commands=tuple(commands)) if selected else step)
         state.append(tuple(check))
@@ -576,7 +665,13 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
         if shared_weights:
             inventory[-1]["projected_rows"] = [rows[pd] for pd in (0, 1)]
         if row_tile is not None:
-            inventory[-1]["row_tiles_by_pd"] = [{str(t): row_tiles[pd, t] for t in (1, 2, 4)} for pd in (0, 1)]
+            widths = (1, 2, 4, 28) if graph20 is not None else (1, 2, 4)
+            inventory[-1]["row_tiles_by_pd"] = [{str(t): row_tiles[pd, t] for t in widths} for pd in (0, 1)]
+        if graph20 is not None:
+            inventory[-1]["graph20_projections_by_pd"] = [{route: routes[pd, route] for route in ("m28", "matrix", "head")}
+                                                           for pd in (0, 1)]
+            if graph20.fast_pack:
+                inventory[-1]["graph20_fast_pack_by_pd"] = [routes[pd, "encode"] for pd in (0, 1)]
         identity.append(step_identity)
     fixed = tuple((a.view(0, len(a.fixed)), bytes(a.fixed)) for a, *_ in layouts.values())
     guards = tuple(guard for a, *_ in layouts.values() for guard in a.guards)
@@ -598,10 +693,32 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
         if row_tile is not None:
             shared["prefill_weight_consumer"] = multi_variant
         identity_inputs.append(shared)
+    graph20_report = None
+    if graph20 is not None:
+        graph20_report = graph20.report()
+        routes = Counter()
+        for record in inventory:
+            for domain in record["graph20_projections_by_pd"]:
+                routes.update(domain)
+        providers = tuple(name for name, count in (("m28", routes["m28"]), ("m1", routes["matrix"] + routes["head"]))
+                          if count)
+        if graph20.mode != "auto" and (graph20.m28 != ("m28" in providers) or graph20.m1 != ("m1" in providers)):
+            raise ValueError("W20 requested arm did not select its reviewed projection providers")
+        if graph20.fast_pack:
+            if not any(any(record["graph20_fast_pack_by_pd"]) for record in inventory):
+                raise ValueError("W20 requested fast pack found no reviewed encoding shape")
+            providers += ("encode",)
+        graph20_report["providers"] = providers
+        graph20_report["status_layout_sha256"] = sha256(json.dumps(
+            [[(vars(record.view), record.error_offsets) for record in step] for step in state],
+            separators=(",", ":")).encode()).hexdigest()
+        graph20_report["status_records_by_step"] = [sum(len(record.error_offsets) for record in step) for step in state]
+        graph20_report["scratch_bytes_by_pd"] = [layouts[pd][3].offset if pd in layouts else 0 for pd in (0, 1)]
+        identity_inputs.append(graph20_report)
     seal = sha256(json.dumps(identity_inputs,
                              separators=(",", ":")).encode()).hexdigest()
     return Plan(tuple(outputs), capacities, fixed, transfers, guards, status_views, tuple(state), tuple(inventory),
-                seal, stream16, shared)
+                seal, stream16, shared, graph20_report)
 
 
 def projection_rows(command, row, rows):
@@ -613,7 +730,7 @@ def projection_rows(command, row, rows):
     return replace(command, arguments=(w, source, destination, n, k, rows, pitch))
 
 
-def row_partitions(command, panels, choose, multi_variant):
+def row_partitions(command, panels, choose, multi_variant, graph20=None):
     _, _, _, _, _, total, pitch = command.arguments
     if multi_variant == "three" and total > 1 and total % 2:
         raise ValueError("three-digit projection cannot lower an odd prefill tile")
@@ -623,6 +740,10 @@ def row_partitions(command, panels, choose, multi_variant):
             if next_rows[index] != row:
                 continue
             remaining = total - row
+            if graph20 is not None and graph20.use_m28(part.owner, remaining, part.n, part.k, pitch):
+                yield part, column, row, 28
+                next_rows[index] += 28
+                continue
             tile = choose(part.owner, remaining, part.n, part.k, pitch) if choose is not None and remaining > 1 else 1
             if type(tile) is not int or tile not in (1, 2, 4) or tile > remaining:
                 raise ValueError("row tiling policy returned an invalid tile")

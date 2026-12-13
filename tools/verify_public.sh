@@ -111,3 +111,26 @@ python3 -B compiler/platform/replay_joint17.py --self-test > "$work/fw17-joint.j
 printf '%s\n' 'PASS measured regions, shared residency, full graph and framework evidence'
 python3 -B compiler/platform/replay_fw17_rejection.py --self-test > "$work/fw17-rejection.json"
 python3 -B -m unittest examples.kl1_v04.test_teardown compiler.platform.test_fw17_locks
+
+python3 -B -m unittest compiler.platform.test_projection20 compiler.v04.test_group20 \
+    tensor.kl1_hpc_dense.test_contract tensor.kl1_hpc_dense.test_pack28 \
+    tensor.kl1_hpc_dense.test_plan tensor.kl1_hpc_dense.test_scaleadd \
+    tensor.kl1_hpc_exact.test_exact tensor.kl1_hpc_exact.test_quad tensor.kl1_hpc_four.test_contract \
+    tensor.kl1_hpc_simd.test_lowering tensor.kl1_hpc_tests.test_attn_dot \
+    tensor.kl1_hpc_tests.test_resident_lowering tensor.kl1_hpc_tests.test_rms_peak tensor.kl1_hpc_tests.test_vector \
+    tools.hpc.test_exact_ledger tools.hpc.test_precision_ledger tools.hpc.test_replay \
+    tools.hpc.test_rounds tools.hpc.test_segments
+python3 -B -m tools.hpc.replay docs/research/hpc-{dense,exact,four,many,match17,prefill,vector}.json > "$work/hpc-replay.txt"
+python3 -B -m tools.hpc.rounds docs/research/hpc-{dot,rmspeak,transfer}.json > "$work/hpc-rounds.txt"
+python3 -B -m tools.hpc.precision docs/research/hpc-precision-{grouped,long,native16}.json > "$work/hpc-precision.jsonl"
+python3 -B -m tools.hpc.scaleadd docs/research/hpc-{scaleadd,scaleall}.json > "$work/hpc-scaleadd.txt"
+python3 -B -m tools.hpc.segments docs/research/hpc-segments.json > "$work/hpc-segments.json"
+python3 -B -m tensor.kl1_hpc_m1_grouped.costs docs/research/hpc-m1-grouped.json > "$work/hpc-m1-grouped.txt"
+printf '%s\n' 'PASS KL1 math, projection and framework replays'
+
+python3 -B -m unittest compiler.v04.test_graph20 compiler.v04.test_policy20 compiler.v04.test_encode20 \
+    compiler.v04.test_panel_gather20 compiler.platform.test_projection_budget20 compiler.platform.test_resident20 \
+    compiler.v04.attention20_test
+python3 -B -m examples.hpc.attention20_replay docs/research/attention20.json > "$work/attention20.json"
+python3 -IB tools/replay_graph20.py > "$work/graph20.json"
+printf '%s\n' 'PASS measured graph routes, shared resident projections and paged attention'

@@ -18,13 +18,18 @@ def align(v):
     return (v + 63) & -64
 
 
-def partition(steps, capacities, weights, packing, kernels, max_terms, *, mode="parallel", peer=1, min_peer_bytes=0, shared_scales=False):
+def partition(steps, capacities, weights, packing, kernels, max_terms, *, mode="parallel", peer=1, min_peer_bytes=0,
+              shared_scales=False, panel_gather=None):
     """Compile from a single-owner linear program; no input command is mutated.
 
     The three modes use identical placement. Serial isolates overlap; parallel
     permits both queues to run; fuse also packs compatible peer siblings.
     """
     need(mode in ("serial", "parallel", "fuse", "tile"), "unknown scheduling contract")
+    if panel_gather is not None:
+        from .panel_gather20 import admitted_panels, direct_destination, split
+
+        need(mode == "fuse", "paired panel gather requires fused placement")
     need(len({pd for pd, _ in capacities}) == 1 and peer in (0, 1), "single source owner required")
     owner = next(iter(capacities))[0]
     need(owner != peer and steps and weights and packing, "invalid peer placement")
@@ -126,6 +131,19 @@ def partition(steps, capacities, weights, packing, kernels, max_terms, *, mode="
         caps[pd,slot] = align(size)
     scratch_slot = slot + 1
     scratch = 0
+    receive_slot = max(allocation for _, allocation in caps) + 1
+    receive_bytes = 0
+
+    def receive(targets, rows):
+        nonlocal receive_bytes
+        direct = direct_destination(targets, rows)
+        if direct is not None:
+            return direct, ()
+        view = View(owner, receive_slot, 0, sum(target.size for target in targets))
+        placeholder = view.size - targets[0].size // rows
+        unused = tuple(replace(view, offset=view.size + i*placeholder, size=placeholder) for i in range(3))
+        receive_bytes = max(receive_bytes, unused[-1].offset + unused[-1].size)
+        return view, tuple(split(view, targets, rows, unused))
 
     def home(c):
         args = []
@@ -140,10 +158,25 @@ def partition(steps, capacities, weights, packing, kernels, max_terms, *, mode="
         nonlocal scratch
         out = []
         pending = False
+        gathered = dict(local=0, bridge=0, split_launches=0)
         for group in groups:
             c = group[0]
             if keep_group(group):
-                out.extend(home(op) for op in group)
+                local = tuple(map(home, group))
+                if panel_gather is not None and admitted_panels(local):
+                    first, second = local[1:]
+                    w, x, y, n, k, rows, pitch = first.arguments
+                    other, _, other_y, width, _, _, _ = second.arguments
+                    need(w.offset + w.size == other.offset and (w.owner, w.allocation) == (other.owner, other.allocation),
+                         "local panel gather requires adjacent immutable spans")
+                    need((n + width)*k*rows <= max_terms, "local panel gather exceeds the original term limit")
+                    extent, scatters = receive((y, other_y), rows)
+                    summed = replace(w, size=w.size + other.size)
+                    out.extend((local[0], replace(first, arguments=(summed, x, extent, n+width, k, rows, pitch+width)), *scatters))
+                    gathered["local"] += 1
+                    gathered["split_launches"] += len(scatters)
+                else:
+                    out.extend(local)
                 pending = True
                 continue
             if not eligible(c) or (len(group)==1 and strategy[c.arguments[0]]==c.arguments[3]):
@@ -167,7 +200,9 @@ def partition(steps, capacities, weights, packing, kernels, max_terms, *, mode="
             width = sum(m for _,_,m in targets)
             can_merge = (mode in ("fuse","tile") and len(targets)>1 and width*k*t <= max_terms and
                          all(a.offset+a.size==b.offset for (a,_,_),(b,_,_) in zip(targets,targets[1:])))
-            copies = []
+            gather = panel_gather is not None and admitted_panels(group)
+            need(not gather or can_merge, "peer panel gather requires adjacent immutable spans within the term limit")
+            copies, scatters = [], ()
             chunks = [targets] if can_merge else [[z] for z in targets]
             for chunk in chunks:
                 cols = sum(m for _,_,m in chunk)
@@ -175,6 +210,12 @@ def partition(steps, capacities, weights, packing, kernels, max_terms, *, mode="
                 result = View(peer,scratch_slot,offset,cols*t*4)
                 out.append(Launch(peer,c.kernel,(weight,remote_x,result,cols,k,t,cols)))
                 offset = align(offset+result.size)
+                if gather:
+                    destination, scatters = receive(tuple(dest for _, dest, _ in chunk), t)
+                    copies.append(Copy(result, destination))
+                    gathered["bridge"] += 1
+                    gathered["split_launches"] += len(scatters)
+                    continue
                 col = 0
                 for _,dest,m in chunk:
                     if cols==m and dest.size==result.size:
@@ -190,12 +231,20 @@ def partition(steps, capacities, weights, packing, kernels, max_terms, *, mode="
                 out.append(Wait(owner))
             out.append(Wait(peer))
             out.extend(copies)
+            out.extend(scatters)
+            pending = bool(scatters)
         if pending:
             out.append(Wait(owner))
+        if panel_gather is not None:
+            panel_gather.append(gathered)
         return tuple(out)
 
     result = tuple(replace(step,commands=program(groups)) for step,groups in zip(steps,schedule,strict=True))
     caps[peer,scratch_slot] = scratch
+    if receive_bytes:
+        caps[owner, receive_slot] = align(receive_bytes)
+    if panel_gather is not None:
+        need(any(row["local"] or row["bridge"] for row in panel_gather), "no admitted panels for gather")
     need(all(0 < size <= (1 << 32)-64 for size in caps.values()),"arena exceeds device aperture")
     for step in result:
         pending = set()

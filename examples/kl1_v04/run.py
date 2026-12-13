@@ -312,9 +312,12 @@ def run_model(native, steps, blocks, reference, args, journal):
             if args.matrix_terms:
                 downloaded += check_status(native,metadata[index],args.matrix_terms)
             if (index or getattr(args, "shared_projection_weights", False)) and getattr(args, "paired_images", None):
+                status_start = perf_counter_ns() if getattr(args, "graph20_mode", None) else None
                 downloaded += args._paired_plan.check(native, index)
+                if status_start is not None:
+                    timing["projection_status_check"] = perf_counter_ns() - status_start
             mark = perf_counter_ns()
-            timing["output_download"] = mark - start
+            timing["output_download"] = mark - start - timing.get("projection_status_check", 0)
             logits = output_tiles.materialize(raw, step.output_tiles)
             timing["output_materialize"] = perf_counter_ns() - mark
             downloaded += target.size
@@ -553,6 +556,7 @@ def verify_xdnn_mapping(expected, soname="libxpuapi.so"):
 def prepare(args):
     from compiler.v04.matrix_usage import inventory
     images = a.load_images(args.assets)
+    panel_gather = [] if getattr(args, "graph20_panel_gather", None) else None
 
     def include_images(additional):
         # Each catalog is pinned independently. A second definition must
@@ -685,7 +689,12 @@ def prepare(args):
                 from compiler.v04.fanout import partition
                 steps, capacities, weights, packing = partition(steps, capacities, weights, packing,
                                                                simd.KERNELS, args.simd_max_terms, mode=args.fanout,
-                                                               min_peer_bytes=args.min_peer_bytes, shared_scales=args.shared_scales)
+                                                               min_peer_bytes=args.min_peer_bytes, shared_scales=args.shared_scales,
+                                                               panel_gather=panel_gather)
+                if panel_gather and any(record["split_launches"] for record in panel_gather):
+                    from compiler.v04.matrix import catalog
+
+                    include_images(catalog(args.graph20_panel_gather, sum_only=True))
             if args.secondary:
                 from compiler.v04.constant_layout import retile
                 secondary = q8_lanes.Projection("narrow_il")
@@ -747,12 +756,21 @@ def prepare(args):
                     from compiler.v04 import shared17_exact
 
                     include_images(shared17_exact.catalog(args.exact17_images))
+                graph20_options = None
+                if getattr(args, "graph20_mode", None):
+                    from compiler.v04.graph20 import Graph20
+                    from compiler.v04.policy20 import Policy
+
+                    graph20_options = Graph20(args.graph20_mode, Policy(args.graph20_mode, tuple(args.graph20_budget)),
+                                              fast_pack=getattr(args, "graph20_fast_pack", False))
                 plan = paired_graph15.lower(steps, capacities, weights, packing, simd,
                                             all_panels=args.paired_all, stream16=use_stream,
                                             stream16_reuse=getattr(args, "stream16_reuse", False),
                                             shared_weights=getattr(args, "shared_projection_weights", False),
                                             row_tile=row_policy, exact_prefill=bool(getattr(args, "exact17_images", None)),
-                                            multi_variant=getattr(args, "multi17_variant", "paired"))
+                                            multi_variant=getattr(args, "multi17_variant", "paired"), graph20=graph20_options)
+                if graph20_options is not None:
+                    include_images(graph20_options.catalog(args.graph20_images, plan.graph20["providers"]))
                 if use_stream:
                     a.require(bool(plan.constants), "stream16 found no admissible projection")
                 if getattr(args, "shared_projection_weights", False):
@@ -937,6 +955,20 @@ def prepare(args):
             planned["row_policy17"] = args._row_policy17.report()
             planned["multi17_shapes"] = sorted({cmd.arguments[5:] for call in calls for cmd in call
                                                 if isinstance(cmd, Launch) and cmd.kernel == row_engine.PRODUCT})
+        if getattr(args, "graph20_mode", None):
+            routing.update(graph20_options.engines(planned["paired"]["graph20"]["providers"]))
+            native_allocations = [sum(size + len(GUARD) for (owner, _), size in capacities.items() if owner == pd)
+                                  for pd in (0, 1)]
+            native_images = [sum((len(images[symbol][1])+63)//64*64 for owner, symbol in kernels if owner == pd)
+                             for pd in (0, 1)]
+            resident_bytes = [data + code for data, code in zip(native_allocations, native_images, strict=True)]
+            graph20_options.policy.fit(resident_bytes)
+            planned["graph20"] = dict(planned["paired"]["graph20"], policy=graph20_options.policy.report(),
+                                      allocated_bytes_by_pd=native_allocations, image_bytes_by_pd=native_images,
+                                      resident_bytes_by_pd=resident_bytes,
+                                      budget_basis="logical guarded native allocations plus resident image registration")
+            if panel_gather is not None:
+                planned["graph20"]["panel_gather"] = panel_gather
         planned["resident_engines"] = {name: routing.get(name, "cl") for _, name in kernels}
         planned["numerical_contract"] = "K32 Q8 weights, paired A8 per K slice, ordered FP32 slice reductions"
         if getattr(args, "multi17_variant", "paired") == "three":
@@ -945,6 +977,8 @@ def prepare(args):
             planned["numerical_contract"] = "K32 Q8 weights, ordered FP32 prefill and paired A8 decode"
         if getattr(args, "shared_projection_weights", False):
             planned["weight_layout"] = "shared-stream16-k32-n32"
+        if getattr(args, "graph20_mode", None):
+            planned["numerical_contract"] = "K32 Q8 weights, ordered three-digit prefill and two-digit single rows"
     return planned, images, kernels, capacities, guards, weights, reference, steps, blocks, subset, calls, packing, mixed_b
 
 
@@ -1254,6 +1288,15 @@ def main():
                         help="activation digits used by each native multi-row tile")
     parser.add_argument("--row-profile17", type=Path, help="explicit measured row-tiling policy")
     parser.add_argument("--exact17-images", type=Path, help="reviewed ordered FP32 prefill over the shared Stream16 weights")
+    parser.add_argument("--graph20-mode", choices=("control", "m28", "m1", "both", "auto"),
+                        help="select a reviewed shared-weights projection arm")
+    parser.add_argument("--graph20-images", type=Path, help="reviewed W20 catalogs under m28 and m1")
+    parser.add_argument("--graph20-fast-pack", action="store_true",
+                        help="use the reviewed exact single-row encoder from graph20-images/encode")
+    parser.add_argument("--graph20-panel-gather", type=Path,
+                        help="reviewed strided-copy catalog for contiguous narrow panel results")
+    parser.add_argument("--graph20-budget", type=int, nargs=2, metavar=("BYTES_PD0", "BYTES_PD1"),
+                        help="limit resident data allocation on each domain")
     parser.add_argument("--stream16-reuse", action="store_true",
                         help="reuse the stream16 encoding for consecutive projections of the same local input")
     parser.add_argument("--s4-study", choices=("packed", "widened"),
@@ -1290,7 +1333,8 @@ def main():
         parser.error("alternate history requires the matching model schedule")
     if args.shared_scales and (args.fanout!="parallel" or args.matrix_terms!=6 or args.matrix_policy=="coalesce"):
         parser.error("shared scales require parallel three-plane projections without coalescing")
-    if args.min_peer_bytes and (args.min_peer_bytes<0 or not args.fanout or not args.matrix_terms):
+    if args.min_peer_bytes and (args.min_peer_bytes<0 or not args.fanout
+                                or not (args.matrix_terms or args.graph20_panel_gather)):
         parser.error("peer cutoff requires multi-domain matrix execution")
     if args.schedule=="expansion" and not args.join_rows:
         parser.error("expansion placement requires joined row planning")
@@ -1334,6 +1378,19 @@ def main():
         parser.error("three-digit multi-row lowering requires an explicit row policy")
     if args.exact17_images and (not args.shared_projection_weights or args.row_profile17):
         parser.error("ordered prefill requires shared weights and its own image catalog")
+    if args.graph20_mode:
+        from compiler.v04.graph20 import PD_CAPACITY
+
+        if not (args.shared_projection_weights and args.multi17_variant == "three" and args.row_profile17):
+            parser.error("W20 requires the reviewed W17 three-digit shared projection graph")
+        if (args.graph20_mode != "control" or args.graph20_fast_pack) and not args.graph20_images:
+            parser.error("W20 candidate arms require the reviewed image directory")
+        if args.graph20_budget is None:
+            args.graph20_budget = (PD_CAPACITY, PD_CAPACITY)
+        if any(not 0 < item <= PD_CAPACITY for item in args.graph20_budget):
+            parser.error("W20 budget exceeds KL1 domain capacity")
+    elif args.graph20_images or args.graph20_budget or args.graph20_panel_gather or args.graph20_fast_pack:
+        parser.error("W20 images, fast pack, gather and budget require an explicit projection arm")
     if args.stream16_reuse and not args.stream16:
         parser.error("--stream16-reuse requires --stream16")
     if args.paired_images and not (

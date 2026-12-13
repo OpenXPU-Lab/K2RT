@@ -26,12 +26,16 @@ def row_backend(variant):
 
 def multi_template(k, n, rows, variant):
     """Build shape-only views, with code/scale extents equal to Stream16."""
-    backend = row_backend(variant)
-
     groups = k // 32
     shape = rows, n, groups, n
-    src_bytes, _, _ = backend.pack_spans((rows, groups))
-    code_bytes, weight_bytes, scale_bytes, meta_bytes, output_bytes = backend.product_spans(shape)
+    if rows == 28:
+        from tensor.kl1_hpc_dense import scaleadd
+
+        src_bytes, code_bytes, meta_bytes, weight_bytes, scale_bytes, partial_bytes, output_bytes = scaleadd.spans(shape)
+    else:
+        backend = row_backend(variant)
+        src_bytes, _, _ = backend.pack_spans((rows, groups))
+        code_bytes, weight_bytes, scale_bytes, meta_bytes, output_bytes = backend.product_spans(shape)
     if src_bytes != rows*k*4:
         raise ValueError("multi-row projection source depth")
     source = View(0, 0, 0, src_bytes)
@@ -46,8 +50,13 @@ def multi_template(k, n, rows, variant):
         return view
 
     codes, meta, weights, scales, output = map(reserve, (code_bytes, meta_bytes, weight_bytes, scale_bytes, output_bytes))
-    commands = backend.lower_multi(0, source, codes, meta, weights, scales, output, shape,
-                                   {(0, 0): source.size, (0, 1): cursor})
+    if rows == 28:
+        partial = reserve(partial_bytes)
+        commands = scaleadd.lower(0, source, codes, meta, weights, scales, partial, output, shape,
+                                  {(0, 0): source.size, (0, 1): cursor})
+    else:
+        commands = backend.lower_multi(0, source, codes, meta, weights, scales, output, shape,
+                                       {(0, 0): source.size, (0, 1): cursor})
     status = Status(meta, tuple(offset + 4 for offset in range(0, meta_bytes, 64)))
     return Projection(View(0, 1, 0, cursor), b"", tuple(guards), (status,), output, n,
                       commands, depth_chunks(k), (n,))

@@ -1,0 +1,81 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+// FP32 to residual INT8. Each CL worker writes disjoint K32 groups.
+#include "../kl1_rows12/common.h"
+
+using namespace rows12;
+namespace {
+ROWS_INLINE float offset_for(int exponent) {
+    return value((static_cast<unsigned>(150 + exponent) << 23) | 0x400000U);
+}
+ROWS_INLINE unsigned bigger(unsigned a, unsigned b) {
+    return a > b ? a : b;
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *source, _global_ptr_ unsigned *codes,
+        _global_ptr_ unsigned *meta, unsigned m, unsigned groups, unsigned log2_parts) {
+    const unsigned id = worker(), slices = groups >> 5;
+    if ((m != 1 && m != 4) || groups < 32 || groups > 192 || (groups & 31U) || log2_parts > 5)
+        return;
+    const unsigned parts = 1U << log2_parts, count = (m * slices) << log2_parts;
+    const unsigned k = groups * 32, rows = m * 4;
+    if (id >= count || count > 64 || !aperture(source, m * k * 4)
+        || !aperture(codes, ((groups - 1) * rows + 32) * 32)
+        || !aperture(meta, m * slices * 64)) return;
+    const unsigned part = id & (parts - 1), pair = id >> log2_parts;
+    const unsigned token = pair & (m - 1), slice = m == 4 ? pair >> 2 : pair;
+    const unsigned index = token * slices + slice;
+    ROWS_LOCAL unsigned values[1024], packed[32], record[16];
+    GM2LM(source + index * 1024, values, 4096);
+    unsigned a = 0, b = 0, c = 0, d = 0;
+    for (unsigned j = 0; j < 1024; j += 4) {
+        a = bigger(a, values[j] & 0x7fffffffU);
+        b = bigger(b, values[j + 1] & 0x7fffffffU);
+        c = bigger(c, values[j + 2] & 0x7fffffffU);
+        d = bigger(d, values[j + 3] & 0x7fffffffU);
+    }
+    const unsigned peak = bigger(bigger(a, b), bigger(c, d));
+    int p = peak ? static_cast<int>(peak >> 23) - 133 : 0;
+    if ((peak & 0x7fffffU) >= 0x7f0000U) ++p;
+    const bool invalid = p < -80 || p > 64 || !finite(peak);
+    if (invalid) p = 0;
+    for (unsigned i = 0; i < 16; ++i) record[i] = 0;
+    if (!part) {
+        record[0] = static_cast<unsigned>(p);
+        record[1] = invalid;
+        LM2GM(record, meta + index * 16, 64);
+        record[0] = record[1] = 0;
+    }
+    // At d=2, |x|/ulp(offset) < 127.5*2^14 < 2^21. The biased
+    // sum stays in one binade. Its low byte is RNE(x/ulp) mod 256.
+    const float coarse = offset_for(p), fine = offset_for(p - 7), last = offset_for(p - 14);
+    for (unsigned i = 0; i < 32; ++i) packed[i] = 0;
+    for (unsigned g = part; g < 32; g += parts) {
+        if (!invalid) {
+            for (unsigned w = 0; w < 8; ++w) {
+                unsigned hi = 0, lo = 0, tail = 0;
+                for (unsigned j = 0; j < 4; ++j) {
+                    const float x = value(values[g * 32 + w * 4 + j]);
+                    const unsigned top = word(x + coarse);
+                    const unsigned mid = word(x + fine);
+                    hi |= (top & 255U) << (8 * j);
+                    lo |= ((mid - (top << 7)) & 255U) << (8 * j);
+                    if (m == 4) {
+                        const unsigned bottom = word(x + last);
+                        tail |= ((bottom - (mid << 7)) & 255U) << (8 * j);
+                    }
+                }
+                packed[w] = hi;
+                packed[8 + w] = lo;
+                packed[16 + w] = tail;
+            }
+        }
+        const unsigned group = slice * 32 + g;
+        auto *output = codes + group * rows * 8;
+        LM2GM(packed, output + token * 32, 128);
+        if (!token && group + 1 == groups) {
+            for (unsigned r = rows; r < 32; r += 2) LM2GM(record, output + r * 8, 64);
+        }
+    }
+}

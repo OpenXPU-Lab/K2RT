@@ -1,0 +1,74 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+// Compare a two-step scale/add with EW's vector-coefficient scale/add.
+#include <xpu/kernel/sdcdnn_header.h>
+
+namespace {
+constexpr int scale_slot = 16384, product_slot = 32768;
+
+template<typename T>
+static __device__ inline bool aperture(_global_ptr_ T *ptr, unsigned bytes) {
+    const unsigned long long address = reinterpret_cast<unsigned long long>(ptr);
+    const unsigned low = static_cast<unsigned>(address);
+    return address && !(address >> 36) && !(low & 63u) && bytes && low <= 0xffffffffu - (bytes - 1);
+}
+}
+
+extern "C" __global__ void ENTRY(_global_ptr_ const float *input, _global_ptr_ const float *scales,
+                                  _global_ptr_ float *output, int rows, int direct) {
+    if (cluster_num() != 4 || core_num() != 8 || cluster_id() != 0 || core_id() != 0 ||
+        (rows != 32 && rows != 128) || (direct != 0 && direct != 1)) return;
+    const int bytes = rows * 64;
+    if (!aperture(input, 2 * bytes) || !aperture(scales, bytes) || !aperture(output, bytes)) return;
+
+    xfence_lock(DMAIN_0);
+    dma_cfg(DMA_L2_0 | DMA_FP32, DMA_GM | DMA_FP32 | highptr(input), 0.f);
+    dma_i((float*)0, lowptr(input), 2 * bytes);
+    xfence();
+    dma_cfg(DMA_L2_0 | DMA_FP32, DMA_GM | DMA_FP32 | highptr(scales), 0.f);
+    dma_i((float*)scale_slot, lowptr(scales), bytes);
+    xfence_unlock(DMAIN_0);
+
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(DS_FP32);
+    ds_shuffle_cfg_blkx(32);
+    ds_cfg_output_bank(16);
+    for (int row = 0; row < rows; ++row) {
+        const int offset = row * 64;
+        ds_shuffle_coa(1, (float*)offset, (float*)offset, DS_L1E);
+        ds_shuffle_coa(1, (float*)(bytes + offset), (float*)(bytes + offset), DS_L1E);
+        ds_shuffle_coa(1, (float*)(scale_slot + offset), (float*)(scale_slot + offset), DS_L1E);
+    }
+    xfence_unlock(DS_0);
+
+    auto *dot = (v16f32*)0;
+    auto *old = (v16f32*)bytes;
+    auto *scale = (v16f32*)scale_slot;
+    auto *product = (v16f32*)product_slot;
+    xfence_lock(EW);
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0, 0.f);
+    ew_cfg_col_size(16);
+    ew_cfg_stream_size(rows);
+    if (direct) {
+        ew_cfg_coeff(1.f, (void*)scale, 0.f, EW_COEFF1_VECTOR);
+        ew_dsmadd((v16f32*)0, old, dot, EW_L2E);
+    } else {
+        ew_cfg_coeff_scalar(0.f, 0.f, 1.f);
+        ew_dsmul(product, dot, scale, EW_L1E);
+        xfence();
+        ew_cfg_coeff_scalar(1.f, 1.f, 0.f);
+        ew_dsmadd((v16f32*)0, old, product, EW_L2E);
+    }
+    xfence_unlock(EW);
+
+    xfence_lock(RS);
+    rs_row_cfg_stride(1, 1);
+    rs_row_cfg_loop(rows);
+    rs_row_batch((float*)0, (float*)0, 16);
+    xfence_unlock(RS);
+
+    xfence_lock(DMAOUT);
+    dma_cfg(DMA_GM | DMA_FP32 | highptr(output), DMA_L2R | DMA_FP32, 0.f);
+    dma_o(lowptr(output), (void*)0, bytes);
+    xfence_unlock(DMAOUT);
+}

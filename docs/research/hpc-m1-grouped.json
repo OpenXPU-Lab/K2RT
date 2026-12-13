@@ -1,0 +1,2042 @@
+{
+  "schema": "k2rt.hpc.m1.grouped.costs.v1",
+  "units": "ns",
+  "timing": "resident pre-encoded activation, W8 and FP16 scales through one wait",
+  "stream16_product": "f5f3bf1adbc71b5a6c0b8dab7ab6346f9641708f7520e7a23046058259ab7eb1",
+  "grouped_product": "e9a8ace4b989be6e601c1b86b3cb28fce0f29e24815929a87453ee558ab54b53",
+  "windows": [
+    {
+      "window": "gatherconfirm01",
+      "receipt_sha256": "6633f6da5a1c8f718a8d9f5fb0333e02f4e2093bb18528c7b4ce02534abb0ad1",
+      "manifest_sha256": "a333b53d0df56d19eb544b515374b63900b5e7e449244a8b718aec91088e8f64"
+    },
+    {
+      "window": "headconfirm01",
+      "receipt_sha256": "66f07962c321cf4eef7032b0e142ce8311fcadd32fb184b717cf62d72c833aff",
+      "manifest_sha256": "1859b10c9968c73e746a9b7dade345022502b64672cd414230eb0a8d5f5c894d"
+    },
+    {
+      "window": "headconfirm02",
+      "receipt_sha256": "2bf975383e291ec7271c3765e8790e701677cd907a1e048110a490c80422924a",
+      "manifest_sha256": "c231adbf9aa183f162008953e81e79ef470b56611c7ffc7cda3e78fd3d5eba61"
+    }
+  ],
+  "cases": [
+    {
+      "case": "m1gather-kv-16-pd0",
+      "window": "gatherconfirm01",
+      "pd": 0,
+      "n": 512,
+      "k": 2048,
+      "output_head": false,
+      "control_launches": 1,
+      "candidate_launches": 1,
+      "waits": 1,
+      "weight_bytes": 1114112,
+      "additional_weight_bytes": 0,
+      "bitwise_readbacks": 52,
+      "reference_output_sha256": "aa59a513b61d918cdaf891fbc0b405d7dd745220170eeb16653b90f365193a4a",
+      "hot_pairs": [
+        {
+          "pair": 1,
+          "first": "candidate",
+          "candidate": 73451,
+          "control": 87977
+        },
+        {
+          "pair": 2,
+          "first": "control",
+          "control": 87717,
+          "candidate": 73371
+        },
+        {
+          "pair": 3,
+          "first": "candidate",
+          "candidate": 73733,
+          "control": 87565
+        },
+        {
+          "pair": 4,
+          "first": "control",
+          "control": 88672,
+          "candidate": 72926
+        },
+        {
+          "pair": 5,
+          "first": "candidate",
+          "candidate": 72967,
+          "control": 87685
+        },
+        {
+          "pair": 6,
+          "first": "control",
+          "control": 87209,
+          "candidate": 73225
+        },
+        {
+          "pair": 7,
+          "first": "candidate",
+          "candidate": 74127,
+          "control": 88457
+        },
+        {
+          "pair": 8,
+          "first": "control",
+          "control": 88251,
+          "candidate": 72685
+        },
+        {
+          "pair": 9,
+          "first": "candidate",
+          "candidate": 73252,
+          "control": 88126
+        },
+        {
+          "pair": 10,
+          "first": "control",
+          "control": 88365,
+          "candidate": 72557
+        },
+        {
+          "pair": 11,
+          "first": "candidate",
+          "candidate": 73864,
+          "control": 84228
+        },
+        {
+          "pair": 12,
+          "first": "control",
+          "control": 87662,
+          "candidate": 73300
+        },
+        {
+          "pair": 13,
+          "first": "candidate",
+          "candidate": 76219,
+          "control": 87612
+        },
+        {
+          "pair": 14,
+          "first": "control",
+          "control": 87442,
+          "candidate": 72971
+        },
+        {
+          "pair": 15,
+          "first": "candidate",
+          "candidate": 73940,
+          "control": 87940
+        },
+        {
+          "pair": 16,
+          "first": "control",
+          "control": 87253,
+          "candidate": 74075
+        },
+        {
+          "pair": 17,
+          "first": "candidate",
+          "candidate": 74812,
+          "control": 88022
+        },
+        {
+          "pair": 18,
+          "first": "control",
+          "control": 87290,
+          "candidate": 73167
+        },
+        {
+          "pair": 19,
+          "first": "candidate",
+          "candidate": 73342,
+          "control": 87187
+        },
+        {
+          "pair": 20,
+          "first": "control",
+          "control": 87339,
+          "candidate": 72948
+        },
+        {
+          "pair": 21,
+          "first": "candidate",
+          "candidate": 72430,
+          "control": 87832
+        },
+        {
+          "pair": 22,
+          "first": "control",
+          "control": 87256,
+          "candidate": 75289
+        },
+        {
+          "pair": 23,
+          "first": "candidate",
+          "candidate": 73344,
+          "control": 91324
+        },
+        {
+          "pair": 24,
+          "first": "control",
+          "control": 88340,
+          "candidate": 72919
+        }
+      ],
+      "control_median_ns": 87701.0,
+      "candidate_median_ns": 73321.0,
+      "paired_ratio_median": 1.1957306793597873,
+      "paired_ratio_median_by_order": {
+        "control": 1.1966060142188786,
+        "candidate": 1.1913297926991997
+      }
+    },
+    {
+      "case": "m1gather-kv-16-pd1",
+      "window": "gatherconfirm01",
+      "pd": 1,
+      "n": 512,
+      "k": 2048,
+      "output_head": false,
+      "control_launches": 1,
+      "candidate_launches": 1,
+      "waits": 1,
+      "weight_bytes": 1114112,
+      "additional_weight_bytes": 0,
+      "bitwise_readbacks": 52,
+      "reference_output_sha256": "aa59a513b61d918cdaf891fbc0b405d7dd745220170eeb16653b90f365193a4a",
+      "hot_pairs": [
+        {
+          "pair": 1,
+          "first": "candidate",
+          "candidate": 72616,
+          "control": 90427
+        },
+        {
+          "pair": 2,
+          "first": "control",
+          "control": 91864,
+          "candidate": 73783
+        },
+        {
+          "pair": 3,
+          "first": "candidate",
+          "candidate": 73192,
+          "control": 87338
+        },
+        {
+          "pair": 4,
+          "first": "control",
+          "control": 88145,
+          "candidate": 72869
+        },
+        {
+          "pair": 5,
+          "first": "candidate",
+          "candidate": 72980,
+          "control": 87534
+        },
+        {
+          "pair": 6,
+          "first": "control",
+          "control": 87415,
+          "candidate": 72940
+        },
+        {
+          "pair": 7,
+          "first": "candidate",
+          "candidate": 72451,
+          "control": 87472
+        },
+        {
+          "pair": 8,
+          "first": "control",
+          "control": 89981,
+          "candidate": 72572
+        },
+        {
+          "pair": 9,
+          "first": "candidate",
+          "candidate": 73013,
+          "control": 89993
+        },
+        {
+          "pair": 10,
+          "first": "control",
+          "control": 87649,
+          "candidate": 72933
+        },
+        {
+          "pair": 11,
+          "first": "candidate",
+          "candidate": 76713,
+          "control": 87486
+        },
+        {
+          "pair": 12,
+          "first": "control",
+          "control": 89175,
+          "candidate": 72688
+        },
+        {
+          "pair": 13,
+          "first": "candidate",
+          "candidate": 73384,
+          "control": 87306
+        },
+        {
+          "pair": 14,
+          "first": "control",
+          "control": 87388,
+          "candidate": 73188
+        },
+        {
+          "pair": 15,
+          "first": "candidate",
+          "candidate": 73575,
+          "control": 88091
+        },
+        {
+          "pair": 16,
+          "first": "control",
+          "control": 87214,
+          "candidate": 72850
+        },
+        {
+          "pair": 17,
+          "first": "candidate",
+          "candidate": 73313,
+          "control": 87827
+        },
+        {
+          "pair": 18,
+          "first": "control",
+          "control": 87113,
+          "candidate": 73241
+        },
+        {
+          "pair": 19,
+          "first": "candidate",
+          "candidate": 72277,
+          "control": 87543
+        },
+        {
+          "pair": 20,
+          "first": "control",
+          "control": 87295,
+          "candidate": 72640
+        },
+        {
+          "pair": 21,
+          "first": "candidate",
+          "candidate": 72800,
+          "control": 87622
+        },
+        {
+          "pair": 22,
+          "first": "control",
+          "control": 87393,
+          "candidate": 72859
+        },
+        {
+          "pair": 23,
+          "first": "candidate",
+          "candidate": 72502,
+          "control": 86915
+        },
+        {
+          "pair": 24,
+          "first": "control",
+          "control": 87996,
+          "candidate": 73582
+        }
+      ],
+      "control_median_ns": 87538.5,
+      "candidate_median_ns": 72936.5,
+      "paired_ratio_median": 1.1994528447790704,
+      "paired_ratio_median_by_order": {
+        "control": 1.200614768856393,
+        "candidate": 1.1991095079381637
+      }
+    },
+    {
+      "case": "m1gather-realq-16-pd0",
+      "window": "gatherconfirm01",
+      "pd": 0,
+      "n": 2048,
+      "k": 2048,
+      "output_head": false,
+      "control_launches": 1,
+      "candidate_launches": 1,
+      "waits": 1,
+      "weight_bytes": 4456448,
+      "additional_weight_bytes": 0,
+      "bitwise_readbacks": 52,
+      "reference_output_sha256": "24d4514a3c5c9f613d5ff71eea4ba1962895d9088ac827e2c7bc429c9021e814",
+      "hot_pairs": [
+        {
+          "pair": 1,
+          "first": "candidate",
+          "candidate": 133935,
+          "control": 190047
+        },
+        {
+          "pair": 2,
+          "first": "control",
+          "control": 190620,
+          "candidate": 133979
+        },
+        {
+          "pair": 3,
+          "first": "candidate",
+          "candidate": 134174,
+          "control": 189937
+        },
+        {
+          "pair": 4,
+          "first": "control",
+          "control": 191064,
+          "candidate": 133727
+        },
+        {
+          "pair": 5,
+          "first": "candidate",
+          "candidate": 133597,
+          "control": 189866
+        },
+        {
+          "pair": 6,
+          "first": "control",
+          "control": 192626,
+          "candidate": 139336
+        },
+        {
+          "pair": 7,
+          "first": "candidate",
+          "candidate": 133546,
+          "control": 189825
+        },
+        {
+          "pair": 8,
+          "first": "control",
+          "control": 189560,
+          "candidate": 133352
+        },
+        {
+          "pair": 9,
+          "first": "candidate",
+          "candidate": 137087,
+          "control": 189800
+        },
+        {
+          "pair": 10,
+          "first": "control",
+          "control": 194000,
+          "candidate": 134058
+        },
+        {
+          "pair": 11,
+          "first": "candidate",
+          "candidate": 133577,
+          "control": 189624
+        },
+        {
+          "pair": 12,
+          "first": "control",
+          "control": 193224,
+          "candidate": 133775
+        },
+        {
+          "pair": 13,
+          "first": "candidate",
+          "candidate": 133968,
+          "control": 190114
+        },
+        {
+          "pair": 14,
+          "first": "control",
+          "control": 190686,
+          "candidate": 136046
+        },
+        {
+          "pair": 15,
+          "first": "candidate",
+          "candidate": 133739,
+          "control": 189835
+        },
+        {
+          "pair": 16,
+          "first": "control",
+          "control": 190383,
+          "candidate": 133416
+        },
+        {
+          "pair": 17,
+          "first": "candidate",
+          "candidate": 133484,
+          "control": 192099
+        },
+        {
+          "pair": 18,
+          "first": "control",
+          "control": 189461,
+          "candidate": 134646
+        },
+        {
+          "pair": 19,
+          "first": "candidate",
+          "candidate": 133458,
+          "control": 191028
+        },
+        {
+          "pair": 20,
+          "first": "control",
+          "control": 189559,
+          "candidate": 133622
+        },
+        {
+          "pair": 21,
+          "first": "candidate",
+          "candidate": 133796,
+          "control": 189565
+        },
+        {
+          "pair": 22,
+          "first": "control",
+          "control": 189906,
+          "candidate": 133942
+        },
+        {
+          "pair": 23,
+          "first": "candidate",
+          "candidate": 134075,
+          "control": 192288
+        },
+        {
+          "pair": 24,
+          "first": "control",
+          "control": 189650,
+          "candidate": 134281
+        }
+      ],
+      "control_median_ns": 189992.0,
+      "candidate_median_ns": 133865.5,
+      "paired_ratio_median": 1.4195147746153085,
+      "paired_ratio_median_by_order": {
+        "control": 1.420061087497802,
+        "candidate": 1.4195147746153085
+      }
+    },
+    {
+      "case": "m1gather-realq-16-pd1",
+      "window": "gatherconfirm01",
+      "pd": 1,
+      "n": 2048,
+      "k": 2048,
+      "output_head": false,
+      "control_launches": 1,
+      "candidate_launches": 1,
+      "waits": 1,
+      "weight_bytes": 4456448,
+      "additional_weight_bytes": 0,
+      "bitwise_readbacks": 52,
+      "reference_output_sha256": "24d4514a3c5c9f613d5ff71eea4ba1962895d9088ac827e2c7bc429c9021e814",
+      "hot_pairs": [
+        {
+          "pair": 1,
+          "first": "candidate",
+          "candidate": 133487,
+          "control": 189782
+        },
+        {
+          "pair": 2,
+          "first": "control",
+          "control": 189739,
+          "candidate": 133223
+        },
+        {
+          "pair": 3,
+          "first": "candidate",
+          "candidate": 133689,
+          "control": 190267
+        },
+        {
+          "pair": 4,
+          "first": "control",
+          "control": 189577,
+          "candidate": 133642
+        },
+        {
+          "pair": 5,
+          "first": "candidate",
+          "candidate": 134873,
+          "control": 189515
+        },
+        {
+          "pair": 6,
+          "first": "control",
+          "control": 189812,
+          "candidate": 136824
+        },
+        {
+          "pair": 7,
+          "first": "candidate",
+          "candidate": 133398,
+          "control": 189599
+        },
+        {
+          "pair": 8,
+          "first": "control",
+          "control": 188822,
+          "candidate": 133584
+        },
+        {
+          "pair": 9,
+          "first": "candidate",
+          "candidate": 137341,
+          "control": 189471
+        },
+        {
+          "pair": 10,
+          "first": "control",
+          "control": 190376,
+          "candidate": 132988
+        },
+        {
+          "pair": 11,
+          "first": "candidate",
+          "candidate": 133528,
+          "control": 189759
+        },
+        {
+          "pair": 12,
+          "first": "control",
+          "control": 189630,
+          "candidate": 133397
+        },
+        {
+          "pair": 13,
+          "first": "candidate",
+          "candidate": 132963,
+          "control": 189568
+        },
+        {
+          "pair": 14,
+          "first": "control",
+          "control": 189317,
+          "candidate": 133950
+        },
+        {
+          "pair": 15,
+          "first": "candidate",
+          "candidate": 133522,
+          "control": 189891
+        },
+        {
+          "pair": 16,
+          "first": "control",
+          "control": 189429,
+          "candidate": 133592
+        },
+        {
+          "pair": 17,
+          "first": "candidate",
+          "candidate": 133801,
+          "control": 189671
+        },
+        {
+          "pair": 18,
+          "first": "control",
+          "control": 189073,
+          "candidate": 133515
+        },
+        {
+          "pair": 19,
+          "first": "candidate",
+          "candidate": 133656,
+          "control": 189839
+        },
+        {
+          "pair": 20,
+          "first": "control",
+          "control": 189719,
+          "candidate": 133584
+        },
+        {
+          "pair": 21,
+          "first": "candidate",
+          "candidate": 133092,
+          "control": 189527
+        },
+        {
+          "pair": 22,
+          "first": "control",
+          "control": 189658,
+          "candidate": 133039
+        },
+        {
+          "pair": 23,
+          "first": "candidate",
+          "candidate": 133315,
+          "control": 190397
+        },
+        {
+          "pair": 24,
+          "first": "control",
+          "control": 191178,
+          "candidate": 133977
+        }
+      ],
+      "control_median_ns": 189664.5,
+      "candidate_median_ns": 133556.0,
+      "paired_ratio_median": 1.4212104180839797,
+      "paired_ratio_median_by_order": {
+        "control": 1.419383026683006,
+        "candidate": 1.4215148141090472
+      }
+    },
+    {
+      "case": "m1gather-realgate-16-pd0",
+      "window": "gatherconfirm01",
+      "pd": 0,
+      "n": 6144,
+      "k": 2048,
+      "output_head": false,
+      "control_launches": 1,
+      "candidate_launches": 1,
+      "waits": 1,
+      "weight_bytes": 13369344,
+      "additional_weight_bytes": 0,
+      "bitwise_readbacks": 52,
+      "reference_output_sha256": "78e533ce894193d34356f227099afb2df88a498a7fa868ae1c31f3d068137781",
+      "hot_pairs": [
+        {
+          "pair": 1,
+          "first": "candidate",
+          "candidate": 270436,
+          "control": 437785
+        },
+        {
+          "pair": 2,
+          "first": "control",
+          "control": 436883,
+          "candidate": 270157
+        },
+        {
+          "pair": 3,
+          "first": "candidate",
+          "candidate": 270495,
+          "control": 436993
+        },
+        {
+          "pair": 4,
+          "first": "control",
+          "control": 437216,
+          "candidate": 270513
+        },
+        {
+          "pair": 5,
+          "first": "candidate",
+          "candidate": 270569,
+          "control": 437208
+        },
+        {
+          "pair": 6,
+          "first": "control",
+          "control": 437226,
+          "candidate": 270564
+        },
+        {
+          "pair": 7,
+          "first": "candidate",
+          "candidate": 270167,
+          "control": 437433
+        },
+        {
+          "pair": 8,
+          "first": "control",
+          "control": 437078,
+          "candidate": 270276
+        },
+        {
+          "pair": 9,
+          "first": "candidate",
+          "candidate": 270820,
+          "control": 437288
+        },
+        {
+          "pair": 10,
+          "first": "control",
+          "control": 436919,
+          "candidate": 270219
+        },
+        {
+          "pair": 11,
+          "first": "candidate",
+          "candidate": 270468,
+          "control": 437447
+        },
+        {
+          "pair": 12,
+          "first": "control",
+          "control": 437255,
+          "candidate": 270263
+        },
+        {
+          "pair": 13,
+          "first": "candidate",
+          "candidate": 270565,
+          "control": 437012
+        },
+        {
+          "pair": 14,
+          "first": "control",
+          "control": 437301,
+          "candidate": 269794
+        },
+        {
+          "pair": 15,
+          "first": "candidate",
+          "candidate": 270545,
+          "control": 437173
+        },
+        {
+          "pair": 16,
+          "first": "control",
+          "control": 437371,
+          "candidate": 269680
+        },
+        {
+          "pair": 17,
+          "first": "candidate",
+          "candidate": 270337,
+          "control": 437198
+        },
+        {
+          "pair": 18,
+          "first": "control",
+          "control": 436941,
+          "candidate": 270223
+        },
+        {
+          "pair": 19,
+          "first": "candidate",
+          "candidate": 270260,
+          "control": 437150
+        },
+        {
+          "pair": 20,
+          "first": "control",
+          "control": 437010,
+          "candidate": 270503
+        },
+        {
+          "pair": 21,
+          "first": "candidate",
+          "candidate": 269765,
+          "control": 437295
+        },
+        {
+          "pair": 22,
+          "first": "control",
+          "control": 436635,
+          "candidate": 270024
+        },
+        {
+          "pair": 23,
+          "first": "candidate",
+          "candidate": 270073,
+          "control": 437166
+        },
+        {
+          "pair": 24,
+          "first": "control",
+          "control": 437447,
+          "candidate": 270231
+        }
+      ],
+      "control_median_ns": 437203.0,
+      "candidate_median_ns": 270269.5,
+      "paired_ratio_median": 1.6171495808666014,
+      "paired_ratio_median_by_order": {
+        "control": 1.6170838883498524,
+        "candidate": 1.6173019683714296
+      }
+    },
+    {
+      "case": "m1gather-realgate-16-pd1",
+      "window": "gatherconfirm01",
+      "pd": 1,
+      "n": 6144,
+      "k": 2048,
+      "output_head": false,
+      "control_launches": 1,
+      "candidate_launches": 1,
+      "waits": 1,
+      "weight_bytes": 13369344,
+      "additional_weight_bytes": 0,
+      "bitwise_readbacks": 52,
+      "reference_output_sha256": "78e533ce894193d34356f227099afb2df88a498a7fa868ae1c31f3d068137781",
+      "hot_pairs": [
+        {
+          "pair": 1,
+          "first": "candidate",
+          "candidate": 295603,
+          "control": 462362
+        },
+        {
+          "pair": 2,
+          "first": "control",
+          "control": 462005,
+          "candidate": 298401
+        },
+        {
+          "pair": 3,
+          "first": "candidate",
+          "candidate": 294983,
+          "control": 462239
+        },
+        {
+          "pair": 4,
+          "first": "control",
+          "control": 463406,
+          "candidate": 295703
+        },
+        {
+          "pair": 5,
+          "first": "candidate",
+          "candidate": 295333,
+          "control": 462384
+        },
+        {
+          "pair": 6,
+          "first": "control",
+          "control": 463183,
+          "candidate": 294918
+        },
+        {
+          "pair": 7,
+          "first": "candidate",
+          "candidate": 294592,
+          "control": 462439
+        },
+        {
+          "pair": 8,
+          "first": "control",
+          "control": 463649,
+          "candidate": 297749
+        },
+        {
+          "pair": 9,
+          "first": "candidate",
+          "candidate": 294926,
+          "control": 462004
+        },
+        {
+          "pair": 10,
+          "first": "control",
+          "control": 462438,
+          "candidate": 295315
+        },
+        {
+          "pair": 11,
+          "first": "candidate",
+          "candidate": 295443,
+          "control": 461898
+        },
+        {
+          "pair": 12,
+          "first": "control",
+          "control": 461829,
+          "candidate": 294733
+        },
+        {
+          "pair": 13,
+          "first": "candidate",
+          "candidate": 295498,
+          "control": 461604
+        },
+        {
+          "pair": 14,
+          "first": "control",
+          "control": 461608,
+          "candidate": 295510
+        },
+        {
+          "pair": 15,
+          "first": "candidate",
+          "candidate": 296718,
+          "control": 461564
+        },
+        {
+          "pair": 16,
+          "first": "control",
+          "control": 474030,
+          "candidate": 295391
+        },
+        {
+          "pair": 17,
+          "first": "candidate",
+          "candidate": 294616,
+          "control": 461836
+        },
+        {
+          "pair": 18,
+          "first": "control",
+          "control": 461755,
+          "candidate": 295323
+        },
+        {
+          "pair": 19,
+          "first": "candidate",
+          "candidate": 294533,
+          "control": 462297
+        },
+        {
+          "pair": 20,
+          "first": "control",
+          "control": 461850,
+          "candidate": 294895
+        },
+        {
+          "pair": 21,
+          "first": "candidate",
+          "candidate": 294846,
+          "control": 463170
+        },
+        {
+          "pair": 22,
+          "first": "control",
+          "control": 464443,
+          "candidate": 297846
+        },
+        {
+          "pair": 23,
+          "first": "candidate",
+          "candidate": 298248,
+          "control": 476548
+        },
+        {
+          "pair": 24,
+          "first": "control",
+          "control": 462239,
+          "candidate": 295082
+        }
+      ],
+      "control_median_ns": 462268.0,
+      "candidate_median_ns": 295328.0,
+      "paired_ratio_median": 1.566313550426881,
+      "paired_ratio_median_by_order": {
+        "control": 1.5660325132126611,
+        "candidate": 1.566755187532678
+      }
+    },
+    {
+      "case": "m1gather-realup-16-pd0",
+      "window": "gatherconfirm01",
+      "pd": 0,
+      "n": 6144,
+      "k": 2048,
+      "output_head": false,
+      "control_launches": 1,
+      "candidate_launches": 1,
+      "waits": 1,
+      "weight_bytes": 13369344,
+      "additional_weight_bytes": 0,
+      "bitwise_readbacks": 52,
+      "reference_output_sha256": "e8ab93f3e28aca40a3f63530cd7d1c7b11a3629f7fc9fc433b37b8dacfe61b19",
+      "hot_pairs": [
+        {
+          "pair": 1,
+          "first": "candidate",
+          "candidate": 295142,
+          "control": 462266
+        },
+        {
+          "pair": 2,
+          "first": "control",
+          "control": 462316,
+          "candidate": 295414
+        },
+        {
+          "pair": 3,
+          "first": "candidate",
+          "candidate": 295765,
+          "control": 462508
+        },
+        {
+          "pair": 4,
+          "first": "control",
+          "control": 463292,
+          "candidate": 295206
+        },
+        {
+          "pair": 5,
+          "first": "candidate",
+          "candidate": 295187,
+          "control": 467287
+        },
+        {
+          "pair": 6,
+          "first": "control",
+          "control": 462317,
+          "candidate": 297186
+        },
+        {
+          "pair": 7,
+          "first": "candidate",
+          "candidate": 292014,
+          "control": 463716
+        },
+        {
+          "pair": 8,
+          "first": "control",
+          "control": 461914,
+          "candidate": 268502
+        },
+        {
+          "pair": 9,
+          "first": "candidate",
+          "candidate": 295353,
+          "control": 462217
+        },
+        {
+          "pair": 10,
+          "first": "control",
+          "control": 462754,
+          "candidate": 316269
+        },
+        {
+          "pair": 11,
+          "first": "candidate",
+          "candidate": 295415,
+          "control": 462395
+        },
+        {
+          "pair": 12,
+          "first": "control",
+          "control": 462745,
+          "candidate": 296012
+        },
+        {
+          "pair": 13,
+          "first": "candidate",
+          "candidate": 295516,
+          "control": 462749
+        },
+        {
+          "pair": 14,
+          "first": "control",
+          "control": 462536,
+          "candidate": 299892
+        },
+        {
+          "pair": 15,
+          "first": "candidate",
+          "candidate": 296228,
+          "control": 462141
+        },
+        {
+          "pair": 16,
+          "first": "control",
+          "control": 462754,
+          "candidate": 295381
+        },
+        {
+          "pair": 17,
+          "first": "candidate",
+          "candidate": 297768,
+          "control": 462373
+        },
+        {
+          "pair": 18,
+          "first": "control",
+          "control": 461813,
+          "candidate": 295571
+        },
+        {
+          "pair": 19,
+          "first": "candidate",
+          "candidate": 295172,
+          "control": 462468
+        },
+        {
+          "pair": 20,
+          "first": "control",
+          "control": 464431,
+          "candidate": 295387
+        },
+        {
+          "pair": 21,
+          "first": "candidate",
+          "candidate": 295161,
+          "control": 463642
+        },
+        {
+          "pair": 22,
+          "first": "control",
+          "control": 464223,
+          "candidate": 295013
+        },
+        {
+          "pair": 23,
+          "first": "candidate",
+          "candidate": 295679,
+          "control": 462664
+        },
+        {
+          "pair": 24,
+          "first": "control",
+          "control": 462165,
+          "candidate": 295385
+        }
+      ],
+      "control_median_ns": 462522.0,
+      "candidate_median_ns": 295400.5,
+      "paired_ratio_median": 1.5651076705255473,
+      "paired_ratio_median_by_order": {
+        "control": 1.564797832791672,
+        "candidate": 1.5655702045099544
+      }
+    },
+    {
+      "case": "m1gather-realup-16-pd1",
+      "window": "gatherconfirm01",
+      "pd": 1,
+      "n": 6144,
+      "k": 2048,
+      "output_head": false,
+      "control_launches": 1,
+      "candidate_launches": 1,
+      "waits": 1,
+      "weight_bytes": 13369344,
+      "additional_weight_bytes": 0,
+      "bitwise_readbacks": 52,
+      "reference_output_sha256": "e8ab93f3e28aca40a3f63530cd7d1c7b11a3629f7fc9fc433b37b8dacfe61b19",
+      "hot_pairs": [
+        {
+          "pair": 1,
+          "first": "candidate",
+          "candidate": 295170,
+          "control": 462301
+        },
+        {
+          "pair": 2,
+          "first": "control",
+          "control": 461201,
+          "candidate": 294584
+        },
+        {
+          "pair": 3,
+          "first": "candidate",
+          "candidate": 295428,
+          "control": 461587
+        },
+        {
+          "pair": 4,
+          "first": "control",
+          "control": 462389,
+          "candidate": 294969
+        },
+        {
+          "pair": 5,
+          "first": "candidate",
+          "candidate": 294765,
+          "control": 462270
+        },
+        {
+          "pair": 6,
+          "first": "control",
+          "control": 461367,
+          "candidate": 295226
+        },
+        {
+          "pair": 7,
+          "first": "candidate",
+          "candidate": 295359,
+          "control": 461942
+        },
+        {
+          "pair": 8,
+          "first": "control",
+          "control": 462214,
+          "candidate": 294671
+        },
+        {
+          "pair": 9,
+          "first": "candidate",
+          "candidate": 295182,
+          "control": 462579
+        },
+        {
+          "pair": 10,
+          "first": "control",
+          "control": 461599,
+          "candidate": 296351
+        },
+        {
+          "pair": 11,
+          "first": "candidate",
+          "candidate": 294815,
+          "control": 461851
+        },
+        {
+          "pair": 12,
+          "first": "control",
+          "control": 462310,
+          "candidate": 294521
+        },
+        {
+          "pair": 13,
+          "first": "candidate",
+          "candidate": 295330,
+          "control": 465134
+        },
+        {
+          "pair": 14,
+          "first": "control",
+          "control": 461538,
+          "candidate": 295631
+        },
+        {
+          "pair": 15,
+          "first": "candidate",
+          "candidate": 295860,
+          "control": 461770
+        },
+        {
+          "pair": 16,
+          "first": "control",
+          "control": 461634,
+          "candidate": 295278
+        },
+        {
+          "pair": 17,
+          "first": "candidate",
+          "candidate": 294784,
+          "control": 462106
+        },
+        {
+          "pair": 18,
+          "first": "control",
+          "control": 465466,
+          "candidate": 294769
+        },
+        {
+          "pair": 19,
+          "first": "candidate",
+          "candidate": 294638,
+          "control": 461387
+        },
+        {
+          "pair": 20,
+          "first": "control",
+          "control": 462109,
+          "candidate": 294794
+        },
+        {
+          "pair": 21,
+          "first": "candidate",
+          "candidate": 294497,
+          "control": 461821
+        },
+        {
+          "pair": 22,
+          "first": "control",
+          "control": 461390,
+          "candidate": 294952
+        },
+        {
+          "pair": 23,
+          "first": "candidate",
+          "candidate": 295028,
+          "control": 461774
+        },
+        {
+          "pair": 24,
+          "first": "control",
+          "control": 461188,
+          "candidate": 295010
+        }
+      ],
+      "control_median_ns": 461836.0,
+      "candidate_median_ns": 294989.5,
+      "paired_ratio_median": 1.5660823981354919,
+      "paired_ratio_median_by_order": {
+        "control": 1.5649447048363359,
+        "candidate": 1.5663992539207716
+      }
+    },
+    {
+      "case": "m1gather-realdown-20-pd0",
+      "window": "gatherconfirm01",
+      "pd": 0,
+      "n": 2048,
+      "k": 6144,
+      "output_head": false,
+      "control_launches": 1,
+      "candidate_launches": 1,
+      "waits": 1,
+      "weight_bytes": 13369344,
+      "additional_weight_bytes": 0,
+      "bitwise_readbacks": 52,
+      "reference_output_sha256": "1b97da9d06c0b3470e432c6a9c8d034547da984832a0e99a76ca0b41a614d3b3",
+      "hot_pairs": [
+        {
+          "pair": 1,
+          "first": "candidate",
+          "candidate": 300952,
+          "control": 468124
+        },
+        {
+          "pair": 2,
+          "first": "control",
+          "control": 467560,
+          "candidate": 300709
+        },
+        {
+          "pair": 3,
+          "first": "candidate",
+          "candidate": 301199,
+          "control": 467947
+        },
+        {
+          "pair": 4,
+          "first": "control",
+          "control": 468453,
+          "candidate": 273373
+        },
+        {
+          "pair": 5,
+          "first": "candidate",
+          "candidate": 300613,
+          "control": 468607
+        },
+        {
+          "pair": 6,
+          "first": "control",
+          "control": 463906,
+          "candidate": 300887
+        },
+        {
+          "pair": 7,
+          "first": "candidate",
+          "candidate": 300309,
+          "control": 469083
+        },
+        {
+          "pair": 8,
+          "first": "control",
+          "control": 467728,
+          "candidate": 300878
+        },
+        {
+          "pair": 9,
+          "first": "candidate",
+          "candidate": 273546,
+          "control": 468473
+        },
+        {
+          "pair": 10,
+          "first": "control",
+          "control": 467890,
+          "candidate": 299837
+        },
+        {
+          "pair": 11,
+          "first": "candidate",
+          "candidate": 300709,
+          "control": 473519
+        },
+        {
+          "pair": 12,
+          "first": "control",
+          "control": 467811,
+          "candidate": 300430
+        },
+        {
+          "pair": 13,
+          "first": "candidate",
+          "candidate": 300560,
+          "control": 468475
+        },
+        {
+          "pair": 14,
+          "first": "control",
+          "control": 468234,
+          "candidate": 300393
+        },
+        {
+          "pair": 15,
+          "first": "candidate",
+          "candidate": 301849,
+          "control": 468169
+        },
+        {
+          "pair": 16,
+          "first": "control",
+          "control": 468308,
+          "candidate": 300387
+        },
+        {
+          "pair": 17,
+          "first": "candidate",
+          "candidate": 300880,
+          "control": 467637
+        },
+        {
+          "pair": 18,
+          "first": "control",
+          "control": 467361,
+          "candidate": 300715
+        },
+        {
+          "pair": 19,
+          "first": "candidate",
+          "candidate": 300634,
+          "control": 467568
+        },
+        {
+          "pair": 20,
+          "first": "control",
+          "control": 467686,
+          "candidate": 302780
+        },
+        {
+          "pair": 21,
+          "first": "candidate",
+          "candidate": 300367,
+          "control": 467294
+        },
+        {
+          "pair": 22,
+          "first": "control",
+          "control": 468139,
+          "candidate": 300677
+        },
+        {
+          "pair": 23,
+          "first": "candidate",
+          "candidate": 301213,
+          "control": 467867
+        },
+        {
+          "pair": 24,
+          "first": "control",
+          "control": 468446,
+          "candidate": 300802
+        }
+      ],
+      "control_median_ns": 468035.5,
+      "candidate_median_ns": 300693.0,
+      "paired_ratio_median": 1.5563466451988068,
+      "paired_ratio_median_by_order": {
+        "control": 1.557043959317153,
+        "candidate": 1.555610379615658
+      }
+    },
+    {
+      "case": "m1gather-realdown-20-pd1",
+      "window": "gatherconfirm01",
+      "pd": 1,
+      "n": 2048,
+      "k": 6144,
+      "output_head": false,
+      "control_launches": 1,
+      "candidate_launches": 1,
+      "waits": 1,
+      "weight_bytes": 13369344,
+      "additional_weight_bytes": 0,
+      "bitwise_readbacks": 52,
+      "reference_output_sha256": "1b97da9d06c0b3470e432c6a9c8d034547da984832a0e99a76ca0b41a614d3b3",
+      "hot_pairs": [
+        {
+          "pair": 1,
+          "first": "candidate",
+          "candidate": 300311,
+          "control": 468187
+        },
+        {
+          "pair": 2,
+          "first": "control",
+          "control": 473362,
+          "candidate": 300853
+        },
+        {
+          "pair": 3,
+          "first": "candidate",
+          "candidate": 300760,
+          "control": 467743
+        },
+        {
+          "pair": 4,
+          "first": "control",
+          "control": 470286,
+          "candidate": 305359
+        },
+        {
+          "pair": 5,
+          "first": "candidate",
+          "candidate": 300779,
+          "control": 467707
+        },
+        {
+          "pair": 6,
+          "first": "control",
+          "control": 467561,
+          "candidate": 300533
+        },
+        {
+          "pair": 7,
+          "first": "candidate",
+          "candidate": 299851,
+          "control": 468613
+        },
+        {
+          "pair": 8,
+          "first": "control",
+          "control": 467699,
+          "candidate": 300262
+        },
+        {
+          "pair": 9,
+          "first": "candidate",
+          "candidate": 300417,
+          "control": 467375
+        },
+        {
+          "pair": 10,
+          "first": "control",
+          "control": 467060,
+          "candidate": 300286
+        },
+        {
+          "pair": 11,
+          "first": "candidate",
+          "candidate": 300680,
+          "control": 467771
+        },
+        {
+          "pair": 12,
+          "first": "control",
+          "control": 467497,
+          "candidate": 300025
+        },
+        {
+          "pair": 13,
+          "first": "candidate",
+          "candidate": 299857,
+          "control": 468097
+        },
+        {
+          "pair": 14,
+          "first": "control",
+          "control": 467482,
+          "candidate": 299754
+        },
+        {
+          "pair": 15,
+          "first": "candidate",
+          "candidate": 295917,
+          "control": 467919
+        },
+        {
+          "pair": 16,
+          "first": "control",
+          "control": 471091,
+          "candidate": 300705
+        },
+        {
+          "pair": 17,
+          "first": "candidate",
+          "candidate": 299862,
+          "control": 469284
+        },
+        {
+          "pair": 18,
+          "first": "control",
+          "control": 467606,
+          "candidate": 300377
+        },
+        {
+          "pair": 19,
+          "first": "candidate",
+          "candidate": 300074,
+          "control": 467866
+        },
+        {
+          "pair": 20,
+          "first": "control",
+          "control": 467458,
+          "candidate": 300050
+        },
+        {
+          "pair": 21,
+          "first": "candidate",
+          "candidate": 299941,
+          "control": 471760
+        },
+        {
+          "pair": 22,
+          "first": "control",
+          "control": 467514,
+          "candidate": 300612
+        },
+        {
+          "pair": 23,
+          "first": "candidate",
+          "candidate": 300423,
+          "control": 467309
+        },
+        {
+          "pair": 24,
+          "first": "control",
+          "control": 468009,
+          "candidate": 300046
+        }
+      ],
+      "control_median_ns": 467757.0,
+      "candidate_median_ns": 300298.5,
+      "paired_ratio_median": 1.5580635807983616,
+      "paired_ratio_median_by_order": {
+        "control": 1.5577850043290138,
+        "candidate": 1.5590879504763322
+      }
+    },
+    {
+      "case": "m1head-canonical-call01-pd0",
+      "window": "headconfirm01",
+      "pd": 0,
+      "n": 65280,
+      "k": 2048,
+      "output_head": true,
+      "control_launches": 1,
+      "candidate_launches": 2,
+      "waits": 1,
+      "weight_bytes": 142049280,
+      "additional_weight_bytes": 0,
+      "bitwise_readbacks": 52,
+      "reference_output_sha256": "9ce3c12095831bad5aadd0a601dc735d4265b896cd639c9a97335659ceeb0278",
+      "hot_pairs": [
+        {
+          "pair": 1,
+          "first": "candidate",
+          "candidate": 2615767,
+          "control": 4392103
+        },
+        {
+          "pair": 2,
+          "first": "control",
+          "control": 4392738,
+          "candidate": 2618311
+        },
+        {
+          "pair": 3,
+          "first": "candidate",
+          "candidate": 2615732,
+          "control": 4391744
+        },
+        {
+          "pair": 4,
+          "first": "control",
+          "control": 4392328,
+          "candidate": 2615676
+        },
+        {
+          "pair": 5,
+          "first": "candidate",
+          "candidate": 2616379,
+          "control": 4393202
+        },
+        {
+          "pair": 6,
+          "first": "control",
+          "control": 4392034,
+          "candidate": 2620416
+        },
+        {
+          "pair": 7,
+          "first": "candidate",
+          "candidate": 2615762,
+          "control": 4396328
+        },
+        {
+          "pair": 8,
+          "first": "control",
+          "control": 4391730,
+          "candidate": 2616972
+        },
+        {
+          "pair": 9,
+          "first": "candidate",
+          "candidate": 2616711,
+          "control": 4391844
+        },
+        {
+          "pair": 10,
+          "first": "control",
+          "control": 4392577,
+          "candidate": 2615953
+        },
+        {
+          "pair": 11,
+          "first": "candidate",
+          "candidate": 2615835,
+          "control": 4390635
+        },
+        {
+          "pair": 12,
+          "first": "control",
+          "control": 4392261,
+          "candidate": 2615968
+        },
+        {
+          "pair": 13,
+          "first": "candidate",
+          "candidate": 2615603,
+          "control": 4392952
+        },
+        {
+          "pair": 14,
+          "first": "control",
+          "control": 4391840,
+          "candidate": 2616891
+        },
+        {
+          "pair": 15,
+          "first": "candidate",
+          "candidate": 2615382,
+          "control": 4391742
+        },
+        {
+          "pair": 16,
+          "first": "control",
+          "control": 4391837,
+          "candidate": 2615217
+        },
+        {
+          "pair": 17,
+          "first": "candidate",
+          "candidate": 2616661,
+          "control": 4392551
+        },
+        {
+          "pair": 18,
+          "first": "control",
+          "control": 4392221,
+          "candidate": 2615959
+        },
+        {
+          "pair": 19,
+          "first": "candidate",
+          "candidate": 2615690,
+          "control": 4392806
+        },
+        {
+          "pair": 20,
+          "first": "control",
+          "control": 4391804,
+          "candidate": 2615065
+        },
+        {
+          "pair": 21,
+          "first": "candidate",
+          "candidate": 2619192,
+          "control": 4392753
+        },
+        {
+          "pair": 22,
+          "first": "control",
+          "control": 4391453,
+          "candidate": 2615773
+        },
+        {
+          "pair": 23,
+          "first": "candidate",
+          "candidate": 2615545,
+          "control": 4391726
+        },
+        {
+          "pair": 24,
+          "first": "control",
+          "control": 4394314,
+          "candidate": 2615962
+        }
+      ],
+      "control_median_ns": 4392162.0,
+      "candidate_median_ns": 2615894.0,
+      "paired_ratio_median": 1.679052888556175,
+      "paired_ratio_median_by_order": {
+        "control": 1.6790146345614505,
+        "candidate": 1.679087196447078
+      }
+    },
+    {
+      "case": "m1head-canonical-call01-pd1",
+      "window": "headconfirm02",
+      "pd": 1,
+      "n": 65280,
+      "k": 2048,
+      "output_head": true,
+      "control_launches": 1,
+      "candidate_launches": 2,
+      "waits": 1,
+      "weight_bytes": 142049280,
+      "additional_weight_bytes": 0,
+      "bitwise_readbacks": 52,
+      "reference_output_sha256": "ce19e91acf263abde4aac05f17f9feb0dfe304f95bbc65c48f26b339066c5b7c",
+      "hot_pairs": [
+        {
+          "pair": 1,
+          "first": "candidate",
+          "candidate": 2615695,
+          "control": 4392047
+        },
+        {
+          "pair": 2,
+          "first": "control",
+          "control": 4391644,
+          "candidate": 2615700
+        },
+        {
+          "pair": 3,
+          "first": "candidate",
+          "candidate": 2614926,
+          "control": 4391876
+        },
+        {
+          "pair": 4,
+          "first": "control",
+          "control": 4391625,
+          "candidate": 2615422
+        },
+        {
+          "pair": 5,
+          "first": "candidate",
+          "candidate": 2615315,
+          "control": 4391715
+        },
+        {
+          "pair": 6,
+          "first": "control",
+          "control": 4391698,
+          "candidate": 2615950
+        },
+        {
+          "pair": 7,
+          "first": "candidate",
+          "candidate": 2614916,
+          "control": 4393197
+        },
+        {
+          "pair": 8,
+          "first": "control",
+          "control": 4394017,
+          "candidate": 2615842
+        },
+        {
+          "pair": 9,
+          "first": "candidate",
+          "candidate": 2627818,
+          "control": 4393115
+        },
+        {
+          "pair": 10,
+          "first": "control",
+          "control": 4392257,
+          "candidate": 2617135
+        },
+        {
+          "pair": 11,
+          "first": "candidate",
+          "candidate": 2616108,
+          "control": 4391758
+        },
+        {
+          "pair": 12,
+          "first": "control",
+          "control": 4392068,
+          "candidate": 2622273
+        },
+        {
+          "pair": 13,
+          "first": "candidate",
+          "candidate": 2623710,
+          "control": 4395861
+        },
+        {
+          "pair": 14,
+          "first": "control",
+          "control": 4393094,
+          "candidate": 2615048
+        },
+        {
+          "pair": 15,
+          "first": "candidate",
+          "candidate": 2619494,
+          "control": 4395787
+        },
+        {
+          "pair": 16,
+          "first": "control",
+          "control": 4392872,
+          "candidate": 2615057
+        },
+        {
+          "pair": 17,
+          "first": "candidate",
+          "candidate": 2632716,
+          "control": 4391713
+        },
+        {
+          "pair": 18,
+          "first": "control",
+          "control": 4391815,
+          "candidate": 2615658
+        },
+        {
+          "pair": 19,
+          "first": "candidate",
+          "candidate": 2615019,
+          "control": 4392148
+        },
+        {
+          "pair": 20,
+          "first": "control",
+          "control": 4391215,
+          "candidate": 2616067
+        },
+        {
+          "pair": 21,
+          "first": "candidate",
+          "candidate": 2617204,
+          "control": 4392628
+        },
+        {
+          "pair": 22,
+          "first": "control",
+          "control": 4392202,
+          "candidate": 2616293
+        },
+        {
+          "pair": 23,
+          "first": "candidate",
+          "candidate": 2616046,
+          "control": 4392194
+        },
+        {
+          "pair": 24,
+          "first": "control",
+          "control": 4391107,
+          "candidate": 2615481
+        }
+      ],
+      "control_median_ns": 4392108.0,
+      "candidate_median_ns": 2615896.0,
+      "paired_ratio_median": 1.6789172616430466,
+      "paired_ratio_median_by_order": {
+        "control": 1.6789231710605508,
+        "candidate": 1.6788404940680146
+      }
+    }
+  ]
+}

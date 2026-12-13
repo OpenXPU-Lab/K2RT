@@ -33,12 +33,13 @@ def fc_spans(a):
 # This is a typed *library* command. It is never registered as a CL binary.
 FC=Kernel(Signature("xdnn_fc",("s8","s8","f32"),("NT",)),"xdnn_i8_products",
           (BUFFER,)*4+(U32,)*4,1,4,frozenset({"xdnn"}),fc_spans)
-def catalog(directory):
+def catalog(directory, *, sum_only=False):
     data=(directory/'review.json').read_bytes()
     require(sha256(data).hexdigest()==REVIEW,"encoder review mismatch")
     review=json.loads(data)
     result={}
-    for key,op in (("scan",SCAN),("short",SHORT),("encode",ENCODE),("sum",SUM)):
+    stages = (("sum",SUM),) if sum_only else (("scan",SCAN),("short",SHORT),("encode",ENCODE),("sum",SUM))
+    for key,op in stages:
         r=review["kernels"][key]
         require((r["symbol"],r["pc"],r["words"],review["clusters"],review["cores"])==
                 (op.symbol,0,sum(2 if k==BUFFER else 1 for k in op.kinds),4,16),"kernel ABI")
@@ -47,7 +48,7 @@ def catalog(directory):
             require(sha256(blob).hexdigest()==r["sha256"][ext]==r["rebuilt_sha256"][ext],"encoder image")
         require(len(blob)==r["payload_bytes"],"payload size")
         result[op.symbol]=(dict(sha256=r["sha256"]["bin"],pc=0,payload_bytes=len(blob),elf_sha256=r["sha256"]["elf"]),blob)
-    if (directory/'triple/review.json').is_file():
+    if not sum_only and (directory/'triple/review.json').is_file():
         data=(directory/'triple/review.json').read_bytes()
         require(sha256(data).hexdigest()==TRIPLE_REVIEW,"triple encoder review mismatch")
         review=json.loads(data)

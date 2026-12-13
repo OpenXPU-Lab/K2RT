@@ -23,6 +23,10 @@ LIMIT = .001
 
 
 def validate(row, fixture):
+    return validate_resident(row, fixture, waits=255, transfer=(50846720, 2075648))
+
+
+def validate_resident(row, fixture, *, waits, transfer):
     mode, blocks = row["mode"], row["weights"]
     requests, calls = row["requests"], row["calls"]
     steps, tokens = len(fixture["call_sha256"]), fixture["prompt_tokens"]
@@ -90,9 +94,9 @@ def validate(row, fixture):
                 and len(launched) == 2 and all(type(n) is int and n >= 0 for n in launched)
                 and launched == row["projection_steps"][step]["physical_launches"], "physical launch or per-call clock")
         execution = call["execution"]
-        require(execution["launches"] == sum(launched) and execution["waits"] == 255
+        require(execution["launches"] == sum(launched) and execution["waits"] == waits
                 and execution["copy_bytes"] == execution["d2h_bytes"] == execution["h2d_bytes"]
-                == (2075648 if step else 50846720)
+                == transfer[int(step != 0)]
                 and all(type(execution[key]) is int and execution[key] > 0
                         for key in ("launch_ns", "wait_ns", "download_ns", "upload_ns")),
                 "unexpected dispatch, synchronization or staged transfer")

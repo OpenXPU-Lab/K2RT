@@ -103,3 +103,15 @@ python3 -Bs compiler/platform/run_workloads17.py "$MOCK" "$MODEL" "$UPSTREAM" "$
 python3 -Bs compiler/platform/run_joint17.py "$MOCK" "$MODEL" "$UPSTREAM" "$NEW_JOINT_OUTPUT" --offline
 python3 -Bs compiler/platform/run_crossover17.py "$MOCK" "$MODEL" "$UPSTREAM" "$NEW_CROSSOVER_OUTPUT" --offline
 ~~~
+
+## 常驻 Q8_0 投影入口
+
+[projection20.py](projection20.py) 接受框架已生成的类型化 KL1 步骤、容量、原 GGML Q8_0 权重范围和 panel 映射。传入 `Q8_0_STREAM16`、已核验的 [三位行策略](../../docs/research/rows17-three.json)、每域预算和模式后，入口调用原 W20 lowering，并返回原生计划和仍需上传的原权重。前填沿用三位激活合同，单行沿用 Stream16 双位激活及有序 FP32 归约。`auto` 按已测形状选用 M28 或分组 M1，其余可执行单行继续走 Stream16。
+
+`candidate_catalog` 提供该计划选择的补充镜像和引擎映射。框架合并原有镜像，完成整个图的 data、guard 和 code 容量盘点，然后以 `fit` 核对每域预算。原生 owner 按现有入口负责图预检、原权重上传、调度、KV 状态、结果回读和退出。按完成的步骤检查 `plan.check`，并用 `plan.check_guards` 验证保护区。分组单行仍使用原 W8 + FP16 尺度平面，完整 65,280 列输出分片沿用 256 列 Stream16 尾部。 [M1 形状与计时合同](../../tensor/kl1_hpc_m1_grouped/README.md)
+
+本入口在已归档的六步完整 Q8_0 模型上离线复核，常驻权重、状态布局、命令序列以及镜像与引擎选择均与原生入口一致。上面的 `torch.export` 实验继续使用 FP32 tensor ABI。标准 vLLM 的压缩张量导入使用独立的逐通道 W8A8 合同，W8A16 在线实验也有自己的 ABI。调度元数据回放与上游服务实测分别取证。 [vLLM 框架入口](../../frameworks/vllm/README.md)
+
+~~~sh
+python3 -B -m unittest compiler.platform.test_projection20
+~~~
