@@ -45,8 +45,11 @@ def schedule(pairs, reverse=False, negative=False, only=False):
                 yield "timed", i + 1, arm
 
 
-def images_for(only):
-    modules = {"four": (4, quad)}
+def images_for(only, native_rounding=False):
+    candidate = quad
+    if native_rounding:
+        from tensor.kl1_hpc_exact import quad as candidate
+    modules = {"four": (4, candidate)}
     if not only:
         from compiler.v04 import multi17_three
         modules["two"] = (2, multi17_three)
@@ -102,7 +105,7 @@ def run(args):
     m, n, groups, pitch = spec["shape"]
     values = {k: (args.data / (k + ".bin")).read_bytes() for k in ("x", "w", "s", "expected")}
     check(all(digest(v) == spec["sha256"][k] for k, v in values.items()), "fixture identity")
-    modules = images_for(args.only)
+    modules = images_for(args.only, args.native_rounding)
     slots, storage, guards, graphs, buffers = prepare(args.pd, spec, values, modules)
     x, arena, w, s = slots
     check(len(values["expected"]) == buffers["four"][0].size, "pitched output extent")
@@ -141,7 +144,7 @@ def run(args):
             if bad:
                 native.upload(x, bytes(fault))
             native.upload(output, b"\xa5" * output.size)
-            if phase in ("verify", "reject"):
+            if args.native_rounding or phase in ("verify", "reject"):
                 for _, a, meta, _ in slices:
                     native.upload(a, b"\xa5" * a.size)
                     native.upload(meta, b"\xa5" * meta.size)
@@ -184,7 +187,8 @@ def run(args):
                   arm_scratch_bytes={arm: sum(a.size + meta.size for _, a, meta, _ in buf[1])
                                      for arm, buf in buffers.items()},
                   timing="perf_counter_ns, resident x/w/s -> CL pack + SDNN product + one trailing wait",
-                  guards=len(guards), negative=args.negative, pairs=args.pairs, reverse=args.reverse)
+                  guards=len(guards), negative=args.negative, pairs=args.pairs, reverse=args.reverse,
+                  native_rounding=args.native_rounding)
     (args.out / "report.json").write_text(json.dumps(report, allow_nan=False), encoding="ascii")
     print(json.dumps({"event": "hpc_four_pass", "pd": args.pd, "runs": len(obs)}), flush=True)
 
@@ -199,4 +203,5 @@ if __name__ == "__main__":
     cli.add_argument("--negative", action="store_true")
     cli.add_argument("--reverse", action="store_true")
     cli.add_argument("--only", action="store_true")
+    cli.add_argument("--native-rounding", action="store_true")
     run(cli.parse_args())

@@ -39,7 +39,8 @@ RMS = {
 }
 SHAPES = {"q": [4, 2048, 64, 2048], "down": [4, 2048, 192, 2176], "hold": [4, 2432, 128, 2688],
           "kv": [4, 512, 64, 512], "downc": [4, 2048, 192, 2048], "realup": [4, 6144, 64, 6144],
-          "realgate": [4, 6144, 64, 6144]}
+          "realgate": [4, 6144, 64, 6144], "realq": [4, 2048, 64, 2048],
+          "realdown": [4, 2048, 192, 2048]}
 
 
 def require(flag, reason):
@@ -100,6 +101,8 @@ def matrix(c, group):
                 "four-row scratch")
         images = {**PAIR, **FOUR}
         if group == "match17":
+            require(kind in ("kv", "realq", "realgate", "realup", "realdown") and c["shape"][3] == n,
+                    "unmatched W17 projection")
             del images["k2rt_multi17_four_pack"]
             images.update(EXACT)
         operation(c, ["two", "four"], images, [4, 2], 0, len(c["trials"]))

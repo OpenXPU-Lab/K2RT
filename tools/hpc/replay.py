@@ -15,6 +15,7 @@ from .evidence import canonical, validate
 # A new calibration needs an independent review before this inventory changes.
 PUBLISHED = {
     "four": "79ed322884294baafa64a1e62df809bb8628579dbb1d77cb4fb9079cc4bb1097",
+    "match17": "ee8dcdbcb7ab0bbdc5c135c4eb3eb61c8036307aec7443f379557979455c3e68",
     "exact": "77895c0741896d225ec7cd434ca35cfe70a92d24be52f2f524da20f1716ed888",
     "vector": "4c57e34136c29c2947ce577de58545458b8adda8a174dde59b57bf35b1a4ea97",
 }
