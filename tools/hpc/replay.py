@@ -14,6 +14,7 @@ from .evidence import canonical, validate
 # Complete cases and original evidence identities must match this revision.
 # A new calibration needs an independent review before this inventory changes.
 PUBLISHED = {
+    "prefill": "1822cfa478ab98a596ac1eb20e52546204e61fc40ee1ac8e70c5dc41801696f5",
     "four": "79ed322884294baafa64a1e62df809bb8628579dbb1d77cb4fb9079cc4bb1097",
     "match17": "ee8dcdbcb7ab0bbdc5c135c4eb3eb61c8036307aec7443f379557979455c3e68",
     "many": "18306b36a4549c9ae4b35cb94e72bf819118718abcd6fc76d30e3ef9dab16bf4",

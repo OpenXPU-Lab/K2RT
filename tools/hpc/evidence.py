@@ -201,13 +201,31 @@ def many(c):
         operation(c, ["A", "B"], dict(many_images, base=WIDE["base"]), [1, 2], 0, len(c["trials"]) + 2)
 
 
-def dense(c):
+def dense(c, *, prefill=False):
     m, n, g, p = c["shape"]
-    require(m == 28 and n == 2048 and (g, p) in ((64, 2048), (192, 2176)), "dense projection geometry")
+    require(all(type(t) is int for t in c["shape"]), "integer dense geometry")
+    if prefill:
+        require(c["sample"] in ("kv", "realq", "realgate", "realup", "realdown")
+                and [4, n, g, p] == SHAPES[c["sample"]] and m == 28 and p == n
+                and c["id"] == f'{c["window"]}/prefill-{c["sample"]}-pd{c["pd"]}', "contiguous projection")
+        require(c["encoder"] == ("simd" if g == 64 else "exact"), "four-row encoder selection")
+        numbers(c["max_abs"], m, 1e30)
+        cert = c["certificates"]
+        require(set(cert) == {"corpus", "product", "pack", "t4", "simd", "four"} and all(map(ishash, cert.values()))
+                and cert["product"] == c["proof"] and cert["pack"] == c["pack_proof"], "prefill calibration")
+        require(c["window"].startswith("prefill") and c["warmup"] is True and c["pairs"] in (6, 24),
+                "prefill schedule")
+        require({a: len(buffers) for a, buffers in c["verified"].items()}
+                == {"four": 21 if g == 64 else 14, "dense": 3}
+                and all(ishash(h) for a in c["verified"].values() for h in a), "missing intermediate")
+        require(c["verified"]["dense"] == [c["tensors"][k] for k in ("a", "meta", "partial")],
+                "intermediate mismatch")
+    else:
+        require(m == 28 and n == 2048 and (g, p) in ((64, 2048), (192, 2176)), "dense projection geometry")
     require(ishash(c["input_sha256"]) and ishash(c["source_weight_sha256"]) and ishash(c["proof"]),
             "dense fixture identity")
     numbers(c["relative_l2"], m, 0.001)
-    packed = c["window"].startswith("densefull")
+    packed = prefill or c["window"].startswith("densefull")
     extra = 2 if packed else 1
     t = c["tensors"]
     require(c["product_only"] is (not packed) and len(c["auxiliary"]) == extra
@@ -224,13 +242,19 @@ def dense(c):
     images = {"k2rt_multi17_four_product": FOUR["k2rt_multi17_four_product"],
               "k2rt_hpc_dense_product": "d348646847382233c525ea7c1a0f63dd14bb50e9ba15116a712f779bc221c790",
               "k2rt_hpc_dense_finish": "4a7fd865f842ecc433623c6a2333896a58b957d27510667fc56668dcebea9002"}
+    commands = [14, 3] if packed else [7, 2]
     if packed:
         require(ishash(c["pack_proof"]) and t["x"] == c["input_sha256"], "dense pack proof")
-        images.update(EXACT)
+        if prefill and g == 64:
+            images["k2rt_hpc_simd_peak"] = "8d40d0f1a57fed28a53000444b5fb515bd72f90ee29eaad9ef000434c3209722"
+            images["k2rt_hpc_simd_pack"] = "df0bab15ac9d7902e36f3ae03affc559c9ff8e90e8f914cbe82ad51d09853b3b"
+            commands = [21, 3]
+        else:
+            images.update(EXACT)
         images["k2rt_hpc_dense_pack28"] = "976628c9ddb10df86ed1a4fb22de0558f282c189534dcebc28fe9b3f5aadd377"
     else:
         require(c["pack_proof"] is None and list(c["auxiliary"].values()) == [t["partial"]], "partial product")
-    operation(c, ["four", "dense"], images, [14, 3] if packed else [7, 2], 0, len(c["trials"]) + extra)
+    operation(c, ["four", "dense"], images, commands, 0, len(c["trials"]) + extra)
 
 
 def validate(doc):
@@ -252,5 +276,7 @@ def validate(doc):
             many(c)
         elif doc["group"] == "dense":
             dense(c)
+        elif doc["group"] == "prefill":
+            dense(c, prefill=True)
         else:
             raise ValueError("unregistered evidence group")

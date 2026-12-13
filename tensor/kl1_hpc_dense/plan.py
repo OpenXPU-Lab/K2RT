@@ -7,7 +7,8 @@ from itertools import combinations
 from compiler.v04.commands import overlaps
 from . import contract, pack28
 
-SHAPES = frozenset(((28, 2048, 64, 2048), (28, 2048, 192, 2176)))
+CONTIGUOUS = frozenset((28, n, g, n) for n, g in ((512, 64), (2048, 64), (6144, 64), (2048, 192)))
+SHAPES = CONTIGUOUS | {(28, 2048, 192, 2176)}
 STAGES = {
     "pack": (pack28.PACK, "cl", "976628c9ddb10df86ed1a4fb22de0558f282c189534dcebc28fe9b3f5aadd377"),
     "product": (contract.PRODUCT, "sdnn", "d348646847382233c525ea7c1a0f63dd14bb50e9ba15116a712f779bc221c790"),
