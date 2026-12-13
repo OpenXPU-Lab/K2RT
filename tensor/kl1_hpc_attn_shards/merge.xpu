@@ -1,0 +1,138 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include <xpu/kernel/cluster_header.h>
+#include <xpu/kernel/simd.h>
+
+namespace {
+
+#define INLINE static __device__ __attribute__((always_inline)) inline
+#define LOCAL __local__ __attribute__((aligned(64)))
+
+constexpr unsigned width = 128, head_slots = 4, max_queries = 32;
+constexpr unsigned max_splits = 64, max_channels = 32;
+
+struct Header {
+    float maximum, normal;
+    unsigned status;
+    unsigned reserved[13];
+};
+static_assert(sizeof(Header) == 64, "a full owner-aligned segment header");
+constexpr unsigned empty = 0, live = 1, invalid = 2;
+
+INLINE unsigned bits(float value) {
+    unsigned word;
+    __builtin_memcpy(&word, &value, sizeof(word));
+    return word;
+}
+
+INLINE float from_bits(unsigned word) {
+    float value;
+    __builtin_memcpy(&value, &word, sizeof(value));
+    return value;
+}
+
+template<typename T>
+INLINE bool aperture(_global_ptr_ T *pointer, unsigned bytes) {
+    const unsigned long long address = reinterpret_cast<unsigned long long>(pointer);
+    const unsigned low = static_cast<unsigned>(address);
+    return address && (address >> 36) == 0 && !(low & 63U) && low <= 0xffffffffU - (bytes - 1);
+}
+
+// Keep the paged13 exponential, FP32 dot reduction, and token order within each split.
+INLINE float decay(float distance) {
+    if (distance >= 87.0f) return 0.0f;
+    const float rounded = 12582912.0f + distance * 1.4426950408889634f;
+    const float power = rounded - 12582912.0f;
+    const float x = (power * 0.693145751953125f - distance) + power * 1.428606765330187e-6f;
+    float t = 1.0f / 40320.0f;
+    t = t * x + 1.0f / 5040.0f;
+    t = t * x + 1.0f / 720.0f;
+    t = t * x + 1.0f / 120.0f;
+    t = t * x + 1.0f / 24.0f;
+    t = t * x + 1.0f / 6.0f;
+    t = t * x + 0.5f;
+    t = t * x + 1.0f;
+    t = t * x + 1.0f;
+    return t * from_bits(0x3f800000U - ((bits(rounded) & 255U) << 23));
+}
+
+INLINE unsigned worker_id() {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 16) return 64;
+    return core * 4 + cluster;
+}
+
+INLINE bool launch_shape(unsigned worker, unsigned queries, unsigned heads, unsigned shift) {
+    return worker < 64 && queries && queries <= max_queries && (heads == 1 || heads == 4) && shift >= 3 && shift <= 6;
+}
+
+INLINE float reciprocal(float normal) {
+    float estimate = from_bits(0x7ef311c3U - bits(normal));
+    for (unsigned i = 0; i < 4; ++i) estimate *= 2.0f - normal * estimate;
+    return estimate;
+}
+
+INLINE bool combine(_global_ptr_ const Header *source, _global_ptr_ const float *values,
+                    unsigned splits, unsigned channels, float *output) {
+    LOCAL Header headers[max_splits];
+    LOCAL float plane[max_splits * max_channels], alternate[max_channels], product[8];
+    GM2LM(source, headers, splits * sizeof(Header));
+    bool active = false;
+    float maximum = 0.0f;
+    for (unsigned split = 0; split < splits; ++split) {
+        const Header &header = headers[split];
+        if (header.status > live) return false;
+        if (header.status == live) {
+            if (!active || header.maximum > maximum) maximum = header.maximum;
+            active = true;
+        }
+    }
+    if (!active) return true;
+
+    GM2LM(values, plane, splits * channels * sizeof(float));
+    float *current = output, *next = alternate;
+    float normal = 0.0f;
+    for (unsigned split = 0; split < splits; ++split) {
+        const Header &header = headers[split];
+        if (header.status != live) continue;
+        const float carry = decay(maximum - header.maximum);
+        normal += header.normal * carry;
+        for (unsigned col = 0; col < channels; col += 8) {
+            _x256_svmul_ls(carry, plane + split * channels + col, product);
+            _x256_vvadd_ls(current + col, product, next + col);
+        }
+        float *saved = current;
+        current = next;
+        next = saved;
+    }
+    const float inverse = reciprocal(normal);
+    for (unsigned col = 0; col < channels; ++col) output[col] = current[col] * inverse;
+    return true;
+}
+
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const Header *scratch, _global_ptr_ float *y, unsigned queries, unsigned heads,
+        unsigned shift, unsigned stripe_shift) {
+    const unsigned worker = worker_id();
+    if (!launch_shape(worker, queries, heads, shift) || (stripe_shift != 2 && stripe_shift != 3)) return;
+    const unsigned splits = 1U << shift, head_jobs = queries * head_slots;
+    const unsigned stripes = 1U << stripe_shift, channels = width >> stripe_shift;
+    const unsigned active_splits = queries * heads * splits;
+    if (!aperture(scratch, active_splits * (sizeof(Header) + width * sizeof(float))) ||
+        !aperture(y, head_jobs * width * sizeof(float))) return;
+
+    _global_ptr_ const float *planes = reinterpret_cast<_global_ptr_ const float *>(scratch + active_splits);
+    LOCAL float output[max_channels];
+    for (unsigned job = worker; job < head_jobs * stripes; job += 64) {
+        for (unsigned col = 0; col < channels; ++col) output[col] = 0.0f;
+        const unsigned head_job = job >> stripe_shift, stripe = job & (stripes - 1);
+        if (head_job % head_slots < heads) {
+            const unsigned compact = heads == 1 ? head_job / head_slots : head_job;
+            const unsigned plane = (compact * stripes + stripe) * splits * channels;
+            if (!combine(scratch + compact * splits, planes + plane, splits, channels, output))
+                for (unsigned col = 0; col < channels; ++col) output[col] = from_bits(0x7fc00000U);
+        }
+        LM2GM(output, y + head_job * width + stripe * channels, channels * sizeof(float));
+    }
+}

@@ -1,0 +1,250 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include <xpu/kernel/cluster_header.h>
+#include <xpu/kernel/simd.h>
+
+namespace {
+
+#define INLINE static __device__ __attribute__((always_inline)) inline
+#define LOCAL __local__ __attribute__((aligned(64)))
+
+constexpr unsigned width = 128, head_slots = 4, max_queries = 32;
+constexpr unsigned page_rows = 16, tile_rows = 4, max_context = 4096, max_pool = 512;
+constexpr unsigned line_words = 16, packet_rows = 8;
+constexpr float score_scale = 0.08838834764831845f;
+
+struct State {
+    float weighted[width];
+    float maximum, normal;
+    unsigned status;
+    unsigned reserved[13];
+};
+static_assert(sizeof(State) == 576, "one independently aligned state per split");
+struct Header {
+    float maximum, normal;
+    unsigned status;
+    unsigned reserved[13];
+};
+static_assert(sizeof(Header) == 64, "a full owner-aligned segment header");
+constexpr unsigned empty = 0, live = 1, invalid = 2;
+
+INLINE unsigned bits(float value) {
+    unsigned word;
+    __builtin_memcpy(&word, &value, sizeof(word));
+    return word;
+}
+
+INLINE float from_bits(unsigned word) {
+    float value;
+    __builtin_memcpy(&value, &word, sizeof(value));
+    return value;
+}
+
+template<typename T>
+INLINE bool aperture(_global_ptr_ T *pointer, unsigned bytes) {
+    const unsigned long long address = reinterpret_cast<unsigned long long>(pointer);
+    const unsigned low = static_cast<unsigned>(address);
+    return address && (address >> 36) == 0 && !(low & 63U) && low <= 0xffffffffU - (bytes - 1);
+}
+
+INLINE bool valid(float x) {
+    return (bits(x) & 0x7fffffffU) <= 0x41800000U;
+}
+
+// Keep the paged13 exponential, FP32 dot reduction, and token order within each split.
+INLINE float decay(float distance) {
+    if (distance >= 87.0f) return 0.0f;
+    const float rounded = 12582912.0f + distance * 1.4426950408889634f;
+    const float power = rounded - 12582912.0f;
+    const float x = (power * 0.693145751953125f - distance) + power * 1.428606765330187e-6f;
+    float t = 1.0f / 40320.0f;
+    t = t * x + 1.0f / 5040.0f;
+    t = t * x + 1.0f / 720.0f;
+    t = t * x + 1.0f / 120.0f;
+    t = t * x + 1.0f / 24.0f;
+    t = t * x + 1.0f / 6.0f;
+    t = t * x + 0.5f;
+    t = t * x + 1.0f;
+    t = t * x + 1.0f;
+    return t * from_bits(0x3f800000U - ((bits(rounded) & 255U) << 23));
+}
+
+INLINE unsigned worker_id() {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 16) return 64;
+    return core * 4 + cluster;
+}
+
+INLINE bool launch_shape(unsigned worker, unsigned queries, unsigned heads, unsigned shift) {
+    return worker < 64 && queries && queries <= max_queries && (heads == 1 || heads == 4) && shift >= 3 && shift <= 6;
+}
+
+INLINE bool score_row(const float *q, const float *k, const float *v, float &score) {
+    LOCAL float product[8];
+#ifdef K2RT_ATTN_DOT8
+    LOCAL float accumulators[2][8];
+    for (unsigned lane = 0; lane < 8; ++lane) accumulators[0][lane] = 0.0f;
+    unsigned current = 0;
+#else
+    float dot0 = 0.0f, dot1 = 0.0f, dot2 = 0.0f, dot3 = 0.0f;
+#endif
+    for (unsigned col = 0; col < width; col += 8) {
+        for (unsigned lane = 0; lane < 8; ++lane)
+            if (!valid(k[col + lane]) || !valid(v[col + lane])) return false;
+        _x256_vvmul_ls(q + col, k + col, product);
+#ifdef K2RT_ATTN_DOT8
+        _x256_vvadd_ls(accumulators[current], product, accumulators[current ^ 1U]);
+        current ^= 1U;
+#else
+        dot0 += product[0];
+        dot1 += product[1];
+        dot2 += product[2];
+        dot3 += product[3];
+        dot0 += product[4];
+        dot1 += product[5];
+        dot2 += product[6];
+        dot3 += product[7];
+#endif
+    }
+#ifdef K2RT_ATTN_DOT8
+    const float *sum = accumulators[current];
+    const float dot0 = sum[0] + sum[4], dot1 = sum[1] + sum[5];
+    const float dot2 = sum[2] + sum[6], dot3 = sum[3] + sum[7];
+#endif
+    score = ((dot0 + dot1) + (dot2 + dot3)) * score_scale;
+    return true;
+}
+
+INLINE bool consume(const float *q, const float *k, const float *v, unsigned count, State &state) {
+    float scores[tile_rows];
+    for (unsigned item = 0; item < count; ++item)
+        if (!score_row(q, k + item * width, v + item * width, scores[item])) return false;
+
+    float next = state.status == live ? state.maximum : scores[0];
+    for (unsigned item = 0; item < count; ++item)
+        if (scores[item] > next) next = scores[item];
+    if (state.status == live) {
+        const float carry = decay(next - state.maximum);
+        state.normal *= carry;
+        for (unsigned col = 0; col < width; ++col) state.weighted[col] *= carry;
+    }
+    state.status = live;
+    state.maximum = next;
+    float weights[tile_rows];
+    for (unsigned item = 0; item < count; ++item) {
+        weights[item] = decay(next - scores[item]);
+        state.normal += weights[item];
+    }
+    LOCAL float product[8], sums[2][8];
+    for (unsigned col = 0; col < width; col += 8) {
+        const float *current = state.weighted + col;
+        for (unsigned item = 0; item < count; ++item) {
+            float *other = sums[item & 1U];
+            _x256_svmul_ls(weights[item], v + item * width + col, product);
+            _x256_vvadd_ls(current, product, other);
+            current = other;
+        }
+        __builtin_memcpy(state.weighted + col, current, sizeof(product));
+    }
+    return true;
+}
+
+INLINE bool accumulate(_global_ptr_ const float *query, _global_ptr_ const float *keys,
+                       _global_ptr_ const float *values, _global_ptr_ const unsigned *table,
+                       unsigned first_page, unsigned past_page, unsigned visible,
+                       unsigned pool_pages, unsigned paged, State &state) {
+    LOCAL float q[width], k[packet_rows * width], v[packet_rows * width];
+    LOCAL unsigned page_line[line_words];
+    GM2LM(query, q, sizeof(q));
+    for (unsigned col = 0; col < width; ++col)
+        if (!valid(q[col])) return false;
+
+    for (unsigned logical = first_page; logical < past_page; ++logical) {
+        unsigned physical = logical;
+        if (paged) {
+            const unsigned slot = logical & (line_words - 1);
+            if (logical == first_page || !slot) GM2LM(table + (logical - slot), page_line, sizeof(page_line));
+            physical = page_line[slot];
+            if (physical >= pool_pages) return false;
+        }
+        const unsigned left = visible - logical * page_rows;
+        const unsigned page_count = left < page_rows ? left : page_rows;
+        for (unsigned part = 0; part < page_count; part += packet_rows) {
+            const unsigned rest = page_count - part;
+            const unsigned count = rest < packet_rows ? rest : packet_rows;
+            const unsigned offset = (physical * page_rows + part) * width;
+            GM2LM(keys + offset, k, count * width * 4);
+            GM2LM(values + offset, v, count * width * 4);
+            for (unsigned row = 0; row < count; row += tile_rows) {
+                const unsigned remaining = count - row;
+                const unsigned rows = remaining < tile_rows ? remaining : tile_rows;
+                if (!consume(q, k + row * width, v + row * width, rows, state)) return false;
+            }
+        }
+    }
+    return true;
+}
+
+INLINE void reset(State &state) {
+    for (unsigned col = 0; col < width; ++col) state.weighted[col] = 0.0f;
+    state.maximum = 0.0f;
+    state.normal = 0.0f;
+    state.status = empty;
+    for (unsigned i = 0; i < 13; ++i) state.reserved[i] = 0;
+}
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *q, _global_ptr_ const float *k, _global_ptr_ const float *v,
+        _global_ptr_ const unsigned *meta, _global_ptr_ Header *scratch, unsigned queries,
+        unsigned heads, unsigned kv_heads, unsigned context, unsigned pool_pages, unsigned paged,
+        unsigned shift, unsigned stripe_shift) {
+    const unsigned worker = worker_id();
+    if (!launch_shape(worker, queries, heads, shift) || (stripe_shift != 2 && stripe_shift != 3) ||
+        !context || context > max_context ||
+        pool_pages > max_pool || paged > 1 ||
+        (kv_heads != 1 && kv_heads != heads && !(heads == 4 && kv_heads == 2))) return;
+    const unsigned logical_pages = (context + page_rows - 1) / page_rows;
+    if (pool_pages < logical_pages) return;
+    const unsigned splits = 1U << shift, jobs = (queries * heads) << shift;
+    const unsigned q_bytes = queries * head_slots * width * 4;
+    const unsigned kv_bytes = kv_heads * pool_pages * page_rows * width * 4;
+    const unsigned table_words = (logical_pages + line_words - 1) & ~(line_words - 1);
+    if (!aperture(q, q_bytes) || !aperture(k, kv_bytes) || !aperture(v, kv_bytes) ||
+        !aperture(meta, (max_queries + table_words) * 4) || !aperture(scratch, jobs * sizeof(State))) return;
+
+    const unsigned stripes = 1U << stripe_shift, channels = width >> stripe_shift;
+    _global_ptr_ float *planes = reinterpret_cast<_global_ptr_ float *>(scratch + jobs);
+    LOCAL State state;
+    LOCAL unsigned prefix[line_words];
+    for (unsigned job = worker; job < jobs; job += 64) {
+        reset(state);
+        const unsigned head_job = job >> shift;
+        const unsigned head = heads == 1 ? 0 : head_job % head_slots;
+        const unsigned query = heads == 1 ? head_job : head_job / head_slots;
+        GM2LM(meta + (query & ~(line_words - 1)), prefix, sizeof(prefix));
+        const unsigned visible = prefix[query & (line_words - 1)];
+        if (visible > context) {
+            state.status = invalid;
+        } else if (visible) {
+            const unsigned pages = (visible + page_rows - 1) / page_rows;
+            const unsigned split = job & (splits - 1);
+            const unsigned first = (pages * split) >> shift;
+            const unsigned past = (pages * (split + 1)) >> shift;
+            if (first != past) {
+                const unsigned kv_head = kv_heads == 1 ? 0 : kv_heads == heads ? head : head / 2;
+                const unsigned offset = kv_head * pool_pages * page_rows * width;
+                if (!accumulate(q + (query * head_slots + head) * width, k + offset, v + offset, meta + max_queries,
+                                first, past, visible, pool_pages, paged, state)) {
+                    reset(state);
+                    state.status = invalid;
+                }
+            }
+        }
+        LM2GM(&state.maximum, scratch + job, sizeof(Header));
+        const unsigned split = job & (splits - 1);
+        for (unsigned stripe = 0; stripe < stripes; ++stripe) {
+            const unsigned start = (head_job * stripes + stripe) * splits * channels + split * channels;
+            LM2GM(state.weighted + stripe * channels, planes + start, channels * sizeof(float));
+        }
+    }
+}
