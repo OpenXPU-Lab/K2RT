@@ -71,6 +71,16 @@ def binaries(directory, shape):
     return {**images, **four}
 
 
+def alternative(pd, shape, arenas, views, targets, graphs, against):
+    from tensor.kl1_hpc_dense import scaleadd
+    check(against in ("four", "dense"), "unknown comparison")
+    capacity = {(pd, view.allocation): view.size for view, _ in arenas}
+    args = [views[k] for k in ("x", "a", "meta", "w", "s", "partial", "expected")]
+    commands = scaleadd.lower(pd, *args, shape, capacity)
+    return ({against: targets[against], "scaleadd": targets["dense"]},
+            {against: graphs[against], "scaleadd": (*commands, Wait(pd))})
+
+
 def run(args):
     check(digest(args.native.read_bytes()) == args.native_sha256, "prefill native identity")
     grants, grant_sha = parse_grants(args.grants, {args.pd})
@@ -84,9 +94,17 @@ def run(args):
           "prefill calibration")
     arenas, guards, views, targets, graphs = layout(args.pd, shape, values)
     images = binaries(args.images, shape)
+    sequence = tuple(schedule(args.pairs, args.reverse))
+    if args.scaleadd_vs:
+        from tensor.kl1_hpc_dense import scaleadd
+        targets, graphs = alternative(args.pd, shape, arenas, views, targets, graphs, args.scaleadd_vs)
+        images.update(scaleadd.catalog(args.images / "scaleadd"))
+        used = {op.kernel.symbol for graph in graphs.values() for op in graph[:-1]}
+        images = {name: value for name, value in images.items() if name in used}
+        sequence = tuple((phase, pair, args.scaleadd_vs if arm == "four" else "scaleadd")
+                         for phase, pair, arm in sequence)
     kernels = {op.kernel.symbol: op.kernel for graph in graphs.values() for op in graph[:-1]}
     check(kernels.keys() == images.keys(), "prefill image coverage")
-    sequence = tuple(schedule(args.pairs, args.reverse))
     output = views["expected"]
     poison = values["expected"].translate(bytes(reversed(range(256))))
     args.out.mkdir(parents=True)
@@ -133,6 +151,8 @@ def run(args):
                   reverse=args.reverse, encoder=control(shape), runs=runs, grant_sha256=grant_sha,
                   images={k: v[0]["sha256"] for k, v in images.items()}, native=args.native_sha256,
                   timing="resident FP32 X to FP32 Y including all launches and one final wait")
+    if args.scaleadd_vs:
+        report.update(schema="k2rt.hpc.prefill.scaleadd.v1", against=args.scaleadd_vs)
     (args.out / "report.json").write_text(json.dumps(report, allow_nan=False), encoding="ascii")
     print(json.dumps(dict(event="hpc_prefill_pass", pd=args.pd, shape=shape, runs=len(runs))), flush=True)
 
@@ -146,4 +166,5 @@ if __name__ == "__main__":
     parser.add_argument("--pd", type=int, choices=(0, 1), required=True)
     parser.add_argument("--pairs", type=int, default=0)
     parser.add_argument("--reverse", action="store_true")
+    parser.add_argument("--scaleadd-vs", choices=("four", "dense"))
     run(parser.parse_args())
