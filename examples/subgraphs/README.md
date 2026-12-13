@@ -33,7 +33,7 @@ python -B examples/subgraphs/offline.py ../evidence/compiler/run-owner --with-ow
 | `q3` | Qwen3-1.7B W8A8 第 0 层 `q_proj` 的第 0 个输出通道，完整 K=2048。复用同一 lowering，图没有偏置输入。 |
 | `layout` | 秩 3 的 FP32 非连续视图和秩 2 行广播，加法接 ReLU。期望值直接由输入下标公式生成。 |
 
-Qwen 参考以独立构造的确定性 I8 token 点积为起点，按固定 FP32 次序计算最终 BF16。单行原始权重及 Safetensors 头、偏移、范围和分片标识通过既有 `tensor/w8a8/review_model_rows.py` 校验。模型样例仅覆盖归档行，模型的注意力、剩余投影、推理与服务另行验收。两个权重来源的模型卡都标注 Apache-2.0，原始资料仅复制用于该离线取样的行与头。[Qwen2.5 来源](https://huggingface.co/RedHatAI/Qwen2.5-7B-Instruct-quantized.w8a8/tree/ef9e1cca359fbad39c343f337023317444a5fe8a) · [Qwen3 来源](https://huggingface.co/ishita-codes-ai/Qwen3-1.7B-W8A8-INT8/tree/d05640e680ca0f0acdc3564cf998e8c15cc466) · [Apache-2.0 文本](../third_party/LICENSE) · [Digits 资料](../digits/README.md)
+Qwen 参考以独立构造的确定性 I8 token 点积为起点，按固定 FP32 次序计算最终 BF16。单行原始权重及 Safetensors 头、偏移、范围和分片标识通过既有 `tensor/w8a8/review_model_rows.py` 校验。模型样例仅覆盖归档行，模型的注意力、剩余投影、推理与服务另行验收。两个权重来源的模型卡都标注 Apache-2.0，原始资料仅复制用于该离线取样的行与头。[Qwen2.5 来源](https://huggingface.co/RedHatAI/Qwen2.5-7B-Instruct-quantized.w8a8/tree/ef9e1cca359fbad39c343f337023317444a5fe8a) · [Qwen3 来源](https://huggingface.co/ishita-codes-ai/Qwen3-1.7B-W8A8-INT8/tree/d05640e680ca0f0f0acdc3564cf998e8c15cc466) · [Apache-2.0 文本](../third_party/LICENSE) · [Digits 资料](../digits/README.md)
 
 `summary.json` 汇总所有请求的入口和原始文件的 SHA-256。每例目录有 `plan.json`、`native.json`、`native-unfused.json`、来源记录及原始输入、输出、参考字节。IREE 路径另保留 linalg、Stream、VMFB、编译日志与 `iree.json`。该路径还执行既有数字分类 bridge 的 11 个计划变异拒绝检查。主动选择 owner 模拟时，`fixed-digits/owner.json` 额外记录八行分别走现有 Rust owner 的票据与宿主回调计数。通用图的工作量全部执行在 CPU，设备工作量和传输量为零，未知 IREE HAL 运行计数用 `null` 保存。计划和模拟计数用于语义、容量及传输口径核对。
 
