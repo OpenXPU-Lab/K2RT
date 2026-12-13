@@ -63,7 +63,8 @@ def numbers(xs, count, high):
 
 
 def telemetry(c):
-    # These are samples from the driver's hbm_bytes field. No conversion from page counts.
+    # The frozen controller already computed hbm_bytes = hbm_pages * page_bytes.
+    # The replay consumes those bytes without another conversion.
     trace = c["hbm_trace"]
     require(trace and trace[0][0] == 0, "missing initial HBM sample")
     last = -1
@@ -121,8 +122,12 @@ def exact(c):
     joint = "product" in spec
     if joint:
         p = spec["product"]
-        require(p["shape"] == [m, p["n"], g, p["pitch"]] and p["n"] % 128 == 0 and p["n"] <= p["pitch"],
-                "product pitch")
+        shifts = {1: {64: 5, 128: 3, 192: 3}, 4: {64: 3, 128: 2, 192: 1}}
+        shapes = {(1, 2048, 64, 2048), (1, 2048, 192, 2048), (1, 2432, 128, 2432)}
+        shapes.update(tuple(s) for s in SHAPES.values())
+        require(all(type(x) is int for x in (m, g, shift, p["n"], p["pitch"], *p["shape"]))
+                and p["shape"] == [m, p["n"], g, p["pitch"]] and tuple(p["shape"]) in shapes
+                and shift == shifts[m][g], "uncalibrated joint product")
         require(ishash(p["weight_sha256"]) and set(p["sha256"]) == {"w", "s", "y"}
                 and all(map(ishash, p["sha256"].values())), "joint tensors")
         numbers(c["relative_l2"], m, 0.001)

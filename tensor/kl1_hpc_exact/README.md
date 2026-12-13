@@ -36,4 +36,4 @@ python3 -B -m tensor.kl1_hpc_exact.proof "$BUILD" --shape 1 64 5 --shape 4 192 1
 python3 -B -m tools.hpc.replay docs/research/hpc-exact.json docs/research/hpc-match17.json
 ~~~
 
-Timing entry points are [bench_exact](../../examples/hpc/bench_exact.py) and [bench_four](../../examples/hpc/bench_four.py) with --native-rounding. They require owner grants, private tensors, the exact image and library identities and an exclusive hardware window.
+Timing entry points are [bench_exact](../../examples/hpc/bench_exact.py) and [bench_four](../../examples/hpc/bench_four.py) with --native-rounding. They require owner grants, private tensors, the exact image and library identities and an exclusive hardware window. The joint encoder benchmark checks the full adapter tuple and worker count, including pitch=N for M=1. Standalone pack-only research may vary the worker split within the linked, reviewed scope. The --single pack-only control uses one worker per K1024. It cannot select a product configuration.

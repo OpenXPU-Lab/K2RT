@@ -12,7 +12,7 @@ from compiler.v04.commands import Launch, View, Wait, check_launch
 from compiler.v04.packed_graph import GUARD
 from examples.kl1_v04.harness import parse_grants
 from runtime.native import Native, counter_delta
-from tensor.kl1_hpc_exact import contract
+from tensor.kl1_hpc_exact import contract, single, quad as exact_quad
 from tensor.kl1_hpc_four import contract as quad
 from .bench_four import check, digest, schedule
 
@@ -42,6 +42,25 @@ def timed(native, graph):
     return dict(start_ns=start, stop_ns=stop, elapsed_ns=stop - start, counters=d)
 
 
+def joint_configuration(spec, *, single_schedule=False):
+    """Admit calibrated pack/product tuples only, before any owner is opened."""
+    m, g, shift = spec["scalars"]
+    contract.pack_spans((m, g, shift))
+    item = spec["product"]
+    n, pitch = item["n"], item["pitch"]
+    shape = item["shape"]
+    check(not single_schedule, "single-worker experiments are pack-only")
+    check(type(n) is int and type(pitch) is int and isinstance(shape, (tuple, list))
+          and all(type(v) is int for v in shape) and tuple(shape) == (m, n, g, pitch),
+          "inconsistent M, N, K/32 or pitch")
+    adapter = single if m == 1 else exact_quad
+    check(shift == adapter.PACK_LOG2.get(g), "unreviewed joint worker partition")
+    check(m != 1 or pitch == n, "Stream16 requires contiguous output")
+    scalars = (n, g, 16, 0) if m == 1 else (m, n, g, pitch)
+    check(scalars in adapter.SHAPES, "unreviewed joint shape")
+    return scalars, adapter.product_spans(scalars)
+
+
 def run(args):
     checked(args.native, args.native_sha256)
     grants, grant_hash = parse_grants(args.grants, {args.pd})
@@ -62,9 +81,7 @@ def run(args):
     joint = "product" in spec
     if joint:
         item = spec["product"]
-        n, pitch = item["n"], item["pitch"]
-        product_args = (n, g, 16, 0) if m == 1 else (4, n, g, pitch)
-        a, w, s, meta, y = original.product_spans(product_args)
+        product_args, (a, w, s, meta, y) = joint_configuration(spec, single_schedule=args.single)
         check((a, meta) == sizes[1:], "product packing mismatch")
         image = checked(args.images / "product.bin", pins["product"])
         values = [checked(args.data / (key + ".bin"), item["sha256"][key]) for key in ("w", "s", "y")]
@@ -128,7 +145,8 @@ def run(args):
     report = dict(schema="k2rt.hpc.exact.v1", pd=pd, arms=arms, spec=spec, images=images, runs=runs,
                   pairs=args.pairs, reverse=args.reverse, activation_bytes=list(sizes), grant=grant_hash,
                   native=args.native_sha256, guards=2 * len(operands), guard_bytes=len(GUARD),
-                  mode="pack+product+wait" if joint else "pack+wait")
+                  mode="pack+product+wait" if joint else "pack+wait",
+                  scope="calibrated-joint" if joint else "pack-only-research")
     (args.out / "report.json").write_text(json.dumps(report, allow_nan=False), encoding="ascii")
     print(json.dumps(dict(event="hpc_exact_pass", pd=pd, arms=arms, trials=len(runs))), flush=True)
 
@@ -142,5 +160,5 @@ if __name__ == "__main__":
     cli.add_argument("--pd", type=int, choices=(0, 1), required=True)
     cli.add_argument("--pairs", type=int, default=0)
     cli.add_argument("--reverse", action="store_true")
-    cli.add_argument("--single", action="store_true")
+    cli.add_argument("--single", action="store_true", help="Use one worker per K1024 for the pack-only control")
     run(cli.parse_args())

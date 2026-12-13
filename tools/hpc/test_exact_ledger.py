@@ -14,6 +14,38 @@ def read(key):
 
 
 class ActivationLedger(unittest.TestCase):
+    def test_runner_and_replay_use_the_same_narrow_calibration(self):
+        from examples.hpc.bench_exact import joint_configuration
+        from copy import deepcopy
+        doc = read("exact")
+        joints = [c for c in doc["cases"] if "product" in c["spec"]]
+        self.assertEqual(len(joints), 18)
+        for c in joints:
+            spec = c["spec"]
+            joint_configuration(spec)
+            with self.assertRaises(ValueError):
+                joint_configuration(spec, single_schedule=True)
+            for change in ("pitch", "n", "shape", "shift", "type"):
+                wrong = deepcopy(c)
+                trial = wrong["spec"]
+                p = trial["product"]
+                if change == "pitch":
+                    p["pitch"] = p["shape"][3] = p["pitch"] + 256
+                elif change == "n":
+                    p["n"] = p["shape"][1] = 128
+                elif change == "shape":
+                    p["shape"][2] = 32
+                elif change == "shift":
+                    trial["scalars"][2] -= 1
+                else:
+                    p["n"] = float(p["n"])
+                with self.subTest(change=change, row=c["id"]):
+                    with self.assertRaises(ValueError):
+                        joint_configuration(trial)
+                    with self.assertRaises(ValueError):
+                        from .evidence import exact
+                        exact(wrong)
+
     def test_pack_and_product(self):
         doc = read("exact")
         rows = replay(doc)
