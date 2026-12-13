@@ -1,0 +1,183 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "../kl1_rows12/common.h"
+
+using namespace rows12;
+
+namespace {
+constexpr unsigned width = 2048, tile = 256, tiles = width / tile, slice = 1024;
+constexpr unsigned group = 32, row_words = 32, slice_groups = slice / group, rows = width / group;
+constexpr unsigned tail_words = 256, code_words = (rows - 1) * row_words + tail_words;
+constexpr unsigned stats_words = tiles * 16;
+
+ROWS_INLINE unsigned magnitude(float x) { return word(x) & 0x7fffffffU; }
+
+ROWS_INLINE bool normal_bound(unsigned bits) {
+    const unsigned exponent = bits >> 23;
+    return !bits || (exponent >= 95 && exponent <= 159);
+}
+
+ROWS_INLINE float inverse_rms(float squares) {
+    const float variance = squares * (1.0f / width) + 1.0e-6f;
+    float estimate = value(0x5f3759dfU - (word(variance) >> 1));
+    for (unsigned i = 0; i < 4; ++i)
+        estimate *= 1.5f - (0.5f * estimate) * (variance * estimate);
+    return estimate;
+}
+
+ROWS_INLINE int quant_power(unsigned peak) {
+    return (peak ? static_cast<int>(peak >> 23) - 133 : 0) + ((peak & 0x7fffffU) >= 0x7f0000U);
+}
+
+ROWS_INLINE bool range_power(int p) { return p >= -80 && p <= 64; }
+
+ROWS_INLINE float encode_bias(int power) {
+    return value((static_cast<unsigned>(150 + power) << 23) | 0x400000U);
+}
+}
+
+#ifdef K2RT_RMS_PEAK_PARTIAL
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *x, _global_ptr_ const float *gamma, _global_ptr_ unsigned *stats) {
+    const unsigned index = worker();
+    if (index >= tiles || !aperture(x, width * 4) || !aperture(gamma, width * 4) ||
+        !aperture(stats, stats_words * 4)) return;
+
+    ROWS_LOCAL float samples[tile], weights[tile];
+    ROWS_LOCAL unsigned record[16];
+    GM2LM(x + index * tile, samples, sizeof(samples));
+    GM2LM(gamma + index * tile, weights, sizeof(weights));
+    bool good = true, bounded = true;
+    unsigned peak = 0;
+    float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f, s3 = 0.0f;
+    for (unsigned i = 0; i < tile; i += 4) {
+        const float x0 = samples[i], x1 = samples[i + 1], x2 = samples[i + 2], x3 = samples[i + 3];
+        if (!finite(word(x0)) || !finite(word(x1)) || !finite(word(x2)) || !finite(word(x3))) {
+            good = false;
+            break;
+        }
+        s0 += x0 * x0;
+        s1 += x1 * x1;
+        s2 += x2 * x2;
+        s3 += x3 * x3;
+        if (!bounded) continue;
+        for (unsigned j = i; j < i + 4; ++j) {
+            const unsigned abs_x = magnitude(samples[j]), abs_gamma = magnitude(weights[j]);
+            if (!normal_bound(abs_x) || !normal_bound(abs_gamma)) {
+                bounded = false;
+                break;
+            }
+            const unsigned product = magnitude(value(abs_x) * value(abs_gamma));
+            if (product > peak) peak = product;
+        }
+    }
+    const float total = (s0 + s1) + (s2 + s3);
+    good = good && finite(word(total));
+    for (unsigned i = 0; i < 16; ++i) record[i] = 0;
+    record[0] = good ? word(total) : 0;
+    record[1] = !good;
+    record[2] = good && bounded ? peak : 0;
+    record[3] = !good || !bounded;
+    LM2GM(record, stats + index * 16, sizeof(record));
+}
+#else
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *x, _global_ptr_ const float *gamma, _global_ptr_ const unsigned *stats,
+        _global_ptr_ unsigned *codes, _global_ptr_ unsigned *meta, unsigned shift) {
+    const unsigned id = worker();
+    if (shift < 3 || shift > 5 || id >= (2U << shift) || !aperture(x, width * 4) ||
+        !aperture(gamma, width * 4) || !aperture(stats, stats_words * 4) ||
+        !aperture(codes, code_words * 4) || !aperture(meta, 128)) return;
+    const unsigned index = id >> shift, part = id - (index << shift);
+    const unsigned group_count = slice_groups >> shift, first_group = part * group_count;
+    const unsigned slice_offset = index * slice;
+
+    ROWS_LOCAL unsigned partials[stats_words], record[16], packed[3 * row_words + tail_words];
+    ROWS_LOCAL float values[slice], weights[slice];
+    GM2LM(stats, partials, sizeof(partials));
+    bool good = true;
+    float squares = 0.0f;
+    for (unsigned j = 0; j < tiles; ++j) {
+        const unsigned raw = partials[j * 16];
+        if (partials[j * 16 + 1] || raw >> 31 || !finite(raw)) {
+            good = false;
+            break;
+        }
+        squares += value(raw);
+    }
+    good = good && finite(word(squares));
+    int power = 0;
+    bool certified = false;
+    float factor = 0.0f;
+    unsigned local_start = 0;
+    if (good) {
+        factor = inverse_rms(squares);
+        const unsigned factor_word = word(factor), factor_exp = factor_word >> 23;
+        bool bounded = factor_exp >= 87 && factor_exp <= 137;
+        unsigned peak = 0;
+        for (unsigned j = index * 4; j < index * 4 + 4; ++j) {
+            const unsigned child = partials[j * 16 + 2];
+            bounded = bounded && !partials[j * 16 + 3] && !(child >> 31) && finite(child);
+            if (child > peak) peak = child;
+        }
+        if (bounded) {
+            const unsigned proxy = magnitude(value(peak) * factor);
+            if (!proxy) {
+                certified = !peak;
+            } else if (proxy >= 0x00800008U && proxy <= 0x7f7ffff7U) {
+                power = quant_power(proxy - 8);
+                certified = power == quant_power(proxy + 8) && range_power(power);
+            }
+        }
+        if (certified) {
+            const unsigned start = slice_offset + first_group * group;
+            GM2LM(x + start, values, group_count * 128);
+            GM2LM(gamma + start, weights, group_count * 128);
+        } else {
+            GM2LM(x + slice_offset, values, sizeof(values));
+            GM2LM(gamma + slice_offset, weights, sizeof(weights));
+            peak = 0;
+            for (unsigned j = 0; j < slice; ++j) {
+                if (!finite(word(values[j])) || !finite(word(weights[j]))) {
+                    good = false;
+                    break;
+                }
+                const float normalized = (values[j] * factor) * weights[j];
+                const unsigned mag = magnitude(normalized);
+                if (!finite(mag)) {
+                    good = false;
+                    break;
+                }
+                values[j] = normalized;
+                if (mag > peak) peak = mag;
+            }
+            power = quant_power(peak);
+            good = good && range_power(power);
+            local_start = first_group * group;
+        }
+    }
+    if (!part) {
+        for (unsigned i = 0; i < 16; ++i) record[i] = 0;
+        record[0] = good ? static_cast<unsigned>(power) : 0;
+        record[1] = !good;
+        LM2GM(record, meta + index * 16, sizeof(record));
+    }
+    const unsigned first = index * slice_groups + first_group;
+    const unsigned words = first + group_count == rows ? (group_count - 1) * row_words + tail_words : group_count * row_words;
+    for (unsigned i = 0; i < words; ++i) packed[i] = 0;
+    if (good) {
+        const float high_bias = encode_bias(power), low_bias = encode_bias(power - 7);
+        for (unsigned row = 0; row < group_count; ++row) {
+            for (unsigned j = 0; j < group; ++j) {
+                const unsigned i = local_start + row * group + j;
+                const float normalized = certified ? (values[i] * factor) * weights[i] : values[i];
+                const unsigned high = word(normalized + high_bias);
+                const unsigned low = word(normalized + low_bias) - (high << 7);
+                const unsigned place = (j & 3U) * 8U, base = row * row_words + (j >> 2);
+                packed[base] |= (high & 255U) << place;
+                packed[base + 8] |= (low & 255U) << place;
+            }
+        }
+    }
+    LM2GM(packed, codes + first * row_words, words * 4);
+}
+#endif
