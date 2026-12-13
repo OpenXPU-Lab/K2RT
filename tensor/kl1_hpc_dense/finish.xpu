@@ -1,0 +1,59 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "../kl1_rows12/common.h"
+
+using namespace rows12;
+
+namespace {
+constexpr int words = 64, stride_bytes = words * sizeof(float);
+constexpr int max_groups = 192, min_power = -80, max_power = 64;
+
+ROWS_INLINE float power_of_two(int exponent) {
+    return value((unsigned)(exponent + 127) << 23);
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *partials, _global_ptr_ const int *metadata,
+        _global_ptr_ float *output, int tokens, int n, int groups, int pitch) {
+    const unsigned index = worker();
+    if (index == 64 || (tokens != 8 && tokens != 16 && tokens != 28 && tokens != 32) ||
+        n < 128 || n > 6144 || (n & 127) || pitch < n || pitch > 65536 || (pitch & 127) ||
+        groups < 32 || groups > max_groups || (groups & 31)) return;
+    const int slices = groups / 32, rows = tokens == 8 ? 32 : tokens == 16 ? 64 : 128;
+    if (!aperture(partials, slices * rows * n * 4) || !aperture(metadata, tokens * slices * 64) ||
+        !aperture(output, ((tokens - 1) * pitch + n) * 4)) return;
+
+    const int token = index & 31;
+    if (token >= tokens) return;
+    const int start_column = (index >> 5) * words;
+    ROWS_LOCAL int records[(max_groups / 32) * 16];
+    ROWS_LOCAL float hi[words], lo[words], fine[words], result[words];
+    GM2LM(metadata + token * slices * 16, records, slices * 64);
+    bool valid = true;
+    for (int slice = 0; slice < slices; ++slice) {
+        const int exponent = records[slice * 16];
+        valid = valid && !records[slice * 16 + 1] && exponent >= min_power && exponent <= max_power;
+    }
+    for (int column = start_column; column < n; column += 2 * words) {
+        if (valid) {
+            for (int slice = 0; slice < slices; ++slice) {
+                auto *p = partials + (slice * rows + token * 4) * n + column;
+                GM2LM(p, hi, stride_bytes);
+                GM2LM(p + n, lo, stride_bytes);
+                GM2LM(p + 2 * n, fine, stride_bytes);
+                const int exponent = records[slice * 16];
+                const float high_scale = power_of_two(exponent);
+                const float low_scale = power_of_two(exponent - 7);
+                const float fine_scale = power_of_two(exponent - 14);
+                for (int i = 0; i < words; ++i) {
+                    const float pair = hi[i] * high_scale + lo[i] * low_scale;
+                    const float piece = pair + fine[i] * fine_scale;
+                    result[i] = slice ? result[i] + piece : piece;
+                }
+            }
+        } else {
+            for (int i = 0; i < words; ++i) result[i] = 0.f;
+        }
+        LM2GM(result, output + token * pitch + column, stride_bytes);
+    }
+}

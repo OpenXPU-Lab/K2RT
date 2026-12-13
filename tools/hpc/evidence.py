@@ -167,6 +167,72 @@ def vector(c):
     operation(c, ["A", "B"], WIDE if wide else PAGED, [1, 2], 0, len(c["trials"]) + 2)
 
 
+def many(c):
+    many_images = {
+        "split": "49c6b702473a65a1253222caaaa26e206fc4ab0e61fb0739b15f3454efc7b460",
+        "merge": "b97082a6ff9c6aadd3428f724fbcaa00d5f1415a6cafa0da54fbd78ac204a1ac",
+    }
+    cases = {"one": (1, 1824), "hold-one": (1, 1863), "four": (4, 1823), "hold-four": (4, 1864)}
+    h, visible = cases[c["sample"]]
+    require(c["shape"] == [1, h, 1, 2048, 135, 1] and c["visible"] == [visible], "D128 capture geometry")
+    require(len(c["inputs"]) == 4 and all(map(ishash, c["inputs"])) and ishash(c["reference"])
+            and set(c["outputs"]) == {"A", "B"} and all(map(ishash, c["outputs"].values())), "D128 tensors")
+    require(set(c["state_sha256"]) == set(c["scratch_bytes"]) and all(map(ishash, c["state_sha256"].values())),
+            "D128 state readback")
+    numbers(c["relative_l2"], 2, 0.001)
+    numbers(c["max_abs"], 2, 3e-5)
+
+    def counts(live, empty=0):
+        return {"live": live, "empty": empty, "invalid": 0}
+
+    if c["window"].startswith("h2h"):
+        a, b = (8, 64) if h == 1 else (4, 16)
+        require(c["splits"] == {"A": a, "B": b} and set(c["proof"]) == {"A", "B"}
+                and all(map(ishash, c["proof"].values())), "D128 split proof")
+        require(c["states"] == {"A": counts(h * a, (4 - h) * a), "B": counts(h * b)}
+                and c["scratch_bytes"] == {"scratch-A.bin": 4 * a * 576, "scratch-B.bin": h * b * 576},
+                "D128 two-stage comparison layout")
+        images = {"A": {s: WIDE[s] for s in ("split", "merge")}, "B": many_images}
+        operation(c, ["A", "B"], images, [2, 2], 0, len(c["trials"]) + 3)
+    else:
+        s = c["splits"]
+        require(s in (16, 32, 64) and ishash(c["proof"]) and c["states"] == counts(h * s)
+                and c["scratch_bytes"] == {"scratch.bin": h * s * 576}, "D128 sweep layout")
+        operation(c, ["A", "B"], dict(many_images, base=WIDE["base"]), [1, 2], 0, len(c["trials"]) + 2)
+
+
+def dense(c):
+    m, n, g, p = c["shape"]
+    require(m == 28 and n == 2048 and (g, p) in ((64, 2048), (192, 2176)), "dense projection geometry")
+    require(ishash(c["input_sha256"]) and ishash(c["source_weight_sha256"]) and ishash(c["proof"]),
+            "dense fixture identity")
+    numbers(c["relative_l2"], m, 0.001)
+    packed = c["window"].startswith("densefull")
+    extra = 2 if packed else 1
+    t = c["tensors"]
+    require(c["product_only"] is (not packed) and len(c["auxiliary"]) == extra
+            and all(map(ishash, c["auxiliary"].values())), "dense intermediate outputs")
+    require(set(t) == {"a", "meta", "w", "s", "partial", "expected"} | ({"x"} if packed else set())
+            and all(map(ishash, t.values())) and c["outputs"] == {"ordered": t["expected"]}, "dense result")
+    units = g // 32
+    storage = dict(useful_ops=2*m*n*g*32, physical_rows=128, groups_per_pipeline_unit=4,
+                   slices=units, mac_commands=n//32*g, repeated_four_mac_commands=7*n//32*g,
+                   weight_scale_bytes_once=34*n*g, repeated_four_weight_scale_bytes=7*34*n*g,
+                   activation_bytes=128*(32*g+64), meta_bytes=64*m*units, partial_write_bytes=units*128*n*4,
+                   partial_live_read_bytes=units*m*3*n*4, pitched_output_bytes=((m-1)*p+n)*4)
+    require(c["layout"] == storage, "dense logical bytes")
+    images = {"k2rt_multi17_four_product": FOUR["k2rt_multi17_four_product"],
+              "k2rt_hpc_dense_product": "d348646847382233c525ea7c1a0f63dd14bb50e9ba15116a712f779bc221c790",
+              "k2rt_hpc_dense_finish": "4a7fd865f842ecc433623c6a2333896a58b957d27510667fc56668dcebea9002"}
+    if packed:
+        require(ishash(c["pack_proof"]) and t["x"] == c["input_sha256"], "dense pack proof")
+        images.update(EXACT)
+        images["k2rt_hpc_dense_pack28"] = "976628c9ddb10df86ed1a4fb22de0558f282c189534dcebc28fe9b3f5aadd377"
+    else:
+        require(c["pack_proof"] is None and list(c["auxiliary"].values()) == [t["partial"]], "partial product")
+    operation(c, ["four", "dense"], images, [14, 3] if packed else [7, 2], 0, len(c["trials"]) + extra)
+
+
 def validate(doc):
     require(doc["schema"] == "k2rt.hpc.pairs.v2" and set(doc) == {"schema", "group", "windows", "cases"}, "schema")
     require(doc["cases"] and {c["window"] for c in doc["cases"]} == set(doc["windows"]), "case inventory")
@@ -182,5 +248,9 @@ def validate(doc):
             exact(c)
         elif doc["group"] == "vector":
             vector(c)
+        elif doc["group"] == "many":
+            many(c)
+        elif doc["group"] == "dense":
+            dense(c)
         else:
             raise ValueError("unregistered evidence group")
