@@ -10,6 +10,8 @@ K2RT 给框架提供一张逻辑 K200 卡。对已经支持的算子，上层提
 
 ## 主分支的整图规划
 
+[计算实现准入](docs/research/provider-intake.md) 把已审镜像、形状和域实测绑定到算子区域。[共享 W8 权重](docs/research/shared17.md) 让对照图的采样显存峰值从 5.094 GB 降到 2.704 GB，输出逐位一致。另一个三位前填合同将驻留请求中位时间从 4.149 秒降至 3.087 秒。更快的双位前填和一组 [PyTorch 常驻配置](compiler/platform/README.md) 未通过独立数值验收。
+
 [图调度器](docs/research/dispatch16.md) 根据实测成本、各域独立容量和依赖关系分配工作。八输出 Q4/Q8 驻留图通过调整放置和复用激活，从 4.963 ms 降至 3.072 ms。[完整请求规划器](docs/research/portfolio-compare.md) 在调用方允许的算术合同内选择实现。[Stream16](tensor/kl1_stream16/README.md) 保留 K32 分块尺度并共享激活编码。[严格 Direct 实验](docs/research/flow16.md) 在图边界核验传输完成。上述路径均须匹配校准和准入条件，当前按需启用。
 
 ## 前期计算后端实测

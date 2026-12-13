@@ -143,10 +143,17 @@ class Registry:
         self._items = {}
 
     def register(self, offer, lower):
-        check(isinstance(offer, Offer) and callable(lower), "provider binding")
-        key = digest(offer)
-        check(key not in self._items, "duplicate calibration")
-        self._items[key] = (offer, lower)
+        self.register_many(((offer, lower),))
+
+    def register_many(self, bindings):
+        """Validate a family completely before publishing any of its offers."""
+        pending = {}
+        for offer, lower in bindings:
+            check(isinstance(offer, Offer) and callable(lower), "provider binding")
+            key = digest(offer)
+            check(key not in self._items and key not in pending, "duplicate calibration")
+            pending[key] = (offer, lower)
+        self._items.update(pending)
 
     def choose(self, ops, source, target, limits, *, boundaries=()):
         """Exact shortest path over position and representation, with positive edge costs."""

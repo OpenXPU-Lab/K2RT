@@ -17,7 +17,8 @@ def review(first, second, variant="32", source=None, build_logs=()):
         text = log.read_text(encoding="utf-8-sig")
         found = re.search(r"(?m)^([0-9a-f]{64}) +tensor/kl1_projection_perf/projection\.xpu\s*$", text)
         require(found and found[1] == source_digest, f"{log.name}: source does not match compiled snapshot")
-    interleave = variant in ("s4", "interleave", "narrow_il", "bf_il")
+    interleave = variant in ("s4", "interleave", "narrow_il", "bf_il", "shared17")
+    split_stream = variant == "shared17"
     bfcode = variant in ("bfcode", "bf_il")
     group = 16 if variant in ("16", "narrow_il") else 32
     require(group in (16, 32), "output tile geometry")
@@ -35,16 +36,18 @@ def review(first, second, variant="32", source=None, build_logs=()):
             require(normalize(data) == normalize(other[ext]), f"{phase}.{ext}: cold rebuild")
         prefix = {"s4": "k2rt_perf_s4", "16": "k2rt_perf_q8_narrow", "interleave": "k2rt_perf_q8_interleaved",
                   "narrow_il": "k2rt_perf_q8_narrow_il",
-                  "bfcode": "k2rt_perf_q8_bfcode", "bf_il": "k2rt_perf_q8_bf_il"}.get(variant, "k2rt_perf_q8")
+                  "bfcode": "k2rt_perf_q8_bfcode", "bf_il": "k2rt_perf_q8_bf_il",
+                  "shared17": "k2rt_shared17_exact"}.get(variant, "k2rt_perf_q8")
         entry = f"{prefix}_{phase}"
         ir, asm, sections = (blobs[key].decode() for key in ("ll", "asm", "sections"))
         signature = re.search(rf"define dso_local xpu_kernel void @{entry}\((.*)\) local_", ir)
         require(signature and 'target triple = "xpu-baidu-none-gnu"' in ir and "p1:64:64" in ir,
                 f"{phase}: target ABI")
         args = signature[1].split(", ")
-        require(len(args) == 7 and args[0].startswith("i8 addrspace(1)*") and
-                all(arg.startswith("float addrspace(1)*") for arg in args[1:3]) and
-                all(arg.startswith("i32 ") for arg in args[3:]), f"{phase}: argument widths")
+        weights = 2 if split_stream else 1
+        require(len(args) == weights + 6 and all(arg.startswith("i8 addrspace(1)*") for arg in args[:weights]) and
+                all(arg.startswith("float addrspace(1)*") for arg in args[weights:weights+2]) and
+                all(arg.startswith("i32 ") for arg in args[weights+2:]), f"{phase}: argument widths")
         vector_ir = re.findall(r"call void @llvm\.xpu\.(vvmul_s|svmul_s|vvadd_s)\(", ir)
         require(vector_ir == vector_sequence and re.search(r"\bfadd float\b", ir) and re.search(r"\bfmul float\b", ir)
                 and not re.search(r"\b(?:fadd|fmul) fast\b|@llvm\.f(?:ma|muladd)", ir)
@@ -53,10 +56,10 @@ def review(first, second, variant="32", source=None, build_logs=()):
             r"call void @llvm\.xpu\.gm2lm\(([^\n]+)\) #\d+\n\s*call void @llvm\.xpu\.mfence", ir
         )
         sizes = [args.rsplit(", i32 ", 1)[1] for args in read_args]
-        expected = [str(weight_dma_bytes), "512" if phase == "decode" else "128"]
+        expected = (["4096", "256"] if split_stream else [str(weight_dma_bytes)]) + ["512" if phase == "decode" else "128"]
         if bfcode and phase == "decode":
             expected.reverse()
-        require(len(sizes) == (3 if phase == "decode" else 2) and sizes[-2:] == expected,
+        require(len(sizes) == len(expected) + (phase == "decode") and sizes[-len(expected):] == expected,
                 f"{phase}: fenced read sites")
         writes = [line for line in ir.splitlines() if 'call void asm sideeffect "s_lm2gm' in line]
         require(len(writes) == 1 and "mfence" in writes[0] and f"(i32 {output_bytes}," in writes[0],
@@ -97,19 +100,22 @@ def review(first, second, variant="32", source=None, build_logs=()):
                         for counts in unpacked), f"{phase}: packed signed-byte unpack")
         frame = re.search(r"addi sp, sp, -(\d+)", asm)
         require(frame and 0 < int(frame[1]) < 16256, f"{phase}: LM frame")
-        records[phase] = dict(symbol=entry, payload_bytes=len(code), pc=0, words=10,
+        records[phase] = dict(symbol=entry, payload_bytes=len(code), pc=0, words=12 if split_stream else 10,
                               stack_frame_bytes=int(frame[1]), dma_read_sites=len(sizes), dma_write_sites=len(writes),
                               dma_read_sizes=sizes, vector_instruction_sites=vector_sequence,
                               paired_unpack_instruction_sites=unpacked,
                               sha256={ext: sha256(raw).hexdigest() for ext, raw in blobs.items()},
                               rebuilt_sha256={ext: sha256(raw).hexdigest() for ext, raw in other.items()})
-    return dict(schema="k2rt-kl1-q8-projection-perf-review/v1", clusters=4, cores=16, device_execution=False,
-                interleaved_accumulators=interleave,
-                layout="group32-tile128-block4-col32-row32-s4" if variant == "s4" else f"group{group}-tile128-block4-col32-row{group}-{'bfcode-' if bfcode else ''}q8_0",
-                weight_panel_bytes=weight_bytes, weight_dma_bytes=weight_dma_bytes,
-                exceptional_activations="ordered scalar FP32 continuation on KL1",
-                source_sha256=source_digest,
-                kernels=records)
+    record = dict(schema="k2rt-kl1-q8-projection-perf-review/v1", clusters=4, cores=16, device_execution=False,
+                  interleaved_accumulators=interleave,
+                  layout="group32-tile128-block4-col32-row32-s4" if variant == "s4" else f"group{group}-tile128-block4-col32-row{group}-{'bfcode-' if bfcode else ''}q8_0",
+                  weight_panel_bytes=weight_bytes, weight_dma_bytes=weight_dma_bytes,
+                  exceptional_activations="ordered scalar FP32 continuation on KL1",
+                  source_sha256=source_digest, kernels=records)
+    if split_stream:
+        record["layout"] = "n32-k32-separate-int8-codes-and-fp16-scales"
+        record["weight_dma_spans"] = [4096, 256]
+    return record
 
 
 if __name__ == "__main__":
@@ -118,7 +124,7 @@ if __name__ == "__main__":
     parser.add_argument("cold_b", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("variant", nargs="?", default="32",
-                        choices=("s4", "32", "16", "interleave", "narrow_il", "bfcode", "bf_il"))
+                        choices=("s4", "32", "16", "interleave", "narrow_il", "bfcode", "bf_il", "shared17"))
     parser.add_argument("--source", type=Path, help="compile-time projection.xpu snapshot")
     parser.add_argument("--build-logs", nargs=2, type=Path, default=(), help="bind both cold logs to the source hash")
     args = parser.parse_args()

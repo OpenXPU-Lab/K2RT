@@ -20,9 +20,14 @@ for rel in ("compiler/platform/run_graph.py","compiler/platform/lower.py","compi
     (dest/rel).parent.mkdir(parents=True,exist_ok=True)
     shutil.copyfile(src/rel,dest/rel)
 if sys.argv[4:]:
-    for name in ("run_routes.py","routes.py","verify_routes.py","portfolio_routes.py"):
+    for name in ("run_routes.py","routes.py","verify_routes.py","portfolio_routes.py",
+                 "run_workloads17.py","torch_resident.py","verify_workloads17.py","fw17_locks.py",
+                 "run_joint17.py","joint17.py","verify_joint17.py",
+                 "run_crossover17.py","crossover17.py","verify_crossover17.py"):
         shutil.copyfile(src/"compiler/platform"/name,dest/"compiler/platform"/name)
     shutil.copyfile(src/"compiler/portfolio.py",dest/"compiler/portfolio.py")
+    (dest/"runtime/scheduler").mkdir(parents=True)
+    shutil.copyfile(src/"runtime/scheduler/resident_queue.py",dest/"runtime/scheduler/resident_queue.py")
     shutil.copyfile(src/"compiler/platform/routes_window.sh",dest/"window.sh")
 else:
     shutil.copyfile(src/"compiler/platform/window.sh",dest/"window.sh")

@@ -10,6 +10,12 @@
 #ifndef K2RT_PERF_BFCODE
 #define K2RT_PERF_BFCODE 0
 #endif
+#ifndef K2RT_PERF_SPLIT_STREAM
+#define K2RT_PERF_SPLIT_STREAM 0
+#endif
+#if K2RT_PERF_SPLIT_STREAM && (K2RT_PERF_Q4 || K2RT_PERF_BFCODE || K2RT_PERF_OUTPUT_ROWS != 32)
+#error Stream16 storage requires the original 32-column W8 arithmetic
+#endif
 #ifdef K2RT_SIMD_HOST
 #include "host_simd.h"
 #else
@@ -34,14 +40,29 @@ constexpr unsigned chain_count = 1;
 #endif
 
 struct WeightBlock {
+#if !K2RT_PERF_SPLIT_STREAM
     unsigned scale_words[output_rows / 2];
+#endif
     unsigned quants[block_cols][output_rows / quants_per_word];
 };
 
 static_assert(output_rows == 16 || output_rows == 32, "supported output tile geometry");
-static_assert(sizeof(WeightBlock) == output_rows * weight_block_width, "Q8_0 transposed block stride");
+static_assert(sizeof(WeightBlock) == output_rows * (weight_block_width - 2 * K2RT_PERF_SPLIT_STREAM),
+              "Q8_0 transposed block stride");
 static_assert(sizeof(WeightBlock) * panel_blocks % 64 == 0, "Q8_0 panel transfer alignment");
 static_assert(static_cast<int>(0x80000000U) >> 24 == -128, "signed byte extension");
+
+#if K2RT_PERF_SPLIT_STREAM
+static __device__ __attribute__((always_inline)) inline bool contained(_global_ptr_ const void *ptr, Index bytes) {
+    const Index address = reinterpret_cast<Index>(ptr);
+#ifdef K2RT_SIMD_HOST
+    return address && !(address & 63U) && bytes;
+#else
+    const unsigned low = static_cast<unsigned>(address);
+    return address && !(address >> 36) && !(low & 63U) && bytes && bytes <= 0x100000000ULL - low;
+#endif
+}
+#endif
 
 static __device__ __attribute__((always_inline)) inline bool admitted(float value, unsigned upper) {
     unsigned word;
@@ -149,7 +170,11 @@ static __device__ __attribute__((always_inline)) inline float scalar_weight(
 }
 
 extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
-        _global_ptr_ const unsigned char *weights, _global_ptr_ const float *x,
+        _global_ptr_ const unsigned char *weights,
+#if K2RT_PERF_SPLIT_STREAM
+        _global_ptr_ const unsigned char *weight_scales,
+#endif
+        _global_ptr_ const float *x,
         _global_ptr_ float *out, unsigned rows, unsigned columns, unsigned tokens, unsigned output_pitch) {
     const unsigned cluster = cluster_id(), core = core_id();
     if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 16 ||
@@ -160,11 +185,20 @@ extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
 #else
     if (tokens < 2 || tokens > token_tile) return;
 #endif
+#if K2RT_PERF_SPLIT_STREAM
+    if (rows > 65536U || columns > 6144U || output_pitch > 262144U ||
+        !contained(weights, Index(rows) * columns) || !contained(weight_scales, Index(rows) * columns / 16) ||
+        !contained(x, Index(columns) * tokens * 4) || !contained(out, (Index(tokens - 1) * output_pitch + rows) * 4))
+        return;
+#endif
     const unsigned worker = cluster * 16 + core;
     const unsigned groups = rows / output_rows, tiles = columns / input_cols;
     if (worker >= groups) return;
     const unsigned upper = upper_exponent(columns);
     __local__ __attribute__((aligned(64))) WeightBlock panel[panel_blocks];
+#if K2RT_PERF_SPLIT_STREAM
+    __local__ __attribute__((aligned(64))) unsigned panel_scales[panel_blocks][output_rows / 2];
+#endif
     __local__ __attribute__((aligned(64))) float scales[output_rows];
     __local__ __attribute__((aligned(64))) float quant[lanes], vectors[2 * chain_count][lanes];
     __local__ __attribute__((aligned(64))) float product[K2RT_PERF_INTERLEAVE ? 4 : 1][lanes];
@@ -184,7 +218,11 @@ extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
 
         for (unsigned tile = 0; tile < tiles; ++tile) {
 #if !K2RT_PERF_BFCODE
-            GM2LM(weights + (Index(group) * tiles + tile) * sizeof(panel), panel, sizeof(panel));
+            const Index panel_index = Index(group) * tiles + tile;
+            GM2LM(weights + panel_index * sizeof(panel), panel, sizeof(panel));
+#if K2RT_PERF_SPLIT_STREAM
+            GM2LM(weight_scales + panel_index * sizeof(panel_scales), panel_scales, sizeof(panel_scales));
+#endif
 #endif
 #if SIMD_DECODE
             if (!cached_all) GM2LM(x + Index(tile) * input_cols, cached, input_cols * sizeof(float));
@@ -208,7 +246,11 @@ extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
                 const unsigned block = local_block;
 #endif
                 const WeightBlock &data = panel[local_block];
+#if K2RT_PERF_SPLIT_STREAM
+                const unsigned char *raw_scales = reinterpret_cast<const unsigned char *>(panel_scales[local_block]);
+#else
                 const unsigned char *raw_scales = reinterpret_cast<const unsigned char *>(data.scale_words);
+#endif
                 for (unsigned row = 0; row < output_rows; ++row) scales[row] = unpack_scale(raw_scales + 2 * row);
 #if SIMD_DECODE
                 const float *part = tile_x + block * block_cols;

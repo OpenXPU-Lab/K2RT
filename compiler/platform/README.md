@@ -66,3 +66,40 @@ python3 -IB "$ROUTES/compiler/platform/portfolio_routes.py" replay "$CAL/key.jso
 python3 -Bs "$ROUTES/compiler/platform/portfolio_routes.py" execute "$ROUTES" "$MODEL" "$ROUTES/upstream" "$NEXT" --profile "$CAL/profile.json" --sha256 "$REVIEWED_DIGEST" --objective batch
 python3 -B -m unittest compiler.platform.test_portfolio_routes
 ~~~
+
+## PyTorch Module 执行与请求波次
+
+[torch_resident.py](torch_resident.py) 把已校验的导出、常量和放置绑定到一个 PyTorch 推理 `nn.Module`。按规划分配张量租约、一次上传权重，每次 `forward` 显式上传 FP32 输入、同步提交整图并返回下载后的 FP32 Tensor。它校验 owner 线程和输入布局，退出时检查全部租约已释放、容量全数归还，再关闭 owner。路径使用原有 tensor ABI 1.0 和原 FP32 参考容限。
+
+[run_workloads17.py](run_workloads17.py) 在同一已获准的窗口内新采 4 臂校准并逐值验证，再选路执行每臂 1、4、16 次实际 `forward`。每组以选中的放置、另一路径、另一路径、选中的放置排序。实测 `fw17pilot` 的 100 份输出包含 2,867,200 个 FP32 值，驱动任务为 PD0 1,300、PD1 650。三种目标均选 PD0，观察到的冷请求时间为 60.57/60.20 ms，ROWS 为 105.40/104.51 ms。四次请求的完整臂为 66.02/66.31 ms，ROWS 为 114.34/112.38 ms。16 次请求的稳态中位数分别为 PD0 1.133/1.100 ms 与 ROWS 1.105/1.124 ms。该组两顺序结果相反。
+
+[run_joint17.py](run_joint17.py) 以 16 请求的热波次选择单端、分行或双副本，再冻结选择，执行含 13 个不同输入摘要的独立波次并保留 PD0 对照。双副本通过原 [ReplicaQueue](../../runtime/scheduler/resident_queue.py) 使用两个独立 owner，把下一请求交给先空闲的 owner，结果保留提交索引。两种顺序必须有同一严格胜者，否则保留 PD0。热波次测量包含队列提交、同步和最终回读，权重准备与 owner 退出另计。输入仍为固定形状 [32,896]，请求数与每域派发量可变。
+
+实机 `fw17jointa` 选择双副本。两组 16-request 热波次中，双副本为 12.294/11.852 ms，PD0 为 21.667/21.493 ms，ROWS 为 20.686/21.224 ms。独立 13-request 波次向两域各派发 6/7 次，完成时间为 10.773 ms，PD0 对照为 17.642 ms。包括权重准备、预热和退役后，完整臂为 142.424 ms 与 83.296 ms。双副本独立波次的宿主 API 重叠为 7.141 ms。包含预热的 3,813,376 个输出值均满足原 FP32 容限。两域实际硬件任务为 1,391 和 780，实验结束后两个 owner 均已关闭。 [脱敏数值和时序证据](fw17-joint-evidence.json)
+
+[run_crossover17.py](run_crossover17.py) 面向多波次常驻执行。每臂只初始化一次，在相同 owner 上连续完成每轮 16 请求。校准以两组反序比较中同时获益的最早波次数定义冷启动切点。热策略适用于目标 owner 已驻留权重的情况，分数只包含热波次。冻结两种规则后，使用 32 个独立 Qwen token 构造新输入，并在预先固定的 3 轮、12 轮预算分别执行选路和对照。
+
+**常驻切点未通过独立数值验收。** `fw17crossa` 的校准通过，独立输入的首个 PD0 臂违反原 FP32 门槛。`fw17crossb` 保留完全相同的输入、放置顺序和误差公式，仅增加失败张量捕获。全部 972 个独立输入输出中，每次都有 9 个值越界。把行移位还原后，越界固定在第 490 列的第 5、6、7、11、13、15、18、20、21 行，索引从零开始。每个输入在两个物理域、单端以及双副本上的输出逐位相同。最严重的归一化误差为 1.88985 倍容差。两个窗口均完成 owner 退役。 [原样拒收和完成计数](fw17-rejection.json)
+
+已知 SDK、worker 和导出图的组合在普通冷/暖规划中拒绝注册。此前通过的单端/双端及双副本样例仅接收各自已验收的输入和参考摘要。拒收回放默认以退出码 2 报告结果。CI 的自测模式要求实际拒收和六项篡改负控全部成立。
+
+用同一份原始输入和权重做 CPU 对照时，PyTorch FP32、整图 FP64、仅最终投影 FP64 相对归档参考的最大绝差分别为 7.153e-7、9.312e-7、9.619e-7，均在原容限内。对任一单阶段模拟 FP16 或 BF16 舍入会产生跨多列的越界，未复现第 490 列的集中模式。SDK 的异常位于计算结果，现有最终输出无法定位到具体算子或内部累加格式。
+
+~~~sh
+python3 -B compiler/platform/replay_fw17.py --self-test
+python3 -B compiler/platform/replay_joint17.py --self-test
+python3 -B compiler/platform/replay_fw17_rejection.py --self-test
+python3 -B compiler/platform/verify_workloads17.py "$PILOT_OUTPUT"
+python3 -B compiler/platform/verify_joint17.py "$JOINT_OUTPUT"
+python3 -B compiler/platform/verify_crossover17.py "$CROSSOVER_OUTPUT"
+python3 -B -m unittest compiler.platform.test_crossover17 compiler.platform.test_joint17 compiler.platform.test_portfolio_routes
+python3 -B -m unittest compiler.platform.test_fw17_locks
+~~~
+
+这些实机入口要求同次控制器传入两份独占硬件锁描述符。启动时核对文件身份，并在 Linux FD 信息中验证两份描述符各持有覆盖完整文件的 `FLOCK ADVISORY WRITE`。CPU 容器可用原 PyTorch 2.11.0+cpu、检查点和本地 mock SDK 包执行相同前向。双 owner 的版本使用已支持两进程的 mock worker。mock 计时不参与实机选路。
+
+~~~sh
+python3 -Bs compiler/platform/run_workloads17.py "$MOCK" "$MODEL" "$UPSTREAM" "$NEW_PILOT_OUTPUT" --offline
+python3 -Bs compiler/platform/run_joint17.py "$MOCK" "$MODEL" "$UPSTREAM" "$NEW_JOINT_OUTPUT" --offline
+python3 -Bs compiler/platform/run_crossover17.py "$MOCK" "$MODEL" "$UPSTREAM" "$NEW_CROSSOVER_OUTPUT" --offline
+~~~

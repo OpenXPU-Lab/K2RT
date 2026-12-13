@@ -142,3 +142,7 @@ Run the two offline policy suites from the repository root.
 ```sh
 python3 -B -m unittest runtime.transport.test_fabric9 compiler.v04.test_placement9
 ```
+
+## Shared storage and region selection
+
+[Full graph comparisons](shared17.md) include the ordered control, independent reordered input and rejected fast variants. [Calibrations](provider-intake.md) cover both domains, with separate holdout shapes. [Framework replay](../../compiler/platform/README.md) includes a numerical rejection on disjoint inputs.

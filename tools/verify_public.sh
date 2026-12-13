@@ -100,3 +100,14 @@ python3 -IB examples/kl1_v04/fast16_review.py --recorded docs/research/fast16-ho
     --calibration docs/research/fast16-topology.json > "$work/holdout16.json"
 python3 -IB tools/replay_flow16.py --self-test > "$work/flow16.json"
 printf '%s\n' 'PASS provider selection, graph scheduling, resident execution and Direct receipts'
+
+python3 -B -m unittest compiler.test_admission compiler.v04.test_row_policy17 compiler.v04.shared17_test \
+    examples.reuse13.multi17_test compiler.platform.test_joint17 compiler.platform.test_crossover17
+python3 -B -m examples.reuse13.multi17_replay --profile docs/research/rows17-paired.json \
+    --profile docs/research/rows17-three.json > "$work/rows17.jsonl"
+python3 -IB tools/replay_shared17.py > "$work/shared17.json"
+python3 -B compiler/platform/replay_fw17.py --self-test > "$work/fw17.json"
+python3 -B compiler/platform/replay_joint17.py --self-test > "$work/fw17-joint.json"
+printf '%s\n' 'PASS measured regions, shared residency, full graph and framework evidence'
+python3 -B compiler/platform/replay_fw17_rejection.py --self-test > "$work/fw17-rejection.json"
+python3 -B -m unittest examples.kl1_v04.test_teardown compiler.platform.test_fw17_locks

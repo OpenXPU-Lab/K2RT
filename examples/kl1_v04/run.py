@@ -311,7 +311,7 @@ def run_model(native, steps, blocks, reference, args, journal):
                 raw = native.download(target)
             if args.matrix_terms:
                 downloaded += check_status(native,metadata[index],args.matrix_terms)
-            if index and getattr(args, "paired_images", None):
+            if (index or getattr(args, "shared_projection_weights", False)) and getattr(args, "paired_images", None):
                 downloaded += args._paired_plan.check(native, index)
             mark = perf_counter_ns()
             timing["output_download"] = mark - start
@@ -529,7 +529,7 @@ def timing_mode(args):
     return "layer_diagnostic" if args.capture_layers else "tail_wait"
 
 
-def verify_xdnn_mapping(expected):
+def verify_xdnn_mapping(expected, soname="libxpuapi.so"):
     """Verify the actual executable mapping used for the timing profile."""
     mapped = set()
     for line in Path("/proc/self/maps").read_text(encoding="utf8", errors="surrogateescape").splitlines():
@@ -537,17 +537,17 @@ def verify_xdnn_mapping(expected):
         if len(fields) != 6 or "x" not in fields[1]:
             continue
         path = Path(fields[5])
-        if not path.name.startswith("libxpuapi.so"):
+        if not (path.name == soname or path.name.startswith(soname + ".")):
             continue
         major, minor = (int(part, 16) for part in fields[3].split(":"))
         with path.open("rb") as library:
             state = os.fstat(library.fileno())
             identity = (state.st_dev, state.st_ino)
-            a.require(identity == (os.makedev(major, minor), int(fields[4])), "stale XDNN library mapping")
+            a.require(identity == (os.makedev(major, minor), int(fields[4])), f"stale {soname} library mapping")
             if identity not in mapped:
-                a.require(a.file_hash(library) == expected, "XDNN timing profile does not match loaded library")
+                a.require(a.file_hash(library) == expected, f"{soname} timing profile does not match loaded library")
                 mapped.add(identity)
-    a.require(len(mapped) == 1, "expected one executable XDNN mapping")
+    a.require(len(mapped) == 1, f"expected one executable {soname} mapping")
 
 
 def prepare(args):
@@ -727,17 +727,39 @@ def prepare(args):
                 from compiler.v04 import paired_graph15
                 from compiler.v04 import paired_images15
                 use_stream = getattr(args, "stream16", False)
+                row_policy = None
                 if use_stream:
                     from compiler.v04 import stream16
 
                     include_images(stream16.catalog(args.paired_images))
                 else:
                     include_images(paired_images15.catalog(args.paired_images))
+                if getattr(args, "row_profile17", None):
+                    from compiler.v04.shared17 import row_backend
+                    from compiler.v04.row_policy17 import RowPolicy
+
+                    row_policy = RowPolicy(json.loads(args.row_profile17.read_bytes()))
+                    a.require(row_policy.variant == args.multi17_variant, "row policy and native arithmetic variant differ")
+                    args._row_policy17 = row_policy
+                    row_engine = row_backend(args.multi17_variant)
+                    include_images(row_engine.catalog(args.multi17_images))
+                if getattr(args, "exact17_images", None):
+                    from compiler.v04 import shared17_exact
+
+                    include_images(shared17_exact.catalog(args.exact17_images))
                 plan = paired_graph15.lower(steps, capacities, weights, packing, simd,
                                             all_panels=args.paired_all, stream16=use_stream,
-                                            stream16_reuse=getattr(args, "stream16_reuse", False))
+                                            stream16_reuse=getattr(args, "stream16_reuse", False),
+                                            shared_weights=getattr(args, "shared_projection_weights", False),
+                                            row_tile=row_policy, exact_prefill=bool(getattr(args, "exact17_images", None)),
+                                            multi_variant=getattr(args, "multi17_variant", "paired"))
                 if use_stream:
                     a.require(bool(plan.constants), "stream16 found no admissible projection")
+                if getattr(args, "shared_projection_weights", False):
+                    from compiler.v04 import shared17
+
+                    plan, weights = shared17.compact(plan, weights, packing)
+                    packing = ()
                 args._paired_plan = plan
                 steps, capacities = plan.steps, plan.capacities
             blocks = tuple(model_commands(step, capacities, args.capture_layers and not args.matrix_terms, compile_ops) for step in steps)
@@ -910,8 +932,19 @@ def prepare(args):
         routing = stream16.engines() if getattr(args, "stream16", False) else {
             symbol: engine for symbol, engine, _ in paired_images15.IMAGES.values()
         }
+        if getattr(args, "row_profile17", None):
+            routing.update(row_engine.engines())
+            planned["row_policy17"] = args._row_policy17.report()
+            planned["multi17_shapes"] = sorted({cmd.arguments[5:] for call in calls for cmd in call
+                                                if isinstance(cmd, Launch) and cmd.kernel == row_engine.PRODUCT})
         planned["resident_engines"] = {name: routing.get(name, "cl") for _, name in kernels}
         planned["numerical_contract"] = "K32 Q8 weights, paired A8 per K slice, ordered FP32 slice reductions"
+        if getattr(args, "multi17_variant", "paired") == "three":
+            planned["numerical_contract"] = "K32 Q8 weights, three-digit A8 prefill tiles and paired A8 singles"
+        if getattr(args, "exact17_images", None):
+            planned["numerical_contract"] = "K32 Q8 weights, ordered FP32 prefill and paired A8 decode"
+        if getattr(args, "shared_projection_weights", False):
+            planned["weight_layout"] = "shared-stream16-k32-n32"
     return planned, images, kernels, capacities, guards, weights, reference, steps, blocks, subset, calls, packing, mixed_b
 
 
@@ -929,6 +962,64 @@ def verify_weight_identity(file, before):
               "weight file changed while preparing or uploading")
 
 
+def finish_model_run(native, model, journal, completion, failure):
+    """Attempt owner close even if teardown diagnostics or file cleanup fail."""
+    first = failure
+
+    def preserve(error):
+        nonlocal first
+        if first is None:
+            first = error
+
+    def record(event, error=None, **fields):
+        try:
+            if error is not None:
+                fields.update(error=type(error).__name__, message=str(error))
+            journal.add(event, **fields)
+        except BaseException as logging_error:
+            preserve(logging_error)
+
+    def report(phase):
+        try:
+            return native.report()
+        except BaseException as error:
+            preserve(error)
+            record("close_report_error", error, phase=phase)
+            return None
+
+    before = report("before") if native is not None and native.session else None
+    if failure is not None:
+        record("workload_error", failure, **({"provider": before} if before is not None else {}))
+    if model is not None:
+        try:
+            model.close()
+        except BaseException as error:
+            preserve(error)
+            record("model_close_error", error)
+    if native is not None and native.session:
+        try:
+            status = native.close()
+        except BaseException as error:
+            preserve(error)
+            record("close_error", error, retained=bool(native.session), external_recovery_required=bool(native.session))
+        else:
+            retained = bool(native.session)
+            if status != 0 or retained:
+                preserve(RuntimeError(f"native owner retirement failed (status={status}, retained={retained})"))
+            after = report("after") if retained else None
+            record("close", status=status, retained=retained, before=before, after=after,
+                   external_recovery_required=retained)
+    if first is None and completion is not None:
+        event, provider = completion
+        record(event, provider=provider)
+    try:
+        journal.file.close()
+    except BaseException as error:
+        preserve(error)
+    if failure is None and first is not None:
+        raise first
+
+
 def operate(args):
     planned, images, kernels, caps, guards, weights, reference, steps, blocks, subset, calls, packing, mixed_b = prepare(args)
     if args.preflight:
@@ -940,8 +1031,9 @@ def operate(args):
         a.require(a.file_hash(library) == args.native_sha256, "native provider identity mismatch")
     grants, grant_hash = parse_grants(args.grant, {pd for pd, _ in caps})
     journal = Ledger(args.out)
+    has_weights = bool(weights or getattr(args, "paired_images", None) or args.projection)
     cpu_work = ["independent validation"]
-    if weights or args.projection:
+    if has_weights:
         cpu_work.append("weight file streaming")
     if args.stage != "component":
         cpu_work.append("RoPE coefficients")
@@ -953,16 +1045,17 @@ def operate(args):
         cpu_work.append("explicit Q8_0 to S4 K32 conversion" if getattr(args, "s4_study", None) else "one-time Q8_0 block decode to INT8 planes" if args.matrix_terms else "one-time byte-preserving weight layout conversion")
     if args.tile_output:
         cpu_work.append("tile-major logits reassembly on multirow reads")
-    journal.add("prepared", **planned, grant_sha256=grant_hash, grants=grants, native_sha256=args.native_sha256,
-                host=dict(node=platform.node(), system=platform.system(), kernel=platform.release(),
-                          architecture=platform.machine(), python=platform.python_version(), pid=os.getpid()),
-                cpu_work=cpu_work, pack_codec_sha256=args.pack_pin,
-                cpu_operator_fallback=False, inter_domain_route="explicit_host_staging")
     model = None
     native = None
-    failed = False
+    failure = None
+    completion = None
     try:
-        if weights or args.projection:
+        journal.add("prepared", **planned, grant_sha256=grant_hash, grants=grants, native_sha256=args.native_sha256,
+                    host=dict(node=platform.node(), system=platform.system(), kernel=platform.release(),
+                              architecture=platform.machine(), python=platform.python_version(), pid=os.getpid()),
+                    cpu_work=cpu_work, pack_codec_sha256=args.pack_pin,
+                    cpu_operator_fallback=False, inter_domain_route="explicit_host_staging")
+        if has_weights:
             model = args.weights.open("rb")
             identity = verify_model(model)
             journal.add("weights_verified", size=identity.st_size)
@@ -976,6 +1069,10 @@ def operate(args):
         if getattr(args, "mac14_profile", None):
             verify_xdnn_mapping(args.xdnn_sha256)
             journal.add("calibration_verified", xdnn_sha256=args.xdnn_sha256)
+        if getattr(args, "row_profile17", None):
+            from compiler.v04.row_policy17 import XRE, check_target
+            check_target(grants, args.native_sha256, Path("/sys"))
+            verify_xdnn_mapping(XRE, "libxpurt.so")
         journal.add("open_begin")
         native.open(grants)
         journal.add("opened", provider=native.report())
@@ -1005,7 +1102,7 @@ def operate(args):
         journal.add("physical_launch_views_validated", unique_launches=len(native.launches),
                     replay=args.replay, prepare_ns=perf_counter_ns()-prepared_at,
                     overlap=[native.graph_overlap_counts(seq) for seq in sequences] if args.overlap else [])
-        if weights:
+        if weights or getattr(args, "paired_images", None):
             journal.add("weights_upload_begin", expected_payload_bytes=planned["weight_payload_bytes"] + planned.get("paired", {}).get("uploaded_bytes", 0))
             validate_panel = None
             if args.simd_v2:
@@ -1070,39 +1167,14 @@ def operate(args):
             import time,resource
             journal.add("process_stats",cpu_time_ns=time.process_time_ns(),
                         peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)
-        journal.add("s4_capture_complete" if getattr(args, "s4_study", None) else
-                    "paired_capture_complete" if getattr(args, "paired_images", None) and args.fixed_input else "workload_pass", provider=native.report())
+        event = ("s4_capture_complete" if getattr(args, "s4_study", None) else
+                 "paired_capture_complete" if getattr(args, "paired_images", None) and args.fixed_input else "workload_pass")
+        completion = event, native.report()
     except BaseException as error:
-        failed = True
-        details = dict(error=type(error).__name__, message=str(error))
-        if native is not None and native.session:
-            try:
-                details["provider"] = native.report()
-            except Exception as report_error:
-                details["provider_error"] = str(report_error)
-        journal.add("workload_error", **details)
+        failure = error
         raise
     finally:
-        if model is not None:
-            model.close()
-        try:
-            if native is not None and native.session:
-                before_close = native.report()
-                status = native.close()
-                after_close = native.report() if native.session else None
-                journal.add("close", status=status, retained=bool(native.session), before=before_close, after=after_close,
-                            external_recovery_required=bool(native.session))
-                if args.resident:
-                    a.require(status==0 and not native.session,"resident owner failed to retire")
-                a.require(status == 0 or (status == -3 and before_close["pinned_mask"] and
-                                         not before_close["pending_mask"] and not before_close["ambiguous_mask"]),
-                          "native close reported an unexpected status")
-        except Exception as error:
-            journal.add("close_error", error=type(error).__name__, message=str(error))
-            if not failed:
-                raise
-        finally:
-            journal.file.close()
+        finish_model_run(native, model, journal, completion, failure)
 
 
 def main():
@@ -1175,6 +1247,13 @@ def main():
     parser.add_argument("--paired-images", type=Path, help="enable reviewed resident K-sliced SDNN projections")
     parser.add_argument("--stream16", action="store_true",
                         help="fuse paired K32 slices in the reviewed stream16 image catalog")
+    parser.add_argument("--shared-projection-weights", action="store_true",
+                        help="reuse the resident Stream16 projection weights across prefill and decode")
+    parser.add_argument("--multi17-images", type=Path, help="reviewed multiple-row Stream16 image catalog")
+    parser.add_argument("--multi17-variant", choices=("paired", "three"), default="paired",
+                        help="activation digits used by each native multi-row tile")
+    parser.add_argument("--row-profile17", type=Path, help="explicit measured row-tiling policy")
+    parser.add_argument("--exact17-images", type=Path, help="reviewed ordered FP32 prefill over the shared Stream16 weights")
     parser.add_argument("--stream16-reuse", action="store_true",
                         help="reuse the stream16 encoding for consecutive projections of the same local input")
     parser.add_argument("--s4-study", choices=("packed", "widened"),
@@ -1246,13 +1325,23 @@ def main():
         parser.error("--paired-all requires a reviewed paired image catalog")
     if args.stream16 and not args.paired_images:
         parser.error("--stream16 requires --paired-images with the stream16 image catalog")
+    if args.shared_projection_weights and not (args.stream16 and args.paired_all):
+        parser.error("--shared-projection-weights requires --stream16 and --paired-all")
+    if (args.row_profile17 or args.multi17_images) and not (
+            args.shared_projection_weights and args.row_profile17 and args.multi17_images):
+        parser.error("multi-row lowering requires both --row-profile17 and --multi17-images with shared weights")
+    if args.multi17_variant == "three" and not args.row_profile17:
+        parser.error("three-digit multi-row lowering requires an explicit row policy")
+    if args.exact17_images and (not args.shared_projection_weights or args.row_profile17):
+        parser.error("ordered prefill requires shared weights and its own image catalog")
     if args.stream16_reuse and not args.stream16:
         parser.error("--stream16-reuse requires --stream16")
     if args.paired_images and not (
             args.stage == "model" and args.profile == "single-last" and args.lane_weights == "interleave"
             and args.fanout == "fuse" and args.replay and args.resident and args.reloads == 1
+            and (not args.alternate or args.shared_projection_weights)
             and not any((args.secondary, args.s4_study, args.matrix_terms, args.capture_layers, args.pack_pin,
-                         args.model_pd is not None, args.alternate, args.overlap, args.tile_output, args.projection))):
+                         args.model_pd is not None, args.overlap, args.tile_output, args.projection))):
         parser.error("paired projections require single-last Q8 interleave with resident fused replay")
     if args.s4_study and not (args.stage == "model" and args.profile == "single-last" and args.fixed_input
                               and args.lane_weights == "interleave" and args.fanout in ("fuse", "tile")
