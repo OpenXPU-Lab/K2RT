@@ -65,7 +65,7 @@ def stream_depth(k, shared):
 
 
 @lru_cache(maxsize=32)
-def template(k, n, stream16=False, rows=1, multi_variant="paired"):
+def template(k, n, stream16=False, rows=1, multi_variant="paired", compact=False):
     # Keep only the shape-dependent plan. The temporary weights never leave
     # this CPU process and the resulting bytes are dropped after compilation.
     if rows == 1:
@@ -73,7 +73,7 @@ def template(k, n, stream16=False, rows=1, multi_variant="paired"):
     else:
         from .shared17 import multi_template
 
-        projection = multi_template(k, n, rows, multi_variant)
+        projection = multi_template(k, n, rows, multi_variant, compact)
     guards = projection.guards
     boundaries = [i for i, (_, pattern) in enumerate(guards) if pattern == GUARD]
     if len(boundaries) % 2 or len(boundaries) == 0:
@@ -85,9 +85,12 @@ def template(k, n, stream16=False, rows=1, multi_variant="paired"):
     bare = Template(replace(projection, initial=b""), regions, starts, (), (), ())
     weight_kernels = KERNELS_COMPACT
     if rows == 28:
-        from tensor.kl1_hpc_dense import scaleadd
+        if compact:
+            from tensor.kl1_hpc_dense_compact import chain as backend
+        else:
+            from tensor.kl1_hpc_dense import scaleadd as backend
 
-        weight_kernels = (scaleadd.PRODUCT,)
+        weight_kernels = (backend.PRODUCT,)
     elif rows > 1:
         from .shared17 import row_backend
 
@@ -418,18 +421,29 @@ class Arena:
     def view(self, start, size):
         return View(self.owner, self.slot, start, size)
 
+    def reserve_guarded(self, size):
+        start = self.cursor
+        view = self.view(start + len(GUARD), size)
+        self.guards.extend((self.view(offset, len(GUARD)), GUARD)
+                           for offset in (start, view.offset + size))
+        self.fixed.extend(GUARD + b"\xa5"*size + GUARD)
+        self.cursor += size + 2*len(GUARD)
+        return view
 
-def build_arena(owner, slot, constants, status_keys, stream16, row_shapes, multi_variant):
+
+def build_arena(owner, slot, constants, status_keys, stream16, row_shapes, multi_variant, split_bytes=0):
     arena = Arena(owner, slot)
     scratch = {}
     for k, n, rows in row_shapes:
-        shape = template(k, n, stream16, rows, multi_variant)
+        shape = template(k, n, stream16, rows, multi_variant, row_shapes[k, n, rows])
         scratch[k, n, rows] = arena.reserve(shape, shape.scratch, fixed=True)[0]
+    if split_bytes:
+        scratch["split"] = arena.reserve_guarded(split_bytes)
     status_at = arena.cursor
     status = {}
     for key in status_keys:
         _, k, n, rows = key
-        shape = template(k, n, stream16, rows, multi_variant)
+        shape = template(k, n, stream16, rows, multi_variant, row_shapes[k, n, rows])
         status[key] = arena.reserve(shape, shape.statuses, fixed=True)[0]
     status_view = arena.view(status_at, arena.cursor-status_at)
     immutable, uploads = {}, []
@@ -442,11 +456,12 @@ def build_arena(owner, slot, constants, status_keys, stream16, row_shapes, multi
     return arena, scratch, status, status_view, immutable, uploads
 
 
-def bind_pair(command, constant, ordinal, layout, capacities, column, stream16, encoder=None, multi_variant="paired"):
+def bind_pair(command, constant, ordinal, layout, capacities, column, stream16, encoder=None, multi_variant="paired",
+              compact=False):
     arena, scratch, statuses, _, immutable, _ = layout
     k, n = constant.k, constant.n
     rows, pitch = command.arguments[5:7]
-    shape = template(k, n, stream16, rows, multi_variant)
+    shape = template(k, n, stream16, rows, multi_variant, compact)
     storage = immutable[constant]
     if rows > 1:
         single = template(k, n, stream16)
@@ -527,10 +542,12 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
         raise ValueError("three-digit projection requires an explicit row tiling policy")
     if graph20 is not None and not (shared_weights and multi_variant == "three" and row_tile is not None):
         raise ValueError("W20 requires the shared three-digit Stream16 graph")
+    graph21 = graph20 is not None and graph20.policy21 is not None
     steps = tuple(steps)
     capacities = dict(capacities)
     locations = panels_by_start(packing, weights, capacities)
     selections, constants, statuses, scratch = [], defaultdict(dict), defaultdict(dict), defaultdict(dict)
+    split_bytes = Counter()
     for step_index, step in enumerate(steps):
         if multi_variant == "three" and step.tokens > 1 and step.tokens % 2:
             raise ValueError("three-digit prefill requires an even number of rows")
@@ -555,12 +572,14 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
                 if exact_prefill and step_index == 0:
                     for part, column in panels:
                         constants[pd][part] = None
-                    chosen[i] = tuple((part, None, column, 0, command.arguments[5], None) for part, column in panels)
+                    chosen[i] = tuple((part, None, column, 0, command.arguments[5], None, False) for part, column in panels)
                     continue
                 for part, column, row, tile_rows in row_partitions(command, panels, row_tile, multi_variant, graph20):
                     source = projection_rows(command, row, tile_rows).arguments[1]
                     constants[pd][part] = None
-                    scratch[pd][part.k, part.n, tile_rows] = None
+                    compact = graph21 and tile_rows == 28 and graph20.use_compact(pd, part.n, part.k, command.arguments[6])
+                    if scratch[pd].setdefault((part.k, part.n, tile_rows), compact) != compact:
+                        raise ValueError("inconsistent dense scratch representation across shared projection calls")
                     ordinal = None
                     key = source, part.k, tile_rows
                     if not stream16_reuse or tile_rows == 28 or inputs.get(pd) != key:
@@ -573,7 +592,13 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
                         m1_route = "head"
                     elif graph20 is not None and tile_rows == 1 and graph20.use_m1(pd, part.n, part.k):
                         m1_route = "matrix"
-                    parts.append((part, ordinal, column, row, tile_rows, m1_route))
+                    split = (graph21 and tile_rows == 1 and ordinal is not None
+                             and graph20.use_split(pd, part.n, part.k, output_head=full_head))
+                    if split:
+                        from .encode21 import scratch_bytes
+
+                        split_bytes[pd] = max(split_bytes[pd], scratch_bytes(part.k // 32))
+                    parts.append((part, ordinal, column, row, tile_rows, m1_route, split))
                 chosen[i] = tuple(parts)
         selections.append(chosen)
 
@@ -587,7 +612,7 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
             keys = sorted(statuses[pd], key=lambda key: (statuses[pd][key][0], statuses[pd][key][-1], key))
         else:
             keys = sorted(statuses[pd]) if shared_weights else statuses[pd]
-        layout = build_arena(pd, slot, constants[pd], keys, stream16, scratch[pd], multi_variant)
+        layout = build_arena(pd, slot, constants[pd], keys, stream16, scratch[pd], multi_variant, split_bytes[pd])
         capacities[pd, slot] = layout[0].cursor
         layouts[pd] = layout
 
@@ -604,7 +629,7 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
                 continue
             replaced[command.owner] += 1
             rows[command.owner] += command.arguments[5]
-            for constant, ordinal, column, row, tile_rows, m1_route in selected[i]:
+            for constant, ordinal, column, row, tile_rows, m1_route, split in selected[i]:
                 pd = constant.owner
                 if exact_prefill and step_index == 0:
                     from .shared17_exact import bind
@@ -615,14 +640,21 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
                     step_identity.append((i, pd, constant.k, constant.n, constant.fragments, column, tile_rows))
                     continue
                 encoder = encoders[pd] if ordinal is None else None
+                compact = scratch[pd][constant.k, constant.n, tile_rows]
                 launches, states = bind_pair(projection_rows(command, row, tile_rows), constant, ordinal, layouts[pd], capacities, column,
-                                             stream16, encoder, multi_variant)
+                                             stream16, encoder, multi_variant, compact)
                 if stream16_reuse:
                     if encoder is None:
                         encoders[pd] = launches[0]
                     else:
                         reused[pd] += 1
-                if graph20 is not None and graph20.fast_pack and tile_rows == 1 and encoder is None:
+                if split:
+                    from . import encode21
+
+                    peak = replace(layouts[pd][1]["split"], size=encode21.scratch_bytes(constant.k // 32))
+                    launches = (*encode21.replace_pack(launches[0], peak, capacities), *launches[1:])
+                    routes[pd, "split"] += 1
+                elif graph20 is not None and graph20.fast_pack and tile_rows == 1 and encoder is None:
                     from . import encode20
 
                     if encode20.supports(constant.k // 32):
@@ -636,6 +668,8 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
                     routes[pd, m1_route] += 1
                 if tile_rows == 28:
                     routes[pd, "m28"] += 1
+                if compact:
+                    routes[pd, "compact"] += 1
                 commands.extend(launches)
                 check.extend(states)
                 paired[command.owner] += len(launches)
@@ -650,6 +684,8 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
                     entry += (tile_rows,)
                 if graph20 is not None:
                     entry += (m1_route,)
+                if graph21:
+                    entry += (compact, split)
                 step_identity.append(entry)
         outputs.append(replace(step, commands=tuple(commands)) if selected else step)
         state.append(tuple(check))
@@ -672,6 +708,9 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
                                                            for pd in (0, 1)]
             if graph20.fast_pack:
                 inventory[-1]["graph20_fast_pack_by_pd"] = [routes[pd, "encode"] for pd in (0, 1)]
+            if graph21:
+                inventory[-1]["graph21_projections_by_pd"] = [dict(compact=routes[pd, "compact"], split=routes[pd, "split"])
+                                                              for pd in (0, 1)]
         identity.append(step_identity)
     fixed = tuple((a.view(0, len(a.fixed)), bytes(a.fixed)) for a, *_ in layouts.values())
     guards = tuple(guard for a, *_ in layouts.values() for guard in a.guards)
@@ -700,14 +739,27 @@ def lower(steps, capacities, weights, packing, simd, *, all_panels=False, preser
         for record in inventory:
             for domain in record["graph20_projections_by_pd"]:
                 routes.update(domain)
-        providers = tuple(name for name, count in (("m28", routes["m28"]), ("m1", routes["matrix"] + routes["head"]))
+            if graph21:
+                for domain in record["graph21_projections_by_pd"]:
+                    routes.update(domain)
+        providers = tuple(name for name, count in (("m28", routes["m28"] - routes["compact"]),
+                                                   ("m1", routes["matrix"] + routes["head"]))
                           if count)
         if graph20.mode != "auto" and (graph20.m28 != ("m28" in providers) or graph20.m1 != ("m1" in providers)):
             raise ValueError("W20 requested arm did not select its reviewed projection providers")
         if graph20.fast_pack:
-            if not any(any(record["graph20_fast_pack_by_pd"]) for record in inventory):
+            if any(any(record["graph20_fast_pack_by_pd"]) for record in inventory):
+                providers += ("encode",)
+            elif not routes["split"]:
                 raise ValueError("W20 requested fast pack found no reviewed encoding shape")
-            providers += ("encode",)
+        if graph21:
+            w21 = tuple(name for name in ("compact", "split") if routes[name])
+            requested = {"compact": ("compact",), "split": ("split",), "both": ("compact", "split")}
+            if graph20.policy21.mode != "auto" and w21 != requested[graph20.policy21.mode]:
+                raise ValueError("W21 requested arm did not select its reviewed projection providers")
+            graph20_report["graph21_providers"] = w21
+            graph20_report["graph21_split_scratch_bytes_by_pd"] = [split_bytes[pd] for pd in (0, 1)]
+            providers += w21
         graph20_report["providers"] = providers
         graph20_report["status_layout_sha256"] = sha256(json.dumps(
             [[(vars(record.view), record.error_offsets) for record in step] for step in state],

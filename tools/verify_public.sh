@@ -134,3 +134,10 @@ python3 -B -m unittest compiler.v04.test_graph20 compiler.v04.test_policy20 comp
 python3 -B -m examples.hpc.attention20_replay docs/research/attention20.json > "$work/attention20.json"
 python3 -IB tools/replay_graph20.py > "$work/graph20.json"
 printf '%s\n' 'PASS measured graph routes, shared resident projections and paged attention'
+
+python3 -B -m unittest tools.hpc.compact_test compiler.v04.test_policy21 compiler.v04.test_encode21 compiler.platform.test_projection20
+python3 -B -m tools.hpc.m1split docs/research/hpc-m1-split.json > "$work/m1split.json"
+python3 -B -m tools.hpc.compact docs/research/hpc-compact-ledger.json > "$work/compact.txt"
+python3 -B -m compiler.v04.policy21 --verify --evidence docs/research
+python3 -IB tools/replay_graph21.py > "$work/graph21.json"
+printf '%s\n' 'PASS compact projections, split encoding and resident crossover'

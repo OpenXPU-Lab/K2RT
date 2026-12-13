@@ -8,8 +8,9 @@ import unittest
 
 from tensor.kl1_hpc_dense import scaleadd
 from tensor.kl1_hpc_dense.pack28 import PACK
+from tensor.kl1_hpc_dense_compact import chain as compact28
 
-from . import encode20, group20, stream16
+from . import encode20, encode21, group20, stream16
 from .commands import Copy, Launch, View, Wait
 from .graph20 import Graph20
 from .paired_graph15 import Constant, lower, template, upload_wide_stream, Upload
@@ -30,12 +31,25 @@ class Policy:
         return {"test": 1}
 
 
+class Policy21:
+    mode = "both"
+
+    def choose_compact(self, pd, n, k, pitch):
+        return True
+
+    def choose_split(self, pd, n, k, *, output_head=False):
+        return True
+
+    def report(self):
+        return {"test": self.mode}
+
+
 OPTS = dict(all_panels=True, stream16=True, shared_weights=True, stream16_reuse=True,
             row_tile=lambda pd, remaining, n, k, pitch: 2, multi_variant="three")
 
 
 class Graph20Test(unittest.TestCase):
-    def dense(self, mode, *, n=2048, k=2048, rows=28, pitch=None, fast_pack=False, duplicate=False):
+    def dense(self, mode, *, n=2048, k=2048, rows=28, pitch=None, fast_pack=False, duplicate=False, policy21=None):
         pitch = pitch or n
         w = View(0, 0, 0, n*k//32*34)
         x = View(0, 1, 0, rows*k*4)
@@ -49,7 +63,7 @@ class Graph20Test(unittest.TestCase):
         packing = (Packing(w, w, PanelShape(n, k)),)
         capacities = {(v.owner, v.allocation): v.size for v in (w, x, y)}
         plan = lower(steps, capacities, weights, packing, SimpleNamespace(KERNELS=KERNELS),
-                     **OPTS, graph20=Graph20(mode, Policy(), fast_pack))
+                     **OPTS, graph20=Graph20(mode, Policy(), fast_pack, policy21))
         return compact(plan, weights, packing)[0], first
 
     def test_m28_and_m1_share_the_original_weight_planes_and_check_all_records(self):
@@ -103,6 +117,31 @@ class Graph20Test(unittest.TestCase):
         self.assertEqual(fast.inventory[1]["stream16_reused_packs"], [1, 0])
         self.assertEqual(fast.inventory[1]["graph20_fast_pack_by_pd"], [1, 0])
         self.assertEqual(fast.graph20["providers"], ("m28", "m1", "encode"))
+
+    def test_compact_and_split_bind_only_reviewed_kernels_and_retained_weight_planes(self):
+        old, _ = self.dense("auto", fast_pack=True, duplicate=True)
+        plan, _ = self.dense("auto", fast_pack=True, duplicate=True, policy21=Policy21())
+        packed, dense, finished, _ = plan.steps[0].commands
+        peak, single, product, reuse, _ = plan.steps[1].commands
+        self.assertEqual((packed.kernel, dense.kernel, finished.kernel),
+                         (compact28.PACK, compact28.PRODUCT, compact28.contract.FINISH))
+        self.assertEqual((peak.kernel, single.kernel, product.kernel, reuse.kernel),
+                         (encode21.PEAK, encode21.PACK, group20.PRODUCT, group20.PRODUCT))
+        self.assertEqual(peak.arguments[1], single.arguments[1])
+        self.assertEqual(single.arguments[2:4], (product.arguments[0], product.arguments[3]))
+        self.assertEqual(product.arguments, reuse.arguments)
+        self.assertEqual(dense.arguments[1:3], product.arguments[1:3])
+        self.assertEqual(plan.status_steps[1][0].view, product.arguments[3])
+        self.assertEqual(len(plan.constants), 1)
+        self.assertLess(sum(plan.capacities.values()), sum(old.capacities.values()))
+        peak_view = peak.arguments[1]
+        self.assertEqual(peak_view.size, 1024)
+        guards = {view.offset for view, _ in plan.guards if view.owner == peak_view.owner and view.allocation == peak_view.allocation}
+        self.assertIn(peak_view.offset - 64, guards)
+        self.assertIn(peak_view.offset + peak_view.size, guards)
+        self.assertEqual(plan.graph20["providers"], ("m1", "compact", "split"))
+        self.assertEqual(plan.graph20["status_records_by_step"], old.graph20["status_records_by_step"])
+        self.assertEqual(plan.inventory[1]["stream16_reused_packs"], [1, 0])
 
     def test_terminal_head_keeps_peer_copy_and_original_tail(self):
         n, k = 65280, 2048

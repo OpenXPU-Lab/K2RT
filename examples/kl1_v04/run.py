@@ -761,8 +761,14 @@ def prepare(args):
                     from compiler.v04.graph20 import Graph20
                     from compiler.v04.policy20 import Policy
 
-                    graph20_options = Graph20(args.graph20_mode, Policy(args.graph20_mode, tuple(args.graph20_budget)),
-                                              fast_pack=getattr(args, "graph20_fast_pack", False))
+                    budget = tuple(args.graph20_budget)
+                    policy21 = None
+                    if getattr(args, "graph21", None):
+                        from compiler.v04.policy21 import Policy21
+
+                        policy21 = Policy21(args.graph21, budget)
+                    graph20_options = Graph20(args.graph20_mode, Policy(args.graph20_mode, budget),
+                                              fast_pack=getattr(args, "graph20_fast_pack", False), policy21=policy21)
                 plan = paired_graph15.lower(steps, capacities, weights, packing, simd,
                                             all_panels=args.paired_all, stream16=use_stream,
                                             stream16_reuse=getattr(args, "stream16_reuse", False),
@@ -969,6 +975,13 @@ def prepare(args):
                                       budget_basis="logical guarded native allocations plus resident image registration")
             if panel_gather is not None:
                 planned["graph20"]["panel_gather"] = panel_gather
+            if graph20_options.policy21 is not None:
+                graph20_options.policy21.fit(resident_bytes)
+                planned["graph21"] = dict(policy=graph20_options.policy21.report(),
+                                          providers=planned["paired"]["graph20"]["graph21_providers"],
+                                          split_scratch_bytes_by_pd=planned["paired"]["graph20"]["graph21_split_scratch_bytes_by_pd"],
+                                          resident_bytes_by_pd=resident_bytes,
+                                          budget_basis=planned["graph20"]["budget_basis"])
         planned["resident_engines"] = {name: routing.get(name, "cl") for _, name in kernels}
         planned["numerical_contract"] = "K32 Q8 weights, paired A8 per K slice, ordered FP32 slice reductions"
         if getattr(args, "multi17_variant", "paired") == "three":
@@ -1103,7 +1116,12 @@ def operate(args):
         if getattr(args, "mac14_profile", None):
             verify_xdnn_mapping(args.xdnn_sha256)
             journal.add("calibration_verified", xdnn_sha256=args.xdnn_sha256)
-        if getattr(args, "row_profile17", None):
+        if getattr(args, "graph21", None):
+            from compiler.v04.policy21 import XRE, check_target
+
+            check_target(grants, args.native_sha256, Path("/sys"))
+            verify_xdnn_mapping(XRE, "libxpurt.so")
+        elif getattr(args, "row_profile17", None):
             from compiler.v04.row_policy17 import XRE, check_target
             check_target(grants, args.native_sha256, Path("/sys"))
             verify_xdnn_mapping(XRE, "libxpurt.so")
@@ -1293,6 +1311,8 @@ def main():
     parser.add_argument("--graph20-images", type=Path, help="reviewed W20 catalogs under m28 and m1")
     parser.add_argument("--graph20-fast-pack", action="store_true",
                         help="use the reviewed exact single-row encoder from graph20-images/encode")
+    parser.add_argument("--graph21", choices=("compact", "split", "both", "auto"),
+                        help="use a reviewed compact M28 or split SIMD encoding route")
     parser.add_argument("--graph20-panel-gather", type=Path,
                         help="reviewed strided-copy catalog for contiguous narrow panel results")
     parser.add_argument("--graph20-budget", type=int, nargs=2, metavar=("BYTES_PD0", "BYTES_PD1"),
@@ -1391,6 +1411,8 @@ def main():
             parser.error("W20 budget exceeds KL1 domain capacity")
     elif args.graph20_images or args.graph20_budget or args.graph20_panel_gather or args.graph20_fast_pack:
         parser.error("W20 images, fast pack, gather and budget require an explicit projection arm")
+    if args.graph21 and not (args.graph20_mode == "auto" and args.graph20_fast_pack):
+        parser.error("W21 requires --graph20-mode auto and --graph20-fast-pack")
     if args.stream16_reuse and not args.stream16:
         parser.error("--stream16-reuse requires --stream16")
     if args.paired_images and not (

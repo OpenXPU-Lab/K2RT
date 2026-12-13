@@ -112,6 +112,8 @@ python3 -Bs compiler/platform/run_crossover17.py "$MOCK" "$MODEL" "$UPSTREAM" "$
 
 本入口在已归档的六步完整 Q8_0 模型上离线复核，常驻权重、状态布局、命令序列以及镜像与引擎选择均与原生入口一致。上面的 `torch.export` 实验继续使用 FP32 tensor ABI。标准 vLLM 的压缩张量导入使用独立的逐通道 W8A8 合同，W8A16 在线实验也有自己的 ABI。调度元数据回放与上游服务实测分别取证。 [vLLM 框架入口](../../frameworks/vllm/README.md)
 
+调用 `lower` 时设置 `mode="auto"`、`candidate_directory` 和显式的 `graph21="compact"`、`"split"`、`"both"` 或 `"auto"`，即可使用 W21 投影策略。入口校验本图选中的镜像。`fit` 使用框架提供的最终常驻数据和代码预算，同时核对两代策略。`lower_auto` 继续执行 W20 的完整图预算搜索。 [双发单行编码合同](../../docs/research/hpc-m1-split.md) · [紧凑 M28 合同](../../docs/research/hpc-compact-contract.md)
+
 ~~~sh
 python3 -B -m unittest compiler.platform.test_projection20
 ~~~

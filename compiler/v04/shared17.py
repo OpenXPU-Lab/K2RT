@@ -24,14 +24,17 @@ def row_backend(variant):
     raise ValueError("unrecognized native row projections")
 
 
-def multi_template(k, n, rows, variant):
+def multi_template(k, n, rows, variant, compact=False):
     """Build shape-only views, with code/scale extents equal to Stream16."""
     groups = k // 32
     shape = rows, n, groups, n
     if rows == 28:
-        from tensor.kl1_hpc_dense import scaleadd
+        if compact:
+            from tensor.kl1_hpc_dense_compact import chain as backend
+        else:
+            from tensor.kl1_hpc_dense import scaleadd as backend
 
-        src_bytes, code_bytes, meta_bytes, weight_bytes, scale_bytes, partial_bytes, output_bytes = scaleadd.spans(shape)
+        src_bytes, code_bytes, meta_bytes, weight_bytes, scale_bytes, partial_bytes, output_bytes = backend.spans(shape)
     else:
         backend = row_backend(variant)
         src_bytes, _, _ = backend.pack_spans((rows, groups))
@@ -52,8 +55,8 @@ def multi_template(k, n, rows, variant):
     codes, meta, weights, scales, output = map(reserve, (code_bytes, meta_bytes, weight_bytes, scale_bytes, output_bytes))
     if rows == 28:
         partial = reserve(partial_bytes)
-        commands = scaleadd.lower(0, source, codes, meta, weights, scales, partial, output, shape,
-                                  {(0, 0): source.size, (0, 1): cursor})
+        commands = backend.lower(0, source, codes, meta, weights, scales, partial, output, shape,
+                                 {(0, 0): source.size, (0, 1): cursor})
     else:
         commands = backend.lower_multi(0, source, codes, meta, weights, scales, output, shape,
                                        {(0, 0): source.size, (0, 1): cursor})

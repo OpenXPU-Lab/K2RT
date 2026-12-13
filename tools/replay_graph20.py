@@ -67,7 +67,7 @@ def placement(row):
                   "strided panel separation")
 
 
-def rank(rows, budget):
+def rank(rows, budget, secondary=SECONDARY):
     """Cross-check B command prefixes using timing observations from A alone."""
     from compiler.platform.resident20 import History, Route, choose
     hardware = rows["ctrl"]["stack_sha256"]
@@ -76,7 +76,7 @@ def rank(rows, budget):
     contract = "three.paired"
     history = []
     options = []
-    for b in SECONDARY:
+    for b in secondary:
         held = rows[b]
         calibration = rows[b[1:]]
         resident = tuple(calibration["graph"]["resident_bytes_by_pd"])

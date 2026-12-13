@@ -47,11 +47,13 @@ class ProjectionGraph:
     def fit(self, resident_bytes):
         """Check the caller's final guarded data and code census against the budget."""
         self._backend.policy.fit(resident_bytes)
+        if self._backend.policy21 is not None:
+            self._backend.policy21.fit(resident_bytes)
         return self._backend.report()
 
 
 def lower(steps, capacities, weights, packing, simd, *, arithmetic, row_policy, mode, budget,
-          reuse_activation=True, fast_pack=False, candidate_directory=None):
+          reuse_activation=True, fast_pack=False, candidate_directory=None, graph21=None):
     """Return the native graph plan and retained originals from verified Q8_0 panels.
 
     Scheduler, KV ownership, image admission and execution remain with the
@@ -67,18 +69,28 @@ def lower(steps, capacities, weights, packing, simd, *, arithmetic, row_policy, 
         raise ValueError("invalid KL1 projection capacity or activation reuse")
     if getattr(simd, "KERNELS", None) not in (q8_simd_v2.KERNELS, q8_lanes.Projection("interleave").KERNELS):
         raise ValueError("W20 requires the reviewed Q8_0 panel source kernels")
-    if fast_pack:
+    policy21 = None
+    if graph21 is not None:
+        from compiler.v04.policy21 import Policy21
+
+        if mode != "auto" or candidate_directory is None:
+            raise ValueError("W21 requires W20 auto and its reviewed image directory")
+        policy21 = Policy21(graph21, budget)
+    elif fast_pack:
         if candidate_directory is None:
             raise ValueError("fast pack requires its reviewed image directory")
         encode20.catalog(Path(candidate_directory) / "encode")
     policy = Policy(mode, budget)
-    backend = Graph20(mode, policy, fast_pack=fast_pack)
+    backend = Graph20(mode, policy, fast_pack=fast_pack or policy21 is not None, policy21=policy21)
     weights, packing = tuple(weights), tuple(packing)
     plan = paired_graph15.lower(steps, capacities, weights, packing, simd,
                                 all_panels=True, stream16=True, stream16_reuse=reuse_activation,
                                 shared_weights=True, row_tile=row_policy, multi_variant="three", graph20=backend)
     plan, retained = shared17.compact(plan, weights, packing)
-    return ProjectionGraph(plan, retained, backend)
+    graph = ProjectionGraph(plan, retained, backend)
+    if policy21 is not None:
+        graph.candidate_catalog(Path(candidate_directory))
+    return graph
 
 
 def resident_census(graph, images, reserved=(0, 0)):

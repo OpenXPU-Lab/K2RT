@@ -9,10 +9,11 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from compiler.v04 import encode20, group20, paired_graph15, q8_lanes, shared17, stream16
+from compiler.v04 import encode20, encode21, group20, paired_graph15, q8_lanes, shared17, stream16
 from compiler.v04.commands import Launch, View, Wait
 from compiler.v04.graph20 import Graph20, PD_CAPACITY
 from compiler.v04.policy20 import Policy
+from compiler.v04.policy21 import Policy21
 from compiler.v04.q8_panel import Packing, PanelShape
 from compiler.v04.row_policy17 import RowPolicy
 from examples.kl1_v04.archives import Step, Weight
@@ -137,3 +138,39 @@ class FrameworkProjectionTest(unittest.TestCase):
                 self.assertEqual([record["fits"] for record in constrained.record()["candidates"]], [True, False])
         with self.assertRaisesRegex(ValueError, "fast pack requires"):
             self.lower_with(*args, mode="auto", fast_pack=True)
+
+    def test_graph21_is_explicit_and_uses_the_native_policy_and_bindings(self):
+        baseline = self.lower_with(mode="auto")
+        self.assertNotIn("graph21", baseline.plan.graph20)
+        with TemporaryDirectory() as temporary, patch.object(Graph20, "catalog", autospec=True, return_value={}) as catalog:
+            directory = Path(temporary)
+            for arm in ("compact", "split", "both", "auto"):
+                with self.subTest(arm=arm):
+                    graph = self.lower_with(mode="auto", graph21=arm, candidate_directory=directory)
+                    direct = paired_graph15.lower(*self.args, self.simd, all_panels=True, stream16=True,
+                                                  stream16_reuse=True, shared_weights=True,
+                                                  row_tile=RowPolicy(self.profile), multi_variant="three",
+                                                  graph20=Graph20("auto", Policy("auto", BUDGET), fast_pack=True,
+                                                                  policy21=Policy21(arm, BUDGET)))
+                    direct, weights = shared17.compact(direct, *self.args[2:])
+                    self.assertEqual((graph.plan, graph.weights), (direct, weights))
+                    catalog.assert_called_with(graph._backend, directory, graph.plan.graph20["providers"])
+                    result = graph.fit((sum(graph.plan.capacities.values()), 0))
+                    self.assertEqual(result["graph21"]["allocated"], result["policy"]["allocated"])
+                    decode_packers = tuple(cmd.kernel for cmd in graph.plan.steps[1].commands[:-2])
+                    self.assertEqual(decode_packers, (encode20.PACK,) if arm == "compact" else (encode21.PEAK, encode21.PACK))
+
+    def test_graph21_rejects_implicit_or_unverified_routes(self):
+        with self.assertRaisesRegex(ValueError, "W21 requires W20 auto"):
+            self.lower_with(mode="auto", graph21="split")
+        with TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            with self.assertRaisesRegex(ValueError, "W21 requires W20 auto"):
+                self.lower_with(mode="m1", graph21="split", candidate_directory=directory)
+            with self.assertRaisesRegex(ValueError, "W21 projection limits"):
+                self.lower_with(mode="auto", graph21="experimental", candidate_directory=directory)
+            (directory / "split").mkdir()
+            (directory / "split" / "peak.bin").write_bytes(b"unreviewed")
+            args = fixture(self.simd, n=1024, rows=1)
+            with self.assertRaisesRegex(ValueError, "unexpected peak KL1 executable"):
+                self.lower_with(*args, mode="auto", graph21="split", candidate_directory=directory)
