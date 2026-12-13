@@ -1,0 +1,91 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#ifdef K2RT_FLASH15_HOST
+#define K2RT_ROWS12_HOST
+#endif
+#include "../../../tensor/kl1_rows12/common.h"
+
+using namespace rows12;
+
+constexpr unsigned queries = 4, heads = 4, channels = 64, key_rows = 32;
+
+ROWS_INLINE unsigned round_right(unsigned n, unsigned shift) {
+    const unsigned lower = n & ((1U << shift) - 1U);
+    const unsigned midpoint = 1U << (shift - 1U), high = n >> shift;
+    return high + (lower > midpoint || (lower == midpoint && (high & 1U)));
+}
+
+ROWS_INLINE unsigned half_word(unsigned bits) {
+    const unsigned sign = (bits >> 16) & 0x8000U, fraction = bits & 0x7fffffU;
+    const unsigned exponent = (bits >> 23) & 255U;
+    if (exponent >= 143U) return sign | (exponent == 255U && fraction ? 0x7e00U : 0x7c00U);
+    if (exponent >= 113U) return sign | (((exponent - 112U) << 10) + round_right(fraction, 13));
+    if (exponent < 102U) return sign;
+    return sign | round_right(0x800000U | fraction, 126U - exponent);
+}
+
+ROWS_INLINE unsigned positive_f32(unsigned h) {
+    const unsigned mag = h & 0x7fffU, exponent = mag >> 10;
+    if (exponent >= 31U) return 0x7f800000U;
+    if (exponent) return 0x38000000U + (mag << 13);
+    if (!mag) return 0;
+    unsigned significand = mag, s = 0;
+    while (significand < 1024U) {
+        significand <<= 1;
+        ++s;
+    }
+    return ((113U - s) << 23) | ((significand & 1023U) << 13);
+}
+
+#ifdef FLASH15_PACK
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *a, _global_ptr_ const unsigned *b,
+        _global_ptr_ unsigned *out, _global_ptr_ unsigned *peak, unsigned rows) {
+    const unsigned task = worker();
+    if (task > heads || (rows != queries && rows != key_rows) ||
+        !aperture(a, queries * stride * 4) || !aperture(b, queries * stride * 4) ||
+        !aperture(out, heads * rows * channels * 2) || !aperture(peak, 64)) return;
+    ROWS_LOCAL unsigned source[channels], dest[channels / 2], record[16];
+    if (task < heads) {
+        const auto *part = task < 2 ? a : b;
+        for (unsigned row = 0; row < rows; ++row) {
+            if (row < queries) {
+                GM2LM(part + row * stride + (task & 1U) * channels, source, channels * 4);
+                for (unsigned i = 0; i < channels / 2; ++i)
+                    dest[i] = half_word(source[2 * i]) | (half_word(source[2 * i + 1]) << 16);
+            } else {
+                for (unsigned i = 0; i < channels / 2; ++i) dest[i] = 0;
+            }
+            LM2GM(dest, out + (task * rows + row) * (channels / 2), channels * 2);
+        }
+        return;
+    }
+    unsigned maximum = 0;
+    for (unsigned half = 0; half < 2; ++half) {
+        const auto *part = half ? b : a;
+        for (unsigned row = 0; row < queries; ++row) {
+            for (unsigned head = 0; head < 2; ++head) {
+                GM2LM(part + row * stride + head * channels, source, channels * 4);
+                for (unsigned i = 0; i < channels; ++i) {
+                    const unsigned value = half_word(source[i]) & 0x7fffU;
+                    if (value > maximum) maximum = value;
+                }
+            }
+        }
+    }
+    for (unsigned i = 0; i < 16; ++i) record[i] = 0;
+    record[0] = positive_f32(maximum);
+    LM2GM(record, peak, 64);
+}
+#else
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *in, _global_ptr_ unsigned *a, _global_ptr_ unsigned *b) {
+    const unsigned row = worker();
+    if (row >= queries || !aperture(in, queries * heads * channels * 4) ||
+        !aperture(a, queries * stride * 4) || !aperture(b, queries * stride * 4)) return;
+    ROWS_LOCAL unsigned part[stride];
+    GM2LM(in + row * 2 * stride, part, stride * 4);
+    LM2GM(part, a + row * stride, stride * 4);
+    GM2LM(in + (row * 2 + 1) * stride, part, stride * 4);
+    LM2GM(part, b + row * stride, stride * 4);
+}
+#endif

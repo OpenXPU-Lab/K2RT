@@ -311,6 +311,8 @@ def run_model(native, steps, blocks, reference, args, journal):
                 raw = native.download(target)
             if args.matrix_terms:
                 downloaded += check_status(native,metadata[index],args.matrix_terms)
+            if index and getattr(args, "paired_images", None):
+                downloaded += args._paired_plan.check(native, index)
             mark = perf_counter_ns()
             timing["output_download"] = mark - start
             logits = output_tiles.materialize(raw, step.output_tiles)
@@ -381,6 +383,8 @@ def run_model(native, steps, blocks, reference, args, journal):
                             numerical_gate=accepted,fixed_input=args.fixed_input,limit=args.matrix_limit)
                 if not args.fixed_input:
                     a.require(accepted,"matrix numerical comparison failed")
+            elif getattr(args, "s4_study", None) or (getattr(args, "paired_images", None) and args.fixed_input):
+                journal.add("external_comparison_required", step=index, repeat=repeat, q8_gate=passed)
             else:
                 a.require(passed, "whole-model numerical comparison failed")
         times = [record[7] for record in results]
@@ -566,9 +570,12 @@ def prepare(args):
             from compiler.v04 import q8_lanes
             simd = q8_lanes.Projection(args.lane_weights)
         physical = simd
+        if getattr(args, "s4_study", None) == "packed":
+            from compiler.v04.block15 import Signed4
+            physical = Signed4()
         candidates = {kernel.symbol.rsplit("_", 1)[1]: kernel for kernel in physical.KERNELS}
         include_images(simd_plan.load_images(args.simd_v2, args.simd_v2_review_sha, candidates,
-                                             contract=simd if args.lane_weights else None))
+                                             contract=physical if args.lane_weights else None))
         if getattr(physical, "bfcode", False):
             # Compile placements in compact units, then rewrite every affected pointer.
             simd = q8_lanes.Projection("interleave")
@@ -685,7 +692,11 @@ def prepare(args):
                 candidates = {k.symbol.rsplit("_",1)[1]:k for k in secondary.KERNELS}
                 include_images(simd_plan.load_images(args.secondary,args.secondary_pin,candidates,contract=secondary))
                 steps, packing = retile(steps,capacities,packing,simd,secondary)
-            if physical is not simd:
+            if getattr(args, "s4_study", None) == "packed":
+                from compiler.v04.constant_layout import resize_constants
+                steps, capacities, weights, packing = resize_constants(steps, capacities, weights, packing, simd, physical, 18)
+                simd = physical
+            elif physical is not simd:
                 from compiler.v04.constant_layout import expand_constants
                 steps, capacities, weights, packing = expand_constants(steps, capacities, weights, packing, simd, physical)
                 simd = physical
@@ -712,6 +723,14 @@ def prepare(args):
                     check_launch(cmd,cmd.kernel,capacities)
                     return cmd
                 steps=tuple(replace(st,commands=tuple(map(adapt,st.commands))) for st in steps)
+            if getattr(args, "paired_images", None):
+                from compiler.v04 import paired_graph15
+                from compiler.v04 import paired_images15
+                include_images(paired_images15.catalog(args.paired_images))
+                plan = paired_graph15.lower(steps, capacities, weights, packing, simd,
+                                            all_panels=args.paired_all)
+                args._paired_plan = plan
+                steps, capacities = plan.steps, plan.capacities
             blocks = tuple(model_commands(step, capacities, args.capture_layers and not args.matrix_terms, compile_ops) for step in steps)
             if args.trace_ops:
                 blocks = tuple(tuple((fence_each_launch(commands), capture) for commands, capture in block) for block in blocks)
@@ -831,7 +850,7 @@ def prepare(args):
                    chunks=[(vars(v),layout.outputs,layout.channels_per_chunk,vars(layout.data)) for v,layout in chunk_layouts.items()],
                    row_gate=args.row_gate,row_norm=args.row_norm,tiled_score=args.tiled_score,
                    matrix_reuse=not args.no_reuse, matrix_short=not args.matrix_long,
-                   numerical_contract="approximate-fp32-scaled-int8-products" if args.matrix_terms else "original",
+                   numerical_contract="s4-k32-fp16-factor-f32-ordered-" + args.s4_study if getattr(args, "s4_study", None) else "approximate-fp32-scaled-int8-products" if args.matrix_terms else "original",
                    matrix_validation_limit=args.matrix_limit, resident_images=args.resident,
                    model_owner=args.model_pd, coordinated_data_parallel=args.barrier_dir is not None,
                    workers=args.workers, projection_fixture=args.projection,
@@ -874,6 +893,11 @@ def prepare(args):
         if args.mac14_fold:
             engines.update(mac14_fold.engines())
         planned["resident_engines"] = {name: engines.get(name, "cl") for _, name in kernels}
+    if getattr(args, "paired_images", None):
+        planned["paired"] = args._paired_plan.summary()
+        routing = {symbol: engine for symbol, engine, _ in paired_images15.IMAGES.values()}
+        planned["resident_engines"] = {name: routing.get(name, "cl") for _, name in kernels}
+        planned["numerical_contract"] = "K32 Q8 weights, paired A8 per K slice, ordered FP32 slice reductions"
     return planned, images, kernels, capacities, guards, weights, reference, steps, blocks, subset, calls, packing, mixed_b
 
 
@@ -912,7 +936,7 @@ def operate(args):
     if args.projection:
         cpu_work.append("fixture activation from embeddings and RMS scale")
     if packing:
-        cpu_work.append("one-time Q8_0 block decode to INT8 planes" if args.matrix_terms else "one-time byte-preserving weight layout conversion")
+        cpu_work.append("explicit Q8_0 to S4 K32 conversion" if getattr(args, "s4_study", None) else "one-time Q8_0 block decode to INT8 planes" if args.matrix_terms else "one-time byte-preserving weight layout conversion")
     if args.tile_output:
         cpu_work.append("tile-major logits reassembly on multirow reads")
     journal.add("prepared", **planned, grant_sha256=grant_hash, grants=grants, native_sha256=args.native_sha256,
@@ -933,7 +957,7 @@ def operate(args):
             verify_weight_identity(model, identity)
             subset = subset[0], subset[1], fixtures, subset[3], subset[4], expected
         engines = planned.get("resident_engines", {})
-        options = dict(sdnn=True, mixed=True) if getattr(args, 'mac14', None) else {}
+        options = dict(sdnn=True, mixed=True) if (getattr(args, 'mac14', None) or getattr(args, 'paired_images', None)) else {}
         native = Native(args.native, replay=args.replay, overlap=args.overlap, **options)
         if getattr(args, "mac14_profile", None):
             verify_xdnn_mapping(args.xdnn_sha256)
@@ -968,7 +992,7 @@ def operate(args):
                     replay=args.replay, prepare_ns=perf_counter_ns()-prepared_at,
                     overlap=[native.graph_overlap_counts(seq) for seq in sequences] if args.overlap else [])
         if weights:
-            journal.add("weights_upload_begin", expected_payload_bytes=planned["weight_payload_bytes"])
+            journal.add("weights_upload_begin", expected_payload_bytes=planned["weight_payload_bytes"] + planned.get("paired", {}).get("uploaded_bytes", 0))
             validate_panel = None
             if args.simd_v2:
                 from compiler.v04.q8_simd_v2 import validate_panel_scales
@@ -979,6 +1003,9 @@ def operate(args):
                 from compiler.v04.q8_lanes import Projection
                 encode = Projection(args.lane_weights).pack
                 validate_panel = None  # checked by encode before changing layout
+            if getattr(args, "s4_study", None):
+                from compiler.v04.block15 import requantize_q8_0
+                encode = lambda data, shape: requantize_q8_0(data, wide=args.s4_study == "widened")
             codec = None
             if args.pack_pin:
                 from .weight_codec import Codec
@@ -1001,10 +1028,14 @@ def operate(args):
                          p.destination.size==2*(p.shape.outputs*p.shape.inputs+64)]
                 codec={False:MatrixCodec(native,args.matrix_terms,planned.get("chunks",()),compact)}
             upload_weights(native, model, weights, packing, validate_panel, encode, codec)
+            extra_upload = 0
+            if getattr(args, "paired_images", None):
+                extra_upload = args._paired_plan.upload(native, model)
+                a.require(extra_upload == planned["paired"]["uploaded_bytes"], "paired arena accounting")
             verify_weight_identity(model, identity)
             loaded = native.report()
             journal.add("weights_uploaded", counters=counter_delta(post_bind, loaded), provider=loaded)
-            a.require(loaded["h2d_bytes"] - post_bind["h2d_bytes"] == planned["weight_payload_bytes"],
+            a.require(loaded["h2d_bytes"] - post_bind["h2d_bytes"] == planned["weight_payload_bytes"] + extra_upload,
                       "weight transfer does not cover every recorded span")
         check_guards(native, guards, journal)
         if args.stage == "component":
@@ -1018,12 +1049,15 @@ def operate(args):
                 args.audit_weights=weights
                 args.audit_model=model
             run_model(native, steps, blocks, reference, args, journal)
+            if getattr(args, "paired_images", None):
+                args._paired_plan.check_guards(native)
         check_guards(native, guards, journal)
         if args.resident:
             import time,resource
             journal.add("process_stats",cpu_time_ns=time.process_time_ns(),
                         peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)
-        journal.add("workload_pass", provider=native.report())
+        journal.add("s4_capture_complete" if getattr(args, "s4_study", None) else
+                    "paired_capture_complete" if getattr(args, "paired_images", None) and args.fixed_input else "workload_pass", provider=native.report())
     except BaseException as error:
         failed = True
         details = dict(error=type(error).__name__, message=str(error))
@@ -1123,6 +1157,10 @@ def main():
     parser.add_argument("--fixed-input",action="store_true")
     parser.add_argument("--schedule", choices=("one","parallel","striped","cost-aware","siblings","expansion"), help="benchmark a specific feasible card plan")
     parser.add_argument("--vec", choices=("simd",), help="explicit vector activation encoding")
+    parser.add_argument("--paired-all", action="store_true", help="also pair narrow and terminal single-row projections")
+    parser.add_argument("--paired-images", type=Path, help="enable reviewed resident K-sliced SDNN projections")
+    parser.add_argument("--s4-study", choices=("packed", "widened"),
+                        help="explicit Q8 to S4 fixed-trajectory comparison, requires paired output verification")
     parser.add_argument("--sharded-output", action="store_true", help="materialize proven terminal slices directly from their owners")
     parser.add_argument("--mac14-fold", type=Path, help="compute the matching depth partitions of three-fold products")
     parser.add_argument("--mac14-dual", type=Path, help="issue the two-tile product on paired DMA ports")
@@ -1175,7 +1213,7 @@ def main():
                 args.secondary or args.pack_pin or args.barrier_dir) and args.fanout in (None,"parallel","serial") and
                 0<args.matrix_limit<=.01 and args.resident):
             parser.error("unsupported matrix experiment")
-    elif args.fixed_input or args.no_reuse or args.matrix_long or args.matrix_images:
+    elif (args.fixed_input and not (args.s4_study or args.paired_images)) or args.no_reuse or args.matrix_long or args.matrix_images:
         parser.error("select a matrix contract explicitly")
     if args.resident:
         os.environ["K2RT_V04_RESIDENT_IMAGES"]="1"
@@ -1185,6 +1223,19 @@ def main():
     if args.sharded_output and not (args.auto_card and args.matrix_terms and args.replay
                                     and not (args.capture_layers or args.matrix_probe or args.overlap)):
         parser.error("--sharded-output requires automatic matrix replay with terminal outputs")
+    if args.paired_all and not args.paired_images:
+        parser.error("--paired-all requires a reviewed paired image catalog")
+    if args.paired_images and not (
+            args.stage == "model" and args.profile == "single-last" and args.lane_weights == "interleave"
+            and args.fanout == "fuse" and args.replay and args.resident and args.reloads == 1
+            and not any((args.secondary, args.s4_study, args.matrix_terms, args.capture_layers, args.pack_pin,
+                         args.model_pd is not None, args.alternate, args.overlap, args.tile_output, args.projection))):
+        parser.error("paired projections require single-last Q8 interleave with resident fused replay")
+    if args.s4_study and not (args.stage == "model" and args.profile == "single-last" and args.fixed_input
+                              and args.lane_weights == "interleave" and args.fanout in ("fuse", "tile")
+                              and args.replay and args.resident and not any((args.secondary, args.pack_pin,
+                                                                          args.matrix_terms, args.capture_layers))):
+        parser.error("S4 comparison requires fixed-input resident replay with fused or tiled placement")
     if args.mac14_fold and not args.mac14:
         parser.error("--mac14-fold requires --mac14")
     if args.mac14_profile and not (args.mac14_pipe and args.xdnn_sha256 and len(args.xdnn_sha256) == 64

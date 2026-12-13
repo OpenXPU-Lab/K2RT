@@ -1,0 +1,467 @@
+{
+  "compacta": {
+    "receipt_sha256": "b278bee69eecbd36f77fbc612c6e5f85f003fbaffdc2b8d544ccb5e425ea90de",
+    "samples": [
+      {
+        "application_ns": 716378483,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 2204291,
+        "wait_ns": 705658052,
+        "download_ns": 2889453,
+        "upload_ns": 4256143
+      },
+      {
+        "application_ns": 716014683,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 2052145,
+        "wait_ns": 705720296,
+        "download_ns": 2840445,
+        "upload_ns": 4188024
+      },
+      {
+        "application_ns": 715800252,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 2085830,
+        "wait_ns": 705576825,
+        "download_ns": 2737278,
+        "upload_ns": 4188408
+      },
+      {
+        "application_ns": 716498644,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 2132865,
+        "wait_ns": 706110382,
+        "download_ns": 2780167,
+        "upload_ns": 4211663
+      },
+      {
+        "application_ns": 716469156,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 2097708,
+        "wait_ns": 706276111,
+        "download_ns": 2832256,
+        "upload_ns": 4071696
+      },
+      {
+        "application_ns": 716580268,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 1768215,
+        "wait_ns": 706195472,
+        "download_ns": 2766504,
+        "upload_ns": 4513358
+      },
+      {
+        "application_ns": 715990487,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 1528323,
+        "wait_ns": 706220232,
+        "download_ns": 2851443,
+        "upload_ns": 4268027
+      },
+      {
+        "application_ns": 715913544,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 1489395,
+        "wait_ns": 706325479,
+        "download_ns": 2731228,
+        "upload_ns": 4346107
+      },
+      {
+        "application_ns": 715954475,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 1538650,
+        "wait_ns": 706299605,
+        "download_ns": 2733127,
+        "upload_ns": 4371137
+      },
+      {
+        "application_ns": 716523742,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 1498640,
+        "wait_ns": 707042621,
+        "download_ns": 2720510,
+        "upload_ns": 4285979
+      },
+      {
+        "application_ns": 716134205,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 1517393,
+        "wait_ns": 706201391,
+        "download_ns": 2728742,
+        "upload_ns": 4482105
+      },
+      {
+        "application_ns": 715897280,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 1475807,
+        "wait_ns": 706333565,
+        "download_ns": 2698824,
+        "upload_ns": 4363034
+      },
+      {
+        "application_ns": 716073407,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 1504967,
+        "wait_ns": 706555138,
+        "download_ns": 2668999,
+        "upload_ns": 4301537
+      },
+      {
+        "application_ns": 715950529,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 1479890,
+        "wait_ns": 706442514,
+        "download_ns": 2687027,
+        "upload_ns": 4298241
+      },
+      {
+        "application_ns": 716403018,
+        "launches": 718,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 1496471,
+        "wait_ns": 706861432,
+        "download_ns": 2695297,
+        "upload_ns": 4317053
+      }
+    ]
+  },
+  "pairb": {
+    "receipt_sha256": "9f364ba4e9c15e5c2328e98068f5b9c934d8715f2a37ca9f4ecad1e0807c7359",
+    "samples": [
+      {
+        "application_ns": 426326220,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 8168085,
+        "wait_ns": 407142582,
+        "download_ns": 2952768,
+        "upload_ns": 3764723
+      },
+      {
+        "application_ns": 422328722,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7055353,
+        "wait_ns": 405475381,
+        "download_ns": 3018762,
+        "upload_ns": 2808870
+      },
+      {
+        "application_ns": 422912686,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7208065,
+        "wait_ns": 405793147,
+        "download_ns": 3147700,
+        "upload_ns": 2863333
+      },
+      {
+        "application_ns": 428240054,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7301354,
+        "wait_ns": 409173739,
+        "download_ns": 3257042,
+        "upload_ns": 4226882
+      },
+      {
+        "application_ns": 428207913,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7333433,
+        "wait_ns": 409376818,
+        "download_ns": 3245226,
+        "upload_ns": 4161270
+      },
+      {
+        "application_ns": 427781324,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 8237029,
+        "wait_ns": 407956212,
+        "download_ns": 2950885,
+        "upload_ns": 4156483
+      },
+      {
+        "application_ns": 427484868,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7424750,
+        "wait_ns": 408664553,
+        "download_ns": 2914498,
+        "upload_ns": 4076835
+      },
+      {
+        "application_ns": 427884545,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7526862,
+        "wait_ns": 408900768,
+        "download_ns": 2853288,
+        "upload_ns": 4278379
+      },
+      {
+        "application_ns": 427686597,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7371079,
+        "wait_ns": 409249200,
+        "download_ns": 2882667,
+        "upload_ns": 4165778
+      },
+      {
+        "application_ns": 428396951,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7514331,
+        "wait_ns": 409305594,
+        "download_ns": 2895177,
+        "upload_ns": 4305553
+      },
+      {
+        "application_ns": 428270859,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 8291296,
+        "wait_ns": 408287480,
+        "download_ns": 2995344,
+        "upload_ns": 4198772
+      },
+      {
+        "application_ns": 427792353,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7451205,
+        "wait_ns": 409101055,
+        "download_ns": 2872517,
+        "upload_ns": 4211682
+      },
+      {
+        "application_ns": 427604841,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7329666,
+        "wait_ns": 408914585,
+        "download_ns": 2883761,
+        "upload_ns": 4197786
+      },
+      {
+        "application_ns": 427823759,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7393000,
+        "wait_ns": 409203152,
+        "download_ns": 2852830,
+        "upload_ns": 4172754
+      },
+      {
+        "application_ns": 427874249,
+        "launches": 3070,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7269329,
+        "wait_ns": 409377456,
+        "download_ns": 2886023,
+        "upload_ns": 4298038
+      }
+    ]
+  },
+  "paird": {
+    "receipt_sha256": "2bc9c3aa18a13e55bb21dab44c12a8aa58a92b7dd81b2d6e84615e1861789be0",
+    "samples": [
+      {
+        "application_ns": 356038479,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 8757998,
+        "wait_ns": 336232736,
+        "download_ns": 2900752,
+        "upload_ns": 4363728
+      },
+      {
+        "application_ns": 356032471,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 8102669,
+        "wait_ns": 336990043,
+        "download_ns": 2914201,
+        "upload_ns": 4507962
+      },
+      {
+        "application_ns": 350366476,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7788941,
+        "wait_ns": 333553573,
+        "download_ns": 2786082,
+        "upload_ns": 2753235
+      },
+      {
+        "application_ns": 353534552,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7898094,
+        "wait_ns": 335515496,
+        "download_ns": 2914795,
+        "upload_ns": 3616077
+      },
+      {
+        "application_ns": 356454544,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7968949,
+        "wait_ns": 337475750,
+        "download_ns": 2987375,
+        "upload_ns": 4391702
+      },
+      {
+        "application_ns": 350912466,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 9125382,
+        "wait_ns": 332053240,
+        "download_ns": 2896077,
+        "upload_ns": 2932075
+      },
+      {
+        "application_ns": 350310597,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7884229,
+        "wait_ns": 333321024,
+        "download_ns": 2775265,
+        "upload_ns": 2765153
+      },
+      {
+        "application_ns": 350432707,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7832425,
+        "wait_ns": 333425462,
+        "download_ns": 2783326,
+        "upload_ns": 2766860
+      },
+      {
+        "application_ns": 352195903,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7794148,
+        "wait_ns": 333609780,
+        "download_ns": 3610489,
+        "upload_ns": 3290008
+      },
+      {
+        "application_ns": 351899321,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7776002,
+        "wait_ns": 334628076,
+        "download_ns": 2839244,
+        "upload_ns": 3097716
+      },
+      {
+        "application_ns": 356338115,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 9127399,
+        "wait_ns": 336126904,
+        "download_ns": 3011089,
+        "upload_ns": 4207386
+      },
+      {
+        "application_ns": 356093783,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 8011870,
+        "wait_ns": 337097066,
+        "download_ns": 2945266,
+        "upload_ns": 4284392
+      },
+      {
+        "application_ns": 356244729,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7986400,
+        "wait_ns": 337279172,
+        "download_ns": 2905392,
+        "upload_ns": 4410002
+      },
+      {
+        "application_ns": 355863707,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 7851185,
+        "wait_ns": 337161978,
+        "download_ns": 2881279,
+        "upload_ns": 4239850
+      },
+      {
+        "application_ns": 356124752,
+        "launches": 3544,
+        "waits": 255,
+        "copy_bytes": 2075648,
+        "launch_ns": 8075407,
+        "wait_ns": 337217792,
+        "download_ns": 2928126,
+        "upload_ns": 4207624
+      }
+    ]
+  }
+}

@@ -1,0 +1,434 @@
+{
+  "schema": "k2rt/host-serialized-operations/1",
+  "receipt_sha256": "c6da788d8cb03b0035872fc5288828f636af8191af97e64bf628b40983bc73ad",
+  "trace": "--trace-ops",
+  "queue_delta": [
+    3798,
+    510
+  ],
+  "model": "c5415f8989bf88a8288f1b55a3cc371af53c07b0faa220a63bd7a990cfaba078",
+  "plan": "8b8e7d603f5f46f35781be242715412e183f35f8b8cb7211f971b392ffe32200",
+  "image_catalog": "f1f54b5429ce7a0e1bf955522094276e2aa1ac8c3025e7884dff1fc9fabd6525",
+  "steps": [
+    {
+      "step": 0,
+      "total_ns": 4982539674,
+      "groups": {
+        "k2rt_v03_embed_q8": [
+          1,
+          353496
+        ],
+        "k2rt_matrix_rms_scalar": [
+          85,
+          10661093
+        ],
+        "host_staged_copy": [
+          2480,
+          101297912
+        ],
+        "k2rt_perf_q8_interleaved_prefill/2048x2048x28": [
+          84,
+          771303536
+        ],
+        "k2rt_perf_q8_interleaved_prefill/512x2048x28": [
+          42,
+          381546150
+        ],
+        "k2rt_v03_rope_q": [
+          42,
+          6848741
+        ],
+        "k2rt_v03_rope_k_append": [
+          42,
+          1746230
+        ],
+        "k2rt_v03_cache_append": [
+          42,
+          1054792
+        ],
+        "k2rt_score_qk": [
+          42,
+          26639727
+        ],
+        "k2rt_v03_causal_softmax": [
+          42,
+          21437597
+        ],
+        "k2rt_score_pv": [
+          42,
+          17870889
+        ],
+        "k2rt_v03_add": [
+          84,
+          14426203
+        ],
+        "k2rt_perf_q8_interleaved_prefill/6144x2048x28": [
+          84,
+          2319813653
+        ],
+        "k2rt_matrix_silu_vector": [
+          42,
+          27174445
+        ],
+        "k2rt_perf_q8_interleaved_prefill/2048x6144x28": [
+          42,
+          1161586428
+        ],
+        "k2rt_perf_q8_interleaved_decode/65280x2048x1": [
+          2,
+          118778782
+        ]
+      }
+    },
+    {
+      "step": 1,
+      "total_ns": 1117819889,
+      "groups": {
+        "k2rt_v03_embed_q8": [
+          1,
+          307076
+        ],
+        "k2rt_matrix_rms_scalar": [
+          85,
+          12735170
+        ],
+        "host_staged_copy": [
+          212,
+          8963348
+        ],
+        "k2rt_perf_q8_interleaved_decode/2048x2048x1": [
+          84,
+          160448664
+        ],
+        "k2rt_perf_q8_interleaved_decode/512x2048x1": [
+          42,
+          80302840
+        ],
+        "k2rt_v03_rope_q": [
+          42,
+          2160158
+        ],
+        "k2rt_v03_rope_k_append": [
+          42,
+          2622272
+        ],
+        "k2rt_v03_cache_append": [
+          42,
+          2298014
+        ],
+        "k2rt_score_qk": [
+          42,
+          4330434
+        ],
+        "k2rt_v03_causal_softmax": [
+          42,
+          3537944
+        ],
+        "k2rt_score_pv": [
+          42,
+          4268945
+        ],
+        "k2rt_v03_add": [
+          84,
+          4684836
+        ],
+        "k2rt_perf_q8_interleaved_decode/6144x2048x1": [
+          84,
+          471366428
+        ],
+        "k2rt_matrix_silu_vector": [
+          42,
+          3216641
+        ],
+        "k2rt_perf_q8_interleaved_decode/2048x6144x1": [
+          42,
+          237549454
+        ],
+        "k2rt_perf_q8_interleaved_decode/65280x2048x1": [
+          2,
+          119027665
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "total_ns": 1119387550,
+      "groups": {
+        "k2rt_v03_embed_q8": [
+          1,
+          274492
+        ],
+        "k2rt_matrix_rms_scalar": [
+          85,
+          13172626
+        ],
+        "host_staged_copy": [
+          212,
+          9266353
+        ],
+        "k2rt_perf_q8_interleaved_decode/2048x2048x1": [
+          84,
+          160597815
+        ],
+        "k2rt_perf_q8_interleaved_decode/512x2048x1": [
+          42,
+          80445052
+        ],
+        "k2rt_v03_rope_q": [
+          42,
+          2090386
+        ],
+        "k2rt_v03_rope_k_append": [
+          42,
+          2625524
+        ],
+        "k2rt_v03_cache_append": [
+          42,
+          2262266
+        ],
+        "k2rt_score_qk": [
+          42,
+          4324048
+        ],
+        "k2rt_v03_causal_softmax": [
+          42,
+          3529460
+        ],
+        "k2rt_score_pv": [
+          42,
+          4301075
+        ],
+        "k2rt_v03_add": [
+          84,
+          4884099
+        ],
+        "k2rt_perf_q8_interleaved_decode/6144x2048x1": [
+          84,
+          471440701
+        ],
+        "k2rt_matrix_silu_vector": [
+          42,
+          3221146
+        ],
+        "k2rt_perf_q8_interleaved_decode/2048x6144x1": [
+          42,
+          237766683
+        ],
+        "k2rt_perf_q8_interleaved_decode/65280x2048x1": [
+          2,
+          119185824
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "total_ns": 1119208294,
+      "groups": {
+        "k2rt_v03_embed_q8": [
+          1,
+          293215
+        ],
+        "k2rt_matrix_rms_scalar": [
+          85,
+          13089331
+        ],
+        "host_staged_copy": [
+          212,
+          9057118
+        ],
+        "k2rt_perf_q8_interleaved_decode/2048x2048x1": [
+          84,
+          160698139
+        ],
+        "k2rt_perf_q8_interleaved_decode/512x2048x1": [
+          42,
+          80392471
+        ],
+        "k2rt_v03_rope_q": [
+          42,
+          2141599
+        ],
+        "k2rt_v03_rope_k_append": [
+          42,
+          2630824
+        ],
+        "k2rt_v03_cache_append": [
+          42,
+          2248789
+        ],
+        "k2rt_score_qk": [
+          42,
+          4263016
+        ],
+        "k2rt_v03_causal_softmax": [
+          42,
+          3573873
+        ],
+        "k2rt_score_pv": [
+          42,
+          4505652
+        ],
+        "k2rt_v03_add": [
+          84,
+          4773936
+        ],
+        "k2rt_perf_q8_interleaved_decode/6144x2048x1": [
+          84,
+          471562300
+        ],
+        "k2rt_matrix_silu_vector": [
+          42,
+          3244735
+        ],
+        "k2rt_perf_q8_interleaved_decode/2048x6144x1": [
+          42,
+          237631799
+        ],
+        "k2rt_perf_q8_interleaved_decode/65280x2048x1": [
+          2,
+          119101497
+        ]
+      }
+    },
+    {
+      "step": 4,
+      "total_ns": 1118701784,
+      "groups": {
+        "k2rt_v03_embed_q8": [
+          1,
+          276540
+        ],
+        "k2rt_matrix_rms_scalar": [
+          85,
+          13022813
+        ],
+        "host_staged_copy": [
+          212,
+          9096654
+        ],
+        "k2rt_perf_q8_interleaved_decode/2048x2048x1": [
+          84,
+          160552433
+        ],
+        "k2rt_perf_q8_interleaved_decode/512x2048x1": [
+          42,
+          80425760
+        ],
+        "k2rt_v03_rope_q": [
+          42,
+          2142937
+        ],
+        "k2rt_v03_rope_k_append": [
+          42,
+          2558938
+        ],
+        "k2rt_v03_cache_append": [
+          42,
+          2230349
+        ],
+        "k2rt_score_qk": [
+          42,
+          4263377
+        ],
+        "k2rt_v03_causal_softmax": [
+          42,
+          3490271
+        ],
+        "k2rt_score_pv": [
+          42,
+          4333345
+        ],
+        "k2rt_v03_add": [
+          84,
+          4765388
+        ],
+        "k2rt_perf_q8_interleaved_decode/6144x2048x1": [
+          84,
+          471596078
+        ],
+        "k2rt_matrix_silu_vector": [
+          42,
+          3258144
+        ],
+        "k2rt_perf_q8_interleaved_decode/2048x6144x1": [
+          42,
+          237708505
+        ],
+        "k2rt_perf_q8_interleaved_decode/65280x2048x1": [
+          2,
+          118980252
+        ]
+      }
+    },
+    {
+      "step": 5,
+      "total_ns": 1119099833,
+      "groups": {
+        "k2rt_v03_embed_q8": [
+          1,
+          273758
+        ],
+        "k2rt_matrix_rms_scalar": [
+          85,
+          13132858
+        ],
+        "host_staged_copy": [
+          212,
+          8963721
+        ],
+        "k2rt_perf_q8_interleaved_decode/2048x2048x1": [
+          84,
+          160596495
+        ],
+        "k2rt_perf_q8_interleaved_decode/512x2048x1": [
+          42,
+          80392104
+        ],
+        "k2rt_v03_rope_q": [
+          42,
+          2121271
+        ],
+        "k2rt_v03_rope_k_append": [
+          42,
+          2589787
+        ],
+        "k2rt_v03_cache_append": [
+          42,
+          2191156
+        ],
+        "k2rt_score_qk": [
+          42,
+          4283644
+        ],
+        "k2rt_v03_causal_softmax": [
+          42,
+          3795709
+        ],
+        "k2rt_score_pv": [
+          42,
+          4668819
+        ],
+        "k2rt_v03_add": [
+          84,
+          4867161
+        ],
+        "k2rt_perf_q8_interleaved_decode/6144x2048x1": [
+          84,
+          471557441
+        ],
+        "k2rt_matrix_silu_vector": [
+          42,
+          3206885
+        ],
+        "k2rt_perf_q8_interleaved_decode/2048x6144x1": [
+          42,
+          237572986
+        ],
+        "k2rt_perf_q8_interleaved_decode/65280x2048x1": [
+          2,
+          118886038
+        ]
+      }
+    }
+  ]
+}

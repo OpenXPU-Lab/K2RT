@@ -1,5 +1,10 @@
 # Unreleased
 
+- Added opt-in resident K32 lowering across complete single-row projection graphs. [Full dual-domain comparison](docs/research/paired15.md)
+
+- Added signed 4-bit K32 projection and constant relocation, device-side paired activation encoding, and two-block FlashAttention replay. [Storage comparison](docs/research/block15.md) · [Activation precision](examples/reuse13/flash15/RESIDUAL.md)
+- Added optional Direct graph transfers and completion checks, W8A16 scale residency and worker shutdown. [Same-window transport](docs/research/direct15.md) · [vLLM service](docs/research/vllm15.md)
+
 - Added opt-in three-row and diagonal INT8 matrix providers, mixed SDNN and CL replay, per-domain timing selection and guarded terminal readback. [Full-network comparison](docs/research/provider14.md)
 - Integrated external Q4 and FlashAttention programs through typed image contracts. Added W53 image admission and online vLLM comparisons with bounded scratch reuse. [Evidence index](docs/research/performance.md)
 - Recorded a temporary Direct SSE driver experiment. No driver, SDK, model weights or device binaries are distributed.

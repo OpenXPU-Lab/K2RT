@@ -37,6 +37,23 @@ python3 -IB tools/replay_scale13.py --self-test > "$work/scale13.json"
 python3 -B -m unittest compiler.v04.test_mac14 compiler.v04.test_mac14_policy \
     compiler.v04.test_mac14_pipe compiler.v04.test_mac14_fold compiler.v04.test_sharded_output \
     compiler.v04.test_stacked examples.reuse13.test_flash14
+python3 -B -m unittest compiler.v04.test_block15 examples.reuse13.flash15.test_contract \
+    examples.reuse13.flash15.test_residual_contract
+python3 -B -m unittest compiler.v04.test_paired_tiles15 compiler.v04.test_paired_graph15
+python3 -B -m examples.reuse13.flash15.deep_replay docs/research/deep15.json > "$work/deep15.json"
+python3 -IB tools/replay_paired15.py > "$work/paired15.json"
+python3 -IB tools/replay_block15.py > "$work/block15.json"
+python3 -IB tools/replay_vllm15.py --recorded docs/research/vllm15.json --arena-mib 2688 > "$work/vllm15.json"
+python3 -IB tools/replay_vllm15.py --recorded docs/research/vllm15-arena2492.json --arena-mib 2492 > "$work/vllm15-arena2492.json"
+python3 -IB tools/replay_vllm15.py --recorded docs/research/vllm15-arena2304-startup.json --arena-mib 2304 > "$work/vllm15-arena2304-startup.json"
+python3 -B -m examples.reuse13.flash15.replay docs/research/flash15.json > "$work/flash15.json"
+python3 -B -m examples.reuse13.flash15.residual_replay docs/research/flash15-residual.json > "$work/residual15.json"
+python3 -IB tools/replay_direct15.py > "$work/direct15.json"
+python3 -IB tools/replay_trace15.py > "$work/trace15.json"
+if [[ $(uname -m) == x86_64 ]] && grep -qw f16c /proc/cpuinfo && grep -qw avx /proc/cpuinfo; then
+    bash examples/minicpm/mock.sh "$library" > "$work/worker15.log"
+    python3 -B examples/minicpm/check_worker_lifecycle.py "$library/libmock.so"
+fi
 python3 -IB tools/replay_provider14.py > "$work/provider14.txt"
 python3 -IB tools/replay_vllm14.py --recorded docs/research/vllm14.json > "$work/vllm14.json"
 python3 -IB tools/replay_flash14.py verify > "$work/flash14.json"

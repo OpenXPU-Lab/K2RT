@@ -1,3 +1,6 @@
+#ifndef K2RT_PERF_Q4
+#define K2RT_PERF_Q4 0
+#endif
 #ifndef K2RT_PERF_OUTPUT_ROWS
 #define K2RT_PERF_OUTPUT_ROWS 32
 #endif
@@ -21,8 +24,8 @@ using k2rt_quant::unpack_scale;
 
 constexpr unsigned blocks = 4, block_cols = 32, input_cols = blocks * block_cols;
 constexpr unsigned lanes = 8, output_rows = K2RT_PERF_OUTPUT_ROWS, token_tile = 32, worker_count = 64;
-constexpr unsigned quants_per_word = K2RT_PERF_BFCODE ? 2 : 4;
-constexpr unsigned weight_block_width = K2RT_PERF_BFCODE ? 66 : 34;
+constexpr unsigned quants_per_word = K2RT_PERF_Q4 ? 8 : K2RT_PERF_BFCODE ? 2 : 4;
+constexpr unsigned weight_block_width = K2RT_PERF_Q4 ? 18 : K2RT_PERF_BFCODE ? 66 : 34;
 constexpr unsigned panel_blocks = K2RT_PERF_BFCODE ? 2 : blocks;
 #if K2RT_PERF_INTERLEAVE
 constexpr unsigned chain_count = 2;
@@ -88,7 +91,18 @@ static __device__ __attribute__((always_inline)) inline void expand4(unsigned wo
 
 static __device__ __attribute__((always_inline)) inline void unpack8(
         const unsigned *words, const float *scales, float *quant, float *weight) {
-#if K2RT_PERF_BFCODE
+#if K2RT_PERF_Q4
+    // One word carries eight signed nibbles from adjacent output columns.
+    const unsigned w = words[0];
+    quant[0] = static_cast<float>(static_cast<int>(w << 28) >> 28);
+    quant[1] = static_cast<float>(static_cast<int>(w << 24) >> 28);
+    quant[2] = static_cast<float>(static_cast<int>(w << 20) >> 28);
+    quant[3] = static_cast<float>(static_cast<int>(w << 16) >> 28);
+    quant[4] = static_cast<float>(static_cast<int>(w << 12) >> 28);
+    quant[5] = static_cast<float>(static_cast<int>(w << 8) >> 28);
+    quant[6] = static_cast<float>(static_cast<int>(w << 4) >> 28);
+    quant[7] = static_cast<float>(static_cast<int>(w << 0) >> 28);
+#elif K2RT_PERF_BFCODE
     expand2(words[0], quant);
     expand2(words[1], quant + 2);
     expand2(words[2], quant + 4);
@@ -123,7 +137,9 @@ static __device__ __attribute__((always_inline)) inline void accumulate_pair(
 static __device__ __attribute__((always_inline)) inline float scalar_weight(
         const WeightBlock &block, unsigned row, unsigned col, float scale) {
     const unsigned word = block.quants[col][row / quants_per_word];
-#if K2RT_PERF_BFCODE
+#if K2RT_PERF_Q4
+    return scale * static_cast<float>(static_cast<int>(word << ((7 - row % 8) * 4)) >> 28);
+#elif K2RT_PERF_BFCODE
     return scale * float_word(row % 2 == 0 ? word << 16 : word & 0xffff0000U);
 #else
     const unsigned shift = (3U - row % 4) * 8;

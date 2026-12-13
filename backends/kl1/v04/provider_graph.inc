@@ -281,7 +281,12 @@ static int copy_half(k2rt_v04_session *s, replay_graph *graph, const replay_comm
         rc = transfer(s, pd, copy->id, copy->offset, NULL, graph->staging, copy->bytes, false);
     } else {
         rc = transfer(s, pd, copy->dst_id, copy->dst_offset, graph->staging, NULL, copy->bytes, false);
-        if (!rc) s->report.copy_bytes += copy->bytes;
+        if (!rc) {
+            s->report.copy_bytes += copy->bytes;
+#ifdef K2RT_ENABLE_DIRECT15
+            graph_bridge_count(s, copy->bytes);
+#endif
+        }
     }
     if (rc) graph->retain_staging = true;
     return rc;
@@ -307,9 +312,15 @@ static int execute_command(k2rt_v04_session *s, replay_graph *graph, const repla
         if (rc) return rc;
         const int dst_rc = check_pd(s, dst_pd, true, true);
         if (dst_rc) return dst_rc;
+#ifdef K2RT_ENABLE_DIRECT15
+        return graph_copy_prepared(s, pd, cmd->operation.copy.id, cmd->operation.copy.offset,
+                                   dst_pd, cmd->operation.copy.dst_id, cmd->operation.copy.dst_offset,
+                                   cmd->operation.copy.bytes);
+#else
         return copy_prepared(s, pd, cmd->operation.copy.id, cmd->operation.copy.offset,
                              dst_pd, cmd->operation.copy.dst_id, cmd->operation.copy.dst_offset,
                              cmd->operation.copy.bytes);
+#endif
     }
     case K2RT_V04_GRAPH_WAIT:
         return k2rt_v04_wait(s, pd);

@@ -72,6 +72,11 @@ struct k2rt_v04_session {
     pid_t process;
     uint64_t next_kernel;
     struct replay_graph *graphs;
+#ifdef K2RT_ENABLE_DIRECT15
+    int direct_socket;
+    uint64_t direct_calls, direct_bytes, direct_api_ns, bridge_calls, bridge_bytes;
+    bool direct_requested;
+#endif
     bool resident, resident_trace, sdnn, mixed;
 };
 
@@ -193,6 +198,10 @@ k2rt_status k2rt_v04_open(const k2rt_v04_grant *grants, size_t count, k2rt_v04_s
     if (!s) return K2RT_NOMEM;
     s->thread = pthread_self();
     s->process = getpid();
+#ifdef K2RT_ENABLE_DIRECT15
+    s->direct_socket = -1;
+    s->direct_requested = getenv("K2RT_V04_DIRECT_SOCKET") != NULL;
+#endif
     s->report.pd = UINT32_MAX;
     const k2rt_request request = {1, 0, 0, 0, sizeof(s->buffers)};
     uint32_t written = 0;
@@ -437,6 +446,10 @@ static int copy_prepared(k2rt_v04_session *s, uint32_t src_pd, uint64_t src_id, 
     free(staging);
     return rc;
 }
+
+#ifdef K2RT_ENABLE_DIRECT15
+#include "provider_direct.inc"
+#endif
 
 k2rt_status k2rt_v04_copy(k2rt_v04_session *s, uint32_t src_pd, uint64_t src_id, uint64_t src_offset,
                           uint32_t dst_pd, uint64_t dst_id, uint64_t dst_offset, uint64_t bytes) {
@@ -842,6 +855,9 @@ k2rt_status k2rt_v04_close(k2rt_v04_session **out) {
                 resident_pool.pd[0].bytes, resident_pool.pd[1].bytes);
     }
     if (rc) return rc;
+#ifdef K2RT_ENABLE_DIRECT15
+    direct_close(s);
+#endif
     if (s->resident) leave_resident();
     *out = NULL;
     free(s);

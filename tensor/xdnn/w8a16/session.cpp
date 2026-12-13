@@ -9,6 +9,7 @@
 #include <fcntl.h>
 #include <cstdlib>
 #include <cstring>
+#include <list>
 #include <map>
 #include <memory>
 #include <thread>
@@ -31,17 +32,23 @@ template<class T,class F> void api(T& target,F get) {
 }
 struct Storage {
     k2rt_pool_lease_v1 lease{};
-    uint64_t key=0;
+    uint64_t key=0, bytes=0;
 };
 struct Weight {
     int n=0,k=0;
     Storage data, factors, global_scale;
     std::vector<float> host_factors;
+    float global=0;
+    uint64_t factor_tile=0;
 };
 struct ScratchSet {
     std::array<uint64_t,3> bytes;
     std::array<k2rt_pool_lease_v1,3> leases{};
     uint64_t size() const {return bytes[0]+bytes[1]+bytes[2];}
+};
+struct Constants {
+    Storage storage;
+    uint64_t rows=0;
 };
 constexpr uint64_t tile=64;
 constexpr uint64_t scratch_limit=24ull<<20;
@@ -59,9 +66,10 @@ struct k2rt_w8_session {
     k2rt_tensor_pool_api_v1 tensor{};
     k2rt_context *ctx=nullptr;
     std::map<int,Weight> weights;
-    std::map<int,Storage> constants;
-    std::vector<ScratchSet> scratch;
+    std::map<int,Constants> constants;
+    std::list<ScratchSet> scratch;
     uint64_t scratch_bytes=0, scratch_hits=0, scratch_misses=0, peak_scratch_bytes=0;
+    uint64_t scale_bytes=0, peak_scale_bytes=0, scale_h2d_bytes=0;
     void *scratch_stats=nullptr;
     uint64_t key=0;
     k2rt_w8_stats_v1 stats{};
@@ -69,6 +77,7 @@ struct k2rt_w8_session {
     bool trace=false;
     bool host_corr=false;
     bool reuse_scratch=false;
+    bool lazy_factors=false;
     ~k2rt_w8_session() {if(scratch_stats) munmap(scratch_stats,5*sizeof(uint64_t));}
     bool owns() const {return pid==getpid() && tid==std::this_thread::get_id();}
     void write_scratch_stats(bool closed=false) {
@@ -90,6 +99,7 @@ struct k2rt_w8_session {
     void resident(Storage& s,const void *data,uint64_t bytes) {
         auto t=Clock::now();
         checked(pool.acquire(ctx,bytes,256,s.key=++key,data,&s.lease));
+        s.bytes=bytes;
         stats.upload_ns+=elapsed(t);
         ++stats.upload_calls;
     }
@@ -97,11 +107,32 @@ struct k2rt_w8_session {
         checked(pool.release(ctx,&s.lease));
         checked(pool.evict(ctx,s.key));
     }
+    void remove_scale(Storage& storage) {
+        if(!storage.key) return;
+        remove(storage);
+        scale_bytes-=storage.bytes;
+        storage={};
+    }
+    void resident_scale(Storage& storage,const std::vector<float>& values) {
+        resident(storage,values.data(),values.size()*sizeof(float));
+        scale_bytes+=storage.bytes;
+        scale_h2d_bytes+=storage.bytes;
+        peak_scale_bytes=std::max(peak_scale_bytes,scale_bytes);
+    }
+    void build_dense_factors(Weight& weight,uint64_t rows) {
+        std::vector<float> values(1088+rows*weight.n+1024,1.f);
+        std::fill_n(values.data(),4,weight.global);
+        for(uint64_t row=0;row<rows;++row)
+            std::copy_n(weight.host_factors.data(),weight.n,values.data()+1088+row*weight.n);
+        remove_scale(weight.factors);
+        resident_scale(weight.factors,values);
+        weight.factor_tile=rows;
+    }
     void forget_scratch() {
         auto &old=scratch.front();
         for(auto &lease:old.leases) checked(pool.release(ctx,&lease));
         scratch_bytes-=old.size();
-        scratch.erase(scratch.begin());
+        scratch.pop_front();
     }
     void clear_scratch() {
         while(!scratch.empty()) forget_scratch();
@@ -123,7 +154,7 @@ struct k2rt_w8_session {
             const auto hit=std::find_if(scratch.begin(),scratch.end(),[&](const ScratchSet &s) {return s.bytes==bytes;});
             if(hit!=scratch.end()) {
                 set=*hit;
-                std::rotate(hit,hit+1,scratch.end());
+                scratch.splice(scratch.end(),scratch,hit);
                 ++scratch_hits;
                 return set;
             }
@@ -157,29 +188,31 @@ struct k2rt_w8_session {
         if(reuse_scratch) clear_scratch();
         uint64_t bytes=uint64_t(n)*k;
         Weight &obj=weights[id];
-        obj.n=n; obj.k=k;
+        obj.n=n; obj.k=k; obj.global=g;
         {
             std::vector<int8_t> padded(bytes+4096);
             std::memcpy(padded.data(),w,bytes);
             require(std::find(padded.begin(),padded.end(),int8_t(-128))==padded.end());
             resident(obj.data,padded.data(),padded.size());
         }
-        // Dense prefix tile is reused for all M. No host factor reloads on
-        // prefill/decode transitions or a smaller final chunk.
-        std::vector<float> factors(1088+tile*n+1024,1.f);
-        std::fill_n(factors.data(),4,g);
-        for(int j=0;j<n;++j) factors[1088+j]=mx[j]*inv;
         if(host_corr) {
-            obj.host_factors.assign(factors.begin()+1088,factors.begin()+1088+n);
+            obj.host_factors.resize(n);
+            for(int j=0;j<n;++j) obj.host_factors[j]=mx[j]*inv;
             // The zero-tile Rust role accepts exactly the padded global-scale
             // lease. Gate/up and down still need their separate factor tiles.
             std::vector<float> global(1088+1024,1.f);
-            std::copy_n(factors.data(),4,global.data());
-            resident(obj.global_scale,global.data(),4*global.size());
+            std::fill_n(global.data(),4,g);
+            resident_scale(obj.global_scale,global);
+            if(!lazy_factors) build_dense_factors(obj,tile);
+        } else {
+            std::vector<float> factors(1088+tile*n+1024,1.f);
+            std::fill_n(factors.data(),4,g);
+            for(int j=0;j<n;++j) factors[1088+j]=mx[j]*inv;
+            for(uint64_t i=1;i<tile;++i)
+                std::copy_n(factors.data()+1088,n,factors.data()+1088+i*n);
+            resident_scale(obj.factors,factors);
+            obj.factor_tile=tile;
         }
-        for(uint64_t i=1;i<tile;++i)
-            std::copy_n(factors.data()+1088,n,factors.data()+1088+i*n);
-        resident(obj.factors,factors.data(),4*factors.size());
         ++stats.uploads;
         stats.weight_bytes+=bytes;
     }
@@ -188,7 +221,7 @@ struct k2rt_w8_session {
         const bool correct_on_host=host_corr && !chain;
         require(first>0 && second>=0 && first!=second && x && y && m>0 &&
                 m<=(chain ? 64 : 512) && dim(n,chain ? 65536 : 262144) && dim(k,65536));
-        const auto &a=weights.at(first);
+        auto &a=weights.at(first);
         require(a.n==(chain ? 2*n : n) && a.k==k);
         k2rt_tensor_pool_op_v1 d{};
         d.op=chain ? K2RT_TENSOR_MLP_W8A16 : K2RT_TENSOR_FC_W8A16;
@@ -198,19 +231,33 @@ struct k2rt_w8_session {
         l[2]=correct_on_host ? a.global_scale.lease : a.factors.lease;
         uint64_t space=4352;
         if(chain) {
-            const auto &b=weights.at(second);
+            auto &b=weights.at(second);
             require(b.n==k && b.k==n);
+            auto &c=constants[n];
+            uint64_t rows=tile;
+            if(lazy_factors) {
+                rows=std::max<uint64_t>({8,a.factor_tile,b.factor_tile,c.rows});
+                while(rows<uint64_t(m)) rows*=2;
+                if(a.factor_tile!=rows || b.factor_tile!=rows) {
+                    if(reuse_scratch) clear_scratch();
+                    if(a.factor_tile!=rows) build_dense_factors(a,rows);
+                    if(b.factor_tile!=rows) build_dense_factors(b,rows);
+                }
+            }
+            d.shape[3]=rows;
+            l[2]=a.factors.lease;
             l[3]=b.data.lease;
             l[4]=b.factors.lease;
-            auto &c=constants[n];
-            if(!c.key) {
+            if(c.rows!=rows) {
                 if(reuse_scratch) clear_scratch();
-                size_t count=pitch(4*tile*n)/4;
+                size_t count=pitch(4*rows*n)/4;
                 std::vector<float> values(count*2,1.f);
                 std::fill_n(values.data()+count,count,-1.f);
-                resident(c,values.data(),values.size()*4);
+                if(c.storage.key) remove(c.storage);
+                resident(c.storage,values.data(),values.size()*4);
+                c.rows=rows;
             }
-            l[5]=c.lease;
+            l[5]=c.storage.lease;
             const uint64_t span=uint64_t(m)*std::max(2*n,k);
             space+=4*pitch(4*span)+2*pitch(2*span);
         } else if(!correct_on_host) space+=2*pitch(4*std::min<uint64_t>(m,tile)*n);
@@ -274,6 +321,9 @@ extern "C" int k2rt_w8_open_v1(k2rt_w8_session **out,uint32_t ordinal,uint32_t p
         s->host_corr=mode && !std::strcmp(mode,"1");
         const char *reuse=std::getenv("K2RT_W8_REUSE_SCRATCH");
         s->reuse_scratch=reuse && !std::strcmp(reuse,"1");
+        const char *lazy=std::getenv("K2RT_W8_LAZY_FACTORS");
+        s->lazy_factors=lazy && !std::strcmp(lazy,"1");
+        require(!s->lazy_factors || s->host_corr);
         if(const char *metrics=std::getenv("K2RT_W8_SCRATCH_STATS"); s->reuse_scratch && metrics) {
             s->open_scratch_stats(metrics);
         }
@@ -293,6 +343,7 @@ extern "C" int k2rt_w8_open_v1(k2rt_w8_session **out,uint32_t ordinal,uint32_t p
     *out=s;
     if(s->host_corr) std::fprintf(stderr,"K2RT_W8 host_correction=avx_f16c\n");
     if(s->reuse_scratch) std::fprintf(stderr,"K2RT_W8 scratch_reuse=1\n");
+    if(s->lazy_factors) std::fprintf(stderr,"K2RT_W8 lazy_factors=1\n");
     return 0;
 }
 extern "C" int k2rt_w8_weight_v1(k2rt_w8_session *s,int id,const int8_t *w,const float *mx,int n,int k) {
@@ -302,8 +353,8 @@ extern "C" int k2rt_w8_evict_v1(k2rt_w8_session *s,int id) {
     return call(s,[&] {
         auto &w=s->weights.at(id);
         s->remove(w.data);
-        s->remove(w.factors);
-        if(s->host_corr) s->remove(w.global_scale);
+        s->remove_scale(w.factors);
+        s->remove_scale(w.global_scale);
         s->weights.erase(id);
     });
 }
@@ -329,6 +380,9 @@ extern "C" int k2rt_w8_close_v1(k2rt_w8_session **handle) {
     rc=s->buffer.close(&s->ctx,&st);
     if(!s->ctx) {
         if(!rc) s->write_scratch_stats(true);
+        if(!rc && s->lazy_factors)
+            std::fprintf(stderr,"K2RT_W8 scale_retired pid=%d h2d=%lu peak=%lu live_at_close=%lu\n",
+                         int(s->pid),s->scale_h2d_bytes,s->peak_scale_bytes,s->scale_bytes);
         *handle=nullptr;
         delete s;
     }

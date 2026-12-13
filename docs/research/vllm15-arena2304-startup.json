@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "profile": "vllm-cpu-0.25.1-w8a16-startup-failure-arena-2304",
+  "receipt_sha256": "57b47efe378059ab11526fe397cd0fc55663619343c1d120639dcdfeb8d77ffa",
+  "arena_mib": 2304,
+  "physical_tasks": [
+    0,
+    4
+  ],
+  "peak_hbm_bytes": [
+    0,
+    2483027968
+  ],
+  "baseline_peak_hbm_bytes": [
+    0,
+    2681995264
+  ],
+  "returned_sse": 0,
+  "healthy_idle_after": true,
+  "upload_status": -8,
+  "subsequent_fc_status": -5,
+  "plugin_reported_cpu_fallback": true
+}

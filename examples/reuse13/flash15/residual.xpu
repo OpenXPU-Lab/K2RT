@@ -1,0 +1,102 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#ifdef K2RT_RESIDUAL15_HOST
+#define K2RT_ROWS12_HOST
+#endif
+#include "../../../tensor/kl1_rows12/common.h"
+
+using namespace rows12;
+
+constexpr int bits = 7, min_power = -80, max_power = 64;
+
+#ifdef RESIDUAL15_PACK
+ROWS_INLINE unsigned nearest(unsigned mag, int power) {
+    const int exponent = static_cast<int>(mag >> 23);
+    const unsigned fraction = mag & 0x7fffffU;
+    const unsigned sig = fraction | (exponent ? 0x800000U : 0U);
+    const int right = exponent ? 150 - exponent + power : 149 + power;
+    if (right >= 25 || !sig) return 0;
+    if (right <= 0) return 128; // A verified row never needs a left shift.
+    const unsigned half = 1U << (right - 1);
+    const unsigned top = sig >> right, bottom = (sig & ((half << 1) - 1U));
+    return top + (bottom > half || (bottom == half && (top & 1U)));
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *src, _global_ptr_ unsigned *dst,
+        _global_ptr_ unsigned *meta, unsigned m, unsigned k, unsigned row_stride) {
+    const unsigned row = worker(), group = k >> 5, pitch = (2 * m + 3U) & ~3U;
+    if (m < 1 || m > 16 || row >= m || k < 32 || k > 1024 || (k & 31U) || 2 * m * group > 64 ||
+        row_stride < k || row_stride > 4096 || (row_stride & 31U) ||
+        !aperture(src, ((m - 1U) * row_stride + k) * 4U) ||
+        !aperture(dst, ((group - 1U) * pitch + 32U) * 32U) || !aperture(meta, m * 64U)) return;
+    ROWS_LOCAL unsigned data[32], codes[16], info[16];
+    unsigned peak = 0;
+    for (unsigned block = 0; block < group; ++block) {
+        GM2LM(src + row * row_stride + block * 32U, data, 128);
+        for (unsigned i = 0; i < 32; ++i) {
+            const unsigned mag = data[i] & 0x7fffffffU;
+            if (mag > peak) peak = mag;
+        }
+    }
+    int power = peak ? static_cast<int>(peak >> 23) - 133 : 0;
+    if ((peak & 0x7fffffU) >= 0x7f0000U) ++power; // peak / 2^power >= 127.5
+    const bool invalid = power < min_power || power > max_power || !finite(peak);
+    for (unsigned i = 0; i < 16; ++i) info[i] = 0;
+    info[0] = invalid ? 0U : static_cast<unsigned>(power);
+    info[1] = invalid;
+    LM2GM(info, meta + row * 16U, 64);
+    for (unsigned block = 0; block < group; ++block) {
+        GM2LM(src + row * row_stride + block * 32U, data, 128);
+        for (unsigned i = 0; i < 16; ++i) codes[i] = 0;
+        if (!invalid) {
+            for (unsigned i = 0; i < 32; ++i) {
+                const unsigned mag = data[i] & 0x7fffffffU;
+                const int sign = data[i] >> 31 ? -1 : 1;
+                const int hi = sign * static_cast<int>(nearest(mag, power));
+                const int fine = sign * static_cast<int>(nearest(mag, power - bits));
+                const int lo = fine - hi * (1 << bits);
+                const unsigned shift = (i & 3U) * 8U;
+                codes[i >> 2] |= (static_cast<unsigned>(hi) & 255U) << shift;
+                codes[8 + (i >> 2)] |= (static_cast<unsigned>(lo) & 255U) << shift;
+            }
+        }
+        LM2GM(codes, dst + (block * pitch + 2U * row) * 8U, 64);
+    }
+    if (row != 0) return;
+    for (unsigned i = 0; i < 16; ++i) codes[i] = 0;
+    for (unsigned block = 0; block < group; ++block) {
+        const unsigned filled = block + 1 == group ? 32U : pitch;
+        for (unsigned r = 2U * m; r < filled; r += 2)
+            LM2GM(codes, dst + (block * pitch + r) * 8U, 64);
+    }
+}
+#else
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *pairs, _global_ptr_ const unsigned *meta,
+        _global_ptr_ float *out, unsigned m, unsigned n, unsigned post_shift) {
+    const unsigned task = worker();
+    if (task >= 64 || m < 1 || m > 16 || n < 128 || n > 4096 || (n & 127U) || post_shift > 16 ||
+        !aperture(pairs, 2U * m * n * 4U) || !aperture(meta, m * 64U) ||
+        !aperture(out, m * n * 4U)) return;
+    ROWS_LOCAL float hi[16], lo[16];
+    ROWS_LOCAL unsigned info[16];
+    const unsigned row_bits = m <= 4 ? 2U : m <= 8 ? 3U : 4U;
+    const unsigned row = task & ((1U << row_bits) - 1U);
+    if (row >= m) return;
+    GM2LM(meta + row * 16U, info, 64);
+    const int power = static_cast<int>(info[0]);
+    for (unsigned col = (task >> row_bits) * 16U; col < n; col += (64U >> row_bits) * 16U) {
+        GM2LM(pairs + 2U * row * n + col, hi, 64);
+        GM2LM(pairs + (2U * row + 1U) * n + col, lo, 64);
+        if (info[1] || power < min_power || power > max_power) {
+            for (unsigned j = 0; j < 16; ++j) hi[j] = 0.0f;
+        } else {
+            const int e = power + static_cast<int>(post_shift) + 127;
+            const float a = value(static_cast<unsigned>(e) << 23);
+            const float b = value(static_cast<unsigned>(e - bits) << 23);
+            for (unsigned j = 0; j < 16; ++j) hi[j] = hi[j] * a + lo[j] * b;
+        }
+        LM2GM(hi, out + row * n + col, 64);
+    }
+}
+#endif

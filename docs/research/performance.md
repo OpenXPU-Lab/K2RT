@@ -1,5 +1,17 @@
 # K200 measured performance
 
+## End-to-end comparisons on main
+
+| Workload and scope | Observed result | Evidence |
+|---|---|---|
+| Paired SDNN on every single-row decode projection | 2.825 tok/s, 5.137 s median full request, 5.099 GB sampled HBM. All last rows passed the FP64 tolerance on this trajectory. | [Device takeover](paired15.md) |
+| Dual-domain 2B, 28 input positions and five later calls | Compact Q8_0 generated 1.396 decode tok/s. S4 saved 1.125 GB and missed the Q8 accuracy gate. | [Five placements and representations](block15.md) |
+| Same folded network and module, six generated IDs | Host 616.06 ms vs guarded Direct 699.17 ms. All 72 last-row captures match. | [SSE and host control](direct15.md) |
+| Synthetic two-block classifier on PD0 | Stage waits 3.423 ms vs terminal wait 2.879 ms. Paired activations tested separately on the uncalibrated graph. | [Attention](flash15.md) · [Residual precision](../../examples/reuse13/flash15/RESIDUAL.md) |
+| vLLM CPU with FC and SwiGLU on PD1, eight clients | Old ABI 150.34–151.62 tok/s, K2RT 146.58–149.69. Per-client equality failed in one candidate arm. | [Worker comparison](vllm15.md) |
+
+The folded matrix graph, ordered FP32 projection graph and vLLM service use different arithmetic and host participation. Compare rates within each experiment.
+
 ## Provider integration on main
 
 [Resident decode](provider14.md) · [Two real vLLM implementations](vllm14.md) · [W53 and SD1.5](sd14.md) · [Q4 device programs](q414.md) · [FlashAttention](flash14.md) · [Bounded SSE polling](sse14.md)

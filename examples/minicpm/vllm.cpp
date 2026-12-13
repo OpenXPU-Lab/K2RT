@@ -52,6 +52,14 @@ extern "C" int k200_w8a16_fc(S *s,int id,const void *x,void *y,int m,int n,int k
 extern "C" int k200_w8a16_mlp_chain(S *s,int a,int b,const void *x,void *y,int m,int k,int n) {
     return k2rt_w8_gated_v1(s,a,b,x,y,m,k,n);
 }
+extern "C" int k2rt_vllm_w8_retire_v1(void **owner) {
+    if(!owner) return K2RT_INVALID;
+    if(!*owner) return 0;
+    auto *session=static_cast<S*>(*owner);
+    const int rc=k2rt_w8_close_v1(&session);
+    *owner=session;
+    return rc;
+}
 extern "C" void k200_w8a16_shutdown(S *s) {
     const int rc=k2rt_w8_close_v1(&s);
     if(rc) std::fprintf(stderr,"K2RT_W8 close_error=%d retained=%d\n",rc,int(s!=nullptr));

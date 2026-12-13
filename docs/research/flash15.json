@@ -1,0 +1,386 @@
+{
+  "controller_dispatches": [
+    330,
+    0
+  ],
+  "device_digests": [
+    "6e50573f95666a7ee987a48a974e2e3c897b07081f4c0fa05ab04c85c46b858b",
+    "6e50573f95666a7ee987a48a974e2e3c897b07081f4c0fa05ab04c85c46b858b",
+    "6e50573f95666a7ee987a48a974e2e3c897b07081f4c0fa05ab04c85c46b858b",
+    "6e50573f95666a7ee987a48a974e2e3c897b07081f4c0fa05ab04c85c46b858b",
+    "3324223708a94bf244464156209a9b84ad14e43406dae94fc4948d037a415cda",
+    "9768da8b9761d62ef8a2b4ad14342eff5fb3d5ab14abf9edcf79c26b6c77e817"
+  ],
+  "geometry": {
+    "classes": 10,
+    "ffn": 128,
+    "head_width": 64,
+    "heads": 4,
+    "hidden": 64,
+    "keys": 32,
+    "layers": 2,
+    "prefix": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "tokens": 4
+  },
+  "prior_attempts": [
+    {
+      "controller_dispatches": [
+        275,
+        0
+      ],
+      "failed_input": "early",
+      "failed_run_index": 4,
+      "final_comparison_completed": false,
+      "max_abs": 0.083984375,
+      "max_abs_limit": 0.08,
+      "profile": "uncalibrated",
+      "rel_l2": 0.024827459182322282,
+      "status": "numeric_failure"
+    },
+    {
+      "controller_dispatches": null,
+      "final_comparison_completed": false,
+      "missing_source": "provider_direct.inc",
+      "profile": "calibrated",
+      "status": "provider_build_failed"
+    }
+  ],
+  "readback_scope": "all_six_rounds_device_digest",
+  "run": {
+    "abba_bitwise": true,
+    "arena_bytes": 834816,
+    "event": "flash15_pass",
+    "images": {
+      "compact": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+      "gather": "fde8934269b1340fd3ab143e666f1d1fe01adedf4eed51c2fd969e124aca7901",
+      "kq-reuse1024": "e479fc3f1ae3c07c6418a3807ba46a2191de8e3c07d6c0e6c7f1d312d7a964ab",
+      "online-ordered": "ef58f531898508cba8857b41e0a895687337e3af746c4308365d6edc5c37f9e1",
+      "pack": "44988a4e8edb2e831149f25cfc429253e1e14d1d85fc97ab66f9ccfe0c232c3b",
+      "pv-wide": "27ef3d64e7ebae74bc85eab0df83db19288f1d19c8ceefab2d7739ff0a83a088",
+      "range": "213a964b156346cb237a5823803d3775179e24badf43f9da5a48c3b391a8756c",
+      "rows": "a78a17dc38730884a35a56692f534e1357e2cecae30c68cc1eb8dcaffda11b16",
+      "split": "d9145c377d9bc9b0c953a6c30461a486b293b4e358b0f3304e6610e09dd87ff1"
+    },
+    "input_controls": {
+      "early_reaches_last": true,
+      "no_future_leak": true
+    },
+    "launches": 55,
+    "median_ns": {
+      "continuous": 2878690.5,
+      "fenced": 3422989.0
+    },
+    "model": "two-block-causal-transformer",
+    "pd": 0,
+    "runs": [
+      {
+        "checks": {
+          "flash": [
+            {
+              "max_abs": 0.00019446970746458958,
+              "output_sha256": "f9888c8994a6b6e644ab756660c99bd2afdf93d8f474aa95cebe06f02baa1f8a",
+              "rel_l2": 3.438268487016467e-05
+            },
+            {
+              "max_abs": 9.392187767032212e-05,
+              "output_sha256": "365c3f0d82f38962b5c1daa010fe1f5f34d1295152eaab3e42541eb677af6eba",
+              "rel_l2": 3.0622464066060874e-05
+            }
+          ],
+          "full": {
+            "bitwise": true,
+            "max_abs": 0.0,
+            "rel_l2": 0.0,
+            "top1": [
+              2,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "counters": {
+          "alloc_ns": 0,
+          "allocations": 0,
+          "bind_ns": 0,
+          "bindings": 0,
+          "code_d2h_bytes": 0,
+          "code_h2d_bytes": 0,
+          "copy_bytes": 0,
+          "d2h_bytes": 0,
+          "download_ns": 0,
+          "h2d_bytes": 0,
+          "launch_attempts": 55,
+          "launch_ns": 129409,
+          "launches": 55,
+          "releases": 0,
+          "upload_ns": 0,
+          "wait_ns": 3228748,
+          "waits": 55
+        },
+        "elapsed_ns": 3408319,
+        "input": "base",
+        "logits_sha256": "6e50573f95666a7ee987a48a974e2e3c897b07081f4c0fa05ab04c85c46b858b",
+        "mode": "fenced"
+      },
+      {
+        "checks": {
+          "flash": [
+            {
+              "max_abs": 0.00019446970746458958,
+              "output_sha256": "f9888c8994a6b6e644ab756660c99bd2afdf93d8f474aa95cebe06f02baa1f8a",
+              "rel_l2": 3.438268487016467e-05
+            },
+            {
+              "max_abs": 9.392187767032212e-05,
+              "output_sha256": "365c3f0d82f38962b5c1daa010fe1f5f34d1295152eaab3e42541eb677af6eba",
+              "rel_l2": 3.0622464066060874e-05
+            }
+          ],
+          "full": {
+            "bitwise": true,
+            "max_abs": 0.0,
+            "rel_l2": 0.0,
+            "top1": [
+              2,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "counters": {
+          "alloc_ns": 0,
+          "allocations": 0,
+          "bind_ns": 0,
+          "bindings": 0,
+          "code_d2h_bytes": 0,
+          "code_h2d_bytes": 0,
+          "copy_bytes": 0,
+          "d2h_bytes": 0,
+          "download_ns": 0,
+          "h2d_bytes": 0,
+          "launch_attempts": 55,
+          "launch_ns": 91042,
+          "launches": 55,
+          "releases": 0,
+          "upload_ns": 0,
+          "wait_ns": 2734238,
+          "waits": 1
+        },
+        "elapsed_ns": 2882306,
+        "input": "base",
+        "logits_sha256": "6e50573f95666a7ee987a48a974e2e3c897b07081f4c0fa05ab04c85c46b858b",
+        "mode": "continuous"
+      },
+      {
+        "checks": {
+          "flash": [
+            {
+              "max_abs": 0.00019446970746458958,
+              "output_sha256": "f9888c8994a6b6e644ab756660c99bd2afdf93d8f474aa95cebe06f02baa1f8a",
+              "rel_l2": 3.438268487016467e-05
+            },
+            {
+              "max_abs": 9.392187767032212e-05,
+              "output_sha256": "365c3f0d82f38962b5c1daa010fe1f5f34d1295152eaab3e42541eb677af6eba",
+              "rel_l2": 3.0622464066060874e-05
+            }
+          ],
+          "full": {
+            "bitwise": true,
+            "max_abs": 0.0,
+            "rel_l2": 0.0,
+            "top1": [
+              2,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "counters": {
+          "alloc_ns": 0,
+          "allocations": 0,
+          "bind_ns": 0,
+          "bindings": 0,
+          "code_d2h_bytes": 0,
+          "code_h2d_bytes": 0,
+          "copy_bytes": 0,
+          "d2h_bytes": 0,
+          "download_ns": 0,
+          "h2d_bytes": 0,
+          "launch_attempts": 55,
+          "launch_ns": 135482,
+          "launches": 55,
+          "releases": 0,
+          "upload_ns": 0,
+          "wait_ns": 2724596,
+          "waits": 1
+        },
+        "elapsed_ns": 2875075,
+        "input": "base",
+        "logits_sha256": "6e50573f95666a7ee987a48a974e2e3c897b07081f4c0fa05ab04c85c46b858b",
+        "mode": "continuous"
+      },
+      {
+        "checks": {
+          "flash": [
+            {
+              "max_abs": 0.00019446970746458958,
+              "output_sha256": "f9888c8994a6b6e644ab756660c99bd2afdf93d8f474aa95cebe06f02baa1f8a",
+              "rel_l2": 3.438268487016467e-05
+            },
+            {
+              "max_abs": 9.392187767032212e-05,
+              "output_sha256": "365c3f0d82f38962b5c1daa010fe1f5f34d1295152eaab3e42541eb677af6eba",
+              "rel_l2": 3.0622464066060874e-05
+            }
+          ],
+          "full": {
+            "bitwise": true,
+            "max_abs": 0.0,
+            "rel_l2": 0.0,
+            "top1": [
+              2,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "counters": {
+          "alloc_ns": 0,
+          "allocations": 0,
+          "bind_ns": 0,
+          "bindings": 0,
+          "code_d2h_bytes": 0,
+          "code_h2d_bytes": 0,
+          "copy_bytes": 0,
+          "d2h_bytes": 0,
+          "download_ns": 0,
+          "h2d_bytes": 0,
+          "launch_attempts": 55,
+          "launch_ns": 124991,
+          "launches": 55,
+          "releases": 0,
+          "upload_ns": 0,
+          "wait_ns": 3260571,
+          "waits": 55
+        },
+        "elapsed_ns": 3437659,
+        "input": "base",
+        "logits_sha256": "6e50573f95666a7ee987a48a974e2e3c897b07081f4c0fa05ab04c85c46b858b",
+        "mode": "fenced"
+      },
+      {
+        "checks": {
+          "flash": [
+            {
+              "max_abs": 0.00020463436422296644,
+              "output_sha256": "7969251306ae382fbf5be9df10a5221d91d4728c9090366ecce14164e502589d",
+              "rel_l2": 4.3314872431751387e-05
+            },
+            {
+              "max_abs": 0.00012202368623692728,
+              "output_sha256": "de7c388d1104f1236df44ae572fbbf73922c5af2a45c74f028a9930f09084ec8",
+              "rel_l2": 3.0334233957814488e-05
+            }
+          ],
+          "full": {
+            "bitwise": true,
+            "max_abs": 0.0,
+            "rel_l2": 0.0,
+            "top1": [
+              9,
+              9,
+              9,
+              9
+            ]
+          }
+        },
+        "counters": {
+          "alloc_ns": 0,
+          "allocations": 0,
+          "bind_ns": 0,
+          "bindings": 0,
+          "code_d2h_bytes": 0,
+          "code_h2d_bytes": 0,
+          "copy_bytes": 0,
+          "d2h_bytes": 0,
+          "download_ns": 0,
+          "h2d_bytes": 0,
+          "launch_attempts": 55,
+          "launch_ns": 129594,
+          "launches": 55,
+          "releases": 0,
+          "upload_ns": 0,
+          "wait_ns": 2735344,
+          "waits": 1
+        },
+        "elapsed_ns": 2880209,
+        "input": "early",
+        "logits_sha256": "3324223708a94bf244464156209a9b84ad14e43406dae94fc4948d037a415cda",
+        "mode": "continuous"
+      },
+      {
+        "checks": {
+          "flash": [
+            {
+              "max_abs": 0.00014067964057040694,
+              "output_sha256": "f720db88d464a070fdfe168e4e3806be7d13c2fb151879853043a53c4690e6bf",
+              "rel_l2": 3.3232255749462376e-05
+            },
+            {
+              "max_abs": 9.500297366438204e-05,
+              "output_sha256": "cc868a39e419e6512839f8be7e03104d86157e5430df8cc7970c26b0e139f226",
+              "rel_l2": 3.074842427552531e-05
+            }
+          ],
+          "full": {
+            "bitwise": true,
+            "max_abs": 0.0,
+            "rel_l2": 0.0,
+            "top1": [
+              2,
+              0,
+              0,
+              7
+            ]
+          }
+        },
+        "counters": {
+          "alloc_ns": 0,
+          "allocations": 0,
+          "bind_ns": 0,
+          "bindings": 0,
+          "code_d2h_bytes": 0,
+          "code_h2d_bytes": 0,
+          "copy_bytes": 0,
+          "d2h_bytes": 0,
+          "download_ns": 0,
+          "h2d_bytes": 0,
+          "launch_attempts": 55,
+          "launch_ns": 132972,
+          "launches": 55,
+          "releases": 0,
+          "upload_ns": 0,
+          "wait_ns": 2736244,
+          "waits": 1
+        },
+        "elapsed_ns": 2897104,
+        "input": "late",
+        "logits_sha256": "9768da8b9761d62ef8a2b4ad14342eff5fb3d5ab14abf9edcf79c26b6c77e817",
+        "mode": "continuous"
+      }
+    ]
+  },
+  "schema": 1,
+  "timing": "prepared_graph_submit_and_complete",
+  "upstream": "bd99c9dd4423d41ec2e76b1ce5d582bd19ad85bc"
+}

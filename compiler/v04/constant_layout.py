@@ -7,6 +7,13 @@ def expand_constants(steps, caps, weights, packing, compact, expanded):
     """Use 66 bytes per 32 coefficients. Never truncate a physical pointer."""
     if not expanded.bfcode or compact.bfcode:
         raise ValueError("expected compact to BF-code conversion")
+    return resize_constants(steps, caps, weights, packing, compact, expanded, 66)
+
+
+def resize_constants(steps, caps, weights, packing, compact, expanded, block_bytes):
+    """Place one immutable representation for all uses of each compact constant."""
+    if block_bytes not in (18, 66):
+        raise ValueError("unsupported K32 stride")
     packed = {p.destination:p for p in packing}
     raw = {w.view for w in weights}
     if (not packed or not packed.keys() <= raw or len(raw)!=len(weights) or
@@ -26,7 +33,7 @@ def expand_constants(steps, caps, weights, packing, compact, expanded):
             if v in packed:
                 if size!=packed[v].shape.bytes or size%34:
                     raise ValueError("bad compact weight size")
-                size = size//34*66
+                size = size//34*block_bytes
             pos = (pos+63)&-64
             remap[v] = replace(v,offset=pos,size=size)
             pos += size

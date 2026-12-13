@@ -1,0 +1,1567 @@
+{
+  "schema": 1,
+  "profile": "vllm-cpu-0.25.1-w8a16-retirement-abba-arena-2492",
+  "context_limit": 512,
+  "timing_source": "client monotonic clock",
+  "receipt_sha256": "572a4cf31e2c58d3ded31955a9aa2b0c1920cc400eec0b997b04cc4bf80f404c",
+  "arms": [
+    {
+      "arm": "control",
+      "verified_sse": 15,
+      "requests": [
+        {
+          "group": "warm",
+          "wall_ns": 331231694,
+          "tokens": 8,
+          "tokens_per_second": 24.15227813314266,
+          "ttft_ns": {
+            "min": 100755821,
+            "median": 100755821,
+            "p95": 100755821,
+            "max": 100755821
+          },
+          "tpot_ns": {
+            "min": 32915735.714285713,
+            "median": 32915735.714285713,
+            "p95": 32915735.714285713,
+            "max": 32915735.714285713
+          },
+          "request_wall_ns": {
+            "min": 331231694,
+            "median": 331231694,
+            "p95": 331231694,
+            "max": 331231694
+          }
+        },
+        {
+          "group": "single-en",
+          "wall_ns": 4242357134,
+          "tokens": 128,
+          "tokens_per_second": 30.171905843134986,
+          "ttft_ns": {
+            "min": 50008313,
+            "median": 50008313,
+            "p95": 50008313,
+            "max": 50008313
+          },
+          "tpot_ns": {
+            "min": 33009912.417322833,
+            "median": 33009912.417322833,
+            "p95": 33009912.417322833,
+            "max": 33009912.417322833
+          },
+          "request_wall_ns": {
+            "min": 4242357134,
+            "median": 4242357134,
+            "p95": 4242357134,
+            "max": 4242357134
+          }
+        },
+        {
+          "group": "single-zh",
+          "wall_ns": 4275458715,
+          "tokens": 128,
+          "tokens_per_second": 29.938308034860768,
+          "ttft_ns": {
+            "min": 66593753,
+            "median": 66593753,
+            "p95": 66593753,
+            "max": 66593753
+          },
+          "tpot_ns": {
+            "min": 33139809.48031496,
+            "median": 33139809.48031496,
+            "p95": 33139809.48031496,
+            "max": 33139809.48031496
+          },
+          "request_wall_ns": {
+            "min": 4275458715,
+            "median": 4275458715,
+            "p95": 4275458715,
+            "max": 4275458715
+          }
+        },
+        {
+          "group": "eight",
+          "wall_ns": 1666176728,
+          "tokens": 256,
+          "tokens_per_second": 153.64516602466915,
+          "ttft_ns": {
+            "min": 52840045,
+            "median": 147406275.5,
+            "p95": 148995067,
+            "max": 148995067
+          },
+          "tpot_ns": {
+            "min": 48871895.61290322,
+            "median": 48917025.451612905,
+            "p95": 50044737.548387095,
+            "max": 50044737.548387095
+          },
+          "request_wall_ns": {
+            "min": 1604342016,
+            "median": 1663925279.0,
+            "p95": 1665436448,
+            "max": 1665436448
+          }
+        },
+        {
+          "group": "ordered-same",
+          "wall_ns": 1658812582,
+          "tokens": 256,
+          "tokens_per_second": 154.32725961804888,
+          "ttft_ns": {
+            "min": 46151485,
+            "median": 141622726.0,
+            "p95": 141701854,
+            "max": 141701854
+          },
+          "tpot_ns": {
+            "min": 48889688.70967742,
+            "median": 48935434.48387097,
+            "p95": 50093414.451612905,
+            "max": 50093414.451612905
+          },
+          "request_wall_ns": null
+        },
+        {
+          "group": "ordered-mixed",
+          "wall_ns": 1743071794,
+          "tokens": 256,
+          "tokens_per_second": 146.86715767027093,
+          "ttft_ns": {
+            "min": 153121106,
+            "median": 153427221.5,
+            "p95": 235409831,
+            "max": 235409831
+          },
+          "tpot_ns": {
+            "min": 48604373.29032258,
+            "median": 49979475.58064516,
+            "p95": 50001836.80645161,
+            "max": 50001836.80645161
+          },
+          "request_wall_ns": null
+        },
+        {
+          "group": "controlled-eight",
+          "wall_ns": 1689628465,
+          "tokens": 256,
+          "tokens_per_second": 151.5125989547057,
+          "ttft_ns": {
+            "min": 44858546,
+            "median": 129934257.5,
+            "p95": 130028831,
+            "max": 130028831
+          },
+          "tpot_ns": {
+            "min": 48767295.161290325,
+            "median": 48797233.048387095,
+            "p95": 49551536.87096774,
+            "max": 49551536.87096774
+          },
+          "request_wall_ns": null
+        }
+      ],
+      "compared_to_first": [
+        {
+          "group": "warm",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 8,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-en",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-zh",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "eight",
+          "choices": 8,
+          "http_requests": 8,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "ordered-same",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "ordered-mixed",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "controlled-eight",
+          "choices": 8,
+          "http_requests": 2,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        }
+      ],
+      "ready_ns": 67228049778,
+      "physical_tasks": [
+        0,
+        410148
+      ],
+      "peak_hbm_bytes": [
+        0,
+        2681995264
+      ],
+      "arena_mib": null,
+      "local_model": true,
+      "ipc": {
+        "observed_shared_memory_names": 4,
+        "remaining_owned_names": 0,
+        "unattributed_new_names": 0,
+        "tracker_warnings": {}
+      },
+      "retirement": {
+        "worker_retired": false,
+        "worker_hook": false,
+        "shutdown_timeout_s": 15
+      },
+      "compared_to_last_control": [
+        {
+          "group": "warm",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 8,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-en",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-zh",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "eight",
+          "choices": 8,
+          "http_requests": 8,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "ordered-same",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 7,
+            "0": 1
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "ordered-mixed",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "0": 4,
+            "1": 3,
+            "2": 1
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "controlled-eight",
+          "choices": 8,
+          "http_requests": 2,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        }
+      ]
+    },
+    {
+      "arm": "reuse",
+      "verified_sse": 15,
+      "requests": [
+        {
+          "group": "warm",
+          "wall_ns": 340258476,
+          "tokens": 8,
+          "tokens_per_second": 23.5115377405029,
+          "ttft_ns": {
+            "min": 86047366,
+            "median": 86047366,
+            "p95": 86047366,
+            "max": 86047366
+          },
+          "tpot_ns": {
+            "min": 36218262.85714286,
+            "median": 36218262.85714286,
+            "p95": 36218262.85714286,
+            "max": 36218262.85714286
+          },
+          "request_wall_ns": {
+            "min": 340258476,
+            "median": 340258476,
+            "p95": 340258476,
+            "max": 340258476
+          }
+        },
+        {
+          "group": "single-en",
+          "wall_ns": 4328189437,
+          "tokens": 128,
+          "tokens_per_second": 29.573566929806265,
+          "ttft_ns": {
+            "min": 50505348,
+            "median": 50505348,
+            "p95": 50505348,
+            "max": 50505348
+          },
+          "tpot_ns": {
+            "min": 33681957.944881886,
+            "median": 33681957.944881886,
+            "p95": 33681957.944881886,
+            "max": 33681957.944881886
+          },
+          "request_wall_ns": {
+            "min": 4328189437,
+            "median": 4328189437,
+            "p95": 4328189437,
+            "max": 4328189437
+          }
+        },
+        {
+          "group": "single-zh",
+          "wall_ns": 4334716030,
+          "tokens": 128,
+          "tokens_per_second": 29.529039299028778,
+          "ttft_ns": {
+            "min": 69571018,
+            "median": 69571018,
+            "p95": 69571018,
+            "max": 69571018
+          },
+          "tpot_ns": {
+            "min": 33577657.385826774,
+            "median": 33577657.385826774,
+            "p95": 33577657.385826774,
+            "max": 33577657.385826774
+          },
+          "request_wall_ns": {
+            "min": 4334716030,
+            "median": 4334716030,
+            "p95": 4334716030,
+            "max": 4334716030
+          }
+        },
+        {
+          "group": "eight",
+          "wall_ns": 1738862629,
+          "tokens": 256,
+          "tokens_per_second": 147.2226705724435,
+          "ttft_ns": {
+            "min": 53088744,
+            "median": 184675155.5,
+            "p95": 185333618,
+            "max": 185333618
+          },
+          "tpot_ns": {
+            "min": 49995882.41935484,
+            "median": 50043411.29032258,
+            "p95": 52623715.12903226,
+            "max": 52623715.12903226
+          },
+          "request_wall_ns": {
+            "min": 1684545170,
+            "median": 1736061608.5,
+            "p95": 1737040835,
+            "max": 1737040835
+          }
+        },
+        {
+          "group": "ordered-same",
+          "wall_ns": 1696261038,
+          "tokens": 256,
+          "tokens_per_second": 150.92016751256654,
+          "ttft_ns": {
+            "min": 47360804,
+            "median": 148192796.5,
+            "p95": 148370908,
+            "max": 148370908
+          },
+          "tpot_ns": {
+            "min": 49919600.41935484,
+            "median": 49924877.80645162,
+            "p95": 51575486.29032258,
+            "max": 51575486.29032258
+          },
+          "request_wall_ns": null
+        },
+        {
+          "group": "ordered-mixed",
+          "wall_ns": 1775915777,
+          "tokens": 256,
+          "tokens_per_second": 144.1509801959488,
+          "ttft_ns": {
+            "min": 47304342,
+            "median": 215906640.5,
+            "p95": 216106891,
+            "max": 216106891
+          },
+          "tpot_ns": {
+            "min": 50300762.548387095,
+            "median": 50310895.01612903,
+            "p95": 54135506.548387095,
+            "max": 54135506.548387095
+          },
+          "request_wall_ns": null
+        },
+        {
+          "group": "controlled-eight",
+          "wall_ns": 1731678176,
+          "tokens": 256,
+          "tokens_per_second": 147.83347364885887,
+          "ttft_ns": {
+            "min": 47017204,
+            "median": 135940253.0,
+            "p95": 136201683,
+            "max": 136201683
+          },
+          "tpot_ns": {
+            "min": 49850866.48387097,
+            "median": 49895825.338709675,
+            "p95": 51058700.258064516,
+            "max": 51058700.258064516
+          },
+          "request_wall_ns": null
+        }
+      ],
+      "compared_to_first": [
+        {
+          "group": "warm",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 8,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-en",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-zh",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "eight",
+          "choices": 8,
+          "http_requests": 8,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 6,
+            "0": 2
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "ordered-same",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "ordered-mixed",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "0": 4,
+            "1": 3,
+            "2": 1
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "controlled-eight",
+          "choices": 8,
+          "http_requests": 2,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        }
+      ],
+      "ready_ns": 72617595550,
+      "physical_tasks": [
+        0,
+        410134
+      ],
+      "peak_hbm_bytes": [
+        0,
+        2680160256
+      ],
+      "arena_mib": 2492,
+      "resident_scratch": {
+        "hits": 50671,
+        "misses": 382,
+        "peak_bytes": 23606016,
+        "owner_close_observed": true
+      },
+      "local_model": true,
+      "ipc": {
+        "observed_shared_memory_names": 4,
+        "remaining_owned_names": 0,
+        "unattributed_new_names": 0,
+        "tracker_warnings": {}
+      },
+      "retirement": {
+        "worker_retired": true,
+        "worker_hook": true,
+        "shutdown_timeout_s": 15,
+        "weight_scales": {
+          "h2d_bytes": 21421824,
+          "peak_bytes": 21413376,
+          "live_at_close_bytes": 21413376
+        }
+      },
+      "compared_to_last_control": [
+        {
+          "group": "warm",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 8,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-en",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-zh",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "eight",
+          "choices": 8,
+          "http_requests": 8,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 6,
+            "0": 2
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "ordered-same",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 7,
+            "0": 1
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "ordered-mixed",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "controlled-eight",
+          "choices": 8,
+          "http_requests": 2,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        }
+      ]
+    },
+    {
+      "arm": "reuse",
+      "verified_sse": 15,
+      "requests": [
+        {
+          "group": "warm",
+          "wall_ns": 334185332,
+          "tokens": 8,
+          "tokens_per_second": 23.93881249102818,
+          "ttft_ns": {
+            "min": 82220717,
+            "median": 82220717,
+            "p95": 82220717,
+            "max": 82220717
+          },
+          "tpot_ns": {
+            "min": 35897516.28571428,
+            "median": 35897516.28571428,
+            "p95": 35897516.28571428,
+            "max": 35897516.28571428
+          },
+          "request_wall_ns": {
+            "min": 334185332,
+            "median": 334185332,
+            "p95": 334185332,
+            "max": 334185332
+          }
+        },
+        {
+          "group": "single-en",
+          "wall_ns": 4326051402,
+          "tokens": 128,
+          "tokens_per_second": 29.58818287291354,
+          "ttft_ns": {
+            "min": 46937416,
+            "median": 46937416,
+            "p95": 46937416,
+            "max": 46937416
+          },
+          "tpot_ns": {
+            "min": 33691058.97637795,
+            "median": 33691058.97637795,
+            "p95": 33691058.97637795,
+            "max": 33691058.97637795
+          },
+          "request_wall_ns": {
+            "min": 4326051402,
+            "median": 4326051402,
+            "p95": 4326051402,
+            "max": 4326051402
+          }
+        },
+        {
+          "group": "single-zh",
+          "wall_ns": 4355527340,
+          "tokens": 128,
+          "tokens_per_second": 29.38794547895089,
+          "ttft_ns": {
+            "min": 71126399,
+            "median": 71126399,
+            "p95": 71126399,
+            "max": 71126399
+          },
+          "tpot_ns": {
+            "min": 33734629.21259843,
+            "median": 33734629.21259843,
+            "p95": 33734629.21259843,
+            "max": 33734629.21259843
+          },
+          "request_wall_ns": {
+            "min": 4355527340,
+            "median": 4355527340,
+            "p95": 4355527340,
+            "max": 4355527340
+          }
+        },
+        {
+          "group": "eight",
+          "wall_ns": 1735478690,
+          "tokens": 256,
+          "tokens_per_second": 147.5097340434644,
+          "ttft_ns": {
+            "min": 65738337,
+            "median": 161478483.5,
+            "p95": 162163792,
+            "max": 162163792
+          },
+          "tpot_ns": {
+            "min": 50615940.451612905,
+            "median": 50722779.41935484,
+            "p95": 52176942.12903226,
+            "max": 52176942.12903226
+          },
+          "request_wall_ns": {
+            "min": 1682846497,
+            "median": 1732952341.5,
+            "p95": 1734883384,
+            "max": 1734883384
+          }
+        },
+        {
+          "group": "ordered-same",
+          "wall_ns": 1695687425,
+          "tokens": 256,
+          "tokens_per_second": 150.97122041817346,
+          "ttft_ns": {
+            "min": 66061424,
+            "median": 155801726.5,
+            "p95": 156352215,
+            "max": 156352215
+          },
+          "tpot_ns": {
+            "min": 49611639.32258064,
+            "median": 49663126.32258064,
+            "p95": 51115020.03225806,
+            "max": 51115020.03225806
+          },
+          "request_wall_ns": null
+        },
+        {
+          "group": "ordered-mixed",
+          "wall_ns": 1772279571,
+          "tokens": 256,
+          "tokens_per_second": 144.4467363890863,
+          "ttft_ns": {
+            "min": 48977654,
+            "median": 216625174.0,
+            "p95": 216779004,
+            "max": 216779004
+          },
+          "tpot_ns": {
+            "min": 50171029.64516129,
+            "median": 50175782.19354839,
+            "p95": 53986658.67741936,
+            "max": 53986658.67741936
+          },
+          "request_wall_ns": null
+        },
+        {
+          "group": "controlled-eight",
+          "wall_ns": 1725592563,
+          "tokens": 256,
+          "tokens_per_second": 148.35483502254755,
+          "ttft_ns": {
+            "min": 46486589,
+            "median": 136070173.5,
+            "p95": 136158891,
+            "max": 136158891
+          },
+          "tpot_ns": {
+            "min": 49732814.87096774,
+            "median": 49740323.82258065,
+            "p95": 50957186.93548387,
+            "max": 50957186.93548387
+          },
+          "request_wall_ns": null
+        }
+      ],
+      "compared_to_first": [
+        {
+          "group": "warm",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 8,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-en",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-zh",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "eight",
+          "choices": 8,
+          "http_requests": 8,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 7,
+            "0": 1
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "ordered-same",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 6,
+            "0": 2
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "ordered-mixed",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "0": 4,
+            "1": 3,
+            "2": 1
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "controlled-eight",
+          "choices": 8,
+          "http_requests": 2,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        }
+      ],
+      "ready_ns": 71425821660,
+      "physical_tasks": [
+        0,
+        410134
+      ],
+      "peak_hbm_bytes": [
+        0,
+        2680160256
+      ],
+      "arena_mib": 2492,
+      "resident_scratch": {
+        "hits": 50670,
+        "misses": 383,
+        "peak_bytes": 23606016,
+        "owner_close_observed": true
+      },
+      "local_model": true,
+      "ipc": {
+        "observed_shared_memory_names": 4,
+        "remaining_owned_names": 0,
+        "unattributed_new_names": 0,
+        "tracker_warnings": {}
+      },
+      "compared_to_same_provider_first": [
+        {
+          "group": "warm",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 8,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-en",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-zh",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "eight",
+          "choices": 8,
+          "http_requests": 8,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 7,
+            "0": 1
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "ordered-same",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 6,
+            "0": 2
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "ordered-mixed",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "controlled-eight",
+          "choices": 8,
+          "http_requests": 2,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        }
+      ],
+      "retirement": {
+        "worker_retired": true,
+        "worker_hook": true,
+        "shutdown_timeout_s": 15,
+        "weight_scales": {
+          "h2d_bytes": 21421824,
+          "peak_bytes": 21413376,
+          "live_at_close_bytes": 21413376
+        }
+      },
+      "compared_to_last_control": [
+        {
+          "group": "warm",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 8,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-en",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-zh",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "eight",
+          "choices": 8,
+          "http_requests": 8,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 7,
+            "0": 1
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "ordered-same",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 7,
+            "0": 1
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "ordered-mixed",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "controlled-eight",
+          "choices": 8,
+          "http_requests": 2,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        }
+      ]
+    },
+    {
+      "arm": "control",
+      "verified_sse": 15,
+      "requests": [
+        {
+          "group": "warm",
+          "wall_ns": 317165955,
+          "tokens": 8,
+          "tokens_per_second": 25.223388178595652,
+          "ttft_ns": {
+            "min": 84501265,
+            "median": 84501265,
+            "p95": 84501265,
+            "max": 84501265
+          },
+          "tpot_ns": {
+            "min": 33198957.42857143,
+            "median": 33198957.42857143,
+            "p95": 33198957.42857143,
+            "max": 33198957.42857143
+          },
+          "request_wall_ns": {
+            "min": 317165955,
+            "median": 317165955,
+            "p95": 317165955,
+            "max": 317165955
+          }
+        },
+        {
+          "group": "single-en",
+          "wall_ns": 4241038095,
+          "tokens": 128,
+          "tokens_per_second": 30.181289847621613,
+          "ttft_ns": {
+            "min": 48578137,
+            "median": 48578137,
+            "p95": 48578137,
+            "max": 48578137
+          },
+          "tpot_ns": {
+            "min": 33010820.57480315,
+            "median": 33010820.57480315,
+            "p95": 33010820.57480315,
+            "max": 33010820.57480315
+          },
+          "request_wall_ns": {
+            "min": 4241038095,
+            "median": 4241038095,
+            "p95": 4241038095,
+            "max": 4241038095
+          }
+        },
+        {
+          "group": "single-zh",
+          "wall_ns": 4231699962,
+          "tokens": 128,
+          "tokens_per_second": 30.247891190164676,
+          "ttft_ns": {
+            "min": 66995078,
+            "median": 66995078,
+            "p95": 66995078,
+            "max": 66995078
+          },
+          "tpot_ns": {
+            "min": 32788901.27559055,
+            "median": 32788901.27559055,
+            "p95": 32788901.27559055,
+            "max": 32788901.27559055
+          },
+          "request_wall_ns": {
+            "min": 4231699962,
+            "median": 4231699962,
+            "p95": 4231699962,
+            "max": 4231699962
+          }
+        },
+        {
+          "group": "eight",
+          "wall_ns": 1705472342,
+          "tokens": 256,
+          "tokens_per_second": 150.10504345077206,
+          "ttft_ns": {
+            "min": 57779144,
+            "median": 152001223.5,
+            "p95": 155005984,
+            "max": 155005984
+          },
+          "tpot_ns": {
+            "min": 49988793.451612905,
+            "median": 50056761.77419355,
+            "p95": 51166150.838709675,
+            "max": 51166150.838709675
+          },
+          "request_wall_ns": {
+            "min": 1644068433,
+            "median": 1703679417.0,
+            "p95": 1705327006,
+            "max": 1705327006
+          }
+        },
+        {
+          "group": "ordered-same",
+          "wall_ns": 1670321577,
+          "tokens": 256,
+          "tokens_per_second": 153.26390051177552,
+          "ttft_ns": {
+            "min": 59996030,
+            "median": 143382248.0,
+            "p95": 143613211,
+            "max": 143613211
+          },
+          "tpot_ns": {
+            "min": 49233885.90322581,
+            "median": 49246499.88709678,
+            "p95": 50184187.12903226,
+            "max": 50184187.12903226
+          },
+          "request_wall_ns": null
+        },
+        {
+          "group": "ordered-mixed",
+          "wall_ns": 1726999546,
+          "tokens": 256,
+          "tokens_per_second": 148.23397064170393,
+          "ttft_ns": {
+            "min": 45344041,
+            "median": 197542449.0,
+            "p95": 197743873,
+            "max": 197743873
+          },
+          "tpot_ns": {
+            "min": 49320224.64516129,
+            "median": 49323645.41935484,
+            "p95": 52351914.22580645,
+            "max": 52351914.22580645
+          },
+          "request_wall_ns": null
+        },
+        {
+          "group": "controlled-eight",
+          "wall_ns": 1697682610,
+          "tokens": 256,
+          "tokens_per_second": 150.79379295756584,
+          "ttft_ns": {
+            "min": 44973305,
+            "median": 131579663.5,
+            "p95": 131786364,
+            "max": 131786364
+          },
+          "tpot_ns": {
+            "min": 48961407.38709678,
+            "median": 49005227.370967746,
+            "p95": 49856056.77419355,
+            "max": 49856056.77419355
+          },
+          "request_wall_ns": null
+        }
+      ],
+      "compared_to_first": [
+        {
+          "group": "warm",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 8,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-en",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-zh",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "eight",
+          "choices": 8,
+          "http_requests": 8,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "ordered-same",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 7,
+            "0": 1
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "ordered-mixed",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "0": 4,
+            "1": 3,
+            "2": 1
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "controlled-eight",
+          "choices": 8,
+          "http_requests": 2,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        }
+      ],
+      "ready_ns": 70238069939,
+      "physical_tasks": [
+        0,
+        410148
+      ],
+      "peak_hbm_bytes": [
+        0,
+        2681995264
+      ],
+      "arena_mib": null,
+      "local_model": true,
+      "ipc": {
+        "observed_shared_memory_names": 4,
+        "remaining_owned_names": 0,
+        "unattributed_new_names": 0,
+        "tracker_warnings": {}
+      },
+      "compared_to_same_provider_first": [
+        {
+          "group": "warm",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 8,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-en",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-zh",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "eight",
+          "choices": 8,
+          "http_requests": 8,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "ordered-same",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 7,
+            "0": 1
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "ordered-mixed",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "0": 4,
+            "1": 3,
+            "2": 1
+          },
+          "complete_sequence_multiset_equal": false,
+          "equal_in_first_token_order": false
+        },
+        {
+          "group": "controlled-eight",
+          "choices": 8,
+          "http_requests": 2,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        }
+      ],
+      "retirement": {
+        "worker_retired": false,
+        "worker_hook": false,
+        "shutdown_timeout_s": 15
+      },
+      "compared_to_last_control": [
+        {
+          "group": "warm",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 8,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-en",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "single-zh",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "first_difference_counts": {
+            "equal": 1
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "eight",
+          "choices": 8,
+          "http_requests": 8,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "ordered-same",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "ordered-mixed",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        },
+        {
+          "group": "controlled-eight",
+          "choices": 8,
+          "http_requests": 2,
+          "tokens": 256,
+          "first_difference_counts": {
+            "equal": 8
+          },
+          "complete_sequence_multiset_equal": true,
+          "equal_in_first_token_order": true
+        }
+      ]
+    }
+  ]
+}

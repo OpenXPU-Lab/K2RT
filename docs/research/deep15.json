@@ -1,0 +1,619 @@
+{
+  "cases": [
+    {
+      "controller_dispatches": [
+        140,
+        0
+      ],
+      "device_output_sha256": [
+        [
+          "90766e4aad6a4ab206aaf928461af5d13da8822abda77e04f72f0d57c41354c1",
+          "e9e2e776f88a9a93548d691a8291899b940b65acf79895710ae01afd6cdafa85"
+        ],
+        [
+          "90766e4aad6a4ab206aaf928461af5d13da8822abda77e04f72f0d57c41354c1",
+          "e9e2e776f88a9a93548d691a8291899b940b65acf79895710ae01afd6cdafa85"
+        ],
+        [
+          "90766e4aad6a4ab206aaf928461af5d13da8822abda77e04f72f0d57c41354c1",
+          "e9e2e776f88a9a93548d691a8291899b940b65acf79895710ae01afd6cdafa85"
+        ],
+        [
+          "90766e4aad6a4ab206aaf928461af5d13da8822abda77e04f72f0d57c41354c1",
+          "e9e2e776f88a9a93548d691a8291899b940b65acf79895710ae01afd6cdafa85"
+        ]
+      ],
+      "run": {
+        "arena_bytes": [
+          13971456,
+          13677312
+        ],
+        "dimensions": [
+          2048,
+          6144,
+          2048
+        ],
+        "event": "deep15_pass",
+        "images": {
+          "compact": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+          "residual_merge": "a23d02508fb3a476c85fd77d856f1fa8156970f7360d26cad7bb90dfbce20bdb",
+          "residual_pack": "065d851a040bc7b9462aa60c5586cb1644d36c3fee6298672a966fc489465ec6",
+          "rows": "a78a17dc38730884a35a56692f534e1357e2cecae30c68cc1eb8dcaffda11b16"
+        },
+        "launches": [
+          12,
+          23
+        ],
+        "medians_ns": {
+          "continuous": 5264002.0,
+          "stage-waits": 5307638.0
+        },
+        "mode": 16,
+        "pd": 0,
+        "routes": {
+          "k2rt_block8": 10,
+          "k2rt_residual15_merge": 10,
+          "k2rt_residual15_pack": 8,
+          "k2rt_rows12": 7
+        },
+        "runs": [
+          {
+            "checks": {
+              "down_on_device_input": {
+                "differing_words": 2048,
+                "max_abs": 0.00024023070000112057,
+                "relative_l2": 6.547143619615061e-05
+              },
+              "full": {
+                "differing_words": 2048,
+                "max_abs": 0.00027244084776612,
+                "relative_l2": 9.188772096057519e-05
+              },
+              "up": {
+                "differing_words": 6144,
+                "max_abs": 0.00013586878776550293,
+                "relative_l2": 6.567492541701486e-05
+              }
+            },
+            "output_sha256": [
+              "90766e4aad6a4ab206aaf928461af5d13da8822abda77e04f72f0d57c41354c1",
+              "e9e2e776f88a9a93548d691a8291899b940b65acf79895710ae01afd6cdafa85"
+            ],
+            "policy": "continuous",
+            "timing": {
+              "full": {
+                "counters": {
+                  "alloc_ns": 0,
+                  "allocations": 0,
+                  "bind_ns": 0,
+                  "bindings": 0,
+                  "code_d2h_bytes": 0,
+                  "code_h2d_bytes": 0,
+                  "copy_bytes": 0,
+                  "d2h_bytes": 0,
+                  "download_ns": 0,
+                  "h2d_bytes": 0,
+                  "launch_attempts": 35,
+                  "launch_ns": 63638,
+                  "launches": 35,
+                  "releases": 0,
+                  "upload_ns": 0,
+                  "wait_ns": 5183805,
+                  "waits": 1
+                },
+                "elapsed_ns": 5258687,
+                "pd": 0
+              }
+            }
+          },
+          {
+            "checks": {
+              "down_on_device_input": {
+                "differing_words": 2048,
+                "max_abs": 0.00024023070000112057,
+                "relative_l2": 6.547143619615061e-05
+              },
+              "full": {
+                "differing_words": 2048,
+                "max_abs": 0.00027244084776612,
+                "relative_l2": 9.188772096057519e-05
+              },
+              "up": {
+                "differing_words": 6144,
+                "max_abs": 0.00013586878776550293,
+                "relative_l2": 6.567492541701486e-05
+              }
+            },
+            "output_sha256": [
+              "90766e4aad6a4ab206aaf928461af5d13da8822abda77e04f72f0d57c41354c1",
+              "e9e2e776f88a9a93548d691a8291899b940b65acf79895710ae01afd6cdafa85"
+            ],
+            "policy": "stage-waits",
+            "timing": {
+              "down": {
+                "counters": {
+                  "alloc_ns": 0,
+                  "allocations": 0,
+                  "bind_ns": 0,
+                  "bindings": 0,
+                  "code_d2h_bytes": 0,
+                  "code_h2d_bytes": 0,
+                  "copy_bytes": 0,
+                  "d2h_bytes": 0,
+                  "download_ns": 0,
+                  "h2d_bytes": 0,
+                  "launch_attempts": 23,
+                  "launch_ns": 44893,
+                  "launches": 23,
+                  "releases": 0,
+                  "upload_ns": 0,
+                  "wait_ns": 3643469,
+                  "waits": 1
+                },
+                "elapsed_ns": 3695585,
+                "pd": 0
+              },
+              "up": {
+                "counters": {
+                  "alloc_ns": 0,
+                  "allocations": 0,
+                  "bind_ns": 0,
+                  "bindings": 0,
+                  "code_d2h_bytes": 0,
+                  "code_h2d_bytes": 0,
+                  "copy_bytes": 0,
+                  "d2h_bytes": 0,
+                  "download_ns": 0,
+                  "h2d_bytes": 0,
+                  "launch_attempts": 12,
+                  "launch_ns": 29098,
+                  "launches": 12,
+                  "releases": 0,
+                  "upload_ns": 0,
+                  "wait_ns": 1568579,
+                  "waits": 1
+                },
+                "elapsed_ns": 1611859,
+                "pd": 0
+              }
+            }
+          },
+          {
+            "checks": {
+              "down_on_device_input": {
+                "differing_words": 2048,
+                "max_abs": 0.00024023070000112057,
+                "relative_l2": 6.547143619615061e-05
+              },
+              "full": {
+                "differing_words": 2048,
+                "max_abs": 0.00027244084776612,
+                "relative_l2": 9.188772096057519e-05
+              },
+              "up": {
+                "differing_words": 6144,
+                "max_abs": 0.00013586878776550293,
+                "relative_l2": 6.567492541701486e-05
+              }
+            },
+            "output_sha256": [
+              "90766e4aad6a4ab206aaf928461af5d13da8822abda77e04f72f0d57c41354c1",
+              "e9e2e776f88a9a93548d691a8291899b940b65acf79895710ae01afd6cdafa85"
+            ],
+            "policy": "stage-waits",
+            "timing": {
+              "down": {
+                "counters": {
+                  "alloc_ns": 0,
+                  "allocations": 0,
+                  "bind_ns": 0,
+                  "bindings": 0,
+                  "code_d2h_bytes": 0,
+                  "code_h2d_bytes": 0,
+                  "copy_bytes": 0,
+                  "d2h_bytes": 0,
+                  "download_ns": 0,
+                  "h2d_bytes": 0,
+                  "launch_attempts": 23,
+                  "launch_ns": 45222,
+                  "launches": 23,
+                  "releases": 0,
+                  "upload_ns": 0,
+                  "wait_ns": 3641558,
+                  "waits": 1
+                },
+                "elapsed_ns": 3694106,
+                "pd": 0
+              },
+              "up": {
+                "counters": {
+                  "alloc_ns": 0,
+                  "allocations": 0,
+                  "bind_ns": 0,
+                  "bindings": 0,
+                  "code_d2h_bytes": 0,
+                  "code_h2d_bytes": 0,
+                  "copy_bytes": 0,
+                  "d2h_bytes": 0,
+                  "download_ns": 0,
+                  "h2d_bytes": 0,
+                  "launch_attempts": 12,
+                  "launch_ns": 29240,
+                  "launches": 12,
+                  "releases": 0,
+                  "upload_ns": 0,
+                  "wait_ns": 1570938,
+                  "waits": 1
+                },
+                "elapsed_ns": 1613726,
+                "pd": 0
+              }
+            }
+          },
+          {
+            "checks": {
+              "down_on_device_input": {
+                "differing_words": 2048,
+                "max_abs": 0.00024023070000112057,
+                "relative_l2": 6.547143619615061e-05
+              },
+              "full": {
+                "differing_words": 2048,
+                "max_abs": 0.00027244084776612,
+                "relative_l2": 9.188772096057519e-05
+              },
+              "up": {
+                "differing_words": 6144,
+                "max_abs": 0.00013586878776550293,
+                "relative_l2": 6.567492541701486e-05
+              }
+            },
+            "output_sha256": [
+              "90766e4aad6a4ab206aaf928461af5d13da8822abda77e04f72f0d57c41354c1",
+              "e9e2e776f88a9a93548d691a8291899b940b65acf79895710ae01afd6cdafa85"
+            ],
+            "policy": "continuous",
+            "timing": {
+              "full": {
+                "counters": {
+                  "alloc_ns": 0,
+                  "allocations": 0,
+                  "bind_ns": 0,
+                  "bindings": 0,
+                  "code_d2h_bytes": 0,
+                  "code_h2d_bytes": 0,
+                  "copy_bytes": 0,
+                  "d2h_bytes": 0,
+                  "download_ns": 0,
+                  "h2d_bytes": 0,
+                  "launch_attempts": 35,
+                  "launch_ns": 63086,
+                  "launches": 35,
+                  "releases": 0,
+                  "upload_ns": 0,
+                  "wait_ns": 5189647,
+                  "waits": 1
+                },
+                "elapsed_ns": 5269317,
+                "pd": 0
+              }
+            }
+          }
+        ],
+        "synthetic_weights": true
+      }
+    },
+    {
+      "controller_dispatches": [
+        140,
+        0
+      ],
+      "device_output_sha256": [
+        [
+          "c25cc4307287a3d86c57c35881be8b566a93656fbc8d892f8e81349f1bc60621",
+          "19b8101c9424634804adbb511e0ab438fb16748b4d12bb34f3c93b3eb15e9445"
+        ],
+        [
+          "c25cc4307287a3d86c57c35881be8b566a93656fbc8d892f8e81349f1bc60621",
+          "19b8101c9424634804adbb511e0ab438fb16748b4d12bb34f3c93b3eb15e9445"
+        ],
+        [
+          "c25cc4307287a3d86c57c35881be8b566a93656fbc8d892f8e81349f1bc60621",
+          "19b8101c9424634804adbb511e0ab438fb16748b4d12bb34f3c93b3eb15e9445"
+        ],
+        [
+          "c25cc4307287a3d86c57c35881be8b566a93656fbc8d892f8e81349f1bc60621",
+          "19b8101c9424634804adbb511e0ab438fb16748b4d12bb34f3c93b3eb15e9445"
+        ]
+      ],
+      "run": {
+        "arena_bytes": [
+          7680000,
+          7385856
+        ],
+        "dimensions": [
+          2048,
+          6144,
+          2048
+        ],
+        "event": "deep15_pass",
+        "images": {
+          "compact": "6198f352385922764f54504f459a25755d110142642f0078732e75676d7e672d",
+          "residual_merge": "a23d02508fb3a476c85fd77d856f1fa8156970f7360d26cad7bb90dfbce20bdb",
+          "residual_pack": "065d851a040bc7b9462aa60c5586cb1644d36c3fee6298672a966fc489465ec6",
+          "rows": "a78a17dc38730884a35a56692f534e1357e2cecae30c68cc1eb8dcaffda11b16"
+        },
+        "launches": [
+          12,
+          23
+        ],
+        "medians_ns": {
+          "continuous": 5230910.5,
+          "stage-waits": 5275522.5
+        },
+        "mode": 18,
+        "pd": 0,
+        "routes": {
+          "k2rt_block8": 10,
+          "k2rt_residual15_merge": 10,
+          "k2rt_residual15_pack": 8,
+          "k2rt_rows12": 7
+        },
+        "runs": [
+          {
+            "checks": {
+              "down_on_device_input": {
+                "differing_words": 2047,
+                "max_abs": 0.00028803199529647827,
+                "relative_l2": 8.604221432708757e-05
+              },
+              "full": {
+                "differing_words": 2048,
+                "max_abs": 0.000298310536891222,
+                "relative_l2": 0.00010721968144033828
+              },
+              "up": {
+                "differing_words": 6137,
+                "max_abs": 0.00011897087097167969,
+                "relative_l2": 6.417766818687128e-05
+              }
+            },
+            "output_sha256": [
+              "c25cc4307287a3d86c57c35881be8b566a93656fbc8d892f8e81349f1bc60621",
+              "19b8101c9424634804adbb511e0ab438fb16748b4d12bb34f3c93b3eb15e9445"
+            ],
+            "policy": "continuous",
+            "timing": {
+              "full": {
+                "counters": {
+                  "alloc_ns": 0,
+                  "allocations": 0,
+                  "bind_ns": 0,
+                  "bindings": 0,
+                  "code_d2h_bytes": 0,
+                  "code_h2d_bytes": 0,
+                  "copy_bytes": 0,
+                  "d2h_bytes": 0,
+                  "download_ns": 0,
+                  "h2d_bytes": 0,
+                  "launch_attempts": 35,
+                  "launch_ns": 61023,
+                  "launches": 35,
+                  "releases": 0,
+                  "upload_ns": 0,
+                  "wait_ns": 5157582,
+                  "waits": 1
+                },
+                "elapsed_ns": 5229244,
+                "pd": 0
+              }
+            }
+          },
+          {
+            "checks": {
+              "down_on_device_input": {
+                "differing_words": 2047,
+                "max_abs": 0.00028803199529647827,
+                "relative_l2": 8.604221432708757e-05
+              },
+              "full": {
+                "differing_words": 2048,
+                "max_abs": 0.000298310536891222,
+                "relative_l2": 0.00010721968144033828
+              },
+              "up": {
+                "differing_words": 6137,
+                "max_abs": 0.00011897087097167969,
+                "relative_l2": 6.417766818687128e-05
+              }
+            },
+            "output_sha256": [
+              "c25cc4307287a3d86c57c35881be8b566a93656fbc8d892f8e81349f1bc60621",
+              "19b8101c9424634804adbb511e0ab438fb16748b4d12bb34f3c93b3eb15e9445"
+            ],
+            "policy": "stage-waits",
+            "timing": {
+              "down": {
+                "counters": {
+                  "alloc_ns": 0,
+                  "allocations": 0,
+                  "bind_ns": 0,
+                  "bindings": 0,
+                  "code_d2h_bytes": 0,
+                  "code_h2d_bytes": 0,
+                  "copy_bytes": 0,
+                  "d2h_bytes": 0,
+                  "download_ns": 0,
+                  "h2d_bytes": 0,
+                  "launch_attempts": 23,
+                  "launch_ns": 42525,
+                  "launches": 23,
+                  "releases": 0,
+                  "upload_ns": 0,
+                  "wait_ns": 3614094,
+                  "waits": 1
+                },
+                "elapsed_ns": 3664140,
+                "pd": 0
+              },
+              "up": {
+                "counters": {
+                  "alloc_ns": 0,
+                  "allocations": 0,
+                  "bind_ns": 0,
+                  "bindings": 0,
+                  "code_d2h_bytes": 0,
+                  "code_h2d_bytes": 0,
+                  "copy_bytes": 0,
+                  "d2h_bytes": 0,
+                  "download_ns": 0,
+                  "h2d_bytes": 0,
+                  "launch_attempts": 12,
+                  "launch_ns": 28952,
+                  "launches": 12,
+                  "releases": 0,
+                  "upload_ns": 0,
+                  "wait_ns": 1569019,
+                  "waits": 1
+                },
+                "elapsed_ns": 1612634,
+                "pd": 0
+              }
+            }
+          },
+          {
+            "checks": {
+              "down_on_device_input": {
+                "differing_words": 2047,
+                "max_abs": 0.00028803199529647827,
+                "relative_l2": 8.604221432708757e-05
+              },
+              "full": {
+                "differing_words": 2048,
+                "max_abs": 0.000298310536891222,
+                "relative_l2": 0.00010721968144033828
+              },
+              "up": {
+                "differing_words": 6137,
+                "max_abs": 0.00011897087097167969,
+                "relative_l2": 6.417766818687128e-05
+              }
+            },
+            "output_sha256": [
+              "c25cc4307287a3d86c57c35881be8b566a93656fbc8d892f8e81349f1bc60621",
+              "19b8101c9424634804adbb511e0ab438fb16748b4d12bb34f3c93b3eb15e9445"
+            ],
+            "policy": "stage-waits",
+            "timing": {
+              "down": {
+                "counters": {
+                  "alloc_ns": 0,
+                  "allocations": 0,
+                  "bind_ns": 0,
+                  "bindings": 0,
+                  "code_d2h_bytes": 0,
+                  "code_h2d_bytes": 0,
+                  "copy_bytes": 0,
+                  "d2h_bytes": 0,
+                  "download_ns": 0,
+                  "h2d_bytes": 0,
+                  "launch_attempts": 23,
+                  "launch_ns": 43012,
+                  "launches": 23,
+                  "releases": 0,
+                  "upload_ns": 0,
+                  "wait_ns": 3612056,
+                  "waits": 1
+                },
+                "elapsed_ns": 3662949,
+                "pd": 0
+              },
+              "up": {
+                "counters": {
+                  "alloc_ns": 0,
+                  "allocations": 0,
+                  "bind_ns": 0,
+                  "bindings": 0,
+                  "code_d2h_bytes": 0,
+                  "code_h2d_bytes": 0,
+                  "copy_bytes": 0,
+                  "d2h_bytes": 0,
+                  "download_ns": 0,
+                  "h2d_bytes": 0,
+                  "launch_attempts": 12,
+                  "launch_ns": 29024,
+                  "launches": 12,
+                  "releases": 0,
+                  "upload_ns": 0,
+                  "wait_ns": 1568506,
+                  "waits": 1
+                },
+                "elapsed_ns": 1611322,
+                "pd": 0
+              }
+            }
+          },
+          {
+            "checks": {
+              "down_on_device_input": {
+                "differing_words": 2047,
+                "max_abs": 0.00028803199529647827,
+                "relative_l2": 8.604221432708757e-05
+              },
+              "full": {
+                "differing_words": 2048,
+                "max_abs": 0.000298310536891222,
+                "relative_l2": 0.00010721968144033828
+              },
+              "up": {
+                "differing_words": 6137,
+                "max_abs": 0.00011897087097167969,
+                "relative_l2": 6.417766818687128e-05
+              }
+            },
+            "output_sha256": [
+              "c25cc4307287a3d86c57c35881be8b566a93656fbc8d892f8e81349f1bc60621",
+              "19b8101c9424634804adbb511e0ab438fb16748b4d12bb34f3c93b3eb15e9445"
+            ],
+            "policy": "continuous",
+            "timing": {
+              "full": {
+                "counters": {
+                  "alloc_ns": 0,
+                  "allocations": 0,
+                  "bind_ns": 0,
+                  "bindings": 0,
+                  "code_d2h_bytes": 0,
+                  "code_h2d_bytes": 0,
+                  "copy_bytes": 0,
+                  "d2h_bytes": 0,
+                  "download_ns": 0,
+                  "h2d_bytes": 0,
+                  "launch_attempts": 35,
+                  "launch_ns": 61597,
+                  "launches": 35,
+                  "releases": 0,
+                  "upload_ns": 0,
+                  "wait_ns": 5156720,
+                  "waits": 1
+                },
+                "elapsed_ns": 5232577,
+                "pd": 0
+              }
+            }
+          }
+        ],
+        "synthetic_weights": true
+      }
+    }
+  ],
+  "device_readback_scope": "hidden_and_output_each_run",
+  "fixture": {
+    "device_product": "dense",
+    "kind": "deterministic_synthetic",
+    "potential_nonzero_weights_per_k32": 2
+  },
+  "max_relative_l2": 0.001,
+  "schema": 1,
+  "timing": "prepared_submit_and_complete"
+}

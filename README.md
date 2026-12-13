@@ -10,6 +10,10 @@ K2RT gives applications a single logical K200 card. On supported operations, the
 
 ## Provider integration on main
 
+[Paired K32 execution](docs/research/paired15.md) replaced all 254 single-row projection dispatches per step on a 42-layer workload. Greedy decode rose from 1.40 to 2.83 tokens/s against the ordered Q8 route, with higher memory use, changed floating-point results and lower throughput than the folded INT8 route.
+
+[Direct block-scaled projections](docs/research/block15.md) and [guarded Direct SSE](docs/research/direct15.md) now run through complete dual-domain graphs. Both remain opt-in. Smaller weights and faster individual transfers failed to reduce request time in these comparisons. The [resident FlashAttention graph](docs/research/flash15.md) tests paired INT8 activation rows on a separate two-block workload. The [vLLM comparison](docs/research/vllm15.md) covers worker-owned teardown and concurrent output checks.
+
 The [resident graph comparison](docs/research/provider14.md) exercises an eight-role MAC pipeline, measured algorithm selection and diagonal depth products. Together the native providers replaced all 256 matrix products per decode step on two domains and preserved the last-row FP32 logits bit for bit. For a 42-layer network with 28 input and six generated tokens, resident-request latency fell from 656.65 to 617.52 ms. Prefill keeps the vendor matrix provider. These paths are opt-in and keep the three-plane weight representation.
 
 The [W53 integration](docs/research/sd14.md) reproduced all 20 diffusion steps and the historical PNG in 12.05 s end to end, within the historical timing range. The [vLLM comparison](docs/research/vllm14.md) measures two real serving implementations with a common CPU frontend. K2RT retains accelerator offload for FC and gated MLP. Its eight-request throughput still trails the old ABI.
