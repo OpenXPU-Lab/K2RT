@@ -8,6 +8,16 @@ trap 'rm -rf -- "$work"' EXIT
 export CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$work/cargo" LC_ALL=C
 unset LD_PRELOAD LD_LIBRARY_PATH
 
+export PIP_NO_INDEX=1 PYTHONNOUSERSITE=1
+python3 -IB -c 'import sys, numpy; print(sys.executable, sys.version, "NumPy", numpy.__version__)' || {
+    echo 'Prepare the host environment from requirements-host.txt before offline verification.' >&2
+    exit 1
+}
+if [[ $(uname -m) != x86_64 ]] || ! grep -qw f16c /proc/cpuinfo || ! grep -qw avx /proc/cpuinfo; then
+    echo 'Full worker verification requires x86-64 with AVX and F16C.' >&2
+    exit 1
+fi
+
 rustc --version
 cargo test --locked --offline
 cargo test --locked --offline --all-features
@@ -50,10 +60,8 @@ python3 -B -m examples.reuse13.flash15.replay docs/research/flash15.json > "$wor
 python3 -B -m examples.reuse13.flash15.residual_replay docs/research/flash15-residual.json > "$work/residual15.json"
 python3 -IB tools/replay_direct15.py > "$work/direct15.json"
 python3 -IB tools/replay_trace15.py > "$work/trace15.json"
-if [[ $(uname -m) == x86_64 ]] && grep -qw f16c /proc/cpuinfo && grep -qw avx /proc/cpuinfo; then
-    bash examples/minicpm/mock.sh "$library" > "$work/worker15.log"
-    python3 -B examples/minicpm/check_worker_lifecycle.py "$library/libmock.so"
-fi
+bash examples/minicpm/mock.sh "$library"
+python3 -B examples/minicpm/check_worker_lifecycle.py "$library/libmock.so"
 python3 -IB tools/replay_provider14.py > "$work/provider14.txt"
 python3 -IB tools/replay_vllm14.py --recorded docs/research/vllm14.json > "$work/vllm14.json"
 python3 -IB tools/replay_flash14.py verify > "$work/flash14.json"

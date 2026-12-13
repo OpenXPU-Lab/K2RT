@@ -19,10 +19,20 @@ jobs:
           persist-credentials: false
       - name: Install the Rust toolchain
         run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Prepare isolated host verification dependencies
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/host-venv"
+          py="$RUNNER_TEMP/host-venv/bin/python3"
+          "$py" -m pip download --only-binary=:all: --dest "$RUNNER_TEMP/wheels" -r requirements-host.txt
+          "$py" -m pip install --no-index --find-links="$RUNNER_TEMP/wheels" -r requirements-host.txt
+          "$py" -m pip check
+          echo "$RUNNER_TEMP/host-venv/bin" >> "$GITHUB_PATH"
       - name: Build and test offline
         env:
           RUSTUP_TOOLCHAIN: 1.85.1
         run: |
+          set -euo pipefail
           bash tools/verify_public.sh
           python3 -IB tools/replay_public.py --self-test > /dev/null
           python3 -B -m unittest runtime.transport.test_fabric9 compiler.v04.test_placement9

@@ -49,7 +49,7 @@ K2RT 给框架提供一张逻辑 K200 卡。对已经支持的算子，上层提
 
 ## 从宿主机开始
 
-在 Linux x86-64 上准备 Rust 和 Cargo 1.85.1、C11 编译器、Bash 以及 Python 3.10 或更高版本。在项目根目录执行以下命令。
+按[离线安装说明](docs/install.md)准备支持 AVX 和 F16C 的 Linux x86-64 主机、Rust 和 Cargo 1.85.1、C11 与 C++17 编译器、Bash、CPython 3.10–3.12 和 `requirements-host.txt` 中的 NumPy。在项目根目录执行以下命令。
 
 ```sh
 cargo build --release --offline --locked

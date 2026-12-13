@@ -49,7 +49,7 @@ On one K200, an A8W4 M1/K2048/N4096 projection took **125.0 µs** per operation 
 
 ## Start on a CPU host
 
-On Linux x86-64 with Rust and Cargo 1.85.1, a C11 compiler, Bash and Python 3.10 or newer, run the following in the checkout.
+Prepare the [host environment](docs/install.md) on Linux x86-64 with AVX and F16C, Rust and Cargo 1.85.1, C11 and C++17 compilers, Bash, CPython 3.10–3.12 and NumPy from `requirements-host.txt`. Run the following in the checkout.
 
 ```sh
 cargo build --release --offline --locked

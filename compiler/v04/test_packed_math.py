@@ -171,10 +171,7 @@ class PackedMathTest(unittest.TestCase):
             lower(ops, KERNELS, capacities, {0: FEATURES})
 
     def test_numpy_weight_packing_matches_scalar(self):
-        try:
-            import numpy
-        except ImportError:
-            self.skipTest("NumPy is optional")
+        import numpy
         self.assertIsNotNone(numpy.__version__)
         for mode, bits in ((16, 8), (18, 4), (19, 4)):
             n, groups = 257, 3

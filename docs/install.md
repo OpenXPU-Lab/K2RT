@@ -1,6 +1,23 @@
 # Build and verify K2RT
 
-K2RT v0.7.0-rc.1 is an Apache-2.0 source release. The Rust host library supports 64-bit Linux and exposes versioned C function tables. The host build has no third-party Rust crates. Start with an installed Rust and Cargo 1.85.1 toolchain, a C11 compiler, Bash and Python 3.10 or newer. [Third-party notices](../THIRD_PARTY_NOTICES.md)
+K2RT is an Apache-2.0 source release. The Rust host library supports 64-bit Linux and exposes versioned C function tables. The host build has no third-party Rust crates. Start with an installed Rust and Cargo 1.85.1 toolchain, C11 and C++17 compilers, Bash, and CPython 3.10–3.12 with venv and pip. Full verification requires Linux x86-64 with AVX and F16C. The worker ABI checks use a CPU test double. No KL1 device is needed.
+
+On a connected host with the same OS, architecture and Python ABI, prepare a wheel directory. Copy it alongside the checkout for offline use.
+
+```sh
+python3 -m pip download --only-binary=:all: --dest wheels -r requirements-host.txt
+```
+
+Create a fresh virtual environment on the verification host. These commands use only local wheels.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install --no-index --find-links=wheels -r requirements-host.txt
+python3 -m pip check
+```
+
+See [Third-party notices](../THIRD_PARTY_NOTICES.md)
 
 From the root of the checked-out release, build the shared library and run the host checks as a regular user.
 
@@ -13,7 +30,7 @@ The first command writes `target/release/libk2rt.so`. The second builds in a tem
 
 ## Native matrix and transfer checks
 
-The host suite also runs the typed projection, graph, linked-image and transfer tests and replays the four new measurement files. The optional NumPy packing parity check skips cleanly on standard-library-only systems. See [the packed execution guide](../examples/packed/README.md) for fixture generation, provider build, exact image review, logical-card submission and expected queue counts.
+The host suite also runs the typed projection, graph, linked-image and transfer tests and replays the measurement files. NumPy is required for packing parity, signed block conversion and W8A16 worker checks. See [the packed execution guide](../examples/packed/README.md) for fixture generation, provider build, exact image review, logical-card submission and expected queue counts.
 
 ## Query the C buffer API
 

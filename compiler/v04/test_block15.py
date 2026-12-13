@@ -1,14 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 import unittest
-try:
-    import numpy as np
-except ImportError:
-    np = None
+import numpy as np
 
 from .block15 import panel, from_q4_0, requantize_q8_0
 
 
-@unittest.skipUnless(np is not None, "weight conversion requires NumPy")
 class Block15(unittest.TestCase):
     def test_q4_0_interleave(self):
         rng = np.random.default_rng(128)

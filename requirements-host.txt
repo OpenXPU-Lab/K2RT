@@ -1,0 +1,2 @@
+# Host verification on CPython 3.10 through 3.12
+numpy==1.26.4

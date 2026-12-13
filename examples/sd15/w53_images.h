@@ -50,7 +50,8 @@ inline std::vector<unsigned char> snapshot(const std::string& path,size_t length
         ::close(fd);
         throw std::runtime_error("W53 image file open "+path);
     }
-    std::unique_ptr<std::FILE,decltype(&std::fclose)> handle(file,&std::fclose);
+    const auto close_file = [](std::FILE *stream) noexcept { std::fclose(stream); };
+    std::unique_ptr<std::FILE,decltype(close_file)> handle(file,close_file);
     std::vector<unsigned char> bytes(length);
     if(std::fread(bytes.data(),1,length,file)!=length || std::fgetc(file)!=EOF || std::ferror(file))
         throw std::runtime_error("W53 image file read "+path);
