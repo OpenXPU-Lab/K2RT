@@ -141,3 +141,11 @@ python3 -B -m tools.hpc.compact docs/research/hpc-compact-ledger.json > "$work/c
 python3 -B -m compiler.v04.policy21 --verify --evidence docs/research
 python3 -IB tools/replay_graph21.py > "$work/graph21.json"
 printf '%s\n' 'PASS compact projections, split encoding and resident crossover'
+
+python3 -B -m unittest compiler.platform.test_w8_evidence22 compiler.platform.test_execution_audit22 \
+    compiler.platform.test_w8_binding22 compiler.platform.test_mixed22
+python3 -B -m compiler.platform.w8_evidence22 docs/research/w8-serve22.json \
+    --physical-pd 1 --group single-en --budget-bytes 0 3221225472 > "$work/w8-single22.json"
+python3 -B -m compiler.platform.w8_evidence22 docs/research/w8-serve22.json \
+    --physical-pd 0 --group ordered-same --budget-bytes 3221225472 0 > "$work/w8-quarantine22.json"
+printf '%s\n' 'PASS single-domain W8A16 evidence, mixed planning and owner audit'

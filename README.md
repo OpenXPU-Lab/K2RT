@@ -12,6 +12,8 @@ K2RT gives applications a single logical K200 card. On supported operations, the
 
 [Whole-graph KL1 results](docs/research/graph20.md) cover shared W8 storage, multirow and grouped products, parallel encoding and placement. On a 28-token input with five decode steps, median resident request time fell from 3.121 s to 0.829 s with identical FP32 output words. [Paged attention](docs/research/attention20.md) is verified separately. These are bounded experiments on main.
 
+[Single-domain XDNN W8A16](docs/research/w8-portfolio22.md) now participates in measured Portfolio replay. The two K200 domains were tested separately. Legacy retained the single-request lead. Live mixed-provider execution still needs whole-graph validation.
+
 [Compact multirow projections and split encoding](docs/research/graph21.md) reduced median resident request time from 838 to 761 ms and from 701 to 631 ms on two short inputs in a fresh comparison. This route requires explicit selection.
 
 [Provider intake](docs/research/provider-intake.md) now binds reviewed images and shape-specific measurements to operator regions. [Shared W8 storage](docs/research/shared17.md) cut sampled peak HBM from 5.094 to 2.704 GB with bitwise agreement on the control. A separate three-digit prefill contract reduced median resident request time from 4.149 to 3.087 s. The faster two-digit prefill and a [PyTorch resident-wave configuration](compiler/platform/README.md) failed independent numerical gates.

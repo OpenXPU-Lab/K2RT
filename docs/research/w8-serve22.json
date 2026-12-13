@@ -1,0 +1,3313 @@
+{
+  "schema": 1,
+  "scope": "w22-single-pd-vllm-cpu-0.25.1-w8a16-abba",
+  "historical_receipt_sha256": "56924d6e959ecebef7cc90ace20c19ab6b46882d8a09c8cc2e78919eac4dfd08",
+  "windows": [
+    {
+      "schema": 1,
+      "receipt_sha256": "c8c7498484360a9fab69a66c021db9c7ae1ae79bc1121ccd020399393cc036da",
+      "status": "recorded",
+      "arena_mib": 2688,
+      "physical_pd": 1,
+      "historical_physical_pd": 1,
+      "arm_order": [
+        "control",
+        "reuse",
+        "reuse",
+        "control"
+      ],
+      "timing_source": "client monotonic clock",
+      "timing_scope": "complete request group; startup readiness is separate",
+      "numerics_pass": false,
+      "verified_sse": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "ready_ns": [
+        74890982683,
+        82018334503,
+        81892776656,
+        77887078447
+      ],
+      "peak_hbm_bytes": [
+        [
+          0,
+          2681995264
+        ],
+        [
+          0,
+          2885681152
+        ],
+        [
+          0,
+          2885681152
+        ],
+        [
+          0,
+          2681995264
+        ]
+      ],
+      "physical_tasks": [
+        [
+          0,
+          410148
+        ],
+        [
+          0,
+          410134
+        ],
+        [
+          0,
+          410134
+        ],
+        [
+          0,
+          410148
+        ]
+      ],
+      "explicit_owner_close": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "groups": [
+        {
+          "group": "warm",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 8,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                345661597,
+                345085054,
+                336977534,
+                305263645
+              ],
+              "tokens_per_second": [
+                23.144023141222714,
+                23.182690491139034,
+                23.7404550536001,
+                26.206854733717144
+              ],
+              "ttft_median_ns": [
+                80017068,
+                94109891,
+                86061418,
+                75438479
+              ],
+              "tpot_median_ns": [
+                37380292.428571425,
+                35834644.571428575,
+                35829369.14285714,
+                32815577.0
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 1.001670727240479,
+                "BA": 0.9058872304525797
+              }
+            },
+            "current": {
+              "wall_ns": [
+                312243703,
+                345016482,
+                332831025,
+                323309306
+              ],
+              "tokens_per_second": [
+                25.621013084129356,
+                23.187298049140736,
+                24.03622078200192,
+                24.744106808976294
+              ],
+              "ttft_median_ns": [
+                85918052,
+                88357588,
+                76296535,
+                96864320
+              ],
+              "tpot_median_ns": [
+                32315985.14285714,
+                36655888.85714286,
+                36633419.0,
+                32311293.42857143
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9050109756785475,
+                "BA": 0.9713917324864771
+              }
+            }
+          },
+          "client_index_equivalent": true,
+          "historical_client_index_equivalent": true,
+          "performance_scope": "same-index-comparison",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        },
+        {
+          "group": "single-en",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                4205434907,
+                4340590628,
+                4313855981,
+                4307236811
+              ],
+              "tokens_per_second": [
+                30.43680447578498,
+                29.489074407133884,
+                29.671829695697948,
+                29.717428044148466
+              ],
+              "ttft_median_ns": [
+                44970377,
+                49840627,
+                48476675,
+                49532616
+              ],
+              "tpot_median_ns": [
+                32755489.68503937,
+                33784837.33858268,
+                33585072.385826774,
+                33521300.27559055
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9688623663037591,
+                "BA": 0.9984656024611963
+              }
+            },
+            "current": {
+              "wall_ns": [
+                4223597459,
+                4338422583,
+                4337399928,
+                4206390668
+              ],
+              "tokens_per_second": [
+                30.305918412571902,
+                29.50381101683473,
+                29.51076730870458,
+                30.429888734243455
+              ],
+              "ttft_median_ns": [
+                45422925,
+                49686698,
+                51990762,
+                48763675
+              ],
+              "tpot_median_ns": [
+                32898426.49606299,
+                33763469.90551181,
+                33741564.11811024,
+                32736485.448818896
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9735329784493701,
+                "BA": 0.9697954391629252
+              }
+            }
+          },
+          "client_index_equivalent": true,
+          "historical_client_index_equivalent": true,
+          "performance_scope": "same-index-comparison",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        },
+        {
+          "group": "single-zh",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                4246922189,
+                4363988127,
+                4320960165,
+                4245103919
+              ],
+              "tokens_per_second": [
+                30.13947378916765,
+                29.330968892436676,
+                29.62304559917182,
+                30.15238317891459
+              ],
+              "ttft_median_ns": [
+                63734240,
+                70966910,
+                69713821,
+                64735555
+              ],
+              "tpot_median_ns": [
+                32936710.90551181,
+                33799284.03937008,
+                33473751.551181104,
+                32915647.55905512
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.97317455167311,
+                "BA": 0.98244458567
+              }
+            },
+            "current": {
+              "wall_ns": [
+                4244132419,
+                4335639985,
+                4387891158,
+                4272907168
+              ],
+              "tokens_per_second": [
+                30.15928518793937,
+                29.522746455619284,
+                29.171188480058465,
+                29.9561855587685
+              ],
+              "ttft_median_ns": [
+                65838645,
+                71675154,
+                71782736,
+                67537279
+              ],
+              "tpot_median_ns": [
+                32899326.98425197,
+                33568139.32283465,
+                33984314.22047244,
+                33112523.244094487
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9788941041422746,
+                "BA": 0.9737951590275066
+              }
+            }
+          },
+          "client_index_equivalent": true,
+          "historical_client_index_equivalent": true,
+          "performance_scope": "same-index-comparison",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        },
+        {
+          "group": "eight",
+          "choices": 8,
+          "http_requests": 8,
+          "tokens": 256,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                1688482086,
+                1746495587,
+                1710179729,
+                1702787781
+              ],
+              "tokens_per_second": [
+                151.61546700590816,
+                146.57924240148682,
+                149.6918690234341,
+                150.34169428304114
+              ],
+              "ttft_median_ns": [
+                165335783.0,
+                162221367.0,
+                159226009.5,
+                153219659.0
+              ],
+              "tpot_median_ns": [
+                49108175.53225806,
+                51005080.79032258,
+                49972546.53225806,
+                49942557.451612905
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.966782910056102,
+                "BA": 0.9956776776881092
+              }
+            },
+            "current": {
+              "wall_ns": [
+                1691494414,
+                1751503741,
+                1742453842,
+                2060042297
+              ],
+              "tokens_per_second": [
+                151.3454598969784,
+                146.16012173279165,
+                146.91924332765194,
+                124.2692930979174
+              ],
+              "ttft_median_ns": [
+                160277269.5,
+                160483227.5,
+                157377190.0,
+                153186281.5
+              ],
+              "tpot_median_ns": [
+                49243373.46774194,
+                51254016.82258064,
+                51061025.29032258,
+                61475955.80645161
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9657383963303793,
+                "BA": 1.1822650605398362
+              }
+            }
+          },
+          "client_index_equivalent": false,
+          "historical_client_index_equivalent": false,
+          "performance_scope": "timing-only",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        },
+        {
+          "group": "ordered-same",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                1661974155,
+                1702514789,
+                2082107378,
+                1672357536
+              ],
+              "tokens_per_second": [
+                154.03368291247585,
+                150.3658010221255,
+                122.95235236422086,
+                153.07731420417983
+              ],
+              "ttft_median_ns": [
+                137584647.0,
+                152502457.5,
+                149326494.5,
+                139521864.5
+              ],
+              "tpot_median_ns": [
+                49163377.048387095,
+                49994893.32258065,
+                62334495.61290322,
+                49432005.01612903
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9761877933384577,
+                "BA": 0.8032042697079382
+              }
+            },
+            "current": {
+              "wall_ns": [
+                1666292841,
+                1699303326,
+                1752366044,
+                1685906122
+              ],
+              "tokens_per_second": [
+                153.6344595025479,
+                150.6499728936563,
+                146.08819936709526,
+                151.84712639651949
+              ],
+              "ttft_median_ns": [
+                141214140.0,
+                150471596.5,
+                151608359.5,
+                87964984.5
+              ],
+              "tpot_median_ns": [
+                49182223.854838714,
+                49954721.90322581,
+                51625820.870967746,
+                50212393.83870968
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9805741067560295,
+                "BA": 0.9620741783786813
+              }
+            }
+          },
+          "client_index_equivalent": false,
+          "historical_client_index_equivalent": true,
+          "performance_scope": "timing-only",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 3,
+                  "0": 5
+                },
+                "complete_sequence_multiset_equal": false,
+                "equal_in_first_token_order": false
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 3,
+                  "0": 5
+                },
+                "complete_sequence_multiset_equal": false,
+                "equal_in_first_token_order": false
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 3,
+                  "0": 5
+                },
+                "complete_sequence_multiset_equal": false,
+                "equal_in_first_token_order": false
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 3,
+                  "0": 5
+                },
+                "complete_sequence_multiset_equal": false,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 3,
+                  "0": 5
+                },
+                "complete_sequence_multiset_equal": false,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 3,
+                  "0": 5
+                },
+                "complete_sequence_multiset_equal": false,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        },
+        {
+          "group": "ordered-mixed",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                1720876609,
+                1811221332,
+                1789192471,
+                1744281081
+              ],
+              "tokens_per_second": [
+                148.76139210745703,
+                141.34109149284248,
+                143.0813085508451,
+                146.7653366126259
+              ],
+              "ttft_median_ns": [
+                198347255.0,
+                217194939.5,
+                217181194.0,
+                199223316.5
+              ],
+              "tpot_median_ns": [
+                49108609.70967741,
+                51415322.06451613,
+                50703162.870967746,
+                49829103.69354839
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9501194462521934,
+                "BA": 0.9748985138670416
+              }
+            },
+            "current": {
+              "wall_ns": [
+                1724988727,
+                1773537671,
+                1791182003,
+                1723826902
+              ],
+              "tokens_per_second": [
+                148.4067669504254,
+                144.3442697530387,
+                142.92238285737176,
+                148.50679015566263
+              ],
+              "ttft_median_ns": [
+                199906174.5,
+                219421218.5,
+                214180080.0,
+                197919358.0
+              ],
+              "tpot_median_ns": [
+                49190097.83870968,
+                50126141.951612905,
+                50836095.951612905,
+                49210339.48387097
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9726259301993704,
+                "BA": 0.9623962830760979
+              }
+            }
+          },
+          "client_index_equivalent": true,
+          "historical_client_index_equivalent": true,
+          "performance_scope": "same-index-comparison",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        },
+        {
+          "group": "controlled-eight",
+          "choices": 8,
+          "http_requests": 2,
+          "tokens": 256,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                1688181545,
+                1736598156,
+                1731217102,
+                1708101283
+              ],
+              "tokens_per_second": [
+                151.64245857219106,
+                147.41464461165765,
+                147.8728460481671,
+                149.8740165749293
+              ],
+              "ttft_median_ns": [
+                129506729.5,
+                137054553.5,
+                135575044.0,
+                131194999.5
+              ],
+              "tpot_median_ns": [
+                48775227.51612903,
+                50058236.29032258,
+                49933614.58064516,
+                49377088.5
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9721198535005239,
+                "BA": 0.9866476486552176
+              }
+            },
+            "current": {
+              "wall_ns": [
+                1692741169,
+                1756542438,
+                1726988183,
+                1702453950
+              ],
+              "tokens_per_second": [
+                151.23398939439394,
+                145.7408568457257,
+                148.23494597125452,
+                150.37117450372153
+              ],
+              "ttft_median_ns": [
+                129222064.0,
+                137538650.0,
+                135711638.0,
+                130191989.5
+              ],
+              "tpot_median_ns": [
+                48927275.82258065,
+                50692875.38709678,
+                49786885.33870968,
+                49232784.90322581
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9636779233909976,
+                "BA": 0.9857936300656205
+              }
+            }
+          },
+          "client_index_equivalent": true,
+          "historical_client_index_equivalent": true,
+          "performance_scope": "same-index-comparison",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "receipt_sha256": "640aab9b111694ed857a50db750bbd366ec2b8aef38dc272dbd639d722271e20",
+      "status": "recorded",
+      "arena_mib": 2688,
+      "physical_pd": 0,
+      "historical_physical_pd": 1,
+      "arm_order": [
+        "control",
+        "reuse",
+        "reuse",
+        "control"
+      ],
+      "timing_source": "client monotonic clock",
+      "timing_scope": "complete request group; startup readiness is separate",
+      "numerics_pass": false,
+      "verified_sse": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "ready_ns": [
+        80242375596,
+        77295097082,
+        77971746120,
+        74292039493
+      ],
+      "peak_hbm_bytes": [
+        [
+          2681995264,
+          0
+        ],
+        [
+          2885681152,
+          0
+        ],
+        [
+          2885681152,
+          0
+        ],
+        [
+          2682388480,
+          0
+        ]
+      ],
+      "physical_tasks": [
+        [
+          410148,
+          0
+        ],
+        [
+          410134,
+          0
+        ],
+        [
+          410134,
+          0
+        ],
+        [
+          410148,
+          0
+        ]
+      ],
+      "explicit_owner_close": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "groups": [
+        {
+          "group": "warm",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 8,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                345661597,
+                345085054,
+                336977534,
+                305263645
+              ],
+              "tokens_per_second": [
+                23.144023141222714,
+                23.182690491139034,
+                23.7404550536001,
+                26.206854733717144
+              ],
+              "ttft_median_ns": [
+                80017068,
+                94109891,
+                86061418,
+                75438479
+              ],
+              "tpot_median_ns": [
+                37380292.428571425,
+                35834644.571428575,
+                35829369.14285714,
+                32815577.0
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 1.001670727240479,
+                "BA": 0.9058872304525797
+              }
+            },
+            "current": {
+              "wall_ns": [
+                315924847,
+                342132040,
+                333276839,
+                312452993
+              ],
+              "tokens_per_second": [
+                25.322478038582386,
+                23.38278519603133,
+                24.004068281504555,
+                25.603851392775745
+              ],
+              "ttft_median_ns": [
+                89225708,
+                81711001,
+                84073807,
+                87768384
+              ],
+              "tpot_median_ns": [
+                32347823.85714286,
+                37176674.0,
+                35585226.14285714,
+                32079834.714285713
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.923400354436258,
+                "BA": 0.937517872341558
+              }
+            }
+          },
+          "client_index_equivalent": true,
+          "historical_client_index_equivalent": true,
+          "performance_scope": "same-index-comparison",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        },
+        {
+          "group": "single-en",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                4205434907,
+                4340590628,
+                4313855981,
+                4307236811
+              ],
+              "tokens_per_second": [
+                30.43680447578498,
+                29.489074407133884,
+                29.671829695697948,
+                29.717428044148466
+              ],
+              "ttft_median_ns": [
+                44970377,
+                49840627,
+                48476675,
+                49532616
+              ],
+              "tpot_median_ns": [
+                32755489.68503937,
+                33784837.33858268,
+                33585072.385826774,
+                33521300.27559055
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9688623663037591,
+                "BA": 0.9984656024611963
+              }
+            },
+            "current": {
+              "wall_ns": [
+                4238086541,
+                4394618558,
+                4343770375,
+                4255078302
+              ],
+              "tokens_per_second": [
+                30.202309169882522,
+                29.126532442044997,
+                29.4674876776837,
+                30.081702595187636
+              ],
+              "ttft_median_ns": [
+                45354191,
+                49654883,
+                53035358,
+                48086010
+              ],
+              "tpot_median_ns": [
+                32988305.527559057,
+                34211725.00787402,
+                33784551.36220472,
+                33125320.88976378
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9643809775674278,
+                "BA": 0.9795817768106584
+              }
+            }
+          },
+          "client_index_equivalent": true,
+          "historical_client_index_equivalent": true,
+          "performance_scope": "same-index-comparison",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        },
+        {
+          "group": "single-zh",
+          "choices": 1,
+          "http_requests": 1,
+          "tokens": 128,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                4246922189,
+                4363988127,
+                4320960165,
+                4245103919
+              ],
+              "tokens_per_second": [
+                30.13947378916765,
+                29.330968892436676,
+                29.62304559917182,
+                30.15238317891459
+              ],
+              "ttft_median_ns": [
+                63734240,
+                70966910,
+                69713821,
+                64735555
+              ],
+              "tpot_median_ns": [
+                32936710.90551181,
+                33799284.03937008,
+                33473751.551181104,
+                32915647.55905512
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.97317455167311,
+                "BA": 0.98244458567
+              }
+            },
+            "current": {
+              "wall_ns": [
+                4292478648,
+                4391241511,
+                4381089862,
+                4286270507
+              ],
+              "tokens_per_second": [
+                29.819600863859673,
+                29.148931954519412,
+                29.216474446284707,
+                29.862790925341848
+              ],
+              "ttft_median_ns": [
+                69181583,
+                70027386,
+                73194802,
+                65572513
+              ],
+              "tpot_median_ns": [
+                33252486.196850393,
+                34024481.78740157,
+                33919612.055118114,
+                33233090.51968504
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9775091252092146,
+                "BA": 0.9783571307627289
+              }
+            }
+          },
+          "client_index_equivalent": true,
+          "historical_client_index_equivalent": true,
+          "performance_scope": "same-index-comparison",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 1
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        },
+        {
+          "group": "eight",
+          "choices": 8,
+          "http_requests": 8,
+          "tokens": 256,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                1688482086,
+                1746495587,
+                1710179729,
+                1702787781
+              ],
+              "tokens_per_second": [
+                151.61546700590816,
+                146.57924240148682,
+                149.6918690234341,
+                150.34169428304114
+              ],
+              "ttft_median_ns": [
+                165335783.0,
+                162221367.0,
+                159226009.5,
+                153219659.0
+              ],
+              "tpot_median_ns": [
+                49108175.53225806,
+                51005080.79032258,
+                49972546.53225806,
+                49942557.451612905
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.966782910056102,
+                "BA": 0.9956776776881092
+              }
+            },
+            "current": {
+              "wall_ns": [
+                1689332251,
+                1720563914,
+                1735604194,
+                1680504296
+              ],
+              "tokens_per_second": [
+                151.53916575526267,
+                148.78842797815415,
+                147.49906740545708,
+                152.33522497344453
+              ],
+              "ttft_median_ns": [
+                149237295.0,
+                158602145.0,
+                159441370.0,
+                145054259.5
+              ],
+              "tpot_median_ns": [
+                49552051.33870968,
+                50304551.338709675,
+                50793073.96774194,
+                49455829.5
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9818480076526818,
+                "BA": 0.9682531891830632
+              }
+            }
+          },
+          "client_index_equivalent": false,
+          "historical_client_index_equivalent": false,
+          "performance_scope": "timing-only",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "0": 2,
+                  "equal": 6
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "0": 2,
+                  "equal": 6
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "0": 2,
+                  "equal": 6
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "0": 2,
+                  "equal": 6
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 6,
+                  "0": 2
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        },
+        {
+          "group": "ordered-same",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                1661974155,
+                1702514789,
+                2082107378,
+                1672357536
+              ],
+              "tokens_per_second": [
+                154.03368291247585,
+                150.3658010221255,
+                122.95235236422086,
+                153.07731420417983
+              ],
+              "ttft_median_ns": [
+                137584647.0,
+                152502457.5,
+                149326494.5,
+                139521864.5
+              ],
+              "tpot_median_ns": [
+                49163377.048387095,
+                49994893.32258065,
+                62334495.61290322,
+                49432005.01612903
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9761877933384577,
+                "BA": 0.8032042697079382
+              }
+            },
+            "current": {
+              "wall_ns": [
+                1677765445,
+                1704930737,
+                1719883490,
+                1684976470
+              ],
+              "tokens_per_second": [
+                152.58390304969,
+                150.15272728935497,
+                148.84729197557445,
+                151.93090500545685
+              ],
+              "ttft_median_ns": [
+                140921243.0,
+                148891467.0,
+                148580622.5,
+                139899446.0
+              ],
+              "tpot_median_ns": [
+                49566765.53225806,
+                50181118.27419355,
+                50673760.79032258,
+                49828592.870967746
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9840666301507356,
+                "BA": 0.9797038461018077
+              }
+            }
+          },
+          "client_index_equivalent": false,
+          "historical_client_index_equivalent": true,
+          "performance_scope": "timing-only",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 7,
+                  "0": 1
+                },
+                "complete_sequence_multiset_equal": false,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 7,
+                  "0": 1
+                },
+                "complete_sequence_multiset_equal": false,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 7,
+                  "0": 1
+                },
+                "complete_sequence_multiset_equal": false,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 7,
+                  "0": 1
+                },
+                "complete_sequence_multiset_equal": false,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 7,
+                  "0": 1
+                },
+                "complete_sequence_multiset_equal": false,
+                "equal_in_first_token_order": false
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 7,
+                  "0": 1
+                },
+                "complete_sequence_multiset_equal": false,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        },
+        {
+          "group": "ordered-mixed",
+          "choices": 8,
+          "http_requests": 1,
+          "tokens": 256,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                1720876609,
+                1811221332,
+                1789192471,
+                1744281081
+              ],
+              "tokens_per_second": [
+                148.76139210745703,
+                141.34109149284248,
+                143.0813085508451,
+                146.7653366126259
+              ],
+              "ttft_median_ns": [
+                198347255.0,
+                217194939.5,
+                217181194.0,
+                199223316.5
+              ],
+              "tpot_median_ns": [
+                49108609.70967741,
+                51415322.06451613,
+                50703162.870967746,
+                49829103.69354839
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9501194462521934,
+                "BA": 0.9748985138670416
+              }
+            },
+            "current": {
+              "wall_ns": [
+                2093686290,
+                1774622400,
+                1799018815,
+                1736499979
+              ],
+              "tokens_per_second": [
+                122.27237730061269,
+                144.2560400454767,
+                142.2997902331555,
+                147.4229790359243
+              ],
+              "ttft_median_ns": [
+                215131739.5,
+                212910179.5,
+                215564570.0,
+                199256258.0
+              ],
+              "tpot_median_ns": [
+                60584654.88709678,
+                50359337.96774194,
+                51073037.03225806,
+                49582582.03225806
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 1.1797925519254124,
+                "BA": 0.9652483701233553
+              }
+            }
+          },
+          "client_index_equivalent": true,
+          "historical_client_index_equivalent": true,
+          "performance_scope": "same-index-comparison",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": false
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        },
+        {
+          "group": "controlled-eight",
+          "choices": 8,
+          "http_requests": 2,
+          "tokens": 256,
+          "timing": {
+            "historical": {
+              "wall_ns": [
+                1688181545,
+                1736598156,
+                1731217102,
+                1708101283
+              ],
+              "tokens_per_second": [
+                151.64245857219106,
+                147.41464461165765,
+                147.8728460481671,
+                149.8740165749293
+              ],
+              "ttft_median_ns": [
+                129506729.5,
+                137054553.5,
+                135575044.0,
+                131194999.5
+              ],
+              "tpot_median_ns": [
+                48775227.51612903,
+                50058236.29032258,
+                49933614.58064516,
+                49377088.5
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 0.9721198535005239,
+                "BA": 0.9866476486552176
+              }
+            },
+            "current": {
+              "wall_ns": [
+                1733717545,
+                1730570021,
+                1735975441,
+                1703273949
+              ],
+              "tokens_per_second": [
+                147.6595773851963,
+                147.9281374885206,
+                147.4675239947706,
+                150.29878203109885
+              ],
+              "ttft_median_ns": [
+                132337760.5,
+                135298110.0,
+                135284168.5,
+                130387495.0
+              ],
+              "tpot_median_ns": [
+                50135633.17741935,
+                49936926.33870968,
+                50093547.0,
+                49234538.161290325
+              ],
+              "candidate_over_control_tokens_per_second": {
+                "AB": 1.0018187787617985,
+                "BA": 0.9811624685305672
+              }
+            }
+          },
+          "client_index_equivalent": true,
+          "historical_client_index_equivalent": true,
+          "performance_scope": "same-index-comparison",
+          "token_comparisons": {
+            "historical_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_historical_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_corresponding_historical_arm": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_first_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ],
+            "current_vs_last_control": [
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              },
+              {
+                "first_difference_counts": {
+                  "equal": 8
+                },
+                "complete_sequence_multiset_equal": true,
+                "equal_in_first_token_order": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
