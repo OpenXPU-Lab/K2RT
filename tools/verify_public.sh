@@ -151,6 +151,8 @@ python3 -B -m compiler.platform.w8_evidence22 docs/research/w8-serve22.json \
 printf '%s\n' 'PASS single-domain W8A16 evidence, mixed planning and owner audit'
 
 python3 -B -m unittest discover -s compiler/lowbit -t .
+(cd examples/gguf38 && python3 -B -m unittest test_smoke test_guard)
+python3 -IB examples/gguf38/replay.py
 python3 -B -m unittest runtime.test_endpoint37 examples.hpc.test_worker37 examples.hpc.test_route37
 python3 -IB tools/mlp37/metrics.py docs/research/mlp37.json --sha256 6a5c5114beaa3b3c04a114f5a17f64669e7846756f7831d105315285084fd511
 python3 -B -m unittest runtime.test_endpoints36 compiler.platform.test_resident36 compiler.platform.test_native_io36

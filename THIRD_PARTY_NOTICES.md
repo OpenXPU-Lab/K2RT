@@ -47,3 +47,6 @@ The [SSE driver delta](docs/research/sse14.md) works on a separately authorized 
 ## Q4_0 gated MLP
 
 The [ACT37 encoder](tensor/kl1_hpc_w13_act37/LICENSE.upstream) and [1D N64 wrapper](tensor/kl1_hpc_mlp32/oned.xpu) derive from the MIT-licensed UnagiDojyou/kunlunK200_lib revision 6c71021078922324176dfb38540399474d442a65. Retain the [original MIT license](tensor/kl1_hpc_mlp32/LICENSE.upstream) and [upstream notices](tensor/kl1_hpc_mlp32/THIRD_PARTY.upstream.md). The [component inventory](tensor/kl1_hpc_mlp32/UPSTREAM.md) distinguishes original kernels, modifications and K2RT code. SDK headers, libraries and compiled loader images are external.
+## GGUF inference adapter
+
+[kunlunK200_llama.cpp](https://github.com/UnagiDojyou/kunlunK200_llama.cpp/tree/cbd37dcec33bcaf7c16b3ad35c51fa83baa903a2) and [kunlunK200_lib](https://github.com/UnagiDojyou/kunlunK200_lib/tree/6c71021078922324176dfb38540399474d442a65) are external MIT-licensed projects. The source overlay in examples/gguf38 includes matched fragments for those versions. See the [ggml authors' license](examples/gguf38/LICENSE-llama.cpp) and [Deelon's license](examples/gguf38/LICENSE-kunlunK200). Preserve the upstream notices when building or redistributing derivatives. No model, vendor SDK or compiled accelerator image is included here. Model weights and the SDK have their own terms.

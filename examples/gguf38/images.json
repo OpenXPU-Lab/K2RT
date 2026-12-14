@@ -1,0 +1,522 @@
+{
+  "kunlun-attention-copy": [
+    "ac32d392b26d23446df39bc4b0125cc10a7aa323e0e1f95181a8e19a3f8da0ce",
+    "e58e045bb5bff94ab6cca00b835115917d00abe36f3805cca3e37d7e04e4a649"
+  ],
+  "kunlun-attention-matmul": [
+    "981c06c55cce96b7cdc1a1242fb4f671f5827d30b8bf4f0db7a6d5f82005f339",
+    "59ac3aa11c8ef6762767647d38eaf970550078db251bd5c3091200accdd1ee46"
+  ],
+  "kunlun-attention-pack": [
+    "f0f14b608954353227ca295cdadbf5fc2b5de38aec1bd09eff753211e64f3d07",
+    "eef3f99adddc35012ec1b41263772e3681848aa15b312c9f858b8d9339ee3c43"
+  ],
+  "kunlun-attention-range": [
+    "ae9140fb236ef3c7f8756324b1965398a39971e05478e3b8116f437c3eee60c1",
+    "fa1d45e2742c7f284170f82c2667fffdc6c4676c92f323feb1b4deba7157f070"
+  ],
+  "kunlun-attention-range-dma": [
+    "7381c8a15139b1653cb32097a5ca8b2a4435d020fea2c7d5129e569c54e3f427",
+    "146639a6c80329bcbd24715ae6aaa7603e290f109cec6371ce31ce653f73cf01"
+  ],
+  "kunlun-attention-rope": [
+    "f5276aa58429814b68ddb03014dff79e7820989748b426026c24cdd7eb296dc1",
+    "c68f1cc2a88702ccf7cab7b20cf6a2dbafc53bd0343e4f9e314a19ba8a718a2c"
+  ],
+  "kunlun-attention-rope-phase": [
+    "2d1d8b68ad26cb6d38a836520bff823553ae5475fc29caf174292a989a0ead10",
+    "ab9dd948d085b1a2840d644ccf428d37bbfb5f70f2872b6c8c46bb4029115e55"
+  ],
+  "kunlun-attention-sdnn": [
+    "d43a9aea3450c418c79494e91c7dce586cedd72c575434e1dd5c72d0d4108133",
+    "35fd4533e3f5d7247aea015c632bafaa312501284306b48f57113e00ee2019a6"
+  ],
+  "kunlun-attention-softmax": [
+    "52982b39370eec18fd2ca8ce07306bd9bca8571d315c4d499901886b44c3eefe",
+    "5ab7b6723ed13289750b57a098646b0ad26885c0d8a7cfa272d08308943dec99"
+  ],
+  "kunlun-attention-softmax-fast": [
+    "ebb3f819a3223dc1f0c7402c93672b29c31991e4cc595975100dab65c3e3d79b",
+    "5d50fb4e52c567712c9369b35cfd21e1e5ce2d084848ce5dec47218717f6a7f5"
+  ],
+  "kunlun-attention-softmax-typed": [
+    "6c48a6f1902d58a8ab7f80ff4feb1fdde6da9305ae05443cad84f7df7a78d7cf",
+    "c5b1ca8669a9146dd95ffb06818b16544ef9af243aecafc28e12072846d1c500"
+  ],
+  "kunlun-combine": [
+    "1f9229312179647c1d04bff138d5a502a338100bcb11cb0b10db9a2362cb3e90",
+    "5d24e50825903077183861e4e896a0e1b930e7035dd8a1392fff8667e218779c"
+  ],
+  "kunlun-common-combined": [
+    "9ce5a9f6f055f30602cd91249203591c07a23610f714de08693839ed01d85246",
+    "dea8754ef2e9f5d3938e40aea8d7b941bb01dc420f619783b36c7e3c49efd744"
+  ],
+  "kunlun-common-combo2": [
+    "2568c49b091b7d7d156d10df38134929f2b8610ef9995ebfba117cfed284ea2f",
+    "dea8754ef2e9f5d3938e40aea8d7b941bb01dc420f619783b36c7e3c49efd744"
+  ],
+  "kunlun-common-combo4": [
+    "9f1d19fba5cea56d1fbd48ad4a7838aaec6add6a80096b65e31609fd3502a16a",
+    "dea8754ef2e9f5d3938e40aea8d7b941bb01dc420f619783b36c7e3c49efd744"
+  ],
+  "kunlun-common-combo4-owners": [
+    "30c88d18b54e91f9cdae9e0a4e062078d0584749ab18ef09d7074b786b89bdc5",
+    "b8930f87071e6af2ccad23fc29769af87e43179531ba45026b88f4d7fe62b441"
+  ],
+  "kunlun-common-fallback": [
+    "7f61f22ad235d2be7910f939e3d76908eb604330ef96900a76f3196799a24247",
+    "a595e736e4497173a4fadb33da9a9d5ad757c632d2edce0c8ffb9051e26160a5"
+  ],
+  "kunlun-common-gemv": [
+    "233efd022c770ec249f7dbbe1647f0014f3ed67ae4e26f76bbd5f7e32df356e1",
+    "a71b39dfb6e87c932d6a873974b90bbc913b38a3a5ceb14df4b17065eeaed9da"
+  ],
+  "kunlun-common-gemv-addr32-nmajor": [
+    "10fbe488a4f4ba43503c892944ca42ea2dc577e8d1150dfd610e59361668abc4",
+    "df2d6bb0883ec13ffd062265e5774e71df730ae726bffc9f4ae940593d5ca804"
+  ],
+  "kunlun-common-gemv-addr32-stream": [
+    "a0b3ddf5bc661b25c0c1a258bc591543a72b5da48c16ae7b425264f4e860f897",
+    "47b8b10217ef89955fdd4199a9a56e7052706f1aa5299a0cb2c219ca50274490"
+  ],
+  "kunlun-common-gemv-nmajor": [
+    "dd6f94160a173e22cd4d7158eea9c9bb3041e81d5dad1f70c93372f3b5200805",
+    "42d362f5b9b28cd4a2f9252785765b6ce65539d7fe1e67483b76295c4273afe6"
+  ],
+  "kunlun-common-gemv-pair-dma-const-nmajor": [
+    "49de03725635a725b17d21ccd2cb1db48b8dfcdc47ecd81d7678be3c0680629f",
+    "6df5e5f3beedebc0bb03b584bdcd3f40b0021057b0b66f7125adc0ceddb85c09"
+  ],
+  "kunlun-common-gemv-pair-dma-const-preaddr-nmajor": [
+    "069f3dcaf56a2704f8c9ca7552944e3556cfea3f0032f017877bada801690fe7",
+    "739b0ce3c2bf1588440f29530dc8be4ed2ea3225d51576b355ed676b85727461"
+  ],
+  "kunlun-common-gemv-pair-dma-const-preaddr-stream": [
+    "544979993e5c5a7f86bb09c3565fde8170b847f491eebbb5d41b60ae0ab7c850",
+    "82c67fa9c163b4ee2ec24c4ecb9c111d50609f589526c3846354387b3c6cdf8b"
+  ],
+  "kunlun-common-gemv-pair-dma-const-stream": [
+    "2e4aae0b541a91cdf5142e509ba8be023a7191a58623c66cc0122fa626867b95",
+    "0c70dfec802fb7aefbd240293a50da47ab28f151caddf96103827757b8262f93"
+  ],
+  "kunlun-common-gemv-pair-nmajor": [
+    "30c153dbb3d86beb536abc2871e78c63d24655352a5207c0cbfd588c61b090a9",
+    "f215c015917e718a329fe49ca44e35e51407d4d1ce1868c0046033c83c73f3c2"
+  ],
+  "kunlun-common-gemv-pair-preaddr-nmajor": [
+    "2734c8f4edbba326079abcc9a5c8a9898259cd5fec97b49fff2bff39b2b94d1f",
+    "4bb4cd1db6f1f13da58e11e57712a443172e95971b0f558a3b1cefeefd958dba"
+  ],
+  "kunlun-common-gemv-pair-preaddr-stream": [
+    "9901ea5b166ed0d86b64974a4179a4457f42d99ebddd1d18fdc9ba29a9914215",
+    "a7d7e0a10eb9a731ee16496844ab20c74991103da06a31e6011947128233375b"
+  ],
+  "kunlun-common-gemv-pair-stream": [
+    "b0c7f3b1b4af9fdddd81369c0e4cc206ef5a2ca155136964c2c07be8b1b0db34",
+    "609deaca2ce51ea95dd3b7168516608ea8dff728473eaf56e60170370551a9d3"
+  ],
+  "kunlun-common-gemv-stream": [
+    "f8d9cda01c084fe1af383b912d161d2d9dbbfd85b7454857809a6a6e90bf5f56",
+    "9d1bae915f39252394ce366929d9865ca399bf46fa8774202810ea85b882e5f7"
+  ],
+  "kunlun-common-io": [
+    "ef7c94fc901bcdc323b4d95a65c324ae57ea552762cf4534baecdd121c6043ec",
+    "8eb6576c7ee0156801ecea5323ac75c5f7d6a4ae6f3f2dcc9f9aeeed677f344a"
+  ],
+  "kunlun-common-join-slices": [
+    "1faeed1a725ee12aa6558cd765922e1e6a4593846a53d6e1e0035dad48723546",
+    "20e7117e51a49ccca66bd2b35d7c00a348bfbcb7b1252d30707a1a6effd7f74f"
+  ],
+  "kunlun-common-main": [
+    "8850cd8fa8891b91b746265bcb68408027e44dc3f79220136b034aa7e5bdd869",
+    "b005ca205f517f4f4e566c326a8dcb3bb31d8621b118afab13fe79a6949fc0ad"
+  ],
+  "kunlun-common-main-exact": [
+    "644d2f1365f7afd5a1d42e778cefce38dfb9080b7b4463792813108877269777",
+    "b005ca205f517f4f4e566c326a8dcb3bb31d8621b118afab13fe79a6949fc0ad"
+  ],
+  "kunlun-common-main-pack": [
+    "8bb0bdc10b3b76f671e3e31ff7926d48babaaa70f3c14389590d00e4881c725e",
+    "b005ca205f517f4f4e566c326a8dcb3bb31d8621b118afab13fe79a6949fc0ad"
+  ],
+  "kunlun-common-max": [
+    "6781a56e43eadd8cfbb9efeae010e4e404797e5a68acdda93687cdccfdabe948",
+    "a39cf220ff0295fd1f80cb6e5e1c318284c674829e1d3df698156b7bc7fe431f"
+  ],
+  "kunlun-common-max-exact": [
+    "e4b71489619e1dc3fade433abd24d2b3331479c765cae97f4f40a196a7bf8664",
+    "a39cf220ff0295fd1f80cb6e5e1c318284c674829e1d3df698156b7bc7fe431f"
+  ],
+  "kunlun-common-quant-partial": [
+    "4f0ceb6c19408e0c276607b03b240d0dd01ee78995056c24b17eb8532cde1b8e",
+    "df58c36dd1a7ea54bb0df67e943dd30a18234436166cb39906d1d34cca92157e"
+  ],
+  "kunlun-common-quant-row-fused": [
+    "02dbf91ee5028058ae6620397d308d44f9d2585d2c8b97bf2e558fd8b374784e",
+    "1144706894cdffa819983bcc031f4f227274dd0ae6dd90e0f55c5ba4b3492232"
+  ],
+  "kunlun-common-quant-row-serial-fused": [
+    "572a3ca93949bdf692171a9fc4a44ce19aaeb956d3ce88ad75a65646114ad5ef",
+    "2c28ab0635e08bb3112d001450a89344738c2188d481020e302bdda1c0a9571b"
+  ],
+  "kunlun-common-residual": [
+    "a86a7879f6f52f1d9e553f9dbe1c2f6fe13226043698211cbb6be64509cd3bb1",
+    "12ea1e7db6306e7985f8de276828bbd9061bd9afb9325cbfc124dfdda5773e32"
+  ],
+  "kunlun-common-residual-exact": [
+    "f045cf53ceff2ce6d43202328d65aa659b2a46175169b7e1b91aa82ae266b022",
+    "12ea1e7db6306e7985f8de276828bbd9061bd9afb9325cbfc124dfdda5773e32"
+  ],
+  "kunlun-common-residual-pack": [
+    "19a6e1028ae926e9d1aa4255cca2d339dfbf31ae95299f9c8be3cac30326cbfd",
+    "12ea1e7db6306e7985f8de276828bbd9061bd9afb9325cbfc124dfdda5773e32"
+  ],
+  "kunlun-common-rows128": [
+    "0b8f6861db3698604cae78973af6193ebbaca5464ee2bd438e5bc8d6b0939626",
+    "dea8754ef2e9f5d3938e40aea8d7b941bb01dc420f619783b36c7e3c49efd744"
+  ],
+  "kunlun-common-rows128-owners": [
+    "2834bfe33db4f04a15d89a120236d94e3cffe6187bc957fddf7e87bc57e2c795",
+    "6efbad80c657d41d03821ccdcb340379acf900ea723264db5c61af20ee69f9fb"
+  ],
+  "kunlun-common-rows64": [
+    "5e855050549a239c375ec8b2d25d05c464697646ccd67cbf1523d4a67f7ce99f",
+    "dea8754ef2e9f5d3938e40aea8d7b941bb01dc420f619783b36c7e3c49efd744"
+  ],
+  "kunlun-common-sum": [
+    "4b452c66a5692fe633ea7ebf66c2c1c37c08a5f4621d9566fb921cfa3a0e9837",
+    "ca5418fe703bb36027e59f96c0eec6fcd781e46c0dd3b173a259ada17a9bee7e"
+  ],
+  "kunlun-common-sum-fast": [
+    "c69b03ead90b98a88ab229d9bbcb5e53a692b5d3f92bbdbbd1bf56a060643150",
+    "0b459f64ff3d203ad18482cbbf5e6262dc178d99f355374d2ecb274cb5b7ba37"
+  ],
+  "kunlun-common-sum-pair": [
+    "98bf53c95debecee5d13b8c922d1f558b8553c2738c74072e9dad8a19ec035ec",
+    "d554e4db9aa8ad3d201d1ae4d859e04edff1584e8c38d47208dbf2f91a11a695"
+  ],
+  "kunlun-common-sum-pair-fast": [
+    "d0a87436184fb8c691b5eb887e61624b78c17c7035e2316cb211b3be2290abe3",
+    "25a3303a017e905694f4ce092898cee3043e43f36733df772bc3d70bc9c79f35"
+  ],
+  "kunlun-common-wide": [
+    "fde53b19084b4ea0681fb1ccdea779b25063b1fb149470b25275cd8ca50cef60",
+    "dea8754ef2e9f5d3938e40aea8d7b941bb01dc420f619783b36c7e3c49efd744"
+  ],
+  "kunlun-copy-rows": [
+    "1ef667e89060a902593636edabf8a8199823a4d4b12e73a90c5103c4838eed86",
+    "d8a68ee8fe01426667d0cc418dcfe75b67f7f24c7c5b63ac9f2c15c41ef3f5c6"
+  ],
+  "kunlun-elementwise": [
+    "4d979948001ee03feddb2d50c979bb36f7efa51aebc6eeb70220a338f9740d23",
+    "e6303777344b28109cd8e68f9dbaf9e1f3f215abf558b18fd5ced2511b94f6d7"
+  ],
+  "kunlun-elementwise-broadcast": [
+    "9b9ec4b47b6acc8e477e749fb86c71daa95ff16cf8099e03a1d3008c01a79db6",
+    "11e4d35c39067b758281605b7fc4b33f3d2c75d95c1c94532370a7bf0d3d099d"
+  ],
+  "kunlun-flash-decode-kq": [
+    "50c199d009021590094ff8f1229306281f532eed4a92e5cf7135ea2c5f17d214",
+    "2e99abbc734ad27baa4e456ad528910547acf9312a8ae25d55fb7e79b295ab03"
+  ],
+  "kunlun-flash-decode-kq-head": [
+    "cf3652552b5b60c19f4d697302549d946f88cf51df55f1e68dd25168966ae311",
+    "3df917492f60b909e49d9cb7b02c49a6d4c56f6e129ae798c0b367c65efd2b53"
+  ],
+  "kunlun-flash-decode-kq-kv-group": [
+    "50882d72c5628a4319b537c0e0deaea79b9e82cbd9c1d72355e792ad285ac161",
+    "c2307d797da003e7f6e15c188a772345e4b5684c0bf3018c170e9ab314953f45"
+  ],
+  "kunlun-flash-decode-online": [
+    "15a49b006f3b89dd0e6d08104238e7469f9722ae32923e519ff13b2848061a5d",
+    "78c04d42d86d770f953460750ba78accfd07706605d54903b6ab7a273e5b0570"
+  ],
+  "kunlun-flash-decode-online-head": [
+    "09fb38d5aefeea2da7206e043ec2ee3696cefafb1e6dc53ad93ea135bc9a0e91",
+    "988228c8c4e6e181a56ba6aad34f20f6f93bbcec5745e1ab7854cb86a9db4bb5"
+  ],
+  "kunlun-flash-decode-online-head-simd8": [
+    "e06e842723eb9b416721a65a0e22087cf8e31251351d85f9cc4671572a79e657",
+    "b161bdeeaae3969b1f0041feae3df9c61fde1423a57ba1c6df66eac3c6f1434b"
+  ],
+  "kunlun-flash-decode-online-simd8": [
+    "0af3dbaf3493560c9f2f91bfb2d9397c552b24f589397d95a03f10ffb6fb7a72",
+    "9fd87fafdb9a703dd3a7b1b6d4473118a1e531fe74cfef9e350e442339a9fff2"
+  ],
+  "kunlun-flash-decode-pv": [
+    "c6b1955802dd0bbf54d380671c0b14fce380cae9cebf4ec34ad7d773f9792261",
+    "8ade1c6bb4c7f960865e0bbe3494e9bfe50ccb43dd49593f2dbc9b962bc7c319"
+  ],
+  "kunlun-flash-decode-pv-head": [
+    "ccc3fbd79184395b2f9cbd9fb51adc8d9b0f6e53f05caf9ccdfd67e20e3719ea",
+    "517da5e4aff10a178c65ce8e2f0ce4f26e2d0bf340b5226eae9d3d8cd3174519"
+  ],
+  "kunlun-flash-decode-pv-head-affinity": [
+    "8bf1056b5bf3e29d4f10b670e77f98b321cb21eb6972a6f410ec478b03e0c52c",
+    "a330b6f8a7c0a7b1d32a26307b979b20d8940f1b0e1476bbadab4293780f59c8"
+  ],
+  "kunlun-flash-decode-pv-head-kv-group": [
+    "d2cf734b5be1d799d8dd38c3bc18c00ddedadc83e5b8889ab32c1fcf06e17466",
+    "241a32494e5cd6d16c4c324e09f927ac856fb03d186a0b12f812e1200e58be52"
+  ],
+  "kunlun-flash-decode-pv-kv-group": [
+    "1099f8df6a3344271b4af87dcfa3a16e47563239f006a520b9f6b774b7854b21",
+    "1b227e8fb9a359e200ec1eb078556bd1ce074b4b0ee19de20c681f52543a52d9"
+  ],
+  "kunlun-flash-decode-reduce": [
+    "7370fbcd645f3fa9447af5548b2348d98b275930411ce4fbcb469cbf77c8156b",
+    "df7f861a38a3a194bb5e2fd0c8ef51dd44f5e9bba3cb08ac03ca9aa0572b2296"
+  ],
+  "kunlun-flash-decode-reduce-head": [
+    "f02c3e67efcb98bb54343e4283606adee44b3e1046221bfd83b631cfa1ae29c4",
+    "cf683e4236cf75a59b704f5b1d50636794959f745928dbebee5e5c6c8c72f47b"
+  ],
+  "kunlun-flash-kq": [
+    "4962cd4636cf228fd94ffec654992ce475d6646441014d9093ca6573c42fc00d",
+    "e536704655a1defc0bbfc1889a3e49acb687ae5cc1c6bf47f596a817eecc450a"
+  ],
+  "kunlun-flash-kq-kv-group": [
+    "2a499e0f007d30ce8e4d9907ef16b554d396d82ef36326341387fafe089bd4e5",
+    "9d569fb8f61711759d96da479aff7336ed5b81ada8915621d7891bcae1bd74fa"
+  ],
+  "kunlun-flash-kq-reuse1024": [
+    "a6d0f4ff24a22e77d561d6573958c239b5accbc221724fe59b7fd91d20895c42",
+    "b4fd0cd3accc206e19d918312e416ab3af704130c9e7c6a89787024a3507f3b8"
+  ],
+  "kunlun-flash-online": [
+    "b40d01bf9fce4fccb055c171df3d4b29cf5b8893e8d5ee3d773b74284b74a69f",
+    "a988fec60c61997a014ca13498435d3b99d8815d5989b97adb523fd942b4e7ff"
+  ],
+  "kunlun-flash-online-ordered": [
+    "7a21d2e7a4a836320ab6b7f2d65b562d1d7052090c27dadd0f74dfc7c29b1656",
+    "557536721cf30a29a1385951af63504a3342cda3e7cc23225559d7c8d54e26e1"
+  ],
+  "kunlun-flash-online-simd8": [
+    "2cc74df6de6c95a5b070ecb989000ea18949b00d8e22d48e3e8fa041d5322480",
+    "4b480cb3b135853919ae18ccdf668d4670eee53b8e796ea62d5830817f891861"
+  ],
+  "kunlun-flash-online-unroll16": [
+    "e863b760c915153d9a428341af067ac7479dea403c6338ce93fe96c24251cbf6",
+    "84fae3c7ff867cc94d225985cc88cdc29a2fc6a8dd44a8be29fabe4cea79f1de"
+  ],
+  "kunlun-flash-pipeline-profile-kq": [
+    "a83dcd42c2ff09de8c5e55e500b33a2b7dc9f028eea14c8d833aa62101582e53",
+    "dd8d10ded1015eaeb11600e59e75b46a06b904a8c424c16a9f329fc1896634ca"
+  ],
+  "kunlun-flash-pipeline-profile-online": [
+    "e010220b3bb678773649dcf5af23b564c1424ba3799e06cc74d0bf090b8887f3",
+    "ddd03d7465363c1e1b5813f4a781f248530a08ac8a21b5f614a4ff34252882fc"
+  ],
+  "kunlun-flash-pipeline-profile-pv": [
+    "023fbe6b32aebe04d7c1b8fa22f8f1dc32cd2fd019a3f442fe60ae9f94721d88",
+    "0d7b337dfebd136c47620044bcaeb06303ab34c2bf18d7f16dcbba447609d4ac"
+  ],
+  "kunlun-flash-profile-decode-kq": [
+    "a1cb3f3ebd413d568145c78b436c22c9bd9fa45168aced5c8484574e3e1e4f24",
+    "5ff06c900511cdfbf8dc4bd49f98df3a17877bd1373331941d31cff5b2259d3b"
+  ],
+  "kunlun-flash-profile-decode-kq-head": [
+    "85d8336ab80f2611fc68cb1781d20bcbe058cd2ce5379b864dc7754e83f7e00b",
+    "609ad6b4129a47a6b35aa55e9f301d173f39e3b9dccf572d49b15a024cba00fd"
+  ],
+  "kunlun-flash-profile-decode-online": [
+    "a9e3f97f13870276d54e8585d99e05dec792fa8137e7fa3502e4bcab89f08859",
+    "b2581b68c51e77c1051147bff748c5bc03d3bcdbd0fe73fe953679ce4bf0fb8d"
+  ],
+  "kunlun-flash-profile-decode-pv": [
+    "0dc0ad8bd458b73ab6daeefa90f06008fe8791f94e711c743147af0710bec5e8",
+    "de67ad4aba899d820485b6370668a4b4043d5b2b8593a612e0a2b821290acfa6"
+  ],
+  "kunlun-flash-profile-decode-pv-head": [
+    "ee856139221551129dbd6e0a3ba276c861020e3405e074c3aeeb611a7224e5f1",
+    "790fb4d8142f03a5730e8a3f898295e91a60e0e8c0dcf5bccce169df54df1421"
+  ],
+  "kunlun-flash-profile-decode-reduce": [
+    "463c2ac6b893237dc581fc1faf21551090e554c2451a71077af7855327d2b31f",
+    "d0557b753b4fa018e644c159d6fa2ab2a47d8ea3c999eca28766a35afcc3ed06"
+  ],
+  "kunlun-flash-profile-kq": [
+    "a1820820df96a514c0bbfef64a00a1831d16846a85d94001f3f4357525eef4dd",
+    "bfb7c5717d48867e5158df15f0e8659a81ae346b4ed225ea3872ad14de4e7d6b"
+  ],
+  "kunlun-flash-profile-online": [
+    "21f9f4dbd2127bf615d48b96df8d7e5bf976734901d7d4e8d723fff30b27d84e",
+    "ef670ff332cca0bff0cf2250bf8a68be6dee91540113fe3ddfea52428a0e45f3"
+  ],
+  "kunlun-flash-profile-pv": [
+    "05ae552f6c7fd061afa0dbf921c2707d2725a93615b42527b8054b7329b5e383",
+    "12731847230921e8e0bf407bd93a1eed462dc5c8ba1b1c63762789a2caa63b29"
+  ],
+  "kunlun-flash-pv": [
+    "16ec6213a956568efc719a025aceae0af8785f70d781f77d5b11de29ec774ad0",
+    "4aef6eabe5f5dcc09513bc55b9f27f922e27ed0cf49c1ca721676247866d5ba2"
+  ],
+  "kunlun-flash-pv-kv-group": [
+    "2152a2299532bf36e5bd559eb0ded066adc4d71573b152ad6bb657212280c8b8",
+    "fefbb1438c25a395a8bfda591d5f95ad794923c1392f1db7dbfd82277c3670ea"
+  ],
+  "kunlun-flash-pv-wide": [
+    "6dd73610dc67f7b3b6143ffcf85cc7b830e763ae1262f4c9d36a471bce683d9c",
+    "1de9be870f394e45439f5a235f9da87d02f884d2b775ada8017904cebe429a11"
+  ],
+  "kunlun-flash-range": [
+    "f0a36b8c45e1880dbeb38115cadf14c1da84f8f3685c5f8a97b8f7a2f49e3852",
+    "8e073f48bb6c45113f18196e92f27fefec216d44ccf137df890fd32d5e8c059b"
+  ],
+  "kunlun-flash-set-rows": [
+    "2f3db7938e54d62da9e4365865dd9181d2c82f400768dfc0814db6610d593a9a",
+    "579907355d53b31ce17d1f493f6ae4282687400ff3c9bb66de5cc4652c03dc1c"
+  ],
+  "kunlun-get-rows": [
+    "0b1f0f6da99516a0db2ce6a34eceab47f493cdc8b9ca12d5edeef8719eb799b2",
+    "dfcd995a322f7c7ff7b51d076760a99a40c4e6dbcc35300d9d35181d274b402e"
+  ],
+  "kunlun-get-rows-f32": [
+    "873e249d7478c321123b463ed59f94445985db8728f48412b62db65ef508633a",
+    "c73fc9a3913de51ba5ab420f9e32bebc36580b679427ef99b8c5798a37fcfa4d"
+  ],
+  "kunlun-kv-max-build": [
+    "4c1b9e898640dd431bd56f08ce01c9c78f297daa8e0b07e2148ae74341d03618",
+    "ae333d72977be99d98153a3434223c8408596012ef4b34e6d6f35746e2e709c8"
+  ],
+  "kunlun-kv-max-prefill-writer": [
+    "f0d4679ea9c8c6c7b0e7829156f9c82022e9316f41e5997ae246ef60d9b89b9b",
+    "3c16f749ca1b45b533512cc231ac9a4d9084074aeac11eb2467b10248905db5a"
+  ],
+  "kunlun-kv-max-reduce": [
+    "0a04c7b2e6e129ddcf3d8127b63e359321fae4088490671333e122b74a360e89",
+    "af66d3a202f0e6c86081acb0e7a258b13b2670f357f5891cdc572716798e9276"
+  ],
+  "kunlun-kv-max-writer": [
+    "4b6cdc527a5b76276040918c118ef3e1e97bfed15a84e758959c0f2bc0f1870a",
+    "9a5f9141c39bfc76a99f8cd86b0cd512e016a8a1dfd78c1d501d04f03d971737"
+  ],
+  "kunlun-matvec": [
+    "3a2e3602702c4ab48b25cc28f1a63bce909815bb5c345d239289e3aa6d1c468a",
+    "a9314610c92ffca4ec71cb9d641065d88c924dd6febabd61530be8d805ff0bed"
+  ],
+  "kunlun-native-q4": [
+    "28662bbbfacff50a610df2ff94cf51e9d04a7889c420d3e9bb00cd61a99649fb",
+    "eda3795d79e567ab1c70cfa39f219e07afe1e2e9bf4873d03d086669ae1efb40"
+  ],
+  "kunlun-native-q4-fallback": [
+    "2e851abb8ac579ff71f9d4ce9026a99962ff1d8ba02249ec01168f0ffad94c04",
+    "10564ce73fa9182cb178db5b0fe4b8aa92cf28861854ed92c24c2f62130fa3e4"
+  ],
+  "kunlun-native-q4-main": [
+    "8850cd8fa8891b91b746265bcb68408027e44dc3f79220136b034aa7e5bdd869",
+    "b005ca205f517f4f4e566c326a8dcb3bb31d8621b118afab13fe79a6949fc0ad"
+  ],
+  "kunlun-native-q4-max": [
+    "6781a56e43eadd8cfbb9efeae010e4e404797e5a68acdda93687cdccfdabe948",
+    "a39cf220ff0295fd1f80cb6e5e1c318284c674829e1d3df698156b7bc7fe431f"
+  ],
+  "kunlun-native-q4-n32": [
+    "4ca422347a76958ac36902c643f76fce02df362916f7cb81c722f653bdf34ecd",
+    "f885940dc2c2ada61cadec7a11be32fd443413b59a2a8137c7455b9776ea0656"
+  ],
+  "kunlun-native-q4-residual": [
+    "a86a7879f6f52f1d9e553f9dbe1c2f6fe13226043698211cbb6be64509cd3bb1",
+    "12ea1e7db6306e7985f8de276828bbd9061bd9afb9325cbfc124dfdda5773e32"
+  ],
+  "kunlun-native-q4-sum": [
+    "4b452c66a5692fe633ea7ebf66c2c1c37c08a5f4621d9566fb921cfa3a0e9837",
+    "ca5418fe703bb36027e59f96c0eec6fcd781e46c0dd3b173a259ada17a9bee7e"
+  ],
+  "kunlun-q6-join": [
+    "d95b549ac9a17a0e074d5eb88e8aa48e38d56406f1fb9e12baf9e7a02d206dff",
+    "9df9502df420583227817fc36cc92cbe9d37cae6f423c510699b77983d1d287e"
+  ],
+  "kunlun-q6-onchip": [
+    "e38ca612d5c4676c9392c9c8e9cf49c5d1ea069d22d32856774cf36438b9f859",
+    "6b420ef89dacad72bb50bbd26df1ffaa0f4656457231445cd1d9c673e46f56d0"
+  ],
+  "kunlun-q6-quant": [
+    "67a0f0edc311edc0efa9b32763077866c800b27a5e856121e3f23f72639b309a",
+    "1d2b0ad88027e6f9233b80d99d1f1f9a2a8f97fcfa9559748b97aee36cd19aae"
+  ],
+  "kunlun-q6-sdnn": [
+    "8f46cc07638b3a7c9c8eba326db38612884db1bee6e66924152f331fa3dcb129",
+    "9901b93f5d82c8c29f0222d0ad758b98692d26e05b1a55595622c9b035e8295e"
+  ],
+  "kunlun-rms-output": [
+    "a8a1458c17649b9096413075d14fd711a6bb52ce3bf38c92b88117e5ec783d0d",
+    "57daf5b1df48867060d156aca52ec3265d87aadec94f2f0198a1ebb7290f11d2"
+  ],
+  "kunlun-rms-partial": [
+    "1a2d0f267de2e73aad5ee91c905939c652f132c5dcd10f566be239c6e2551e04",
+    "09977c3dfea29eb7807e898bdf1acd0c38395e5b88a1757c7d20b359b2399798"
+  ],
+  "kunlun-row-pair-7b": [
+    "9ac1b1d13bb8fe824a330c4107e6a0b8adf603a91ae3de11dbda1f448e897736",
+    "8b9338de6d647bd08be91d0530909c2cae29bbd18144b0790ebbfadbea26b51a"
+  ],
+  "kunlun-row-pair-join": [
+    "6ddb69e7a665ed6a5c2820fcd7d2e128d40b6ac41b275cbc2d38e954491f3528",
+    "47977590f6c42bb52997265cf13c9ee70b74a04abe86c6dc53002922fcc0fd0c"
+  ],
+  "kunlun-row-pair-tiny": [
+    "7bdb77c589a440c5df1a3e1eebc485c6bd68985f5a12ddeb62a98bb049979903",
+    "411982fce02600c2952114e2c8be287b58f0456f8b76e98daf2f1761a390fa5f"
+  ],
+  "kunlun-set-rows": [
+    "6b63d2013890234cef56dab113b06fb9a94e2ca23dc8e5026da16353083aab3a",
+    "217d1d6f717c53391fd8be3cf521147273be7fa5f89ece35d615259b7ae7a8e7"
+  ],
+  "kunlun-swiglu": [
+    "dcf0072a179d13e9c0bd09e41cf0faafe18dfaebbe708c7e837008fc140c40d1",
+    "2a16c434d8e528b7c92205bed19a9a63c5a1f24f998277cf56e60762ddc5c71f"
+  ],
+  "kunlun-tp-absmax": [
+    "7e90630fb18c0fd1dc51a7f55db8fad9ab88318469165b6b21d7a5982d38f2d9",
+    "1f8ee5e0196ca0c1c3347a8fa73d30d78ab194fce2cb4f321165688ac96fc632"
+  ],
+  "kunlun-tp-pair-sum-glu": [
+    "e7e3bb67e49508114397b9294ccbcf0404036e84902e2eddf1b57925b1aa11d0",
+    "233f7c2b48abc53781664c83194769973c15b61372ab857a7ac1746d801bbc03"
+  ],
+  "kunlun-tp-quant-main-m1": [
+    "a464f17146251af63d3519e7f739964480df61b362d760abcea2bd33e2a79d3a",
+    "52a3ec0c7dcdd750bef5c4e5d9cb772ec0a162bfce7c401f8930c23a1df3eee8"
+  ],
+  "kunlun-tp-quant-max-m1": [
+    "eb067669254b0339c412b24893b7dacde76f549ce189c0152ed368a0609d65d1",
+    "4768a8b6d2ee1c84b6c8d8b1795e3313c6468e795d708e7c0376d1f598aaacfc"
+  ],
+  "kunlun-tp-quant-partial": [
+    "bc6a15fbe7374ba6fb97ee990e0f575858e9348bad09815bd062c7daac7698cf",
+    "df58c36dd1a7ea54bb0df67e943dd30a18234436166cb39906d1d34cca92157e"
+  ],
+  "kunlun-tp-quant-residual-m1": [
+    "55b3b8c5c6a614401db0b5286924f646183219edaa88262720c0cb29378d216d",
+    "ba157acb410885ddbc3efcf35fab203fee3a86645ce351d2ed65f979e50e2137"
+  ],
+  "kunlun-tp-quant-row": [
+    "fbab99220c55a64731dcc81c5a2b256a184f7fe3445f431fd10a56f949b258a7",
+    "1144706894cdffa819983bcc031f4f227274dd0ae6dd90e0f55c5ba4b3492232"
+  ],
+  "kunlun-tp-sum-inplace": [
+    "fba405e55548d58bef455962fa09edfc4cdb6d1f74d8ee4b19ead3fc3a337236",
+    "1835521a91ff7804d266103c855381ac0593d19222bd01d9a276a1f2b39d4c28"
+  ],
+  "kunlun-tp-wo-gemv": [
+    "c53e17b2d037b2fece42f745eddfb5eb851e608c29acbd7ddc1f34046008b9c8",
+    "cffd9dc3727d7bc8656a1a9a57887d5b2cbfae9c5428480d473c18d99e4f37ae"
+  ],
+  "kunlun-tp-wo-shared-main": [
+    "0d7b4a01d293259ebdbf32a236095cacd8a76894227b51b0ec0cbba8165ad84d",
+    "52a3ec0c7dcdd750bef5c4e5d9cb772ec0a162bfce7c401f8930c23a1df3eee8"
+  ],
+  "kunlun-tp-wo-shared-max": [
+    "eabd305cb3f6279c12730ee7362321faf3eceefdda47ae096362ab5d8939614e",
+    "927122f07f8261e88973ca70d0865eb60bc73f2d9e90147530f9a012d9de9ba0"
+  ],
+  "kunlun-tp-wo-shared-residual": [
+    "84b785ed8d1229dffef5a8532fd42647b89676fd7a736f2fcba49ab5fe90ef5d",
+    "ba157acb410885ddbc3efcf35fab203fee3a86645ce351d2ed65f979e50e2137"
+  ],
+  "kunlun-tp-wo-sum": [
+    "26e59c6b1cedc5962d1e4d6b59dcb71bf7b9f26c0a526b177f31a9dc14bb767d",
+    "0a6d265875b52d21b1a17ddd5b62db2270f692f385ceeb09df93317651f9c441"
+  ]
+}

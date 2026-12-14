@@ -6,6 +6,10 @@ K2RT is a general-purpose compute platform for Kunlun KL1 accelerators. It gives
 
 [Source candidate v0.8.0-rc.1](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.8.0-rc.1) · [Architecture](docs/architecture.md) · [Examples](examples) · [Measurements](docs/research/README.md)
 
+## Generate text from GGUF
+
+The [KL1 inference example](examples/gguf38) runs TinyLlama 1.1B Chat and Llama 2 7B Base Q4_0 with a pinned community llama.cpp graph. The K2RT adapter selects resident Q4 products and verifies device KV writes. Prompt processing and decode use the same weight objects. The [PD0 comparison](docs/research/gguf38.md) separates full-model timings from placement diagnostics and documents the remaining host work.
+
 ## Executable low-bit regions on main
 
 The [mixed graph planner](docs/q4-resident.md) can bind a compact Q4_0 gated MLP, existing XDNN W8A16 sessions, M28 / M1 projections and native attention. It compares admitted plans across named tensor boundaries and charges persistent buffers, KV pages, workspace and explicit transfers. The [GGUF descriptors](compiler/lowbit/README.md) cover seven formats. IQ3 and IQ2 have no device route in this integration.

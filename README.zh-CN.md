@@ -6,6 +6,10 @@ K2RT 是面向昆仑 KL1 加速器的通用计算平台。应用面向一张逻�
 
 [源码候选版 v0.8.0-rc.1](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.8.0-rc.1) · [架构](docs/architecture.zh-CN.md) · [示例](examples) · [实测与研究](docs/research/README.md)
 
+## 从 GGUF 生成文本
+
+[整模型运行入口](examples/gguf38/README.zh-CN.md)复用社区 llama.cpp 的计算图，已在 K200 的 PD0 上运行 TinyLlama 1.1B Chat 与 Llama 2 7B Base Q4_0。K2RT 在原有设备资源上选择 Q4 矩阵实现、复用常驻权重并核对设备 KV 写入。[实测对照](docs/research/gguf38.md)分别列出生成耗时、算子位置和仍由宿主完成的工作。
+
 ## 主线新增低比特计算与混合图执行
 
 [混合图规划器](docs/q4-resident.md)可以绑定紧凑 Q4_0 门控 MLP、XDNN W8A16 会话、M28 / M1 投影及原生注意力。规划器按张量的实际位置和精度衔接算子，把常驻权重、KV 页、工作区和显式传输纳入预算。[GGUF 格式描述](compiler/lowbit/README.md)覆盖七种格式，IQ3 与 IQ2 本轮仅提供描述和容量规划。
