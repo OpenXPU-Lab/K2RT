@@ -1,0 +1,56 @@
+{
+  "schema": "k2rt.q4-resident-residual-evidence.v1",
+  "scope": {
+    "model": "Qwen2.5-7B-Instruct",
+    "layer": 0,
+    "shape_m_h_i": [1, 3584, 18944],
+    "projection": "Q4_0 W13",
+    "consumer": "FP32 residual add",
+    "qualification": "one real precision case per domain, executed in separate sequential windows",
+    "portfolio_boundary": "Portfolio selected the Q4 MLP; the residual was a separately prepared same-owner precision region",
+    "price_eligible": false
+  },
+  "per_domain": {
+    "mlp_launches": 13,
+    "mlp_waits": 1,
+    "residual_launches": 1,
+    "residual_waits": 1,
+    "total_launches": 14,
+    "total_waits": 2,
+    "other_domain_launches": 0,
+    "fingerprinted_raw_files": 83,
+    "same_hbm_allocation_at_handoff": true,
+    "handoff_h2d_bytes": 0,
+    "handoff_d2h_bytes": 0,
+    "handoff_copy_bytes": 0,
+    "residual_graph_h2d_bytes": 0,
+    "residual_graph_d2h_bytes": 0,
+    "residual_graph_copy_bytes": 0,
+    "mlp_host_cycle_h2d_bytes": 28800,
+    "mlp_host_cycle_d2h_bytes": 14464,
+    "endpoint_diagnostic_d2h_bytes": 28672,
+    "residual_setup_data_h2d_bytes": 34880,
+    "residual_setup_code_h2d_bytes": 5888,
+    "residual_setup_code_d2h_bytes": 5888,
+    "each_residual_guarded_pre_post_d2h_bytes": 49728,
+    "residual_fp32_words_exact": 3584,
+    "residual_code_bytes_exact": 3712,
+    "residual_status_bytes_exact": 448
+  },
+  "boundary": "Zero handoff traffic refers to the producer-to-consumer data dependency. The residual graph reuses the producer's HBM view on the same physical domain and owner. The MLP host cycle and out-of-graph setup, validation downloads, and diagnostics are accounted for separately. The residual submit-to-wait boundary is a host interval and has no device-clock or performance-price conclusion.",
+  "sha256": {
+    "qualification_materials": "8d5887e89023e7993cdaad5f4d7ffb33c7e1794b49ed23b10f89b8c444b83df4",
+    "residual_image": "a78a17dc38730884a35a56692f534e1357e2cecae30c68cc1eb8dcaffda11b16",
+    "residual_elf": "52ead5de61bc9f07ded09e9cf7ad01608015128626b3ff565170726e12d8b3ac",
+    "pd0": {
+      "controller_receipt": "2cf89ce57795ef03658589a56ce079815eee875c11f59786f88a7604d1e2350a",
+      "worker_report": "712636095622704e114f1afb5cb90a7cf0424221996f7eafa89e6cdd51ff0e41",
+      "residual_report": "1342b10f769ffbef267f88a341e41c9fa3bc1d5f0f9d1465ef049e7c5137f10e"
+    },
+    "pd1": {
+      "controller_receipt": "e97967dda01a997810613d1b2143ccd31d7c89af31a9e27dbee3ea95ecb2ae65",
+      "worker_report": "795a7f4962364e5f33701f8a7348f4e91807f164d0dbafca3300941eb5f3d2a8",
+      "residual_report": "7b6eddc5b7386ac4638612bbb8907a9912f4b10ff3c0c4a174bb245b43c3f008"
+    }
+  }
+}

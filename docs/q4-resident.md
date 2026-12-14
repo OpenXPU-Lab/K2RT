@@ -11,7 +11,7 @@ independently.
 |---|---|---|
 | M1, H3584, I18944 gated MLP | ACT37 at both widths, original N64 and Sum, FP32 SiLU × Up, 1D N64d for Down | [13-launch reference](../tensor/kl1_hpc_mlp32/pairs.json) on each PD separately |
 | Same Gate + Up, K3584 | Original max/main/residual or ACT37, one encoding for both projections | [Matched seven-launch subgraph](../tensor/kl1_hpc_mlp32/gu34.json) |
-| Original Gate + Up followed by extended Down | `community` encoder contract, opt-in | Host integration. Requires new full-chain device acceptance |
+| Original Gate + Up followed by extended Down | `community` encoder contract, opt-in | [Real M1 layer, separate PD0 and PD1 measurements](mlp37.md) |
 | Single-domain W8A16 | [XDNN owner binding](../compiler/platform/w8_binding22.py) | Whole FP16 activation group, no host correction in this graph adapter |
 | M28 / grouped M1 / attention | [NativeRegion](../compiler/platform/mixed35.py) | Existing prepared device views and admitted images, explicit owner checks |
 | Q4_K / IQ3 / IQ2 | [Typed layouts and planning](../compiler/lowbit/README.md) | No executable provider added for these formats. IQ entries are descriptor-only |
@@ -84,7 +84,7 @@ tensor. The packer reads 32 rows per tile, permutes signed nibbles and keeps
 the original binary16 scale words. W/S total 114,573,312 bytes. The 24 guarded
 data buffers total 140,487,680 bytes. The planner conservatively reserves
 205,520,896 bytes including allocation rounding and the code pool. The sampled
-peak of the previous complete graph was 143,654,912 bytes. This implementation
+peak for the real community-H run was 144,048,128 bytes. This implementation
 requests no L3. Account for other users of each tier, KV pages and transfer
 staging in `Budget.state`.
 

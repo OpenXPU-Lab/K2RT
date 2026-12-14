@@ -12,7 +12,7 @@ The [mixed graph planner](docs/q4-resident.md) can bind a compact Q4_0 gated MLP
 
 The [device endpoint API](docs/device-endpoints.md) lets synchronous regions share a live tensor or select an explicitly priced transfer. The host planner distinguishes M=1, 4, 8, 16 and 32. Only M1 H3584 I18944 has a Q4_0 execution adapter. W4-Gg is a separate derived panel description with no device offer.
 
-The original K3584 encoder and the long-K extension have separate evidence. The combined path needs fresh full-graph measurements before automatic deployment. [Host checks and hardware boundaries](docs/q4-resident.md#build-and-admission)
+On one real Qwen2.5-7B-Instruct layer-0 row, the combined Q4_0 MLP took **3.711 / 3.707 ms** from graph submission through completion on PD0 / PD1, tested separately. The corresponding host requests took **4.673 / 4.684 ms** with weights resident. A second test ran the measured MLP through Portfolio and passed its HBM output directly to a native residual add on the same owner. Only one MLP offer qualified. [Timing boundaries and reproduction](docs/mlp37.md) · [Build requirements](docs/q4-resident.md#build-and-admission)
 
 ## One card, two memory domains
 

@@ -33,12 +33,17 @@ def pack(weight, source):
     N32 panels store adjacent signed K nibbles across 32 output lanes.
     Preserve original scale bits, including subnormals and minus zero.
     """
-    import numpy as np
-
     check(type(weight) is Weight and weight.format == N32.format and weight.n % 32 == 0,
           "Q4_0 complete N32 panels required")
     buf = memoryview(source).cast("B")
     check(weight.offset + weight.nbytes <= len(buf), "truncated GGUF tensor")
+    try:
+        import numpy as np
+    except ModuleNotFoundError as exc:
+        if exc.name != "numpy":
+            raise
+        from .panel37 import pack
+        return pack(weight, source)
     groups = weight.k // 32
     codes = bytearray(weight.n * groups * 16)
     scales = bytearray(weight.n * groups * 2)
