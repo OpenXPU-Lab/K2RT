@@ -6,6 +6,12 @@ K2RT 是面向昆仑 KL1 加速器的通用计算平台。应用面向一张逻�
 
 [源码候选版 v0.8.0-rc.1](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.8.0-rc.1) · [架构](docs/architecture.zh-CN.md) · [示例](examples) · [实测与研究](docs/research/README.md)
 
+## 主线新增低比特计算与混合图执行
+
+[混合图规划器](docs/q4-resident.md)可以绑定紧凑 Q4_0 门控 MLP、XDNN W8A16 会话、M28 / M1 投影及原生注意力。规划器按张量的实际位置和精度衔接算子，把常驻权重、KV 页、工作区和显式传输纳入预算。[GGUF 格式描述](compiler/lowbit/README.md)覆盖七种格式，IQ3 与 IQ2 本轮仅提供描述和容量规划。
+
+当前 Q4_0 执行器限定单域 M1、H3584、I18944。社区 K3584 编码和长 K 扩展分别有实机证据，两者组合后仍需重新验收完整计算图。主线没有为新组合预置价格或默认启用。[构建与验收范围](docs/q4-resident.md#build-and-admission)
+
 ## 一张整卡，两个存储域
 
 每个物理域（PD）有独立的队列、地址范围和内存预算。一次分配归属一个 PD，可切分的张量则能利用两个域的空间。[整卡规划器](runtime/card)分别记录单次连续分配的上限和分片可用的总容量。

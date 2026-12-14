@@ -149,3 +149,6 @@ python3 -B -m compiler.platform.w8_evidence22 docs/research/w8-serve22.json \
 python3 -B -m compiler.platform.w8_evidence22 docs/research/w8-serve22.json \
     --physical-pd 0 --group ordered-same --budget-bytes 3221225472 0 > "$work/w8-quarantine22.json"
 printf '%s\n' 'PASS single-domain W8A16 evidence, mixed planning and owner audit'
+
+python3 -B -m unittest discover -s compiler/lowbit -t .
+python3 -B -m unittest backends.kl1.v04.test_stage_mlp35 runtime.test_q4_mlp35 compiler.platform.test_mixed35 tensor.kl1_hpc_mlp32.test_plan tensor.kl1_hpc_mlp32.test_gu34

@@ -1,5 +1,9 @@
 # K2RT 架构
 
+## 驻留算子与混合图
+
+[可执行子图](q4-resident.md)把 Portfolio 接到原生资源所有者。张量跨子图时必须保持物理表示兼容，或通过单独计价的搬运和转换步骤衔接。[低比特预算](../compiler/lowbit/capacity.py)按 PD 分开管理 HBM 与显式分配的 L3。常驻资源在所有者退出前持续计入容量。[数值验收](../compiler/lowbit/acceptance.py)分开统计模型量化、激活编码与设备计算误差。
+
 ## 按实测规划计算区域
 
 [公共选择器](../compiler/portfolio.py) 根据算子、存储表示和精度合同匹配已有实现。[依赖调度器](../compiler/dispatch.py) 分别记录执行单元可用时间、搬运和每个资源池的预算。核心接口允许多个计算域，硬件验收限于单张 K200。[调度依据和实测边界](research/dispatch16.md) · [整图算术合同](research/portfolio-compare.md)

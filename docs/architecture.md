@@ -1,5 +1,9 @@
 # K2RT architecture
 
+## Resident operators and mixed graphs
+
+[Executable regions](q4-resident.md) connect the Portfolio registry to native owners. A logical tensor may cross a graph frontier only with a compatible physical representation or an explicit, measured transition. The [low-bit budget](../compiler/lowbit/capacity.py) tracks HBM and software-managed L3 separately per PD. Persistent owners remain charged until retirement. [Numerical acceptance](../compiler/lowbit/acceptance.py) separates quantization quality, activation error and device implementation error.
+
 ## Measured region planning
 
 The [portfolio](../compiler/portfolio.py) matches operations and views against provider evidence. A [dependency scheduler](../compiler/dispatch.py) accounts for engine availability, explicit copies and separate budgets for each resource pool. The generic scheduler accepts any number of named domains. Only the K200 adapters have device evidence. [Policy, costs and measured boundaries](research/dispatch16.md) · [Arithmetic contracts](research/portfolio-compare.md)

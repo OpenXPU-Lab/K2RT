@@ -77,6 +77,10 @@ class NativeError(RuntimeError):
 
 
 class Native:
+    image_type = Image
+    graph_command_type = GraphCommand
+    arg_slots = (U8 * 16)._length_
+
     def __init__(self, library, *, replay=False, overlap=False, sdnn=False, mixed=False):
         if overlap and not replay:
             raise ValueError("bridge overlap requires native replay")
@@ -87,7 +91,7 @@ class Native:
         signatures = {
             "open": (ptr(Grant), c.c_size_t, ptr(Handle)),
             "alloc": (Handle, U32, U64, ptr(U64)),
-            "bind": (Handle, U32, ptr(Image), Handle, c.c_size_t, ptr(U64)),
+            "bind": (Handle, U32, ptr(self.image_type), Handle, c.c_size_t, ptr(U64)),
             "upload": (Handle, U32, U64, U64, Handle, U64),
             "download": (Handle, U32, U64, U64, Handle, U64),
             "copy": (Handle, U32, U64, U64, U32, U64, U64, U64),
@@ -99,7 +103,7 @@ class Native:
         }
         if replay:
             signatures.update(
-                graph_prepare=(Handle, ptr(GraphCommand), c.c_size_t, ptr(U64), ptr(c.c_size_t)),
+                graph_prepare=(Handle, ptr(self.graph_command_type), c.c_size_t, ptr(U64), ptr(c.c_size_t)),
                 graph_execute=(Handle, U64, ptr(c.c_size_t)),
             )
         if sdnn:
@@ -176,7 +180,8 @@ class Native:
             return
         handle = U64()
         clusters, cores, kinds = abi
-        image = Image(kernel.symbol.encode(), digest.encode(), pc, clusters, cores, len(kinds), (U8 * 16)(*kinds))
+        image = self.image_type(kernel.symbol.encode(), digest.encode(), pc, clusters, cores,
+                                len(kinds), (U8 * self.arg_slots)(*kinds))
         self.call("bind_sd" if engine == "sdnn" else "bind", self.session, owner, c.byref(image),
                   c.c_char_p(payload), len(payload), c.byref(handle))
         self.kernels[key] = _ImageBinding(handle.value, engine, digest, pc, abi)
@@ -228,7 +233,7 @@ class Native:
             launches = {}
             schedule = overlap_schedule(commands) if self.overlap else None
             operations = schedule.operations if schedule else tuple((i, ORDINARY) for i in range(len(commands)))
-            records = (GraphCommand * len(operations))()
+            records = (self.graph_command_type * len(operations))()
             for (original_index, stage), record in zip(operations, records, strict=True):
                 command = commands[original_index]
                 if isinstance(command, Launch):

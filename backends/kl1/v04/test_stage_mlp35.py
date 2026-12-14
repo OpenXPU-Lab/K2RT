@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Host-only checks for the separately staged MLP provider."""
+
+import ctypes
+from pathlib import Path
+import runpy
+import tempfile
+from unittest import TestCase
+
+from backends.kl1.v04.stage_mlp35 import ABI, BACKEND, PUBLIC, sources, stage
+from runtime.native import GraphCommand, Native
+
+
+class StageMlp35Test(TestCase):
+    def test_sources_keep_aperture_and_default_provider_unchanged(self):
+        prefix = "src/" + BACKEND
+        files = sources()
+        aperture = (PUBLIC / BACKEND / "aperture_probe.c").read_bytes()
+        self.assertEqual(files[prefix + "aperture_probe.c"], aperture)
+        self.assertIn(b'#include "provider.c"', aperture)
+        checked = files[prefix + "check-sdk.sh"]
+        self.assertIn(b"K2RT_ENABLE_SDNN_BIND=1\nK2RT_ENABLE_TIER9=0\nK2RT_ENABLE_PAIR_STUDY=0", checked)
+        self.assertIn(b"source_file=aperture_probe.c", checked)
+        provider = files[prefix + "provider.c"]
+        self.assertIn(b"sizeof(k2rt_v04_graph_command) == 600", provider)
+        self.assertIn(b"if ((packed[i] & 255) || !aperture", provider)
+        self.assertIn(b"return 0x4D4C5011u;", provider)
+        self.assertNotIn(b"k2rt_v04_mlp35_abi", (PUBLIC / BACKEND / "provider.c").read_bytes())
+
+        exports = files[prefix + "exports.map"]
+        for symbol in (ABI, "k2rt_v04_mlp35_abi;", "k2rt_v04_probe_aperture;", "k2rt_v04_bind_sd;",
+                       "k2rt_v04_graph_prepare;", "k2rt_v04_graph_cycle;"):
+            self.assertIn(symbol.encode(), exports)
+        for symbol in ("k2rt_study_pair;", "k2rt_v04_workspace_budget;", "k2rt_v04_workspace_alloc;"):
+            self.assertNotIn(symbol.encode(), exports)
+
+    def test_stage_requires_fresh_destination_and_python_records_match(self):
+        self.assertEqual((Native.arg_slots, ctypes.sizeof(GraphCommand)), (16, 568))
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "new stage"
+            self.assertEqual(stage(destination), len(sources()))
+            staged = runpy.run_path(str(destination / "src/runtime/native.py"))
+            self.assertEqual(staged["Native"].arg_slots, 17)
+            self.assertEqual(ctypes.sizeof(staged["Image"]), 56)
+            self.assertEqual(ctypes.sizeof(staged["GraphCommand"]), 600)
+            with self.assertRaises(FileExistsError):
+                stage(destination)
+        with self.assertRaisesRegex(ValueError, "outside the public checkout"):
+            stage(PUBLIC / "unexpected-build-output")
