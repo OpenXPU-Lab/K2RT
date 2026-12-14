@@ -10,7 +10,9 @@ K2RT is a general-purpose compute platform for Kunlun KL1 accelerators. It gives
 
 The [mixed graph planner](docs/q4-resident.md) can bind a compact Q4_0 gated MLP, existing XDNN W8A16 sessions, M28 / M1 projections and native attention. It compares admitted plans across named tensor boundaries and charges persistent buffers, KV pages, workspace and explicit transfers. The [GGUF descriptors](compiler/lowbit/README.md) cover seven formats. IQ3 and IQ2 have no device route in this integration.
 
-The Q4_0 adapter runs one M1 H3584 I18944 region per physical domain. The original K3584 encoder and the long-K extension have separate evidence. The combined path needs fresh full-graph measurements before automatic deployment. These are source changes on main. [Host checks and hardware boundaries](docs/q4-resident.md#build-and-admission)
+The [device endpoint API](docs/device-endpoints.md) lets synchronous regions share a live tensor or select an explicitly priced transfer. The host planner distinguishes M=1, 4, 8, 16 and 32. Only M1 H3584 I18944 has a Q4_0 execution adapter. W4-Gg is a separate derived panel description with no device offer.
+
+The original K3584 encoder and the long-K extension have separate evidence. The combined path needs fresh full-graph measurements before automatic deployment. [Host checks and hardware boundaries](docs/q4-resident.md#build-and-admission)
 
 ## One card, two memory domains
 

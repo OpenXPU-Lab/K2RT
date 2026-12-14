@@ -143,6 +143,8 @@ class Native:
         array = (Grant * len(grants))(*(Grant(**grant) for grant in grants))
         self.call("open", array, len(grants), c.byref(self.session))
         self.owner_thread = get_ident()
+        self.open_epoch = object()
+        self.data_allocations = 0
         self.buffers.clear()
         self.extents.clear()
         self.kernels.clear()
@@ -155,6 +157,8 @@ class Native:
     def allocate(self, owner, slot, size):
         handle = U64()
         self.call("alloc", self.session, owner, size, c.byref(handle))
+        # Replacing a logical slot does not free its old physical allocation.
+        self.data_allocations += 1
         if self.replay and (owner, slot) in self.buffers:
             self.launches.clear()
             self.graphs.clear()

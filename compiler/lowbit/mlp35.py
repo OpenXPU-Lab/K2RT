@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Q4_0 N32 panels and a synchronous, resident Portfolio implementation."""
-from dataclasses import dataclass, InitVar
+from dataclasses import dataclass, field, InitVar
 from functools import cached_property
 from hashlib import sha256
 from time import perf_counter_ns
@@ -11,6 +11,7 @@ from compiler.platform.mixed22 import Cost, Interval
 from compiler.platform.mixed35 import Graph, Node, Storage, Tensor
 from runtime.q4_mlp35 import Q4MLPSession, H, I, X_BYTES, CONTRACT
 from .capacity import Budget, PanelLayout, Shard, Span, panel_resident
+from .cost36 import CostKey, Price, ROWS
 from .formats import Weight
 from .provider import Precision
 
@@ -22,6 +23,8 @@ W13 = Precision("f32", "two-signed-a8.global-peak", "i32.k32", "f32.ordered", "f
 HOST = Storage(View("f32.row", "host"), None, None, X_BYTES)
 _PACKED = object()
 ROLES = ("g", "u", "d")
+ENGINES = ("kl1.cl", "kl1.sdnn")
+W13_PEAK_RANGE = (0x02fe0001, 0x7f7ffffe, True)
 
 
 def pack(weight, source):
@@ -59,8 +62,10 @@ class MLP:
     weights: tuple[Weight, ...]
     precision: Precision = W13
     allowed_contracts: frozenset = frozenset((CONTRACT,))
+    m: int = field(default=1, kw_only=True)
 
     def __post_init__(self):
+        check(type(self.m) is int and self.m in ROWS, "unsupported Q4 MLP row count")
         check(type(self.allowed_contracts) is frozenset and self.allowed_contracts
               and self.allowed_contracts <= {CONTRACT, CONTRACT + ".community-h"},
               "explicit W13 implementation contracts required")
@@ -70,15 +75,42 @@ class MLP:
               "unqualified MLP geometry, layout or precision")
 
     @property
+    def _identity(self):
+        # Keep published M1 operation and resident implementation digests.
+        original = dict(weights=self.weights, precision=self.precision,
+                        allowed_contracts=self.allowed_contracts)
+        return original if self.m == 1 else dict(original, m=self.m)
+
+    @property
     def op(self):
-        return Op("gated", (1, I, H), "f32", digest((CONTRACT, N32, self)))
+        return Op("gated", (self.m, I, H), "f32", digest((CONTRACT, N32, self._identity)))
+
+    def _contract(self, gate_encoder):
+        check(type(gate_encoder) is str and gate_encoder in ("act37", "community"),
+              "unknown Gate/Up encoder")
+        contract = CONTRACT + (".community-h" if gate_encoder == "community" else "")
+        check(contract in self.allowed_contracts, "unrequested Gate/Up contract")
+        return contract
+
+    def describe(self, limits, budget, *, gate_encoder, domains, placement, implementation,
+                 reserved, engines=ENGINES, activation_grouping="per-row-full-k"):
+        """Describe a candidate for measurement without opening a native session."""
+        check(type(limits) is Limits and type(budget) is Budget and limits.budget == budget.limits
+              and tuple(p.pd for p in budget.pools) == tuple(range(len(budget.pools))),
+              "expected consecutive Q4 HBM/L3 pools")
+        return CostKey(shape=self.op.shape, weight_format=N32.format,
+                       group_size=self.weights[0].layout.scale_group_values, panel=N32,
+                       weights=tuple(digest(w) for w in self.weights), precision=self.precision,
+                       activation_grouping=activation_grouping, activation_peak_range=W13_PEAK_RANGE,
+                       contract=self._contract(gate_encoder), engines=engines, domains=domains,
+                       placement=placement, hardware=limits.hardware, implementation=implementation,
+                       budget=budget.limits, reserved=reserved, resident_state=digest(budget.state))
 
     def prepare(self, sources, native_path, native_sha256, grant, images, *, gate_encoder,
                 owner_path, owner_sha256, xre_path, xre_sha256):
         """Prepare a host-side candidate. No load, allocation or submission until entry."""
-        check(gate_encoder in ("act37", "community") and
-              CONTRACT + (".community-h" if gate_encoder == "community" else "") in self.allowed_contracts,
-              "unrequested Gate/Up contract")
+        check(self.m == 1, "native Q4 MLP execution is available for M=1")
+        self._contract(gate_encoder)
         check(set(sources) == set(ROLES), "expected named Gate, Up and Down sources")
         panels = {}
         for role, weight in zip(ROLES, self.weights, strict=True):
@@ -86,7 +118,7 @@ class MLP:
         session = Q4MLPSession(native_path, native_sha256, grant, images, panels,
                                gate_encoder=gate_encoder, owner_path=owner_path,
                                owner_sha256=owner_sha256, xre_path=xre_path, xre_sha256=xre_sha256)
-        return Provider(self, session, digest((self, dict(session.weights_sha256))), _PACKED)
+        return Provider(self, session, digest((self._identity, dict(session.weights_sha256))), _PACKED)
 
 
 @dataclass(frozen=True)
@@ -99,9 +131,9 @@ class Provider:
 
     def __post_init__(self, provenance):
         s = self.session
-        check(provenance is _PACKED and type(self.mlp) is MLP and type(s) is Q4MLPSession
+        check(provenance is _PACKED and type(self.mlp) is MLP and self.mlp.m == 1 and type(s) is Q4MLPSession
               and s.contract in self.mlp.allowed_contracts and pin(s.native_sha256)
-              and self.panel_identity == digest((self.mlp, dict(s.weights_sha256))),
+              and self.panel_identity == digest((self.mlp._identity, dict(s.weights_sha256))),
               "MLP panel or native identity")
 
     @cached_property
@@ -116,7 +148,7 @@ class Provider:
 
     @property
     def requires(self):
-        return frozenset(("kl1.cl", "kl1.sdnn", "mlp35.sd17", f"pd{self.session.pd}"))
+        return frozenset((*ENGINES, "mlp35.sd17", f"pd{self.session.pd}"))
 
     def reservations(self, end):
         s = self.session
@@ -139,10 +171,20 @@ class Provider:
               "missing resident Q4 reservation")
         return graph.scope(index, index+1, self.recipe, source, target, self.implementation)
 
+    def cost_key(self, graph):
+        check(isinstance(graph, ResidentGraph) and self.session.owner_label in graph.q4_owners,
+              "missing resident Q4 measurement scope")
+        return self.mlp.describe(graph.limits, graph.q4_budget, gate_encoder=self.session.gate_encoder,
+                                 domains=(self.session.pd,), placement=(HOST.view, HOST.view),
+                                 implementation=self.implementation, reserved=graph.reserved)
+
     def register(self, graph, index, source, target, cost):
         """An external controller must admit this exact scope and receipt before execution."""
         expected = self.scope(graph, index, source, target)
-        check(type(cost) is Cost and cost.scope == expected, "unmatched Q4 end-to-end measurement")
+        if type(cost) is Price:
+            cost = cost.to_cost(self.cost_key(graph), expected, require_setup=not self.session.storage_verified)
+        else:
+            check(type(cost) is Cost and cost.scope == expected, "unmatched Q4 end-to-end measurement")
         s = self.session
         node = graph.nodes[index]
         required = s.resident_bytes
@@ -168,10 +210,13 @@ class ResidentGraph(Graph):
     """Mixed graph with an explicit census of prepared Q4 owners."""
 
 
-def resident_graph(nodes, inputs, outputs, limits: Limits, budget: Budget, providers, *, resident_key):
+def resident_graph(nodes, inputs, outputs, limits: Limits, budget: Budget, providers, *, resident_key,
+                   endpoint_lease=None):
     """Reserve every resident set once, including unselected co-resident alternatives.
 
     The caller's state describes KV, other sessions, transfer staging, shared data and L3.
+    Lease allocations are additional. Register them before construction and do not
+    duplicate them in the KV/state spans.
     Host transfer time belongs in the measured interval, never in a bandwidth estimate.
     """
     check(type(budget) is Budget and limits.budget == budget.limits and pin(resident_key)
@@ -182,12 +227,22 @@ def resident_graph(nodes, inputs, outputs, limits: Limits, budget: Budget, provi
         check(type(provider) is Provider, "expected Q4 provider")
         unique[provider.session.owner_label] = provider
     spans = tuple(span for p in unique.values() for span in p.reservations(len(nodes)))
+    if endpoint_lease is not None:
+        from runtime.endpoints36 import EndpointLease, Space
+        check(isinstance(endpoint_lease, EndpointLease), "invalid endpoint lease")
+        spans += tuple(Span("leased endpoint", a.pd, a.space.value, a.capacity, 0, len(nodes))
+                       for a in endpoint_lease.allocations if a.space is not Space.HOST)
     identities = tuple(sorted(p.implementation for p in unique.values()))
     reserved = budget.footprint(*spans)
     graph = ResidentGraph(nodes, inputs, outputs, limits,
                           resident_key=digest((resident_key, identities, budget.state)),
-                          reserved=reserved, pd_pools=tuple((2*p.pd, 2*p.pd+1) for p in budget.pools))
+                          reserved=reserved, pd_pools=tuple((2*p.pd, 2*p.pd+1) for p in budget.pools),
+                          endpoint_lease=endpoint_lease)
     graph.q4_owners = frozenset(unique)
+    graph.q4_budget = budget
+    if endpoint_lease is not None:
+        graph._fixed_allocations = endpoint_lease.allocations
+        graph._check_reservation()
     for label, provider in unique.items():
         sizes = [0]*len(reserved)
         sizes[2*provider.session.pd] = provider.session.resident_bytes
@@ -209,17 +264,19 @@ def sample_request(session, x, *, expected_sha256):
     return Interval(elapsed)
 
 
-def select(mlp, candidates, limits, budget, *, resident_key, lookup):
+def select(mlp, candidates, limits, budget, *, resident_key, lookup=None, lookup_price=None):
     """Choose one whole MLP before opening a single candidate.
 
-    lookup(scope) must return a reviewed Cost for that exact host-cycle scope
-    or None. All candidates are unopened alternatives. Price each for its own
-    residency, so two mutually exclusive encoders never require two arenas.
-    The returned program borrows the selected session when it is entered.
+    Provide either lookup(scope) for legacy Cost or lookup_price(key, scope)
+    for Price. A missing measurement returns None. All candidates are unopened
+    alternatives, each priced for its own residency. The returned program
+    borrows the selected session when it is entered.
     """
     from compiler.portfolio import Offer, Registry
-    check(type(mlp) is MLP and type(limits) is Limits and limits.contracts == frozenset((digest(mlp.op),))
-          and type(budget) is Budget and limits.budget == budget.limits and callable(lookup),
+    check(type(mlp) is MLP and mlp.m == 1 and type(limits) is Limits
+          and limits.contracts == frozenset((digest(mlp.op),))
+          and type(budget) is Budget and limits.budget == budget.limits
+          and (callable(lookup) and lookup_price is None or lookup is None and callable(lookup_price)),
           "MLP operation contract or budget mismatch")
     node = Node("mlp", mlp.op, ("x",), Tensor("y", (1, H), "f32"))
     source, target = (("x", HOST),), (("y", HOST),)
@@ -233,8 +290,12 @@ def select(mlp, candidates, limits, budget, *, resident_key, lookup):
             continue
         graph = resident_graph((node,), (Tensor("x", (1, H), "f32"),), ("y",), limits,
                                budget, (provider,), resident_key=resident_key)
-        key = provider.scope(graph, 0, source, target)
-        price = lookup(key)
+        scope = provider.scope(graph, 0, source, target)
+        if lookup_price is None:
+            price = lookup(scope)
+        else:
+            price = lookup_price(provider.cost_key(graph), scope)
+            check(price is None or type(price) is Price, "expected a typed low-bit price")
         if price is None:
             continue
         provider.register(graph, 0, source, target, price)

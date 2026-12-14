@@ -77,6 +77,17 @@ class Storage:
 
 
 @dataclass(frozen=True)
+class EndpointStorage(Storage):
+    """A resident graph representation with a named physical slot."""
+
+    slot: str = ""
+
+    def __post_init__(self):
+        super().__post_init__()
+        check(self.resident and names(self.slot), "endpoint storage requires a resident named slot")
+
+
+@dataclass(frozen=True)
 class Step:
     start: int
     end: int
@@ -92,12 +103,14 @@ class Step:
     writes: tuple
     binding: object
     preflight: object
+    protect_frontier: bool = False
 
     def invoke(self, values, index):
         label = f"{index}/{self.recipe}"
         audit = Audit22((OperatorIntent(label, (self.placement,), self.owner),))
         try:
-            updates = self.executor(MappingProxyType({name: values[name] for name in self.reads}), audit, label)
+            visible = values if self.protect_frontier else {name: values[name] for name in self.reads}
+            updates = self.executor(MappingProxyType(visible), audit, label)
             check(isinstance(updates, Mapping) and set(updates) == set(self.writes)
                   and all(value is not None for value in updates.values()), "provider returned incorrect graph outputs")
         except Exception:
@@ -115,21 +128,35 @@ class Program:
     source: tuple
     target: tuple
     tensors: Mapping
+    endpoints: Mapping | None = None
+    lease: object = None
+    census: object = None
 
     def execute(self, values, *, admission, validate):
         """Run synchronous regions after admitting the entire selected route.
 
-        The live owner validates each value's logical identity, layout, extent and current session.
-        A provider receiving or producing raw device views must also pin physical buffer generations.
+        In a leased graph, the lease validates device values and `validate` checks host values.
+        The legacy route uses `validate` for all values, including its raw device views.
         """
         check(callable(admission) and callable(validate) and isinstance(values, Mapping)
               and set(values) == {name for name, _ in self.source}, "invalid graph execution input")
         values = dict(values)
 
         def validate_frontier(frontier):
+            if self.lease is not None:
+                from runtime.endpoints36 import Endpoint
+
+                self.census()
+                for name, storage in frontier:
+                    value = values[name]
+                    if storage.pool is None:
+                        check(not isinstance(value, Endpoint), "device value declared as host storage")
+                    else:
+                        self.endpoints[name, storage].validate(value, self.lease)
             for name, storage in frontier:
-                check(validate(self.tensors[name], storage, values[name]) is True,
-                      f"runtime tensor rejected: {name}")
+                if self.lease is None or storage.pool is None:
+                    check(validate(self.tensors[name], storage, values[name]) is True,
+                          f"runtime tensor rejected: {name}")
 
         validate_frontier(self.source)
         for offer, step in zip(self.plan.offers, self.steps, strict=True):
@@ -155,7 +182,11 @@ class Graph:
     The registry scores measured setup and synchronous completion across the entire graph.
     """
 
-    def __init__(self, nodes, inputs, outputs, limits, *, resident_key, reserved, pd_pools=None):
+    def __init__(self, nodes, inputs, outputs, limits, *, resident_key, reserved, pd_pools=None, endpoint_lease=None):
+        if endpoint_lease is not None:
+            from runtime.endpoints36 import EndpointLease
+
+            check(isinstance(endpoint_lease, EndpointLease), "invalid graph endpoint lease")
         check(type(nodes) is tuple and nodes and all(isinstance(node, Node) for node in nodes)
               and len({node.name for node in nodes}) == len(nodes)
               and type(inputs) is tuple and inputs and all(isinstance(t, Tensor) for t in inputs)
@@ -196,14 +227,39 @@ class Graph:
                                     digest((self.key, i, node))) for i, node in enumerate(nodes))
         self._registry = Registry()
         self._owner_bytes = {}
+        self._lease = endpoint_lease
+        self._fixed_allocations = None
+        self._endpoints = {}
 
     def _owner_reservation(self, key, sizes):
         candidate = self._owner_bytes | {key: sizes}
         check(key not in self._owner_bytes or self._owner_bytes[key] == sizes, "owner capacity changed")
-        for pool, reserved in enumerate(self.reserved):
-            check(sum(amount[pool] for amount in candidate.values()) <= reserved,
-                  "live owner allocations exceed graph reservation")
+        self._check_reservation(candidate)
         return candidate
+
+    def _check_reservation(self, owner_bytes=None):
+        owner_bytes = self._owner_bytes if owner_bytes is None else owner_bytes
+        lease_bytes = [0] * len(self.reserved)
+        if self._lease is not None:
+            from runtime.endpoints36 import Space
+
+            check(self._fixed_allocations is None or self._lease.allocations == self._fixed_allocations,
+                  "recompile resident graph after changing the endpoint inventory")
+            check(all(allocation.space is Space.HOST for allocation in self._lease.readback_allocations),
+                  "measured graph requires explicit device readback movement")
+            for allocation in self._lease.allocations:
+                if allocation.space is Space.HOST:
+                    continue
+                pool_index = 0 if allocation.space is Space.HBM else 1
+                check(0 <= allocation.pd < len(self.pd_pools)
+                      and pool_index < len(self.pd_pools[allocation.pd])
+                      and self.pd_pools[allocation.pd][pool_index] == allocation.pool,
+                      "device allocation pool does not match graph domain")
+                check(self._lease.validate_location(allocation) is True, "unattested live allocation")
+                lease_bytes[allocation.pool] += allocation.capacity
+        for pool, reserved in enumerate(self.reserved):
+            check(lease_bytes[pool] + sum(amount[pool] for amount in owner_bytes.values()) <= reserved,
+                  "live owner allocations exceed graph reservation")
 
     def _native_reservation(self, native):
         sizes = [0] * len(self.reserved)
@@ -219,7 +275,9 @@ class Graph:
               and tuple(name for name, _ in layout) == self.frontiers[index], "incomplete or unordered graph frontier")
         for name, item in layout:
             check(isinstance(item, Storage) and item.nbytes >= self.tensors[name].nbytes
-                  and (item.pool is None or item.pool < len(self.reserved)), f"invalid layout for {name}")
+                  and (item.pool is None or item.pool < len(self.reserved))
+                  and (item.pool is None or isinstance(item, EndpointStorage) == (self._lease is not None)),
+                  f"invalid layout for {name}")
 
     @staticmethod
     def _view(layout):
@@ -231,6 +289,14 @@ class Graph:
         self._check_frontier(start, source)
         self._check_frontier(end, target)
         return digest((self.key, start, end, recipe, source, target, implementation))
+
+    def endpoint_scope(self, start, end, recipe, source, target, implementation, *, slots):
+        from .resident36 import slot_geometry
+
+        check(self._lease is not None and type(slots) is tuple and len(slots) == 2
+              and all(isinstance(mapping, Mapping) for mapping in slots), "device route requires slot maps")
+        scope = self.scope(start, end, recipe, source, target, implementation)
+        return digest(("endpoint-region.v1", scope, self.limits.budget, slot_geometry(slots, source, target)))
 
     def _io(self, start, end, source, target):
         before, after = dict(source), dict(target)
@@ -254,8 +320,9 @@ class Graph:
                        capabilities=capabilities, placement=placement, binding=binding, preflight=preflight)
 
     def _register(self, start, end, recipe, source, target, implementation, executor, cost, *,
-                  owner, capabilities, placement, binding, preflight):
-        scope = self.scope(start, end, recipe, source, target, implementation)
+                  owner, capabilities, placement, binding, preflight, slots=None):
+        scope = (self.scope(start, end, recipe, source, target, implementation) if slots is None else
+                 self.endpoint_scope(start, end, recipe, source, target, implementation, slots=slots))
         check(callable(executor) and (preflight is None or callable(preflight))
               and names(owner) and type(capabilities) is frozenset
               and placement in (Placement.K200, Placement.HOST)
@@ -263,6 +330,10 @@ class Graph:
               and isinstance(cost, Cost) and cost.scope == scope
               and len(cost.additional_peak) == len(self.reserved), "unbound or unmeasured executable region")
         reads, writes = self._io(start, end, source, target)
+        if self._lease is not None and slots is None:
+            check(all(layout[name].pool is None for layout, accessed in
+                      ((dict(source), reads), (dict(target), writes)) for name in accessed),
+                  "leased graph requires a typed device route")
         if start != end:
             access = {dict(source)[name].owner for name in reads} | {dict(target)[name].owner for name in writes}
             check(access <= {owner, None}, "foreign tensor requires explicit materialization")
@@ -275,12 +346,155 @@ class Graph:
         check(all(a <= b for a, b in zip(resident, self.reserved, strict=True)),
               "resident boundary tensors exceed graph reservation")
         step = Step(start, end, recipe, source, target, implementation, executor, cost, owner, placement,
-                    reads, writes, binding if binding is not None else executor, preflight)
+                    reads, writes, binding if binding is not None else executor, preflight, slots is not None)
         offer = Offer(recipe, self._operations[start:end], self._view(source), self._view(target),
                       self.limits.hardware, capabilities, next(iter(self.limits.contracts)), tuple(peak),
                       tuple(sample.elapsed for sample in cost.trials), digest((cost, owner, placement.value)),
                       cost.setup_ns, self._boundaries[start] if start == end else "")
         self._registry.register(offer, lambda: step)
+
+    def bind_endpoint(self, name, storage, slot):
+        """Declare a device value that a selected graph may carry through untouched."""
+        from .resident36 import EndpointSlot
+
+        check(self._lease is not None and name in self.tensors and isinstance(storage, EndpointStorage)
+              and isinstance(slot, EndpointSlot), "invalid graph endpoint declaration")
+        self._check_reservation()
+        slot.attest(self.tensors[name], storage, self.pd_pools, self._lease)
+        key = name, storage
+        check(self._endpoints.get(key, slot) == slot, "graph endpoint slot changes physical binding")
+        self._endpoints[key] = slot
+
+    def _bind_endpoint_slots(self, slots, source, target, reads, writes):
+        from .resident36 import EndpointSlot, check_disjoint
+
+        check(self._lease is not None, "device route requires a graph endpoint lease")
+        self._check_reservation()
+        check(type(slots) is tuple and len(slots) == 2, "expected source and destination slot maps")
+        bindings = {}
+        for slot_map, frontier, accessed in zip(slots, (source, target), (reads, writes), strict=True):
+            layout = dict(frontier)
+            expected = {name for name in accessed if layout[name].pool is not None}
+            check(isinstance(slot_map, Mapping) and slot_map.keys() == expected,
+                  "device slot mapping does not cover the region boundary")
+            for name, slot in slot_map.items():
+                check(isinstance(slot, EndpointSlot), "invalid device slot specification")
+                storage = layout[name]
+                slot.attest(self.tensors[name], storage, self.pd_pools, self._lease)
+                key = name, storage
+                check(self._endpoints.get(key, slot) == slot and bindings.get(key, slot) == slot,
+                      "graph endpoint slot changes physical binding")
+                bindings[key] = slot
+        combined = self._endpoints | bindings
+        check_disjoint(combined[key] for key in set(source) | set(target) if key in combined)
+        return bindings
+
+    def _register_endpoint(self, start, end, recipe, source, target, implementation, executor, cost, *,
+                           owner, capabilities, slots, preflight, fence, movement=None, binding=None):
+        from runtime.endpoints36 import Endpoint, Execution
+        from .resident36 import Movement, RegionExecution, TransferCompletion
+
+        self.scope(start, end, recipe, source, target, implementation)
+        check(all(callable(fn) for fn in (executor, preflight, fence)),
+              "device route requires a synchronous executor, attestation and completion fence")
+        reads, writes = self._io(start, end, source, target)
+        bound = self._bind_endpoint_slots(slots, source, target, reads, writes)
+        source_slots, target_slots = (dict(slot_map) for slot_map in slots)
+        if movement is None:
+            check(start < end and set(reads) == source_slots.keys() and set(writes) == target_slots.keys(),
+                  "endpoint region requires device inputs and outputs")
+            # A provider may borrow a current value from its own session only.
+            identities = {(slot.allocation.owner, slot.allocation.session, slot.allocation.pd)
+                          for slot in bound.values()}
+            check(len(identities) == 1 and next(iter(identities))[0] == owner,
+                  "device provider region borrows a foreign owner, session or domain")
+        else:
+            check(start == end and len(reads) == 1, "each explicit movement carries one tensor")
+            name, = reads
+            tensor = self.tensors[name]
+            source_layout, target_layout = dict(source)[name], dict(target)[name]
+            check(isinstance(movement, Movement) and movement is Movement.between(source_slots.get(name),
+                                                                                  target_slots.get(name))
+                  and source_layout.view.layout == target_layout.view.layout
+                  and source_layout.nbytes == tensor.nbytes == target_layout.nbytes
+                  and (HOST_F16 not in (source_layout.view, target_layout.view)
+                       or tensor.dtype == "f16" and len(tensor.shape) == 2),
+                  "explicit movement route changes extent, layout or domain")
+            check(isinstance(cost, Cost) and all(sample.communication > 0 for sample in cost.trials),
+                  "explicit movement needs measured communication cost")
+
+        def attest():
+            self._check_reservation()
+            for slot in bound.values():
+                check(self._lease.validate_location(slot.allocation) is True, "device route allocation drift")
+            for slot in target_slots.values():
+                check(slot.validate_target(self._lease) is True, "device route destination is not writable")
+            check(preflight() is True, "device provider route attestation failed")
+
+        def run(values, audit, label):
+            attest()
+            read_names = tuple(name for name in reads if name in source_slots)
+            device_reads = tuple(values[name] for name in read_names)
+            protected = tuple(value for name, value in values.items()
+                              if name not in source_slots and isinstance(value, Endpoint))
+            write_names = tuple(name for name in writes if name in target_slots)
+            host_value = None
+            if movement is Movement.H2D:
+                host_value = values[reads[0]]
+                if isinstance(host_value, FP16Host):
+                    check(tensor.dtype == "f16" and host_value.shape == tensor.shape, "host tensor type mismatch")
+                    host_value = host_value.data
+                check(type(host_value) is bytes and len(host_value) == tensor.nbytes, "host upload extent mismatch")
+            device_writes = tuple(target_slots[name].ticket(self._lease) for name in write_names)
+
+            def visible(use):
+                if movement is None:
+                    return RegionExecution(MappingProxyType(dict(zip(read_names, use.reads, strict=True))),
+                                           MappingProxyType(dict(zip(write_names, use.writes, strict=True))))
+                return Execution(use.reads, use.writes, ())
+
+            def invoke(use):
+                if movement is None:
+                    proof = executor(visible(use))
+                    check(pin(proof), "device provider returned no completion evidence")
+                    return proof
+                completion = executor(visible(use), host_value)
+                check(isinstance(completion, TransferCompletion), "missing movement completion evidence")
+                completion.validate(movement, tensor.nbytes)
+                return completion
+
+            def confirm(use):
+                return fence(visible(use))
+
+            result, published = self._lease.execute(device_reads, device_writes, invoke,
+                                                    protect=protected, fence=confirm)
+            updates = dict(zip(write_names, published, strict=True))
+            if movement is Movement.D2H:
+                raw = result.host_bytes
+                updates[writes[0]] = FP16Host(*tensor.shape, raw) if target_layout.view == HOST_F16 else raw
+            proof = result if movement is None else result.proof
+            audit.observe(ExecutionEvent(label, Placement.K200, proof, owner=owner))
+            return updates
+
+        self._register(start, end, recipe, source, target, implementation, run, cost, owner=owner,
+                       capabilities=capabilities, placement=Placement.K200,
+                       binding=(binding, tuple(bound.items()), movement), preflight=attest, slots=slots)
+        self._endpoints.update(bound)
+
+    def register_endpoint_region(self, start, end, recipe, source, target, implementation, executor, cost, *,
+                                 owner, capabilities, slots, preflight, fence, binding=None):
+        """Bind device-only provider execution. The executor returns its completion evidence SHA."""
+        check(not (isinstance(recipe, str) and recipe.startswith(XDNN)), "use the W8 host owner adapter")
+        self._register_endpoint(start, end, recipe, source, target, implementation, executor, cost, owner=owner,
+                                capabilities=capabilities, slots=slots, preflight=preflight, fence=fence,
+                                binding=binding)
+
+    def register_endpoint_transfer(self, index, recipe, source, target, implementation, executor, cost, *,
+                                   owner, capabilities, slots, preflight, fence, movement, binding=None):
+        """Bind one explicit H2D, local D2D, cross-PD D2D or D2H transfer."""
+        self._register_endpoint(index, index, recipe, source, target, implementation, executor, cost, owner=owner,
+                                capabilities=capabilities, slots=slots, preflight=preflight, fence=fence,
+                                movement=movement, binding=binding)
 
     def register_w8(self, index, projection, binding, source, target, implementation, cost):
         """Use the existing synchronous XDNN lease with whole-batch FP16 host inputs."""
@@ -325,9 +539,9 @@ class Graph:
                        placement=Placement.K200, binding=binding, preflight=preflight)
         self._owner_bytes = census
 
-    def register_native(self, start, end, recipe, source, target, binding, cost, *, capabilities):
+    def register_native(self, start, end, recipe, source, target, binding, cost, *, capabilities, slots=None):
         """Attach a previously prepared KL1 projection or attention owner."""
-        from compiler.v04.commands import Launch
+        from compiler.v04.commands import Launch, View as NativeView
 
         check(isinstance(binding, NativeRegion) and start < end and type(capabilities) is frozenset,
               "native binding and capabilities required")
@@ -351,12 +565,72 @@ class Graph:
         required = frozenset(cap for cmd in binding.commands if isinstance(cmd, Launch)
                              for cap in cmd.kernel.capabilities)
         check(required <= capabilities, "native binding capabilities omitted")
+        if self._lease is not None:
+            check(not binding.counts["copy_bytes"] and binding.completion is None,
+                  "native endpoint region requires separately admitted movement and readback")
+            bound = self._bind_endpoint_slots(slots, source, target, reads, writes)
+            domains = {slot.allocation.pd for slot in bound.values()}
+            check(len(domains) == 1 and all(cmd.owner in domains for cmd in binding.commands),
+                  "native endpoint region cannot submit outside its device domain")
+            for layout, native_views in ((dict(source), binding.inputs), (dict(target), binding.outputs)):
+                for name, view in native_views.items():
+                    slot = bound[name, layout[name]]
+                    check(slot.allocation.session == binding.session and slot.allocation.owner == binding.owner
+                          and (slot.allocation.pd, slot.allocation.handle, slot.offset) == binding.native.location(view)
+                          and slot.allocation.capacity == binding.native.extents[view.owner, view.allocation],
+                          "native region endpoint does not match live physical location")
+
+            identity = binding.implementation, binding.commands, dict(binding.counts)
+            epoch = binding.native.open_epoch
+
+            def check_identity():
+                check(binding.native.open_epoch is epoch
+                      and binding.native.data_allocations == len(binding.native.extents),
+                      "reopened native owner or shadowed physical allocation")
+                check(binding.completion is None and (binding.implementation, binding.commands, binding.counts) == identity,
+                      "native endpoint route identity or readback changed")
+
+            def attest():
+                check_identity()
+                counters = binding.native.report() if binding.weight_binding or binding.prefix_binding else None
+                binding.attest()
+                if counters is not None:
+                    after = binding.native.report()
+                    binding._ready(counters)
+                    binding._ready(after)
+                    _completed(counters, after, dict.fromkeys(binding.counts, 0))
+                census = {(allocation.pd, allocation.handle, allocation.capacity)
+                          for allocation in self._lease.allocations
+                          if allocation.session == binding.session and allocation.owner == binding.owner
+                          and allocation.space.value == "hbm"}
+                for (pd, logical), capacity in binding.native.extents.items():
+                    _, handle, _ = binding.native.location(NativeView(pd, logical, 0, capacity))
+                    check((pd, handle, capacity) in census, "native region has unreserved live allocations")
+                return True
+
+            def execute(_):
+                check_identity()
+                label = "resident-native"
+                audit = Audit22((OperatorIntent(label, (Placement.K200,), binding.owner),))
+                binding._execute_attested(binding.inputs, audit, label)
+                event, = audit.finish().events
+                return event.evidence_id
+
+            def fence(_):
+                binding._ready(binding.native.report())
+                return True
+
+            self.register_endpoint_region(start, end, recipe, source, target, binding.implementation, execute, cost,
+                                          owner=binding.owner, capabilities=capabilities, slots=slots,
+                                          preflight=attest, fence=fence, binding=binding)
+            return
+        check(slots is None, "native endpoint slots require a graph lease")
         census = self._native_reservation(binding.native)
         self.register(start, end, recipe, source, target, binding.implementation, binding, cost,
                       owner=binding.owner, capabilities=capabilities, binding=binding, preflight=binding.attest)
         self._owner_bytes = census
 
-    def register_attention(self, index, source, target, binding, selected_plan, *, additional_peak):
+    def register_attention(self, index, source, target, binding, selected_plan, *, additional_peak, slots=None):
         """Use the existing attention Portfolio receipt and complete-graph samples."""
         offer, = selected_plan.offers
         operation, = offer.ops
@@ -370,11 +644,12 @@ class Graph:
                       for needed, pools in zip(offer.peak, self.pd_pools, strict=True)),
               "attention published peak exceeds the priced arena")
         recipe = "native.attention." + offer.recipe
-        scope = self.scope(index, index+1, recipe, source, target, binding.implementation)
+        scope = (self.scope(index, index+1, recipe, source, target, binding.implementation) if slots is None else
+                 self.endpoint_scope(index, index+1, recipe, source, target, binding.implementation, slots=slots))
         cost = Cost(scope, offer.proof, tuple(Interval(ns) for ns in offer.samples_ns),
                     additional_peak, offer.setup_ns)
         self.register_native(index, index+1, recipe, source, target, binding, cost,
-                             capabilities=offer.requires)
+                             capabilities=offer.requires, slots=slots)
 
     def register_native_host_transfer(self, index, recipe, source, target, native, device_views,
                                       implementation, cost, *, owner, capabilities):
@@ -458,8 +733,24 @@ class Graph:
         self._check_frontier(len(self.nodes), target)
         plan = self._registry.choose(self._operations, self._view(source), self._view(target), self.limits,
                                      boundaries=self._boundaries)
-        return Program(digest((self.key, source, target, self.limits, plan.key)),
-                       plan, plan.invoke(), source, target, self.tensors)
+        steps = plan.invoke()
+        endpoints = None
+        if self._lease is not None:
+            from .resident36 import check_disjoint
+
+            self._check_reservation()
+            endpoints = {}
+            for step in steps:
+                boundary = {key for key in set(step.source) | set(step.target) if key[1].pool is not None}
+                check(boundary <= self._endpoints.keys(), "selected graph route has unbound device endpoints")
+                check_disjoint(self._endpoints[key] for key in boundary)
+                endpoints.update((key, self._endpoints[key]) for key in boundary)
+            for step in steps:
+                if step.protect_frontier and isinstance(step.binding[0], NativeRegion):
+                    step.binding[0].check_private_views(endpoints.values())
+            endpoints = MappingProxyType(endpoints)
+        return Program(digest((self.key, source, target, self.limits, plan.key)), plan, steps, source, target,
+                       self.tensors, endpoints, self._lease, self._check_reservation)
 
 
 class NativeRegion:
@@ -542,6 +833,16 @@ class NativeRegion:
                        for pd, symbol, bound in self.images)
         self.implementation = digest((source_pin, stages, images, tuple(inputs.items()), tuple(outputs.items()),
                                       operations, dict(self.tensor_types), contract))
+
+    def check_private_views(self, slots):
+        """A prepared command's private scratch may not clobber a graph value."""
+        public = set(self.inputs.values()) | set(self.outputs.values())
+        for view, (pd, handle, offset) in self.buffers:
+            if view not in public:
+                for slot in slots:
+                    check((pd, self.session, handle) != slot.allocation.key
+                          or offset + view.size <= slot.offset or slot.offset + slot.extent <= offset,
+                          "native private view aliases a graph endpoint")
 
     @classmethod
     def from_attention(cls, native, owner, prepared, selected_plan, tensor_inputs, tensor_output, *, verify_prefix):
@@ -667,6 +968,9 @@ class NativeRegion:
 
     def __call__(self, values, audit, label):
         self.attest()
+        return self._execute_attested(values, audit, label)
+
+    def _execute_attested(self, values, audit, label):
         check(dict(values) == dict(self.inputs), "native graph received different tensor bindings")
         before = self.native.report()
         self._ready(before)
