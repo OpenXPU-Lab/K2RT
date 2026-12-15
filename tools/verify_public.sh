@@ -164,3 +164,6 @@ sh examples/main41/native/tests/run_main42.sh
 python3 -IB examples/main42/graph/tests/tools.py
 python3 -B examples/main42/strata/test_combined42.py
 python3 -IB tensor/kl1_dense_m1/check_evidence.py
+sh examples/main41/native/tests/run_wsd42.sh
+python3 -IB tensor/kl1_dense_m1/w13/verify.py
+python3 -IB examples/main42/verify_results.py

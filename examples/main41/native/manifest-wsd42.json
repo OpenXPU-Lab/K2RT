@@ -1,0 +1,13 @@
+{
+  "base_native_overlay_sha256": "69496cc976dd5733d22ff23cc57c432c2286819e0b119be2646f2485bc295d08",
+  "files": {
+    "README.main42.wsd.md": "01949cde882b68dec94e8955f7cc2ef7cfc6652abb50b8a555ded4d807f8ef21",
+    "build_wsd42.sh": "573202e38e4d342af3ffb342653c2f859bd6e438bd75ce3a1ccefe407a4bec6f",
+    "src/dispatch42_wsd.cpp": "4d1d67ba39693349832d7a9473a202b22811b2457973b138cef7e5f2ddbb1d29",
+    "src/dispatch42_wsd.h": "f2c735f2fcc28d4a08343419b357d2c174ab00c86fb747342b37b54ae49ef7b7",
+    "src/resident42_wsd.cpp": "04c8363989b662a7a33f9b8a804fc11392f58e7ca3ea129846e43716f1a4924b",
+    "tests/run_wsd42.sh": "10fb6f9e10558f7e8ccec54a41504308cf094f15a92d558680febf2a411e858e",
+    "tests/wsd_smoke42.cpp": "bd167bdc8f79089ab0d9c9c01e009dca38720bdefc10d88b9cf1fed4a3ba9e65"
+  },
+  "schema": "k2rt.main42.wsd-overlay.v1"
+}

@@ -1,5 +1,7 @@
 # KL1 single-row projections and GDN recurrence
 
+[Same-shape W13 control](w13/README.md) includes the ACT37 extension, ABI and device ledger.
+
 [Graph ABI, measured pilots and admission checklist](MAIN42.md) covers the 381 audited weight bindings and three additional CL stages. No automatic offload is enabled.
 
 Research candidates for the MAIN41 borrowed-view interface. No graph registration or default price. The C entry points borrow a live session through `k2rt_dense_binding_v1`, nested inside a composite binding for MAC17. The caller owns image admission, allocations, write reservations and retirement. No SDK files, model weights, credentials or runtime binaries are included.

@@ -2,6 +2,8 @@
 
 [English and commands](README.md) · [MAIN41 回退与依赖](../main41/README.zh-CN.md)
 
+[实机结果及限制](RESULTS.md) · [逐层权重复用](../main41/native/README.main42.wsd.md) · [Q4 对照](../../tensor/kl1_dense_m1/w13/README.md)
+
 Strata、llama-server 和 K2RT 在同一台 Linux 服务器运行。Windows 只需要访问 API。原生 owner 统一管理两个物理域的 36 个池、镜像、工作区和依赖。保留 22/18 层容量规划。各域依次处理所属层，没有把两个域当作两条并行生成流。
 
 | 选择 | 接管的路由专家 | 每行提交 |
@@ -20,3 +22,15 @@ Strata、llama-server 和 K2RT 在同一台 Linux 服务器运行。Windows 只�
 4. 使用[组合测试](strata/README.md) 分开记录冷启动、前填、首字、生成、请求墙钟、实际内容长度及资源。提前 EOS 仍保留原始结果。上下文配置、精确输入长度和召回质量独立验收。用 `--profile42 --route-hist` 诊断算子耗时和专家复用机会，测速时关闭。Q8_K 设备路径仍逐行执行。
 
 仓库根目录运行 `bash tools/verify_public.sh`。公开版包括源代码、许可、测试及脱敏统计，外部 SDK、驱动、模型、现场控制器和机器配置需单独提供。
+
+## WSD 专家权重复用
+
+按[构建说明](../main41/native/README.main42.wsd.md)生成单独的 `libk2rt42-wsd.so`。用恢复版的 17 层配置，指定该库、新运行目录、`--context 4096` 和 `--reuse-prefix` 即为 E 组配置。每层保留上次成功执行的八个专家槽位，每命中一位省两次解码，仍等四次。专家权重复用与文本前缀复用相互独立。D 组使用相同前缀策略、上下文和本地页映射，仅使用原恢复库。
+
+从 `examples/main42` 运行下列命令复建 D/E 的本地 Embedding 页映射。保留已有映射和原文件，两个实验的 `--cache-map` 均设为 `$STATE/local/map.txt`。行号只适用于清单绑定的模型。
+
+```bash
+python3 -c 'import json,sys; json.dump(list(range(110592,126976)),sys.stdout)' > "$STATE/ids.json"
+python3 -IB graph/token-overlay.py --model "$MODEL" --base-map "$CACHE/map.txt" \
+    --ids "$STATE/ids.json" --head-rows 16384 --max-mib 129 --output "$STATE/local"
+```

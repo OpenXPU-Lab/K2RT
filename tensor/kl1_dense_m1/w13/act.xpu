@@ -1,0 +1,219 @@
+/* SPDX-License-Identifier: MIT */
+// Adapted from KunlunK200, Deelon, commit 6c71021078922324176dfb38540399474d442a65.
+// The FP32 W13 compact64 input, quantization, residual, and wire order are kept.
+#include <xpu/kernel/cluster_header.h>
+#include <xpu/kernel/simd.h>
+
+namespace {
+constexpr int chunk_size = 64, peak_capacity = 304;
+constexpr unsigned finite_inverse_limit = 0x02fe0001U;
+constexpr unsigned no_peak_dequant_overflow = 0x7f7ffffeU;
+constexpr unsigned failed_primary = 1U, failed_residual = 2U;
+static_assert(peak_capacity * 4 == 1216 && 18944 / chunk_size == 296, "K18944 rounded peak extent");
+
+struct Span {
+    unsigned long long base;
+    unsigned bytes;
+};
+
+template <typename T>
+static __device__ inline Span span(_global_ptr_ T *ptr, unsigned bytes) {
+    return {reinterpret_cast<unsigned long long>(ptr),bytes};
+}
+
+static __device__ inline bool inside(Span v) {
+    const unsigned low = static_cast<unsigned>(v.base);
+    return v.base && !(v.base >> 36) && !(low & 63U) && v.bytes
+        && low <= 0xffffffffU - (v.bytes - 1);
+}
+
+static __device__ inline bool apart(Span x, Span y) {
+    return x.base + x.bytes <= y.base || y.base + y.bytes <= x.base;
+}
+
+static __device__ inline bool distinct(Span a, Span b, Span c, Span d, Span e) {
+    return inside(a) && inside(b) && inside(c) && inside(d) && inside(e)
+        && apart(a,b) && apart(a,c) && apart(a,d) && apart(a,e)
+        && apart(b,c) && apart(b,d) && apart(b,e) && apart(c,d) && apart(c,e) && apart(d,e);
+}
+
+static __device__ inline int chunks_for(int k) {
+    if (cluster_num() != 4 || core_num() != 16
+        || (k != 2048 && k != 512 && k != 256 && k != 3584 && k != 5120 && k != 13824 && k != 18944)) return 0;
+    return k / chunk_size;
+}
+
+static __device__ inline unsigned peak_extent(int chunks) {
+    return ((chunks + 15) / 16) * 64U;
+}
+
+static __device__ inline unsigned float_word(float f) {
+    union { unsigned u; float f; } v;
+    v.f = f;
+    return v.u;
+}
+
+static __device__ inline float word_float(unsigned word) {
+    union { unsigned u; float f; } v;
+    v.u = word;
+    return v.f;
+}
+
+static __device__ inline unsigned absolute_peak(const unsigned *values, int count) {
+    unsigned maximum = 0;
+    for (int i = 0; i < count; ++i)
+        if (values[i] > maximum) maximum = values[i];
+    return maximum;
+}
+
+static __device__ inline unsigned peak_fp32(const float *values) {
+    unsigned maximum = 0;
+    for (int i = 0; i < chunk_size; ++i) {
+        const unsigned abs = float_word(values[i]) & 0x7fffffffU;
+        if (abs > maximum) maximum = abs;
+    }
+    return maximum;
+}
+
+static __device__ inline bool peak_valid(unsigned raw) {
+    return !raw || (raw >= finite_inverse_limit && raw <= no_peak_dequant_overflow);
+}
+
+static __device__ inline float maximum_value(unsigned raw) {
+    return raw ? word_float(raw) : 1.f;
+}
+
+static __device__ inline bool positive_finite(float value) {
+    const unsigned bits = float_word(value);
+    return bits && bits < 0x7f800000U;
+}
+
+static __device__ inline int next_round(float v) {
+    int q = static_cast<int>(v + (v >= 0.f ? .5f : -.5f));
+    if (q > 127) q = 127;
+    if (q < -127) q = -127;
+    return q;
+}
+
+static __device__ inline void write_failure(_global_ptr_ float *parameters, float *params,
+                                            unsigned code, int worker) {
+    if (worker == 0) {
+        for (int j = 0; j < 16; ++j) params[j] = 0.f;
+        params[4] = word_float(code);
+        LM2GM(params,parameters,64);
+    }
+}
+}  // namespace
+
+#if ACT_STAGE == 0
+extern "C" __global__ void ENTRY(_global_ptr_ unsigned *p0, _global_ptr_ const float *input, int k) {
+    const int chunks = chunks_for(k);
+    if (!chunks) return;
+    const auto a = span(input,4U*k), b = span(p0,peak_extent(chunks));
+    if (!inside(a) || !inside(b) || !apart(a,b)) return;
+    __local__ __attribute__((aligned(64))) float x[chunk_size];
+    __local__ __attribute__((aligned(64))) unsigned maximum[16];
+    const int worker = cluster_id() * core_num() + core_id();
+    for (int c = worker; c < chunks; c += 64) {
+        GM2LM(input + c * chunk_size,x,chunk_size * 4);
+        maximum[0] = peak_fp32(x);
+        LM2GM(maximum,p0 + c,4);
+    }
+}
+#elif ACT_STAGE == 1
+extern "C" __global__ void ENTRY(_global_ptr_ int8_t *quant, _global_ptr_ float *residual,
+        _global_ptr_ unsigned *p1, _global_ptr_ const float *input, _global_ptr_ const unsigned *p0, int k) {
+    const int chunks = chunks_for(k);
+    if (!chunks) return;
+    const unsigned peaks = peak_extent(chunks);
+    if (!distinct(span(quant,4U*k+1024),span(residual,4U*k),span(p1,peaks),span(input,4U*k),span(p0,peaks)))
+        return;
+    __local__ __attribute__((aligned(64))) float x[chunk_size], scaled[chunk_size];
+    __local__ __attribute__((aligned(64))) unsigned maxima[peak_capacity];
+    __local__ __attribute__((aligned(64))) int8_t qout[chunk_size*2];
+    const int worker = cluster_id() * core_num() + core_id();
+    GM2LM(p0,maxima,peaks);
+    const unsigned raw = absolute_peak(maxima,chunks);
+    if (!peak_valid(raw)) return;
+    const float maximum = maximum_value(raw), scale = maximum / 127.f, inverse = 127.f / maximum;
+    if (!positive_finite(scale) || !positive_finite(inverse)) return;
+    for (int c = worker; c < chunks; c += 64) {
+        for (int j = 0; j < chunk_size*2; ++j) qout[j] = 0;
+        const int start = c * chunk_size;
+        GM2LM(input + start,x,chunk_size*4);
+        for (int j = 0; j < chunk_size; j += 8) _x256_svmul_ls(inverse,x+j,scaled+j);
+        for (int j = 0; j < chunk_size; ++j) {
+            const int q = next_round(scaled[j]);
+            qout[(j/32)*64+j%32] = static_cast<int8_t>(q);
+            scaled[j] = static_cast<float>(q);
+        }
+        for (int j = 0; j < chunk_size; j += 8) {
+            _x256_svmul_ls(scale,scaled+j,scaled+j);
+            _x256_vvsub_ls(x+j,scaled+j,x+j);
+        }
+        maxima[0] = peak_fp32(x);
+        LM2GM(maxima,p1+c,4);
+        LM2GM(x,residual+start,chunk_size*4);
+        LM2GM(qout,quant+start*2,chunk_size*2);
+    }
+}
+#elif ACT_STAGE == 2
+extern "C" __global__ void ENTRY(_global_ptr_ int8_t *quant, _global_ptr_ float *parameters,
+        _global_ptr_ const float *residual, _global_ptr_ const unsigned *p0, _global_ptr_ const unsigned *p1,
+        int k) {
+    const int chunks = chunks_for(k);
+    if (!chunks) return;
+    const unsigned peaks = peak_extent(chunks);
+    if (!distinct(span(quant,4U*k+1024),span(parameters,64),span(residual,4U*k),span(p0,peaks),span(p1,peaks)))
+        return;
+    __local__ __attribute__((aligned(64))) float x[chunk_size], scaled[chunk_size], params[16];
+    __local__ __attribute__((aligned(64))) unsigned maxima[peak_capacity];
+    __local__ __attribute__((aligned(64))) int8_t qout[chunk_size*2];
+    const int worker = cluster_id() * core_num() + core_id();
+    GM2LM(p0,maxima,peaks);
+    const unsigned raw0 = absolute_peak(maxima,chunks);
+    if (!peak_valid(raw0)) {
+        write_failure(parameters,params,failed_primary,worker);
+        return;
+    }
+    const float maximum0 = maximum_value(raw0);
+    const float scale0 = maximum0/127.f, inverse0 = 127.f/maximum0;
+    if (!positive_finite(scale0) || !positive_finite(inverse0)) {
+        write_failure(parameters,params,failed_primary,worker);
+        return;
+    }
+
+    GM2LM(p1,maxima,peaks);
+    const unsigned raw1 = absolute_peak(maxima,chunks);
+    if (!peak_valid(raw1)) {
+        write_failure(parameters,params,failed_residual,worker);
+        return;
+    }
+    const float maximum1 = maximum_value(raw1);
+    const float scale1 = maximum1/127.f, inverse1 = 127.f/maximum1;
+    if (!positive_finite(scale1) || !positive_finite(inverse1)) {
+        write_failure(parameters,params,failed_residual,worker);
+        return;
+    }
+    if (worker < 16) {
+        for (int j = 0; j < 64; ++j) qout[j] = 0;
+        LM2GM(qout,quant + 4*k + worker*64,64);
+    }
+    if (worker == 0) {
+        for (int j = 0; j < 16; ++j) params[j] = 0.f;
+        params[0] = scale0; params[1] = scale1; params[2] = maximum0; params[3] = maximum1;
+        LM2GM(params,parameters,64);
+    }
+    for (int c = worker; c < chunks; c += 64) {
+        for (int j = 0; j < chunk_size*2; ++j) qout[j] = 0;
+        const int start = c * chunk_size;
+        GM2LM(residual + start,x,chunk_size*4);
+        for (int j = 0; j < chunk_size; j += 8) _x256_svmul_ls(inverse1,x+j,scaled+j);
+        for (int j = 0; j < chunk_size; ++j)
+            qout[(j/32)*64+j%32] = static_cast<int8_t>(next_round(scaled[j]));
+        LM2GM(qout,quant + 2*k + start*2,chunk_size*2);
+    }
+}
+#else
+#error "set ACT_STAGE to 0 (peak), 1 (main digit), or 2 (residual digit)"
+#endif

@@ -11,6 +11,10 @@ for opt in 0 3; do
         -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all \
         dense41.cpp graph42.cpp test_graph42.cpp -o /tmp/graph42
     /tmp/graph42 /op/slots.txt
+    g++ -std=c++17 -O"$opt" -I/shared -I/native/include -I/native/backends/kl1/v04 \
+        -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all \
+        w13/owner.cpp w13/test_owner.cpp -o /tmp/w13
+    /tmp/w13
     g++ -std=c++17 -O"$opt" -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all \
         dense_pack.cpp test_pack.cpp -o /tmp/check_pack
     /tmp/check_pack /fixture/q5.bin /fixture/N512.w5 /fixture/K2048.x8
