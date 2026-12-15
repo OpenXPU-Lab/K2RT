@@ -2,6 +2,8 @@
 
 [简体中文](README.zh-CN.md)
 
+[MAIN45 Linux inference with a dual-PD Q6_K head, Fold43E and HC_POST](examples/main45/README.md)
+
 [MAIN43 resident experts and Linux deployment](examples/main43/README.md)
 
 [MAIN42 local service and validation](examples/main42/README.md)

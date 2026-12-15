@@ -1,0 +1,268 @@
+{
+  "cases": [
+    {
+      "name": "steady/science-1",
+      "identical": true,
+      "common_prefix": 40,
+      "baseline": 40,
+      "tokens": 40,
+      "quality": [
+        true,
+        true
+      ],
+      "ttft_ms": 7966.57511,
+      "reused": 0,
+      "duration_ms": 16185.106479,
+      "decode": 4.74364202969009
+    },
+    {
+      "name": "steady/city-1",
+      "identical": true,
+      "common_prefix": 40,
+      "baseline": 40,
+      "tokens": 40,
+      "quality": [
+        true,
+        true
+      ],
+      "ttft_ms": 2773.213517,
+      "reused": 7,
+      "duration_ms": 10617.98104,
+      "decode": 4.970123821077072
+    },
+    {
+      "name": "steady/repeat-1",
+      "identical": true,
+      "common_prefix": 40,
+      "baseline": 40,
+      "tokens": 40,
+      "quality": [
+        true,
+        true
+      ],
+      "ttft_ms": 2970.571679,
+      "reused": 7,
+      "duration_ms": 10041.115488,
+      "decode": 5.514347979960011
+    },
+    {
+      "name": "multi/en-1",
+      "identical": true,
+      "common_prefix": 2,
+      "baseline": 2,
+      "tokens": 2,
+      "quality": [
+        true,
+        true
+      ],
+      "ttft_ms": 3122.737044,
+      "reused": 7,
+      "duration_ms": 3322.407156,
+      "decode": 5.042559199645003
+    },
+    {
+      "name": "multi/en-2",
+      "identical": true,
+      "common_prefix": 2,
+      "baseline": 2,
+      "tokens": 2,
+      "quality": [
+        true,
+        true
+      ],
+      "ttft_ms": 2456.076304,
+      "reused": 37,
+      "duration_ms": 2648.233778,
+      "decode": 5.189467456849578
+    },
+    {
+      "name": "multi/zh-1",
+      "identical": true,
+      "common_prefix": 6,
+      "baseline": 6,
+      "tokens": 6,
+      "quality": [
+        true,
+        true
+      ],
+      "ttft_ms": 2154.567856,
+      "reused": 7,
+      "duration_ms": 3070.333009,
+      "decode": 5.460249926559639
+    },
+    {
+      "name": "multi/zh-2",
+      "identical": true,
+      "common_prefix": 2,
+      "baseline": 2,
+      "tokens": 2,
+      "quality": [
+        true,
+        true
+      ],
+      "ttft_ms": 2308.435695,
+      "reused": 36,
+      "duration_ms": 2491.504789,
+      "decode": 5.394063293938691
+    },
+    {
+      "name": "ladder/ctx128-cold",
+      "identical": true,
+      "common_prefix": 8,
+      "baseline": 8,
+      "tokens": 8,
+      "quality": [
+        "boundary_answer_mismatch",
+        "boundary_answer_mismatch"
+      ],
+      "ttft_ms": 9855.822014,
+      "reused": 7,
+      "duration_ms": 11305.402338,
+      "decode": 4.822341494801861
+    },
+    {
+      "name": "ladder/ctx128-reuse",
+      "identical": true,
+      "common_prefix": 10,
+      "baseline": 10,
+      "tokens": 10,
+      "quality": [
+        "boundary_answer_mismatch",
+        "boundary_answer_mismatch"
+      ],
+      "ttft_ms": 2659.98128,
+      "reused": 96,
+      "duration_ms": 4316.428699,
+      "decode": 5.409401539876305
+    },
+    {
+      "name": "ladder/ctx512-cold",
+      "identical": true,
+      "common_prefix": 32,
+      "baseline": 32,
+      "tokens": 32,
+      "quality": [
+        "boundary_answer_mismatch",
+        "boundary_answer_mismatch"
+      ],
+      "ttft_ms": 38254.075969,
+      "reused": 7,
+      "duration_ms": 44104.068649,
+      "decode": 5.299736876612039
+    },
+    {
+      "name": "ladder/ctx512-reuse",
+      "identical": true,
+      "common_prefix": 32,
+      "baseline": 32,
+      "tokens": 32,
+      "quality": [
+        "boundary_answer_mismatch",
+        "boundary_answer_mismatch"
+      ],
+      "ttft_ms": 2709.898578,
+      "reused": 480,
+      "duration_ms": 8553.459553,
+      "decode": 5.302396529290696
+    },
+    {
+      "name": "sustain/en-128",
+      "identical": true,
+      "common_prefix": 128,
+      "baseline": 128,
+      "tokens": 128,
+      "quality": [
+        "passed",
+        "passed"
+      ],
+      "ttft_ms": 7363.985976,
+      "reused": 7,
+      "duration_ms": 30856.88828,
+      "decode": 5.405384929591031
+    },
+    {
+      "name": "sustain/zh-128",
+      "identical": true,
+      "common_prefix": 128,
+      "baseline": 128,
+      "tokens": 128,
+      "quality": [
+        "passed",
+        "passed"
+      ],
+      "ttft_ms": 7222.281385,
+      "reused": 7,
+      "duration_ms": 30926.271063,
+      "decode": 5.357637263404945
+    },
+    {
+      "name": "sustain/en-256",
+      "identical": true,
+      "common_prefix": 256,
+      "baseline": 256,
+      "tokens": 256,
+      "quality": [
+        "passed",
+        "passed"
+      ],
+      "ttft_ms": 6849.595748,
+      "reused": 7,
+      "duration_ms": 53396.741155,
+      "decode": 5.478528047990358
+    },
+    {
+      "name": "sustain/zh-256",
+      "identical": true,
+      "common_prefix": 256,
+      "baseline": 256,
+      "tokens": 256,
+      "quality": [
+        "passed",
+        "passed"
+      ],
+      "ttft_ms": 6455.937282,
+      "reused": 7,
+      "duration_ms": 52867.358099,
+      "decode": 5.494136022440723
+    }
+  ],
+  "baseline": {
+    "rates": {
+      "decode": 4.525673391651963,
+      "request": 3.022643274801362,
+      "prefill": 11.176304318392502
+    },
+    "hbm_sample_peak": [
+      2760638464,
+      5080088576
+    ],
+    "top8_rows": 36343,
+    "hot_h2d": 300146112,
+    "hot_d2h": 2207328448,
+    "submissions": 1308348,
+    "waits": 145372,
+    "accepted": false,
+    "sustained": 4.621037178609057,
+    "duration": 324.881208506
+  },
+  "combined": {
+    "rates": {
+      "decode": 5.384123228382648,
+      "request": 3.449204844010983,
+      "prefill": 11.822557342237285
+    },
+    "hbm_sample_peak": [
+      3079798784,
+      5399248896
+    ],
+    "top8_rows": 36343,
+    "hot_h2d": 316251584,
+    "hot_d2h": 3183722688,
+    "submissions": 1312280,
+    "waits": 147338,
+    "accepted": false,
+    "sustained": 5.4509895465288976,
+    "duration": 284.703299575
+  },
+  "heads": 983
+}

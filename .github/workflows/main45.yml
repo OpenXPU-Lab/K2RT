@@ -1,0 +1,34 @@
+name: MAIN45 host checks
+on:
+  pull_request:
+    paths:
+      - 'examples/main4[1-3]/**'
+      - 'examples/main45/**'
+      - 'backends/kl1/v04/**'
+      - 'include/**'
+      - '.github/workflows/main45.yml'
+  push:
+    paths:
+      - 'examples/main4[1-3]/**'
+      - 'examples/main45/**'
+      - 'backends/kl1/v04/**'
+      - 'include/**'
+      - '.github/workflows/main45.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell entry points
+        run: |
+          for script in examples/main45/*.sh examples/main45/graph/*.sh; do
+            bash -n "$script"
+          done
+      - name: Compile both GU options and test load-image pins
+        run: CXX=g++-11 bash examples/main45/test.sh

@@ -1,0 +1,74 @@
+--- a/ggml/src/ggml-cpu/ops.cpp
++++ b/ggml/src/ggml-cpu/ops.cpp
+@@ -11886,6 +11886,59 @@
+     }
+ }
+ 
++#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ == 11 && defined(__AVX2__)
++#include <immintrin.h>
++// GCC 11 does not contract the original identity-mix multiply and add.
++// Keep two roundings when the contiguous loop lets GCC vectorize it.
++__attribute__((optimize("fp-contract=off")))
++static bool ggml_compute_forward_dsv4_hc_post_m1_f32(
++        const ggml_compute_params * params,
++        ggml_tensor * dst) {
++    const ggml_tensor * x        = dst->src[0];
++    const ggml_tensor * residual = dst->src[1];
++    const ggml_tensor * post     = dst->src[2];
++    if (dst->src[3] || x->ne[0] != 2048 || x->ne[1] != 1 || residual->ne[1] != 4 ||
++        x->type != GGML_TYPE_F32 || residual->type != GGML_TYPE_F32 ||
++        post->type != GGML_TYPE_F32 || dst->type != GGML_TYPE_F32 ||
++        dst->ne[0] != 2048 || dst->ne[1] != 4 || dst->ne[2] != 1 ||
++        residual->ne[0] != 2048 || residual->ne[2] != 1 ||
++        post->ne[0] != 4 || post->ne[1] != 1 ||
++        x->nb[0] != sizeof(float) || residual->nb[0] != sizeof(float) ||
++        post->nb[0] != sizeof(float) || dst->nb[0] != sizeof(float)) {
++        return false;
++    }
++    const int64_t chunk = (8192 + int64_t(params->nth) - 1) / params->nth;
++    const int64_t ir0 = chunk * params->ith;
++    const int64_t ir1 = MIN(ir0 + chunk, 8192);
++    const float * x_row = static_cast<const float *>(x->data);
++    const float * post_row = static_cast<const float *>(post->data);
++    // Keep the original flattened worker intervals, including empty intervals.
++    for (int64_t ir = ir0; ir < ir1;) {
++        const int64_t stream = ir / 2048;
++        const int64_t begin = ir % 2048;
++        const int64_t count = MIN(ir1 - ir, 2048 - begin);
++        const float * r_row = reinterpret_cast<const float *>(
++            static_cast<const char *>(residual->data) + stream*residual->nb[1]);
++        float * d_row = reinterpret_cast<float *>(
++            static_cast<char *>(dst->data) + stream*dst->nb[1]);
++        const float pv = post_row[stream];
++        const __m256 post8 = _mm256_set1_ps(pv);
++        int64_t i = begin;
++        for (; i + 8 <= begin + count; i += 8) {
++            const __m256 scaled = _mm256_mul_ps(_mm256_loadu_ps(x_row + i), post8);
++            const __m256 sum = _mm256_add_ps(scaled, _mm256_loadu_ps(r_row + i));
++            _mm256_storeu_ps(d_row + i, sum);
++        }
++        for (; i < begin + count; ++i) {
++            d_row[i] = x_row[i] * pv + r_row[i];
++        }
++        ir += count;
++    }
++    return true;
++}
++#endif
++
++
+ void ggml_compute_forward_dsv4_hc_post(
+         const ggml_compute_params * params,
+         ggml_tensor * dst) {
+@@ -11894,6 +11947,11 @@
+     switch (src0->type) {
+         case GGML_TYPE_F32:
+             {
++#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ == 11 && defined(__AVX2__)
++                if (ggml_compute_forward_dsv4_hc_post_m1_f32(params, dst)) {
++                    return;
++                }
++#endif
+                 ggml_compute_forward_dsv4_hc_post_t<float>(params, dst);
+             } break;
+         case GGML_TYPE_BF16:

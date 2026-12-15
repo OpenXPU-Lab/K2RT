@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+[MAIN45 Linux 推理、双域 Q6_K 输出头、Fold43E 与 HC_POST](examples/main45/README.zh-CN.md)
+
 [MAIN43 专家常驻与 Linux 部署实测](examples/main43/README.zh-CN.md)
 
 [MAIN42 Linux 本机推理与验收](examples/main42/README.zh-CN.md)

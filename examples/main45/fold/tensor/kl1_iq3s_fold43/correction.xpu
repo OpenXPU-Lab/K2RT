@@ -1,0 +1,104 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#include "../kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned tile = 32;
+
+// The bridge emits only positive normal FP16 odd integers in S.
+ROWS_INLINE void scale_tile(const unsigned *packed, float *values) {
+    for (unsigned j = 0; j < 4U; ++j) {
+        const unsigned pair = packed[j];
+        values[2U*j] = rows12::value(0x38000000U + ((pair & 65535U) << 13));
+        values[2U*j+1U] = rows12::value(0x38000000U + ((pair >> 16) << 13));
+    }
+}
+
+// D is shifted by 1024 while packing. Undo that exponent shift.
+// Every nonzero D admitted by the bridge is a normal binary16 number.
+ROWS_INLINE float unshift_d(unsigned half) {
+    const unsigned magnitude = half & 0x7fffU;
+    const unsigned sign = (half & 0x8000U) << 16;
+    return rows12::value(sign | (magnitude ? 0x33000000U + (magnitude << 13) : 0U));
+}
+ROWS_INLINE bool disjoint(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    if ((a >> 32) != (b >> 32)) return true;
+    const unsigned left = static_cast<unsigned>(a), right = static_cast<unsigned>(b);
+    return left < right ? right - left >= na : left - right >= nb;
+}
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *p, _global_ptr_ const unsigned short *wsd,
+        _global_ptr_ const float *ar, _global_ptr_ float *y, unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker();
+    if (worker >= 64U || k != 2048U || n != 1024U) return;
+    // Keep the existing N32 layout and aligned reads. Split GU into 64 independent N16 outputs.
+    const unsigned split = k == 2048U;
+    const unsigned width = n >> 6;
+    const unsigned first = tile * (worker >> split);
+    
+    if (first >= n) return;
+    const unsigned groups = k >> 5, blocks = k >> 8;
+    const unsigned p_bytes = 4U * n * groups, w_bytes = 16U * n * groups;
+    const unsigned s_bytes = 2U * n * groups, d_bytes = 2U * n * blocks;
+    const unsigned wsd_bytes = w_bytes + s_bytes + d_bytes;
+    const unsigned ar_bytes = (4U * (groups + blocks) + 63U) & ~63U;
+    const unsigned y_bytes = 4U * n;
+    const auto pa = reinterpret_cast<unsigned long long>(p);
+    const auto wa = reinterpret_cast<unsigned long long>(wsd);
+    const auto aa = reinterpret_cast<unsigned long long>(ar);
+    const auto ya = reinterpret_cast<unsigned long long>(y);
+    if (!rows12::aperture(p, p_bytes) || !rows12::aperture(wsd, wsd_bytes)
+            || !rows12::aperture(ar, ar_bytes) || !rows12::aperture(y, y_bytes)
+            || !disjoint(pa, p_bytes, wa, wsd_bytes) || !disjoint(pa, p_bytes, aa, ar_bytes)
+            || !disjoint(pa, p_bytes, ya, y_bytes) || !disjoint(wa, wsd_bytes, aa, ar_bytes)
+            || !disjoint(wa, wsd_bytes, ya, y_bytes) || !disjoint(aa, ar_bytes, ya, y_bytes)) return;
+
+    ROWS_LOCAL float partial[2048], activation[80], result[tile];
+    ROWS_LOCAL unsigned scales[1024], multipliers[128];
+    ROWS_LOCAL float coeff[8], doubled[8], corrected[8], product[8], factor[8];
+    ROWS_LOCAL float group_sum[2][8], answer[2][8];
+    GM2LM(p + first * groups, partial, 4U * tile * groups);
+    GM2LM(wsd + (w_bytes >> 1) + first * groups, scales, 2U * tile * groups);
+    GM2LM(wsd + ((w_bytes + s_bytes) >> 1) + first * blocks, multipliers, 2U * tile * blocks);
+    GM2LM(ar, activation, ar_bytes);
+    // Keep output arithmetic on the consumer side of the last fence.
+    unsigned slot = worker;
+    __asm__ __volatile__("" : "+r"(slot) :: "memory");
+    const unsigned offset = (slot & 1U) * 16U;
+    for (unsigned col = 0; col < width; col += 8U) {
+        for (unsigned lane = 0; lane < 8U; ++lane) answer[0][lane] = 0.0f;
+        unsigned ai = 0;
+        for (unsigned b = 0; b < blocks; ++b) {
+            for (unsigned lane = 0; lane < 8U; ++lane) group_sum[0][lane] = 0.0f;
+            unsigned si = 0;
+            for (unsigned j = 0; j < 8U; ++j) {
+                const unsigned group = 8U * b + j;
+                const unsigned at = tile * group + offset + col;
+                scale_tile(scales + (at >> 1), coeff);
+                _x256_svmul_ls(2.0f, partial + at, doubled);
+                _x256_svadd_ls(activation[group], doubled, corrected);
+                _x256_vvmul_ls(corrected, coeff, product);
+                _x256_vvadd_ls(group_sum[si], product, group_sum[si ^ 1U]);
+                si ^= 1U;
+            }
+            const unsigned di = (b * tile + offset + col) >> 1;
+            for (unsigned j = 0; j < 4U; ++j) {
+                const unsigned pair = multipliers[di + j];
+                coeff[2U*j] = unshift_d(pair & 65535U);
+                coeff[2U*j+1U] = unshift_d(pair >> 16);
+            }
+            _x256_svmul_ls(activation[groups + b], coeff, factor);
+            _x256_vvmul_ls(group_sum[si], factor, product);
+            _x256_vvadd_ls(answer[ai], product, answer[ai ^ 1U]);
+            ai ^= 1U;
+        }
+        for (unsigned lane = 0; lane < 8U; ++lane) {
+            const float value = answer[ai][lane];
+            result[col + lane] = (rows12::word(value) & 0x7fffffffU) == 0 ? 0.0f : value;
+        }
+    }
+    LM2GM(result, y + slot * 16U, 4U * width);
+}
