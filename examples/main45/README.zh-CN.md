@@ -1,6 +1,6 @@
 # MAIN45 — 双域 Q6 词表、HC_POST 与 Fold43E
 
-[English](README.md) · [MAIN43 基线](../main43/README.zh-CN.md) · [请求账本](requests.csv) · [运行账本](paired.csv)
+[English](README.md) · [MAIN43 基线](../main43/README.zh-CN.md) · [请求账本](requests.csv) · [运行账本](paired.csv) · [候选算子与实机账本](operators/README.md)
 
 本例交付 MAIN44 在指定 Qwen4-35B-A3B GSQ-RCO IQ3_XXS 核心及配套 PLE 上验证的组合。Linux 图保留原有 17 个 IQ3_S 驻留层，其余算子沿用 CPU 路由。原公开示例的默认行为不变。部署所需 SDK、运行库、模型、凭据和生成镜像均另行提供。
 

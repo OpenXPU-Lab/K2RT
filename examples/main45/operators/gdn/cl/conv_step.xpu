@@ -1,0 +1,84 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned channels = 8192, taps = 4, workers = 64, tile = channels/workers;
+constexpr unsigned words_per_status = 16, state_words = channels*(taps-1);
+constexpr unsigned state_bytes = 4U*state_words, row_bytes = 4U*channels;
+constexpr unsigned weight_bytes = row_bytes*taps, status_bytes = workers*words_per_status*4U;
+constexpr unsigned qnan = 0x7fc00000U, max_magnitude = 0x4b800000U;
+constexpr unsigned good = 1, bad_data = 2;
+static_assert(tile*4U % 64 == 0 && words_per_status*4U == 64,"64B sectors");
+
+ROWS_INLINE bool apart(unsigned long long a,unsigned na,unsigned long long b,unsigned nb) {
+    return a + na <= b || b + nb <= a;
+}
+
+ROWS_INLINE bool admitted(float x) { return (rows12::word(x) & 0x7fffffffU) <= max_magnitude; }
+
+ROWS_INLINE float flush(float x) {
+    const unsigned bits = rows12::word(x);
+    return (bits & 0x7f800000U) ? x : rows12::value(bits & 0x80000000U);
+}
+
+ROWS_INLINE float add_tap(float acc,float value,float weight) {
+    const float term = flush(flush(value)*flush(weight));
+    return flush(acc+term);
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *history_in, _global_ptr_ const float *input,
+        _global_ptr_ const float *weights, _global_ptr_ float *history_out,
+        _global_ptr_ float *y, _global_ptr_ unsigned *status, unsigned c, unsigned t) {
+    const unsigned worker = rows12::worker();
+    if (c != channels || t != taps || worker >= workers) return;
+    if (!rows12::aperture(history_in,state_bytes) || !rows12::aperture(input,row_bytes) ||
+        !rows12::aperture(weights,weight_bytes) || !rows12::aperture(history_out,state_bytes) ||
+        !rows12::aperture(y,row_bytes) || !rows12::aperture(status,status_bytes)) return;
+    const auto a = reinterpret_cast<unsigned long long>(history_in);
+    const auto b = reinterpret_cast<unsigned long long>(input);
+    const auto w = reinterpret_cast<unsigned long long>(weights);
+    const auto h = reinterpret_cast<unsigned long long>(history_out);
+    const auto o = reinterpret_cast<unsigned long long>(y);
+    const auto s = reinterpret_cast<unsigned long long>(status);
+    if (!apart(a,state_bytes,b,row_bytes) || !apart(a,state_bytes,w,weight_bytes) ||
+        !apart(a,state_bytes,h,state_bytes) || !apart(a,state_bytes,o,row_bytes) || !apart(a,state_bytes,s,status_bytes) ||
+        !apart(b,row_bytes,w,weight_bytes) || !apart(b,row_bytes,h,state_bytes) ||
+        !apart(b,row_bytes,o,row_bytes) || !apart(b,row_bytes,s,status_bytes) ||
+        !apart(w,weight_bytes,h,state_bytes) || !apart(w,weight_bytes,o,row_bytes) || !apart(w,weight_bytes,s,status_bytes) ||
+        !apart(h,state_bytes,o,row_bytes) || !apart(h,state_bytes,s,status_bytes) || !apart(o,row_bytes,s,status_bytes)) return;
+
+    const unsigned first = worker*tile, history_base = first*(taps-1);
+    ROWS_LOCAL float hist[tile*(taps-1)], row[tile], weight[tile*taps], result[tile];
+    ROWS_LOCAL unsigned flags[words_per_status];
+    GM2LM(history_in+history_base,hist,sizeof hist);
+    GM2LM(input+first,row,sizeof row);
+    GM2LM(weights+first*taps,weight,sizeof weight);
+    unsigned code = good;
+    for (unsigned i = 0; i < tile; ++i) {
+        auto *old = hist+i*(taps-1);
+        const auto *coef = weight+i*taps;
+        const float newest = row[i];
+        const bool valid = admitted(old[0]) && admitted(old[1]) && admitted(old[2]) && admitted(newest) &&
+                           admitted(coef[0]) && admitted(coef[1]) && admitted(coef[2]) && admitted(coef[3]);
+        if (valid) {
+            float acc = add_tap(0.0f,old[0],coef[0]);
+            acc = add_tap(acc,old[1],coef[1]);
+            acc = add_tap(acc,old[2],coef[2]);
+            result[i] = add_tap(acc,newest,coef[3]);
+            old[0] = old[1];
+            old[1] = old[2];
+            old[2] = newest;
+        } else {
+            code = bad_data;
+            old[0] = old[1] = old[2] = rows12::value(qnan);
+            result[i] = rows12::value(qnan);
+        }
+    }
+    flags[0] = code;
+    for (unsigned i = 1; i < words_per_status; ++i) flags[i] = 0;
+    LM2GM(hist,history_out+history_base,sizeof hist);
+    LM2GM(result,y+first,sizeof result);
+    LM2GM(flags,status+worker*words_per_status,sizeof flags);
+}

@@ -1,0 +1,80 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned blocks = 8, groups = 8;
+constexpr unsigned raw_bytes = 2368, q_bytes = 9216, aux_bytes = 320, subset_bytes = 16384;
+constexpr unsigned row_block_bytes = 292, panel_bytes = 32, subset_panel_bytes = 256;
+constexpr unsigned q_chunk_bytes = 512, input_chunk_bytes = 384;
+
+ROWS_INLINE bool disjoint(unsigned long long a, unsigned an, unsigned long long b, unsigned bn) {
+    return a < b ? b - a >= an : a - b >= bn;
+}
+ROWS_INLINE int signed_byte(unsigned value) {
+    return static_cast<int>((value & 255U) ^ 128U) - 128;
+}
+ROWS_INLINE int signed_half(unsigned value) {
+    return static_cast<int>((value & 65535U) ^ 32768U) - 32768;
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *raw, _global_ptr_ unsigned *q,
+        _global_ptr_ unsigned *aux, _global_ptr_ unsigned *subset) {
+    const unsigned worker = rows12::worker();
+    if (worker >= blocks * groups) return;
+    if (!rows12::aperture(raw, raw_bytes) || !rows12::aperture(q, q_bytes)
+            || !rows12::aperture(aux, aux_bytes) || !rows12::aperture(subset, subset_bytes)) return;
+
+    const auto ar = reinterpret_cast<unsigned long long>(raw);
+    const auto aq = reinterpret_cast<unsigned long long>(q);
+    const auto aa = reinterpret_cast<unsigned long long>(aux);
+    const auto as = reinterpret_cast<unsigned long long>(subset);
+    if (!disjoint(ar, raw_bytes, aq, q_bytes) || !disjoint(ar, raw_bytes, aa, aux_bytes)
+            || !disjoint(ar, raw_bytes, as, subset_bytes) || !disjoint(aq, q_bytes, aa, aux_bytes)
+            || !disjoint(aq, q_bytes, as, subset_bytes) || !disjoint(aa, aux_bytes, as, subset_bytes)) return;
+
+    ROWS_LOCAL unsigned input[input_chunk_bytes / 4];
+    ROWS_LOCAL unsigned staging[q_chunk_bytes / 4];
+    const unsigned panel_at = (worker / groups) * row_block_bytes + 4 + (worker % groups) * panel_bytes;
+    const unsigned panel_aligned = panel_at & ~63U;
+    GM2LM(raw + panel_aligned / 4, input, 128);
+    const unsigned panel_word = (panel_at - panel_aligned) / 4;
+    for (unsigned quadruplet = 0; quadruplet < 8; ++quadruplet) {
+        const unsigned packed = input[panel_word + quadruplet];
+        const int a = signed_byte(packed), b = signed_byte(packed >> 8);
+        const int c = signed_byte(packed >> 16), d = signed_byte(packed >> 24);
+        for (unsigned pair = 0; pair < 8; ++pair) {
+            const int even = ((pair & 1U) ? b : 0) + ((pair & 2U) ? c : 0) + ((pair & 4U) ? d : 0);
+            const int odd = even + a;
+            staging[quadruplet * 8 + pair] = (static_cast<unsigned>(even) & 65535U)
+                                           | ((static_cast<unsigned>(odd) & 65535U) << 16);
+        }
+    }
+    LM2GM(staging, subset + worker * (subset_panel_bytes / 4), subset_panel_bytes);
+    if (worker != 0) return;
+
+    ROWS_LOCAL unsigned out_aux[aux_bytes / 4];
+    for (unsigned block = 0; block < blocks; ++block) {
+        const unsigned block_at = block * row_block_bytes;
+        const unsigned block_aligned = block_at & ~63U;
+        GM2LM(raw + block_aligned / 4, input, input_chunk_bytes);
+        const unsigned start = (block_at - block_aligned) / 4;
+        out_aux[block] = input[start];
+        for (unsigned group = 0; group < groups; ++group) {
+            for (unsigned word = 0; word < 8; ++word) {
+                staging[group * 16 + word] = input[start + 1 + group * 8 + word];
+                staging[group * 16 + 8 + word] = 0;
+            }
+            const unsigned pair = input[start + 65 + group];
+            out_aux[blocks + block * groups + group] = static_cast<unsigned>(
+                signed_half(pair) + signed_half(pair >> 16));
+        }
+        LM2GM(staging, q + block * (q_chunk_bytes / 4), q_chunk_bytes);
+    }
+    for (unsigned i = 0; i < q_chunk_bytes / 4; ++i) staging[i] = 0;
+    for (unsigned base = blocks * q_chunk_bytes; base < q_bytes; base += q_chunk_bytes)
+        LM2GM(staging, q + base / 4, q_chunk_bytes);
+    for (unsigned i = blocks + blocks * groups; i < aux_bytes / 4; ++i) out_aux[i] = 0;
+    LM2GM(out_aux, aux, aux_bytes);
+}

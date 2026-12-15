@@ -1,0 +1,61 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+// Exact for the binary32 encoding of a signed K32 dot, |P| <= 516128.
+ROWS_INLINE int dot_integer(float dot) {
+    const unsigned word = rows12::word(dot), sig = (word & 0x7fffffU) | 0x800000U;
+    const unsigned exp = (word >> 23) & 255U;
+    const int mag = exp >= 127 && exp <= 145 ? static_cast<int>(sig >> (150-exp)) : 0;
+    return word >> 31 ? -mag : mag;
+}
+
+// Explicit RNE because the signed block sum can be larger than 2^24.
+ROWS_INLINE float block_float(int sum) {
+    const unsigned mag = static_cast<unsigned>(sum < 0 ? -sum : sum);
+    if (mag < (1U << 24)) return static_cast<float>(sum);
+    const unsigned shift = mag >= (1U << 26) ? 3 : mag >= (1U << 25) ? 2 : 1;
+    const unsigned half = 1U << (shift-1), remainder = mag & ((1U << shift)-1);
+    unsigned sig = mag >> shift;
+    sig += remainder > half || (remainder == half && (sig & 1));
+    return rows12::value((sum < 0 ? 0x80000000U : 0) | (((149U+shift) << 23) + sig));
+}
+}
+
+// P[tile,block,group,lane], S[tile,block,group,lane],
+// D[tile,block,lane], all carrying full N32 tiles.
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *p, _global_ptr_ const signed char *s,
+        _global_ptr_ const float *d, _global_ptr_ const float *gain,
+        _global_ptr_ float *y, unsigned k, unsigned n) {
+    const unsigned id = rows12::worker(), blocks = k/256;
+    if (!((k == 2048 && n == 12288) || (k == 4096 && n == 2048)) || id >= 64) return;
+    if (!rows12::aperture(p,n*blocks*32) || !rows12::aperture(s,n*blocks*8) ||
+        !rows12::aperture(d,n*blocks*4) || !rows12::aperture(gain,64) ||
+        !rows12::aperture(y,n*4)) return;
+    ROWS_LOCAL float partial[256], scales[32], gains[16], output[32];
+    ROWS_LOCAL signed char weights[256];
+    GM2LM(gain,gains,64);
+    for (unsigned tile=id; tile<n/32; tile+=64) {
+        for (unsigned lane=0; lane<32; ++lane) output[lane] = 0.0f;
+        for (unsigned b=0; b<blocks; ++b) {
+            const unsigned slot = tile*blocks+b;
+            GM2LM(p+slot*256,partial,1024);
+            GM2LM(s+slot*256,weights,256);
+            GM2LM(d+slot*32,scales,128);
+            for (unsigned lane=0; lane<32; ++lane) {
+                int sum = 0;
+                for (unsigned g=0; g<8; ++g) {
+                    const unsigned i = g*32+lane;
+                    sum += dot_integer(partial[i])*weights[i];
+                }
+                const float scale = scales[lane]*gains[b];
+                const float product = scale*block_float(sum);
+                output[lane] = output[lane]+product;
+            }
+        }
+        for (unsigned lane=0; lane<32; ++lane)
+            if (!(rows12::word(output[lane]) & 0x7fffffffU)) output[lane] = 0.0f;
+        LM2GM(output,y+tile*32,128);
+    }
+}

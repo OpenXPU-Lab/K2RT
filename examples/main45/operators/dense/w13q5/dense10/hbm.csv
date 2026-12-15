@@ -1,0 +1,7 @@
+stage,domain,bytes,pages,page_bytes
+before_open,active,0,0,131072
+before_open,peer,0,0,131072
+after_allocation,active,29622272,226,131072
+after_allocation,peer,0,0,131072
+after_binding,active,30277632,231,131072
+after_binding,peer,0,0,131072

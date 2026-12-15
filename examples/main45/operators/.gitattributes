@@ -1,0 +1,2 @@
+# Keep the IQ4 manifest and its upstream pinned source bytes reproducible.
+iq4/** -text

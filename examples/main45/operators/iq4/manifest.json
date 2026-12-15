@@ -1,0 +1,20 @@
+{
+  "LICENSE.upstream": "fac2c686d8fd5733278fd435f31e5b6ab77cd492544502ab603cc753b60f117a",
+  "README.md": "997ef9a5b60931be591b3df3c7cce497e23884700583e2b99193893f9bed4684",
+  "coverage.csv": "773bb352f18771fbb23adead48037622cbfb42819ae115eb4d8d2e54b73d3778",
+  "evidence.json": "ea1f87e7915d78a85de7d2120757b0304a9996916c584edafd9be5330ac1f857",
+  "kernels/activation.xpu": "b0841dee20521925248d4db7ec1ba65211f80b0ac5f4fbb69bce7f56c3fe8992",
+  "kernels/build.sh": "c09fd5528675c795ec46a71e80fc43cfb23e8df38db2a29488c58d98d9284358",
+  "kernels/check_host.cpp": "398c387ecdeefb33136131e07346b7eac3b59c8a6a41029974252d7608b5212e",
+  "kernels/fixtures.cpp": "1b7a04587ef7bc0f51b32e443b9891e9bd8f3c5e2d5e46f3aec237f8a58e5353",
+  "kernels/fold.xpu": "bcc645f84fb401a5356c04e8e2cc7c06184d687a962bee2ceed72a42b16b73a3",
+  "kernels/probe.xpu": "09b52013f9b855beeddcbf2f527afbed2d5c74738a74bc65fa8976d4a387ac9e",
+  "kernels/tensor/kl1_encoder/host.h": "8acc49b0040c24c9b7f795974c7215fa3f57f9232091d85a5b5a45dfd5ba59b4",
+  "kernels/tensor/kl1_rows12/common.h": "a899493d0cc14b04b38a2f41eb0f55f28b56b6d107003512006bedfa028c864d",
+  "kernels/tools/kl1/build_kernel.sh": "8dea3596be93807ee602223855546ee34a1bfe00d40cdff83319fa20d74e0984",
+  "kernels/tools/kl1/extract_image.py": "262102fde912886d7d21dd5a44d4eca5a44ace5b41e29e72af4c46b98f6a94f1",
+  "native/check.cpp": "fb7f1748f2a62574a7dd3cb735ece455940167dff50e2bea9ed7d2875f4999ef",
+  "native/owner.cpp": "8d0aac9d9800fe9f60eaa5df8739e97320a16cab0a1ed5cf84862a0b8c74462e",
+  "native/owner.h": "5ae0528b7a7931e4f6eeb98db3b65098e2a2d5f896326489c60c91f7ec1bb2ea",
+  "native/test.sh": "2bdd8eac5daf8e73424e11cdb01b7d2da7cb48fd94b1f26369735a5216292ac6"
+}

@@ -1,0 +1,79 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#include "../kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned tile = 32;
+
+// D is shifted by 1024 while packing. Undo that exponent shift.
+// Every nonzero D admitted by the bridge is a normal binary16 number.
+ROWS_INLINE float unshift_d(unsigned half) {
+    const unsigned magnitude = half & 0x7fffU;
+    const unsigned sign = (half & 0x8000U) << 16;
+    return rows12::value(sign | (magnitude ? 0x33000000U + (magnitude << 13) : 0U));
+}
+ROWS_INLINE bool disjoint(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    if ((a >> 32) != (b >> 32)) return true;
+    const unsigned left = static_cast<unsigned>(a), right = static_cast<unsigned>(b);
+    return left < right ? right - left >= na : left - right >= nb;
+}
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *p, _global_ptr_ const unsigned short *wsd,
+        _global_ptr_ const float *ar, _global_ptr_ float *y, unsigned k, unsigned n, unsigned m) {
+    const unsigned worker = rows12::worker();
+    if (worker >= 64U || (m != 1U && m != 4U) || !((k == 2048U && n == 1024U) || (k == 512U && n == 2048U))) return;
+    const unsigned first = tile * worker;
+    if (first >= n) return;
+    const unsigned groups = k >> 5, blocks = k >> 8;
+    const unsigned p_bytes = 4U * m * n * blocks, w_bytes = 16U * n * groups;
+    const unsigned s_bytes = 2U * n * groups, d_bytes = 2U * n * blocks;
+    const unsigned wsd_bytes = w_bytes + s_bytes + d_bytes;
+    const unsigned stride = (4U * (groups + blocks) + 63U) & ~63U;
+    const unsigned ar_bytes = m * stride;
+    const unsigned y_bytes = 4U * m * n;
+    const auto pa = reinterpret_cast<unsigned long long>(p);
+    const auto wa = reinterpret_cast<unsigned long long>(wsd);
+    const auto aa = reinterpret_cast<unsigned long long>(ar);
+    const auto ya = reinterpret_cast<unsigned long long>(y);
+    if (!rows12::aperture(p, p_bytes) || !rows12::aperture(wsd, wsd_bytes)
+            || !rows12::aperture(ar, ar_bytes) || !rows12::aperture(y, y_bytes)
+            || !disjoint(pa, p_bytes, wa, wsd_bytes) || !disjoint(pa, p_bytes, aa, ar_bytes)
+            || !disjoint(pa, p_bytes, ya, y_bytes) || !disjoint(wa, wsd_bytes, aa, ar_bytes)
+            || !disjoint(wa, wsd_bytes, ya, y_bytes) || !disjoint(aa, ar_bytes, ya, y_bytes)) return;
+
+    // U256 [N/32,K/256,M,32] from Reduce45, S already applied in integer domain.
+    ROWS_LOCAL float partial[1024], activation[320], result[2][128];
+    ROWS_LOCAL unsigned multipliers[128];
+    ROWS_LOCAL float product[8], factor[8], d[8];
+    GM2LM(ar, activation, ar_bytes);
+    GM2LM(wsd + ((w_bytes + s_bytes) >> 1) + first * blocks, multipliers, 2U * tile * blocks);
+    GM2LM(p + first * blocks * m, partial, 4U * tile * blocks * m);
+    for (unsigned i = 0; i < tile*m; ++i) result[0][i] = 0.0f;
+    for (unsigned b = 0; b < blocks; ++b) {
+        unsigned block = b;
+        __asm__ __volatile__("" : "+r"(block) :: "memory");
+        for (unsigned col = 0; col < tile; col += 8U) {
+            for (unsigned j = 0; j < 4U; ++j) {
+                const unsigned pair = multipliers[(block * tile + col)/2 + j];
+                d[2*j] = unshift_d(pair & 65535U);
+                d[2*j+1] = unshift_d(pair >> 16);
+            }
+            for (unsigned r = 0; r < m; ++r) {
+                const unsigned z = r*tile + col;
+                _x256_svmul_ls(activation[r*(stride >> 2)+groups+block], d, factor);
+                _x256_vvmul_ls(partial+block*m*tile+z, factor, product);
+                _x256_vvadd_ls(result[block&1U]+z, product, result[1U-(block&1U)]+z);
+            }
+        }
+    }
+    // Both admitted shapes have an even K256 count.
+    for (unsigned r=0; r<m; ++r) {
+        float *row = result[0]+r*tile;
+        for (unsigned j=0; j<tile; ++j)
+            if ((rows12::word(row[j]) & 0x7fffffffU) == 0) row[j] = 0.0f;
+        LM2GM(row, y+r*n+first, 128U);
+    }
+}

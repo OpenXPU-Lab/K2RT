@@ -1,0 +1,5 @@
+role,prior_window,current_window,dense07_cpu4_median_ns,dense07_k200_median_ns,dense09_cpu4_median_ns,dense09_k200_median_ns
+hd,Dense07,Dense09,155217.5,484504.5,151656.5,279656.0
+hu,Dense07,Dense09,145046.0,326151.0,143109.5,180321.0
+gu,Dense07,Dense09,174296.5,314721.0,135146.5,168802.0
+down,Dense07,Dense09,69067.5,196371.0,66687.0,120789.0

@@ -1,0 +1,45 @@
+{
+  "images": {
+    "activation": {
+      "decoded_words": 336,
+      "elf_sha256": "34d8ffe75bbfd5d638464c9f4ed15c392928e0ebdd970a7bdea45f5fd5958471",
+      "image_bytes": 1344,
+      "image_sha256": "737b7d9b9dad6f3b6dc0346d9e4daf5f554cf2615a9e943d71d6626d90aeee0a",
+      "symbol": "k2rt45_iq4_activation"
+    },
+    "fold": {
+      "decoded_words": 1076,
+      "elf_sha256": "f248c3dfa716f92e8acaeaca942bea5d108f5badfa0873c16ed14930afa42999",
+      "image_bytes": 4304,
+      "image_sha256": "64d12cb367264a3511d5ea1a3d3dfc8d9744a520e1dedf95186f90ec360d7a7a",
+      "symbol": "k2rt45_iq4_fold"
+    },
+    "probe": {
+      "decoded_words": 1209,
+      "elf_sha256": "85647c4f15e446e9fb6512631f964522edc35f5855990ce77f1dac94a3fd31af",
+      "image_bytes": 4836,
+      "image_sha256": "00ec5ac5804ded152f5e2637eb37e71b9a65e5aafd2b91af2efac1445ba3eb19",
+      "symbol": "k2rt45_iq4_probe"
+    }
+  },
+  "native_mock": {
+    "cases_per_build": 48,
+    "optimization_levels": [
+      "O0",
+      "O3"
+    ],
+    "sanitizer": "undefined"
+  },
+  "summary": {
+    "ggml_cross_contract_different_words": 247175,
+    "max_abs": 1.9073486328125e-06,
+    "max_relative_l2": 1.7864415507729043e-07,
+    "ordered_words": 393216,
+    "partial_words": 26738688,
+    "positions": 42,
+    "prior_device_tensors": 2,
+    "tensors": 14,
+    "weight_blocks": 1114112,
+    "weight_bytes": 151519232
+  }
+}

@@ -1,0 +1,77 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned raw_bytes = 2368, q_bytes = 9216, sum_bytes = 8192, gain_bytes = 64;
+constexpr unsigned block_words = 73, group_words = 8, sector_words = 16;
+
+ROWS_INLINE bool apart(unsigned long long a, unsigned an, unsigned long long b, unsigned bn) {
+    return a < b ? b - a >= an : a - b >= bn;
+}
+
+ROWS_INLINE int signed_half(unsigned x) {
+    return static_cast<int>((x & 65535U) ^ 32768U) - 32768;
+}
+
+// 2^23 has an FP32 spacing of one. For the integer sum of two signed I16
+// fields, the bit construction and subtraction are exact and need no cvt.
+ROWS_INLINE unsigned integer_word(int sum) {
+    const unsigned magnitude = static_cast<unsigned>(sum < 0 ? -sum : sum);
+    const float converted = rows12::value(0x4b000000U | magnitude) - 8388608.0f;
+    return rows12::word(converted) | (sum < 0 ? 0x80000000U : 0U);
+}
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned* raw, _global_ptr_ unsigned* q,
+        _global_ptr_ unsigned* sums, _global_ptr_ unsigned* gains) {
+    const unsigned tid = rows12::worker();
+    if (tid >= 64U) return;
+    const auto r = reinterpret_cast<unsigned long long>(raw);
+    const auto a = reinterpret_cast<unsigned long long>(q);
+    const auto b = reinterpret_cast<unsigned long long>(sums);
+    const auto c = reinterpret_cast<unsigned long long>(gains);
+    if (!rows12::aperture(raw, raw_bytes) || !rows12::aperture(q, q_bytes)
+            || !rows12::aperture(sums, sum_bytes) || !rows12::aperture(gains, gain_bytes)
+            || !apart(r, raw_bytes, a, q_bytes) || !apart(r, raw_bytes, b, sum_bytes)
+            || !apart(r, raw_bytes, c, gain_bytes) || !apart(a, q_bytes, b, sum_bytes)
+            || !apart(a, q_bytes, c, gain_bytes) || !apart(b, sum_bytes, c, gain_bytes)) return;
+
+    ROWS_LOCAL unsigned stage[32], out_q[16], zero[32], out_sums[32];
+    const unsigned block = tid >> 3, group = tid & 7U;
+    const unsigned digit_at = block * block_words + 1 + group * group_words;
+    const unsigned digit_off = digit_at & (sector_words - 1);
+    const unsigned digit_base = digit_at - digit_off;
+    const unsigned digit_bytes = digit_off <= sector_words - group_words ? 64U : 128U;
+    GM2LM(raw + digit_base, stage, digit_bytes);
+    for (unsigned j = 0; j < group_words; ++j) {
+        out_q[j] = stage[digit_off + j];
+        out_q[j + group_words] = 0;
+    }
+    LM2GM(out_q, q + tid * sector_words, 64);
+
+    const unsigned sum_at = block * block_words + 65 + group;
+    const unsigned sum_off = sum_at & (sector_words - 1);
+    GM2LM(raw + sum_at - sum_off, stage, 64);
+    const unsigned word = stage[sum_off];
+    const unsigned sum = integer_word(signed_half(word) + signed_half(word >> 16));
+    for (unsigned j = 0; j < 32; ++j) {
+        out_sums[j] = sum;
+        zero[j] = 0;
+    }
+    LM2GM(out_sums, sums + tid * 32, 128);
+
+    const unsigned zero_sector = 64 + tid + (tid < 16 ? tid : 16);
+    LM2GM(zero, q + zero_sector * sector_words, tid < 16 ? 128 : 64);
+
+    if (tid == 63) {
+        // One aligned gain writer. Reading the whole input uses a single DMA.
+        ROWS_LOCAL unsigned all[raw_bytes / 4], out_gain[sector_words];
+        GM2LM(raw, all, raw_bytes);
+        for (unsigned j = 0; j < 8; ++j) {
+            out_gain[j] = all[j * block_words];
+            out_gain[j + 8] = 0;
+        }
+        LM2GM(out_gain, gains, gain_bytes);
+    }
+}

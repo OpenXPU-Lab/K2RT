@@ -1,0 +1,55 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "xpu/kernel/cluster_header.h"
+#include "../kl1_rows12/common.h"
+
+namespace {
+using Address = unsigned long long;
+template<typename A, typename B>
+ROWS_INLINE bool apart(_global_ptr_ A *p, unsigned np, _global_ptr_ B *q, unsigned nq) {
+    const auto a = reinterpret_cast<Address>(p), b = reinterpret_cast<Address>(q);
+    if ((a >> 32) != (b >> 32)) return true;
+    const unsigned x = static_cast<unsigned>(a), y = static_cast<unsigned>(b);
+    return x < y ? y - x >= np : x - y >= nq;
+}
+
+template<typename T>
+ROWS_INLINE bool valid(_global_ptr_ T *p, unsigned bytes) {
+    return rows12::aperture(p, bytes) && !(reinterpret_cast<Address>(p) & 255U);
+}
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *y4,
+        _global_ptr_ unsigned *y0,
+        _global_ptr_ unsigned *y1,
+        _global_ptr_ unsigned *y2,
+        _global_ptr_ unsigned *y3,
+        unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker();
+    if (worker >= 64U || !((k == 2048U && n == 1024U) || (k == 512U && n == 2048U))) return;
+    if (!valid(y4, 16U*n) ||
+        !valid(y0, 4U*n) ||
+        !valid(y1, 4U*n) ||
+        !valid(y2, 4U*n) ||
+        !valid(y3, 4U*n) ||
+        !apart(y0, 4U*n, y4, 16U*n) ||
+        !apart(y1, 4U*n, y4, 16U*n) ||
+        !apart(y1, 4U*n, y0, 4U*n) ||
+        !apart(y2, 4U*n, y4, 16U*n) ||
+        !apart(y2, 4U*n, y0, 4U*n) ||
+        !apart(y2, 4U*n, y1, 4U*n) ||
+        !apart(y3, 4U*n, y4, 16U*n) ||
+        !apart(y3, 4U*n, y0, 4U*n) ||
+        !apart(y3, 4U*n, y1, 4U*n) ||
+        !apart(y3, 4U*n, y2, 4U*n)) return;
+
+    // Sixteen workers per row, each copying one 256 B or 512 B stripe.
+    ROWS_LOCAL unsigned tmp[128];
+    const unsigned words = n >> 4;
+    const unsigned rel = (worker & 15U) * words;
+    GM2LM(y4 + worker * words, tmp, words * 4U);
+    if ((worker >> 4) == 0U) LM2GM(tmp, y0 + rel, words * 4U);
+    if ((worker >> 4) == 1U) LM2GM(tmp, y1 + rel, words * 4U);
+    if ((worker >> 4) == 2U) LM2GM(tmp, y2 + rel, words * 4U);
+    if ((worker >> 4) == 3U) LM2GM(tmp, y3 + rel, words * 4U);
+}

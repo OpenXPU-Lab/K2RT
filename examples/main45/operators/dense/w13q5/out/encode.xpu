@@ -1,0 +1,79 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned blocks = 16, groups = 8, workers = 64, block_words = 73;
+constexpr unsigned raw_bytes = 4672, q_bytes = 17408, aux_bytes = 576, subset_bytes = 32768;
+
+ROWS_INLINE bool apart(unsigned long long a, unsigned an, unsigned long long b, unsigned bn) {
+    return a < b ? b - a >= an : a - b >= bn;
+}
+ROWS_INLINE int signed_byte(unsigned value) {
+    return static_cast<int>((value & 255U) ^ 128U) - 128;
+}
+ROWS_INLINE int signed_half(unsigned value) {
+    return static_cast<int>((value & 65535U) ^ 32768U) - 32768;
+}
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *raw, _global_ptr_ unsigned *q,
+        _global_ptr_ unsigned *aux, _global_ptr_ unsigned *subset) {
+    const unsigned worker = rows12::worker();
+    if (worker >= workers) return;
+    if (!rows12::aperture(raw, raw_bytes) || !rows12::aperture(q, q_bytes)
+            || !rows12::aperture(aux, aux_bytes) || !rows12::aperture(subset, subset_bytes)) return;
+    const auto r = reinterpret_cast<unsigned long long>(raw);
+    const auto a = reinterpret_cast<unsigned long long>(q);
+    const auto b = reinterpret_cast<unsigned long long>(aux);
+    const auto c = reinterpret_cast<unsigned long long>(subset);
+    if (!apart(r, raw_bytes, a, q_bytes) || !apart(r, raw_bytes, b, aux_bytes)
+            || !apart(r, raw_bytes, c, subset_bytes) || !apart(a, q_bytes, b, aux_bytes)
+            || !apart(a, q_bytes, c, subset_bytes) || !apart(b, aux_bytes, c, subset_bytes)) return;
+
+    ROWS_LOCAL unsigned stage[32], panel_q[16], table[64], zeros[48];
+    for (unsigned panel = worker; panel < blocks * groups; panel += workers) {
+        const unsigned digit = (panel / groups) * block_words + 1 + (panel % groups) * 8;
+        const unsigned offset = digit & 15U;
+        GM2LM(raw + digit - offset, stage, offset <= 8 ? 64 : 128);
+        for (unsigned quadruplet = 0; quadruplet < 8; ++quadruplet) {
+            const unsigned packed = stage[offset + quadruplet];
+            panel_q[quadruplet] = packed;
+            panel_q[quadruplet + 8] = 0;
+            const int a0 = signed_byte(packed), a1 = signed_byte(packed >> 8);
+            const int a2 = signed_byte(packed >> 16), a3 = signed_byte(packed >> 24);
+            for (unsigned pair = 0; pair < 8; ++pair) {
+                const int even = ((pair & 1U) ? a1 : 0) + ((pair & 2U) ? a2 : 0) + ((pair & 4U) ? a3 : 0);
+                const int odd = even + a0;
+                table[quadruplet * 8 + pair] = (static_cast<unsigned>(even) & 65535U)
+                                              | ((static_cast<unsigned>(odd) & 65535U) << 16);
+            }
+        }
+        LM2GM(panel_q, q + panel * 16, 64);
+        LM2GM(table, subset + panel * 64, 256);
+    }
+
+    for (unsigned j = 0; j < 48; ++j) zeros[j] = 0;
+    const unsigned tail_sector = 128 + worker * 2 + (worker < 16 ? worker : 16);
+    LM2GM(zeros, q + tail_sector * 16, worker < 16 ? 192 : 128);
+
+    if (worker < 8) {
+        ROWS_LOCAL unsigned sums[16];
+        for (unsigned half = 0; half < 2; ++half) {
+            const unsigned start = (worker * 2 + half) * block_words + 65;
+            const unsigned offset = start & 15U;
+            GM2LM(raw + start - offset, stage, offset <= 8 ? 64 : 128);
+            for (unsigned group = 0; group < groups; ++group) {
+                const unsigned pair = stage[offset + group];
+                sums[half * groups + group] = static_cast<unsigned>(signed_half(pair) + signed_half(pair >> 16));
+            }
+        }
+        LM2GM(sums, aux + 16 + worker * 16, 64);
+    }
+    if (worker == 8) {
+        ROWS_LOCAL unsigned row[raw_bytes / 4], gains[16];
+        GM2LM(raw, row, raw_bytes);
+        for (unsigned block = 0; block < blocks; ++block) gains[block] = row[block * block_words];
+        LM2GM(gains, aux, 64);
+    }
+}

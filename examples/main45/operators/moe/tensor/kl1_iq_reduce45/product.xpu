@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: Apache-2.0
+// M=1 or 4 rows share one WSD. K256 INT reductions in FP32 L1E.
+// X[g,32,32] int8 (first M rows active), W[n/32,g,16,32] signed nibbles,
+// U256[n/32,g/8,M,32] exact fp32 integers. Gate/Up or Down. This is NOT the M1 ABI.
+// W4 DS organization follows community W13 (MIT, W13-LICENSE).
+constexpr unsigned panels = 8;
+#include <xpu/kernel/sdcdnn_header.h>
+
+namespace {
+constexpr unsigned clusters = 4;
+
+constexpr unsigned cols = 32;
+constexpr unsigned depth = 32;
+constexpr unsigned panel_bytes = cols * depth;
+constexpr unsigned weight_bytes = panel_bytes / 2;
+constexpr unsigned output_row_bytes = cols * sizeof(float);
+
+template<typename T>
+static __device__ inline bool aperture(_global_ptr_ T *ptr, unsigned bytes) {
+    const unsigned long long address = reinterpret_cast<unsigned long long>(ptr);
+    const unsigned low = static_cast<unsigned>(address);
+    return address && (address >> 36) == 0 && !(low & 63u) && low <= 0xffffffffu - (bytes - 1);
+}
+
+template<typename A, typename B>
+static __device__ inline bool overlaps(_global_ptr_ A *left, unsigned left_bytes,
+                                       _global_ptr_ B *right, unsigned right_bytes) {
+    const unsigned long long a = reinterpret_cast<unsigned long long>(left);
+    const unsigned long long b = reinterpret_cast<unsigned long long>(right);
+    if ((a >> 32) != (b >> 32)) return false;
+    const unsigned a_low = static_cast<unsigned>(a);
+    const unsigned b_low = static_cast<unsigned>(b);
+    return a_low >= b_low ? a_low - b_low < right_bytes : b_low - a_low < left_bytes;
+}
+
+static __device__ inline void panel(_global_ptr_ const int8_t *address, bool weight) {
+    xfence_lock(DMAIN_0);
+    dma_cfg(DMA_L2_0 | DMA_INT8, DMA_GM | DMA_INT8 | highptr(address), 0.0f);
+    dma_cfg_2d(weight ? 64 : 128, 64, 64);
+    dma_i_2d((void *)0, lowptr(address), 64);
+    xfence_unlock(DMAIN_0);
+
+    
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(DS_INT8);
+    ds_shuffle_cfg_blkx(depth);
+    ds_cfg_output_bank(16);
+    if (weight) {
+        ds_shuffle_coa(16 * panels, (int8_t *)0, (int8_t *)0, DS_L1W);
+        ds_shuffle_coa(16 * panels, (int8_t *)1, (int8_t *)16, DS_L1W);
+    } else {
+#pragma unroll
+        for (unsigned i = 0; i < panels; ++i) {
+            const unsigned offset = i * panel_bytes;
+            ds_shuffle_batch((int8_t *)offset, (int8_t *)offset, depth, DS_L1D);
+            ds_shuffle_batch((int8_t *)(offset + 1), (int8_t *)(offset + 16 * depth), depth, DS_L1D);
+        }
+    }
+    xfence_unlock(DS_0);
+}
+
+static __device__ inline void multiply(unsigned rows, unsigned offset) {
+    xfence_lock(MAC);
+    mm_cfg_stride(1);
+    mm_cfg_dequant_scale(1.0f);
+    mm_cfg_basic_int8(depth, rows, rows);
+#pragma unroll
+    for (unsigned i = 0; i < panels; ++i) {
+        mm_int4((v16f32 *)(offset + i * rows * output_row_bytes), (v32i8 *)(i * panel_bytes),
+                (v32i8 *)(i * weight_bytes), MAC_INT8_D8W4);
+    }
+    xfence_unlock(MAC);
+}
+
+// S is the odd factor from WSD (1,3,...,31), already exactly stored as FP16.
+// The existing kl1_mac8 panel path widens it to FP32 before DS replicates lanes.
+static __device__ inline void scale(_global_ptr_ const unsigned short *s, unsigned rows) {
+    xfence_lock(DMAIN_0);
+    dma_cfg(DMA_L2_0 | DMA_FP32, DMA_GM | DMA_FP16 | highptr(s), 0.0f);
+    dma_i((float *)0, lowptr(s), 512);
+    xfence_unlock(DMAIN_0);
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(DS_FP32);
+    ds_shuffle_cfg_blkx(32);
+    ds_cfg_output_bank(16);
+    for (unsigned g = 0; g < panels; ++g) {
+        for (unsigned j = 0; j < rows; ++j) {
+            const unsigned off = 8192 + (2*g*rows + j)*64;
+            ds_shuffle_coa(1, (float *)off, (float *)(g*128), DS_L1E);
+            ds_shuffle_coa(1, (float *)(off+rows*64), (float *)(g*128+64), DS_L1E);
+        }
+    }
+    xfence_unlock(DS_0);
+}
+
+static __device__ inline void reduce_and_store(_global_ptr_ float *output, unsigned rows) {
+    auto *p = (v16f32 *)0;
+    auto *r = (v16f32 *)4096;
+    auto *s = (v16f32 *)8192;
+    auto *tmp = (v16f32 *)12288;
+    auto *u = (v16f32 *)16384;
+    xfence_lock(EW);
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0, 0.0f);
+    ew_cfg_col_size(16);
+    ew_cfg_stream_size(2 * rows * panels);
+    ew_cfg_coeff_scalar(1.0f, 1.0f, 0.0f);
+    ew_dsmadd(tmp, p, p, EW_L1E);
+    xfence();
+    ew_dsmadd(tmp, tmp, r, EW_L1E);
+    xfence();
+    ew_cfg_coeff_scalar(0.0f, 0.0f, 1.0f);
+    ew_dsmul(u, tmp, s, EW_L1E);
+    xfence();
+    ew_cfg_coeff_scalar(1.0f, 1.0f, 0.0f);
+#pragma unroll
+    for (unsigned half = 4; half; half >>= 1) {
+        ew_cfg_stream_size(2 * rows * half);
+        ew_dsmadd(u, u, u + 2 * rows * half, EW_L1E);
+        xfence();
+    }
+    ew_cfg_stream_size(2 * rows);
+    ew_cfg_coeff_scalar(1.0f, 0.0f, 0.0f);
+    ew_dsmadd((v16f32 *)0, u, u, EW_L2E);
+    xfence_unlock(EW);
+    xfence_lock(RS);
+    rs_row_cfg_stride(1, 2);
+    rs_row_cfg_loop(rows);
+    rs_row_batch((float *)0, (float *)0, 16);
+    rs_row_batch((float *)64, (float *)(rows*64), 16);
+    xfence_unlock(RS);
+    xfence_lock(DMAOUT);
+    dma_cfg(DMA_GM | DMA_FP32 | highptr(output), DMA_L2R | DMA_FP32, 0.0f);
+    dma_cfg_2d(rows, output_row_bytes, output_row_bytes);
+    dma_o_2d(lowptr(output), (void *)0, output_row_bytes);
+    xfence_unlock(DMAOUT);
+}
+}
+
+extern "C" __global__ void ENTRY(_global_ptr_ const int8_t *x, _global_ptr_ const int8_t *wsd,
+                                 _global_ptr_ const int8_t *ones, _global_ptr_ float *out,
+                                 unsigned k, unsigned n, unsigned rows) {
+    if (core_num() != 1 || core_id() != 0 || cluster_num() != clusters ||
+        (rows != 1 && rows != 4) || !((k == 2048 && n == 1024) || (k == 512 && n == 2048))) return;
+    const unsigned xb = k*32, wb = (k*n/256)*146, ob = (k*n/256)*4*rows;
+    if (!aperture(x, xb) || !aperture(wsd, wb) || !aperture(ones, 4096) || !aperture(out, ob) ||
+        overlaps(x, xb, wsd, wb) || overlaps(x, xb, ones, 4096) || overlaps(x, xb, out, ob) ||
+        overlaps(wsd, wb, ones, 4096) || overlaps(wsd, wb, out, ob) || overlaps(ones, 4096, out, ob)) return;
+    const unsigned first = cluster_id();
+    if (first >= clusters) return;
+    const unsigned depth_blocks = k/256;
+    const auto *s = (_global_ptr_ const unsigned short *)(wsd+k*n/2);
+    for (unsigned b = 0; b < depth_blocks; ++b) {
+        panel(x + b*8192, false);
+        panel(ones, true);
+        multiply(rows, 4096);
+        for (unsigned col = first; col < n/32; col += clusters) {
+            const unsigned tile = col*depth_blocks+b;
+            panel(wsd + tile*4096, true);
+            multiply(rows, 0);
+            scale(s + tile*256, rows);
+            reduce_and_store(out + tile*rows*32, rows);
+        }
+    }
+}

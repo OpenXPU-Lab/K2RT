@@ -32,3 +32,5 @@ jobs:
           done
       - name: Compile both GU options and test load-image pins
         run: CXX=g++-11 bash examples/main45/test.sh
+      - name: Exercise candidate ABIs and recompute the device ledger
+        run: CXX=g++-11 bash examples/main45/operators/test.sh

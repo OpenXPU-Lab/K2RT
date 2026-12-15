@@ -1,6 +1,6 @@
 # MAIN45 — dual-PD Q6 output head, HC_POST and Fold43E
 
-[简体中文](README.zh-CN.md) · [MAIN43 baseline](../main43/README.md) · [Request ledger](requests.csv) · [Run ledger](paired.csv)
+[简体中文](README.zh-CN.md) · [MAIN43 baseline](../main43/README.md) · [Request ledger](requests.csv) · [Run ledger](paired.csv) · [Candidate operators and device evidence](operators/README.md)
 
 The example publishes the three changes exercised together in MAIN44 on the pinned Qwen4-35B-A3B GSQ-RCO IQ3_XXS core and matching PLE. The Linux graph retains the original 17 resident IQ3_S layers and CPU route for the remaining operators. The public default stays with the existing examples. The SDKs, runtime libraries, models, configuration receipts and compiled images are supplied separately.
 
