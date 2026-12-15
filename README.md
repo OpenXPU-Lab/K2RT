@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-K2RT is a general-purpose compute platform for Kunlun KL1 accelerators. It gives applications one logical K200 card and a choice of implementations for the work they submit. The compiler plans where tensors live and how operations run. The Rust runtime keeps memory and device programs alive until the work that uses them completes.
+K2RT is a general-purpose compute platform for Kunlun KL1 accelerators. It gives applications one logical K200 card and a choice of implementations for the work they submit. The compiler plans where tensors live and how operations run. The Rust runtime keeps memory and device programs alive until the work that uses them completes. · [MAIN41 local deployment and measurements](examples/main41/README.md)
 
 [Source candidate v0.8.0-rc.1](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.8.0-rc.1) · [Architecture](docs/architecture.md) · [Examples](examples) · [Measurements](docs/research/README.md)
 

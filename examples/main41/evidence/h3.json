@@ -1,0 +1,585 @@
+{
+  "arm": "hybrid",
+  "suite": "paired",
+  "cases": {
+    "en-1": {
+      "text": "Paris",
+      "finish": "stop",
+      "prompt_tokens": 36,
+      "reused_prompt_tokens": 0,
+      "computed_prompt_tokens": 36,
+      "prefill_ms": 9849.039,
+      "prefill_tokens_s": 3.6551789469003015,
+      "sampled_ids": [
+        57590,
+        248046
+      ],
+      "sampled_tokens": 2,
+      "eos_id": 248046,
+      "tpot_intervals": 1,
+      "decode_ms": 533.911,
+      "tpot_ms": 533.911,
+      "decode_tokens_s": 1.872971337919616,
+      "wall_sampled_tokens_s": 0.1923595308522512,
+      "visible_chunks": 1,
+      "visible_while_native_running": true,
+      "ttft_ms": 9863.394917,
+      "first_sample_ms": 9862.727207,
+      "http_headers_ms": 6.753852,
+      "wall_ms": 10397.197327,
+      "anchor": "paris",
+      "contains_expected": true
+    },
+    "en-2": {
+      "text": "France",
+      "finish": "stop",
+      "prompt_tokens": 63,
+      "reused_prompt_tokens": 0,
+      "computed_prompt_tokens": 63,
+      "prefill_ms": 10703.334,
+      "prefill_tokens_s": 5.886016450575119,
+      "sampled_ids": [
+        47358,
+        248046
+      ],
+      "sampled_tokens": 2,
+      "eos_id": 248046,
+      "tpot_intervals": 1,
+      "decode_ms": 509.532,
+      "tpot_ms": 509.532,
+      "decode_tokens_s": 1.9625852743301697,
+      "wall_sampled_tokens_s": 0.17826849905974843,
+      "visible_chunks": 1,
+      "visible_while_native_running": true,
+      "ttft_ms": 10710.894091,
+      "first_sample_ms": 10710.481137,
+      "http_headers_ms": 2.272791,
+      "wall_ms": 11219.032025,
+      "anchor": "france",
+      "contains_expected": true
+    },
+    "zh-1": {
+      "text": "北京",
+      "finish": "stop",
+      "prompt_tokens": 31,
+      "reused_prompt_tokens": 0,
+      "computed_prompt_tokens": 31,
+      "prefill_ms": 5835.858,
+      "prefill_tokens_s": 5.31198668644782,
+      "sampled_ids": [
+        98116,
+        248046
+      ],
+      "sampled_tokens": 2,
+      "eos_id": 248046,
+      "tpot_intervals": 1,
+      "decode_ms": 302.71,
+      "tpot_ms": 302.71,
+      "decode_tokens_s": 3.3034917908229002,
+      "wall_sampled_tokens_s": 0.32560947229773474,
+      "visible_chunks": 1,
+      "visible_while_native_running": true,
+      "ttft_ms": 5842.152986,
+      "first_sample_ms": 5840.815677,
+      "http_headers_ms": 1.858627,
+      "wall_ms": 6142.327451,
+      "anchor": "北京",
+      "contains_expected": true
+    },
+    "zh-2": {
+      "text": "中国",
+      "finish": "stop",
+      "prompt_tokens": 57,
+      "reused_prompt_tokens": 0,
+      "computed_prompt_tokens": 57,
+      "prefill_ms": 9519.485,
+      "prefill_tokens_s": 5.98771887344746,
+      "sampled_ids": [
+        96328,
+        248046
+      ],
+      "sampled_tokens": 2,
+      "eos_id": 248046,
+      "tpot_intervals": 1,
+      "decode_ms": 303.25,
+      "tpot_ms": 303.25,
+      "decode_tokens_s": 3.2976092333058533,
+      "wall_sampled_tokens_s": 0.20344087717616033,
+      "visible_chunks": 1,
+      "visible_while_native_running": true,
+      "ttft_ms": 9527.604641,
+      "first_sample_ms": 9526.524993,
+      "http_headers_ms": 4.040167,
+      "wall_ms": 9830.865988,
+      "anchor": "中国",
+      "contains_expected": true
+    },
+    "river-1": {
+      "text": "长江是世界第三长河，全长约6",
+      "finish": "length",
+      "prompt_tokens": 28,
+      "reused_prompt_tokens": 0,
+      "computed_prompt_tokens": 28,
+      "prefill_ms": 4891.294,
+      "prefill_tokens_s": 5.7244565548503115,
+      "sampled_ids": [
+        108922,
+        117560,
+        97242,
+        125031,
+        3709,
+        117124,
+        96581,
+        21
+      ],
+      "sampled_tokens": 8,
+      "eos_id": null,
+      "tpot_intervals": 7,
+      "decode_ms": 2580.305,
+      "tpot_ms": 368.61499999999995,
+      "decode_tokens_s": 2.71285758854089,
+      "wall_sampled_tokens_s": 1.0697169321218463,
+      "visible_chunks": 8,
+      "visible_while_native_running": true,
+      "ttft_ms": 4898.40756,
+      "first_sample_ms": 4896.033905,
+      "http_headers_ms": 1.924805,
+      "wall_ms": 7478.613977,
+      "anchor": "长江",
+      "contains_expected": true
+    }
+  },
+  "engine_ready_ms": 119151.71368,
+  "strata_ready_ms": 120684.923378,
+  "observed_engine": {
+    "VmRSS_bytes": 5659725824,
+    "VmHWM_bytes": 5659725824,
+    "RssAnon_bytes": 366399488,
+    "VmSwap_bytes": 0,
+    "majflt": 29904,
+    "max_io_bytes": {
+      "read_bytes": 12255997952,
+      "write_bytes": 851968
+    }
+  },
+  "observed_frontend_rss": 176214016,
+  "system_delta": {
+    "pswpin": 29,
+    "pswpout": 7,
+    "pgmajfault": 29981
+  },
+  "cpu_route_rows": 5244,
+  "graphs": 25,
+  "sha256": {
+    "run/measurements.json": "b05bbcde70891be6c351f70a6ee3f5bcd92e598fdb4e99282c74b271c169c1a3",
+    "run/service/llama-server.log": "44b90b72c894dc611c754a5e8426f1c55d003c5e690d18e545550ff3996de0c5",
+    "run/resources.jsonl": "68436ed8a20a52cabb8d3eb6f1a059e5df91277efec3993dfb1495b8133b8a33",
+    "samples.jsonl": "c470c45a5f9a3e34e648db991c162c877aed144c08f70b8b3e1471c5168883ff",
+    "ok.json": "06345ebe04ec5e6557b023269f5ffa9d4c830f8bc1444c72b0c68b05f78254af",
+    "task.json": "ff83cfeb5de5105d8c4ba40dbdf18e32dd7b3e175a6350e1e748836ee34bb738"
+  },
+  "hbm_sample_peak": [
+    7932215296,
+    7680557056
+  ],
+  "layers": {
+    "7": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6843320.5,
+        "copy": 103057.0,
+        "validation": 40966.5,
+        "encode": 217611.5,
+        "projection_swiglu": 4264546.5,
+        "encode_down": 133488.5,
+        "down_combine": 2035891.5
+      },
+      "sum_ns": {
+        "wall": 1562847462,
+        "copy": 23667982,
+        "validation": 10538169,
+        "encode": 47651580,
+        "projection_swiglu": 972922499,
+        "encode_down": 30706163,
+        "down_combine": 467685068
+      }
+    },
+    "15": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6831541.5,
+        "copy": 102094.5,
+        "validation": 44597.5,
+        "encode": 200470.5,
+        "projection_swiglu": 4267670.0,
+        "encode_down": 121051.0,
+        "down_combine": 2035712.0
+      },
+      "sum_ns": {
+        "wall": 1559027635,
+        "copy": 23376946,
+        "validation": 10470470,
+        "encode": 47121075,
+        "projection_swiglu": 973225933,
+        "encode_down": 29612860,
+        "down_combine": 466044073
+      }
+    },
+    "16": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6807322.0,
+        "copy": 99370.5,
+        "validation": 46644.5,
+        "encode": 194789.0,
+        "projection_swiglu": 4267858.0,
+        "encode_down": 121141.0,
+        "down_combine": 2034875.5
+      },
+      "sum_ns": {
+        "wall": 1555362628,
+        "copy": 22560790,
+        "validation": 10311516,
+        "encode": 46175699,
+        "projection_swiglu": 973274921,
+        "encode_down": 29123337,
+        "down_combine": 465221308
+      }
+    },
+    "19": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6821302.0,
+        "copy": 98679.0,
+        "validation": 44990.0,
+        "encode": 196039.5,
+        "projection_swiglu": 4267588.5,
+        "encode_down": 121270.5,
+        "down_combine": 2034535.0
+      },
+      "sum_ns": {
+        "wall": 1558922327,
+        "copy": 22621007,
+        "validation": 10305986,
+        "encode": 46520185,
+        "projection_swiglu": 973183004,
+        "encode_down": 29642115,
+        "down_combine": 467784829
+      }
+    },
+    "20": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6826951.5,
+        "copy": 101345.0,
+        "validation": 43742.0,
+        "encode": 196575.0,
+        "projection_swiglu": 4267032.5,
+        "encode_down": 121374.5,
+        "down_combine": 2034382.0
+      },
+      "sum_ns": {
+        "wall": 1560073666,
+        "copy": 22932550,
+        "validation": 10078488,
+        "encode": 46847447,
+        "projection_swiglu": 973217459,
+        "encode_down": 29857069,
+        "down_combine": 468219435
+      }
+    },
+    "21": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6822852.0,
+        "copy": 101176.5,
+        "validation": 41713.0,
+        "encode": 196220.0,
+        "projection_swiglu": 4267013.0,
+        "encode_down": 121034.5,
+        "down_combine": 2033642.0
+      },
+      "sum_ns": {
+        "wall": 1557393778,
+        "copy": 22708369,
+        "validation": 9994073,
+        "encode": 46768134,
+        "projection_swiglu": 973088338,
+        "encode_down": 29774279,
+        "down_combine": 466289854
+      }
+    },
+    "23": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6805442.0,
+        "copy": 101515.5,
+        "validation": 41979.5,
+        "encode": 196115.0,
+        "projection_swiglu": 4259903.5,
+        "encode_down": 120673.0,
+        "down_combine": 2024626.0
+      },
+      "sum_ns": {
+        "wall": 1553159056,
+        "copy": 22812040,
+        "validation": 9664533,
+        "encode": 46773497,
+        "projection_swiglu": 971381644,
+        "encode_down": 29632580,
+        "down_combine": 464314049
+      }
+    },
+    "24": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6795255.5,
+        "copy": 95919.5,
+        "validation": 42952.0,
+        "encode": 195511.0,
+        "projection_swiglu": 4260660.5,
+        "encode_down": 120670.0,
+        "down_combine": 2024726.0
+      },
+      "sum_ns": {
+        "wall": 1552618833,
+        "copy": 22441882,
+        "validation": 9865525,
+        "encode": 46345897,
+        "projection_swiglu": 971590067,
+        "encode_down": 29230084,
+        "down_combine": 464504643
+      }
+    },
+    "25": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6788832.0,
+        "copy": 98773.0,
+        "validation": 43466.0,
+        "encode": 195178.0,
+        "projection_swiglu": 4259325.5,
+        "encode_down": 120766.5,
+        "down_combine": 2024773.0
+      },
+      "sum_ns": {
+        "wall": 1551219636,
+        "copy": 22405175,
+        "validation": 9883300,
+        "encode": 46338872,
+        "projection_swiglu": 971238728,
+        "encode_down": 29246333,
+        "down_combine": 463636955
+      }
+    },
+    "27": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6794764.0,
+        "copy": 100435.0,
+        "validation": 44092.0,
+        "encode": 194749.0,
+        "projection_swiglu": 4259063.0,
+        "encode_down": 120745.0,
+        "down_combine": 2024572.5
+      },
+      "sum_ns": {
+        "wall": 1552234311,
+        "copy": 22523550,
+        "validation": 10034067,
+        "encode": 46340300,
+        "projection_swiglu": 971297350,
+        "encode_down": 29233404,
+        "down_combine": 464268092
+      }
+    },
+    "29": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6785980.0,
+        "copy": 93064.5,
+        "validation": 47886.5,
+        "encode": 194817.5,
+        "projection_swiglu": 4259746.5,
+        "encode_down": 120820.0,
+        "down_combine": 2024636.5
+      },
+      "sum_ns": {
+        "wall": 1550080077,
+        "copy": 22333365,
+        "validation": 10020718,
+        "encode": 46065673,
+        "projection_swiglu": 971436529,
+        "encode_down": 29028171,
+        "down_combine": 462592677
+      }
+    },
+    "30": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6792066.0,
+        "copy": 98694.0,
+        "validation": 42934.0,
+        "encode": 195923.0,
+        "projection_swiglu": 4258748.0,
+        "encode_down": 120755.5,
+        "down_combine": 2024221.5
+      },
+      "sum_ns": {
+        "wall": 1553304909,
+        "copy": 22564423,
+        "validation": 9862947,
+        "encode": 46595798,
+        "projection_swiglu": 971138251,
+        "encode_down": 29560707,
+        "down_combine": 465048001
+      }
+    },
+    "31": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6786107.0,
+        "copy": 95101.5,
+        "validation": 41562.0,
+        "encode": 194606.0,
+        "projection_swiglu": 4258205.0,
+        "encode_down": 120721.5,
+        "down_combine": 2024522.5
+      },
+      "sum_ns": {
+        "wall": 1550163328,
+        "copy": 22371297,
+        "validation": 9874430,
+        "encode": 46254848,
+        "projection_swiglu": 971048436,
+        "encode_down": 29133052,
+        "down_combine": 462933651
+      }
+    },
+    "32": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6798742.0,
+        "copy": 100797.5,
+        "validation": 39983.0,
+        "encode": 195908.5,
+        "projection_swiglu": 4256633.0,
+        "encode_down": 119378.0,
+        "down_combine": 2023557.5
+      },
+      "sum_ns": {
+        "wall": 1553243683,
+        "copy": 22646546,
+        "validation": 9665188,
+        "encode": 46688334,
+        "projection_swiglu": 973043201,
+        "encode_down": 29678421,
+        "down_combine": 462909749
+      }
+    },
+    "36": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6786674.5,
+        "copy": 93516.5,
+        "validation": 39983.0,
+        "encode": 194990.5,
+        "projection_swiglu": 4256740.0,
+        "encode_down": 120702.0,
+        "down_combine": 2023327.0
+      },
+      "sum_ns": {
+        "wall": 1550568523,
+        "copy": 22403302,
+        "validation": 9674953,
+        "encode": 46286451,
+        "projection_swiglu": 970638697,
+        "encode_down": 29078373,
+        "down_combine": 463925768
+      }
+    },
+    "38": {
+      "rows": 228,
+      "median_ns": {
+        "wall": 6802022.5,
+        "copy": 101241.5,
+        "validation": 39769.5,
+        "encode": 197924.5,
+        "projection_swiglu": 4257532.5,
+        "encode_down": 119422.5,
+        "down_combine": 2023653.0
+      },
+      "sum_ns": {
+        "wall": 1556613478,
+        "copy": 23114440,
+        "validation": 9711046,
+        "encode": 47078503,
+        "projection_swiglu": 972425836,
+        "encode_down": 29672912,
+        "down_combine": 465861967
+      }
+    },
+    "39": {
+      "rows": 17,
+      "median_ns": {
+        "wall": 6769850,
+        "copy": 96785,
+        "validation": 41293,
+        "encode": 194066,
+        "projection_swiglu": 4256472,
+        "encode_down": 118985,
+        "down_combine": 2022701
+      },
+      "sum_ns": {
+        "wall": 115131460,
+        "copy": 1657121,
+        "validation": 706519,
+        "encode": 3326719,
+        "projection_swiglu": 72368564,
+        "encode_down": 2026452,
+        "down_combine": 34381118
+      }
+    }
+  },
+  "per_step_17_median_sum_ms": {
+    "wall": 115.659025,
+    "copy": 1.681566,
+    "validation": 0.728554,
+    "encode": 3.3514945,
+    "projection_swiglu": 72.444738,
+    "encode_down": 2.062999,
+    "down_combine": 34.4743545
+  },
+  "resident_ns": 116598020236,
+  "startup_h2d": [
+    7135304576,
+    6888091520
+  ],
+  "hot_h2d": 30258240,
+  "hot_d2h": 222597440,
+  "submissions": 190580,
+  "waits": 14660,
+  "top8_rows": 3665,
+  "queues": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      71136
+    ],
+    [
+      0,
+      0,
+      0,
+      119444,
+      0,
+      0,
+      0,
+      0
+    ]
+  ]
+}

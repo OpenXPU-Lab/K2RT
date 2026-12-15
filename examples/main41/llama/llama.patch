@@ -1,0 +1,217 @@
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -2029,7 +2029,7 @@
+ 
+     load_prec_policy(ml);
+ 
+-    ml.init_mappings(true, use_mlock ? &pimpl->mlock_mmaps : nullptr);
++    ml.init_mappings(false, use_mlock ? &pimpl->mlock_mmaps : nullptr);
+     pimpl->mappings.reserve(ml.mappings.size());
+ 
+     // create the backend buffers
+--- a/src/llama-mmap.cpp
++++ b/src/llama-mmap.cpp
+@@ -1,6 +1,10 @@
+ #include "llama-mmap.h"
+ 
+ #include "llama-impl.h"
++
++#ifdef __linux__
++#include "k2rt41-cache.h"
++#endif
+ 
+ #include "ggml.h"
+ 
+@@ -725,6 +729,19 @@
+             throw std::runtime_error(format("mmap failed: %s", strerror(errno)));
+         }
+ 
++#ifdef __linux__
++        try {
++            const auto overlay = k2rt41_cache::apply(fd, addr, size);
++            if (overlay.matched) {
++                std::fprintf(stderr, "K2RT41_CACHE extents=%zu bytes=%" PRIu64 "\n", overlay.extents, overlay.bytes);
++            }
++        } catch (...) {
++            // The impl destructor is not entered when construction fails.
++            munmap(addr, size);
++            throw;
++        }
++#endif
++
+         // page-aligned madvise over [beg, end), clamped to the file
+         auto advise = [&](size_t beg, size_t end, int advice, const char * name) {
+             const size_t page_size = sysconf(_SC_PAGESIZE);
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -3,6 +3,8 @@
+ #include "llama-impl.h"
+ #include "llama-model.h"
+ #include "llama-moe-cache.h"
++#include "llama-adapter.h"
++#include "moe-rows41.h"
+ #include "llama-batch.h"
+ #include "llama-cparams.h"
+ #include "llama-sampler.h"
+@@ -2586,6 +2588,35 @@
+     //call early so that topk-moe can be used
+     ggml_build_forward_expand(gf, weights);
+ 
++    const bool rowwise = n_tokens > 1 && k2rt_main41::config().rowwise;
++    if (k2rt_main41::selected(il) && (n_tokens == 1 || rowwise)) {
++        const auto is_expert = [rowwise](const ggml_tensor * tensor, int64_t k, int64_t n) {
++            return tensor && (tensor->type == GGML_TYPE_IQ3_S ||
++                    (!rowwise && tensor->type == GGML_TYPE_IQ2_S)) &&
++                    tensor->ne[0] == k && tensor->ne[1] == n && tensor->ne[2] == 256 && tensor->ne[3] == 1 &&
++                    ggml_is_contiguous(tensor);
++        };
++        if (arch != LLM_ARCH_QWEN4EXP || cparams.nextn_layer_offset != 0 || cparams.moe_random_routing ||
++                cparams.training || (loras && !loras->empty()) ||
++                n_embd != 2048 || n_expert != 256 || n_expert_used != 8 || !norm_w ||
++                (w_scale != 0.0f && w_scale != 1.0f) || weight_before_ffn || type_op != LLM_FFN_SILU ||
++                gating_op != LLAMA_EXPERT_GATING_FUNC_TYPE_SOFTMAX || selected_experts_in ||
++                gate_up_exps || gate_up_exps_b || gate_exps_b || up_exps_b || down_exps_b || post_exp_norm ||
++                !is_expert(gate_exps, 2048, 512) || !is_expert(up_exps, 2048, 512) ||
++                !is_expert(down_exps, 512, 2048) || gate_exps->type != up_exps->type) {
++            const int close_status = k2rt_main41::runtime().finish();
++            GGML_ABORT("K2RT41: unsupported layer %d projection or routing contract rows=%lld"
++                       " rowwise=%d close_status=%d", il, (long long) n_tokens, (int) rowwise, close_status);
++        }
++        ggml_tensor * args[] = {cur, selected_experts, weights};
++        const auto callback = rowwise ? k2rt_main41::run_rows : k2rt_main41::run;
++        ggml_tensor * routed = ggml_custom_4d(ctx0, GGML_TYPE_F32, 2048, n_tokens, 1, 1,
++                args, 3, callback, 1, k2rt_main41::layer_arg(il));
++        cb(routed, "ffn_moe_out", il);
++        return routed;
++    }
++
++
+     // benchmark only: the expert GEMMs use random ids, the router above is not changed
+     if (cparams.moe_random_routing && n_expert == hparams.n_expert && n_expert_used <= hparams.n_expert_used_max() && n_tokens <= ubatch.n_tokens) {
+         // fused top-k kernels write the router ids together with the weights, so keep the ids alive until here
+--- a/src/llama.cpp
++++ b/src/llama.cpp
+@@ -10,6 +10,7 @@
+ #include "llama-model-loader.h"
+ #include "llama-model-saver.h"
+ #include "llama-model.h"
++#include "moe-main41.h"
+ 
+ #include "ggml.h"
+ #include "ggml-cpp.h"
+@@ -120,6 +121,7 @@
+ }
+ 
+ void llama_backend_init(void) {
++    k2rt_main41::startup();
+     ggml_time_init();
+ 
+     // needed to initialize f16 tables
+@@ -147,6 +149,7 @@
+ }
+ 
+ void llama_backend_free(void) {
++    k2rt_main41::shutdown();
+     ggml_quantize_free();
+ }
+ 
+@@ -440,6 +443,11 @@
+         return nullptr;
+     }
+ 
++    if (!params.vocab_only && k2rt_main41::enabled() && model->arch != LLM_ARCH_QWEN4EXP) {
++        LLAMA_LOG_ERROR("K2RT41: provider requires a Qwen4Exp model\n");
++        llama_model_free(model);
++        return nullptr;
++    }
+     return model;
+ }
+ 
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -3324,6 +3324,19 @@
+     GGML_PRINT_DEBUG("thread #%d compute-start cplan %p last-graph %d\n", state->ith, (const void *)cplan, state->last_graph);
+ #endif
+ 
++    // MAIN40 diagnostic only. Time on worker zero around each existing node barrier.
++    struct k2rt41_sample { int index; int fused; int64_t elapsed_us; };
++    const char * timing = state->ith == 0 ? getenv("K2RT41_CPU_TIMING") : NULL;
++    const bool count_work = state->ith == 0 && (getenv("K2RT41_LIB") || (timing && strcmp(timing, "1") == 0));
++    int cpu_ops = 0, routed_cpu = 0, routed_abi = 0;
++    int64_t routed_cpu_rows = 0;
++    struct k2rt41_sample * samples = NULL;
++    int sample_count = 0;
++    if (timing && strcmp(timing, "1") == 0 && cgraph->n_nodes > 0) {
++        samples = calloc((size_t) cgraph->n_nodes, sizeof(*samples));
++        GGML_ASSERT(samples != NULL);
++    }
++
+     for (int node_n = 0; node_n < cgraph->n_nodes && atomic_load_explicit(&tp->abort, memory_order_relaxed) != node_n; node_n++) {
+         struct ggml_tensor * node = cgraph->nodes[node_n];
+ 
+@@ -3338,6 +3351,8 @@
+ 
+         // TODO: move fused-op detection into ggml_graph_plan so fusion decisions are made once at planning time
+         // Try fused ops, fall back to normal compute
++        const int timing_index = node_n;
++        const int64_t timing_start = samples ? ggml_time_us() : 0;
+         const int n_fused = ggml_cpu_try_fuse_ops(cgraph, node_n, &params, cplan);
+         if (n_fused > 0) {
+             node_n += n_fused;
+@@ -3345,6 +3360,21 @@
+             ggml_compute_forward(&params, node);
+         }
+ 
++        if (count_work) {
++            for (int i = timing_index; i <= node_n; ++i) {
++                const struct ggml_tensor * executed = cgraph->nodes[i];
++                if (strncmp(executed->name, "ffn_moe_out-", sizeof("ffn_moe_out-") - 1) == 0) {
++                    if (executed->op == GGML_OP_CUSTOM) {
++                        ++routed_abi;
++                        continue;
++                    }
++                    ++routed_cpu;
++                    routed_cpu_rows += executed->ne[1];
++                }
++                ++cpu_ops;
++            }
++        }
++
+         if (state->ith == 0 && cplan->abort_callback &&
+                 cplan->abort_callback(cplan->abort_callback_data)) {
+             atomic_store_explicit(&tp->abort, node_n + 1, memory_order_relaxed);
+@@ -3354,6 +3384,10 @@
+         if (node_n + 1 < cgraph->n_nodes) {
+             ggml_barrier(state->threadpool);
+         }
++        if (samples) {
++            samples[sample_count++] = (struct k2rt41_sample) {timing_index, n_fused,
++                                                             ggml_time_us() - timing_start};
++        }
+     }
+ 
+ #ifdef GGML_USE_OPENMP
+@@ -3363,6 +3397,23 @@
+ #endif
+ 
+     ggml_barrier(state->threadpool);
++
++    if (count_work) {
++        static atomic_uint_fast64_t next_graph = 0;
++        const uint64_t graph_id = atomic_fetch_add_explicit(&next_graph, 1, memory_order_relaxed);
++        flockfile(stderr);
++        fprintf(stderr, "K2RT41_CPU graph=%" PRIu64 " nodes=%d cpu_ops=%d routed_cpu=%d routed_cpu_rows=%" PRId64
++                " routed_abi=%d samples=%d threads=%d\n",
++                graph_id, cgraph->n_nodes, cpu_ops, routed_cpu, routed_cpu_rows, routed_abi, sample_count, params.nth);
++        for (int i = 0; i < sample_count; ++i) {
++            const struct k2rt41_sample * sample = &samples[i];
++            const struct ggml_tensor * node = cgraph->nodes[sample->index];
++            fprintf(stderr, "K2RT41_CPU graph=%" PRIu64 " node=%d op=%s name=%s fused=%d wall_us=%" PRId64 "\n",
++                    graph_id, sample->index, ggml_op_desc(node), node->name, sample->fused, sample->elapsed_us);
++        }
++        funlockfile(stderr);
++        free(samples);
++    }
+ 
+ #ifdef GGML_USE_CPU_RISCV64_SPACEMIT
+     ggml_backend_cpu_riscv64_spacemit_clear_numa_thread_affinity_threaded(state->ith);

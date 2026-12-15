@@ -1,0 +1,637 @@
+{
+  "arm": "hybrid",
+  "suite": "steady",
+  "cases": {
+    "science-1": {
+      "text": "When sunlight enters Earth's atmosphere, it collides with gas molecules and scatters in all directions, and shorter wavelengths like blue and violet scatter much more efficiently than longer wavelengths like red — a phenomenon known",
+      "finish": "length",
+      "prompt_tokens": 39,
+      "reused_prompt_tokens": 0,
+      "computed_prompt_tokens": 39,
+      "prefill_ms": 10898.954,
+      "prefill_tokens_s": 3.578325039265236,
+      "sampled_ids": [
+        4350,
+        37728,
+        27891,
+        8964,
+        579,
+        16078,
+        11,
+        424,
+        4382,
+        3232,
+        440,
+        6605,
+        33470,
+        321,
+        1100,
+        9872,
+        303,
+        660,
+        17425,
+        11,
+        321,
+        22602,
+        89661,
+        1040,
+        6105,
+        321,
+        76990,
+        43000,
+        1691,
+        777,
+        28750,
+        1056,
+        4860,
+        89661,
+        1040,
+        2438,
+        1892,
+        264,
+        24057,
+        3750
+      ],
+      "sampled_tokens": 40,
+      "eos_id": null,
+      "tpot_intervals": 39,
+      "decode_ms": 13964.059,
+      "tpot_ms": 358.05279487179484,
+      "decode_tokens_s": 2.7928842179770226,
+      "wall_sampled_tokens_s": 1.607974274576905,
+      "visible_chunks": 40,
+      "visible_while_native_running": true,
+      "ttft_ms": 10914.612545,
+      "first_sample_ms": 10913.9146,
+      "http_headers_ms": 6.747946,
+      "wall_ms": 24876.019867,
+      "anchor": "blue",
+      "contains_expected": true
+    },
+    "city-1": {
+      "text": "北京故宫，又称紫禁城，是明清两代的皇家宫殿，始建于明永乐四年（1406年），历经数百年的营建与修缮，成为世界上现存规模最大、保存",
+      "finish": "length",
+      "prompt_tokens": 35,
+      "reused_prompt_tokens": 0,
+      "computed_prompt_tokens": 35,
+      "prefill_ms": 7092.195,
+      "prefill_tokens_s": 4.935002492176259,
+      "sampled_ids": [
+        98116,
+        115306,
+        3709,
+        111428,
+        98191,
+        97583,
+        96191,
+        3709,
+        95761,
+        117742,
+        96177,
+        111465,
+        111402,
+        118556,
+        3709,
+        121818,
+        96029,
+        135474,
+        110209,
+        9616,
+        16,
+        19,
+        15,
+        21,
+        95859,
+        46662,
+        112167,
+        113635,
+        97079,
+        96180,
+        95962,
+        95999,
+        125419,
+        3709,
+        97484,
+        99651,
+        128419,
+        134126,
+        5205,
+        101754
+      ],
+      "sampled_tokens": 40,
+      "eos_id": null,
+      "tpot_intervals": 39,
+      "decode_ms": 13344.79,
+      "tpot_ms": 342.1741025641026,
+      "decode_tokens_s": 2.9224888514543874,
+      "wall_sampled_tokens_s": 1.9561159154662553,
+      "visible_chunks": 40,
+      "visible_while_native_running": true,
+      "ttft_ms": 7102.209817,
+      "first_sample_ms": 7100.491856,
+      "http_headers_ms": 3.079864,
+      "wall_ms": 20448.685931,
+      "anchor": "故宫",
+      "contains_expected": true
+    },
+    "repeat-1": {
+      "text": "When sunlight enters Earth's atmosphere, it collides with gas molecules and scatters in all directions, and shorter wavelengths like blue and violet scatter much more efficiently than longer wavelengths like red — a phenomenon known",
+      "finish": "length",
+      "prompt_tokens": 39,
+      "reused_prompt_tokens": 0,
+      "computed_prompt_tokens": 39,
+      "prefill_ms": 6689.794,
+      "prefill_tokens_s": 5.829775924340869,
+      "sampled_ids": [
+        4350,
+        37728,
+        27891,
+        8964,
+        579,
+        16078,
+        11,
+        424,
+        4382,
+        3232,
+        440,
+        6605,
+        33470,
+        321,
+        1100,
+        9872,
+        303,
+        660,
+        17425,
+        11,
+        321,
+        22602,
+        89661,
+        1040,
+        6105,
+        321,
+        76990,
+        43000,
+        1691,
+        777,
+        28750,
+        1056,
+        4860,
+        89661,
+        1040,
+        2438,
+        1892,
+        264,
+        24057,
+        3750
+      ],
+      "sampled_tokens": 40,
+      "eos_id": null,
+      "tpot_intervals": 39,
+      "decode_ms": 11640.097,
+      "tpot_ms": 298.4640256410256,
+      "decode_tokens_s": 3.3504875431879992,
+      "wall_sampled_tokens_s": 2.1810699221599865,
+      "visible_chunks": 40,
+      "visible_while_native_running": true,
+      "ttft_ms": 6699.181503,
+      "first_sample_ms": 6698.67063,
+      "http_headers_ms": 2.464076,
+      "wall_ms": 18339.62295,
+      "anchor": "blue",
+      "contains_expected": true
+    }
+  },
+  "engine_ready_ms": 118493.752461,
+  "strata_ready_ms": 120015.609165,
+  "observed_engine": {
+    "VmRSS_bytes": 6211407872,
+    "VmHWM_bytes": 6217547776,
+    "RssAnon_bytes": 568487936,
+    "VmSwap_bytes": 339320832,
+    "majflt": 36061,
+    "max_io_bytes": {
+      "read_bytes": 11706695680,
+      "write_bytes": 901120
+    }
+  },
+  "observed_frontend_rss": 176107520,
+  "system_delta": {
+    "pswpin": 647,
+    "pswpout": 5777,
+    "pgmajfault": 46844
+  },
+  "cpu_route_rows": 5336,
+  "graphs": 127,
+  "sha256": {
+    "run/measurements.json": "f0705cb507b87e46e5188b593ed543d4949baf027f3c9bbcb213d0c3742e3d59",
+    "run/service/llama-server.log": "d3d5c5f0a274d47e7978c80be751c58e8729655115f6a3e3794a3cccb0e949dc",
+    "run/resources.jsonl": "713aceaff2bb63c31cc86eab8b31257f11e14500af2dba0eab43897d301fad5c",
+    "samples.jsonl": "46c49160e7ba6e696357b0d984f8800258aa0a45d0d4e170fa67280f1d80226a",
+    "ok.json": "5ccc89b638f3dda82d8ef834366618f3da8061648f86ab6474c6b539b34e0428",
+    "task.json": "d3c1236c4f93ccd6cd86be21b024439af789d3f71bea5f6e1c86be6da786e2d4"
+  },
+  "hbm_sample_peak": [
+    7932215296,
+    7680557056
+  ],
+  "layers": {
+    "7": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6811802.5,
+        "copy": 104421.5,
+        "validation": 44242.0,
+        "encode": 199134.0,
+        "projection_swiglu": 4266321.5,
+        "encode_down": 121459.5,
+        "down_combine": 2031546.5
+      },
+      "sum_ns": {
+        "wall": 1583787055,
+        "copy": 24087068,
+        "validation": 10561097,
+        "encode": 47326950,
+        "projection_swiglu": 990410630,
+        "encode_down": 29441404,
+        "down_combine": 472286237
+      }
+    },
+    "15": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6816848.5,
+        "copy": 104612.0,
+        "validation": 44369.0,
+        "encode": 198985.5,
+        "projection_swiglu": 4269164.0,
+        "encode_down": 121600.5,
+        "down_combine": 2034236.0
+      },
+      "sum_ns": {
+        "wall": 1586563768,
+        "copy": 24275430,
+        "validation": 11014080,
+        "encode": 46934977,
+        "projection_swiglu": 990747930,
+        "encode_down": 29317515,
+        "down_combine": 474216619
+      }
+    },
+    "16": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6810179.5,
+        "copy": 102026.5,
+        "validation": 43343.5,
+        "encode": 196777.5,
+        "projection_swiglu": 4268422.0,
+        "encode_down": 121346.0,
+        "down_combine": 2033573.0
+      },
+      "sum_ns": {
+        "wall": 1582949711,
+        "copy": 23980159,
+        "validation": 10373252,
+        "encode": 46484864,
+        "projection_swiglu": 990848575,
+        "encode_down": 28985230,
+        "down_combine": 472994898
+      }
+    },
+    "19": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6814300.5,
+        "copy": 103649.5,
+        "validation": 44279.0,
+        "encode": 198841.5,
+        "projection_swiglu": 4267653.0,
+        "encode_down": 121455.5,
+        "down_combine": 2034241.5
+      },
+      "sum_ns": {
+        "wall": 1586474662,
+        "copy": 23762214,
+        "validation": 10350155,
+        "encode": 47062393,
+        "projection_swiglu": 993307142,
+        "encode_down": 29156721,
+        "down_combine": 473361367
+      }
+    },
+    "20": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6809194.0,
+        "copy": 101785.0,
+        "validation": 43044.0,
+        "encode": 198369.0,
+        "projection_swiglu": 4268167.5,
+        "encode_down": 121459.0,
+        "down_combine": 2033786.0
+      },
+      "sum_ns": {
+        "wall": 1582111758,
+        "copy": 23510577,
+        "validation": 10232388,
+        "encode": 46786976,
+        "projection_swiglu": 990392271,
+        "encode_down": 29087033,
+        "down_combine": 472835043
+      }
+    },
+    "21": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6806698.5,
+        "copy": 101111.5,
+        "validation": 43046.0,
+        "encode": 196530.5,
+        "projection_swiglu": 4267984.0,
+        "encode_down": 121404.5,
+        "down_combine": 2033857.0
+      },
+      "sum_ns": {
+        "wall": 1580447976,
+        "copy": 23135819,
+        "validation": 10314131,
+        "encode": 46370835,
+        "projection_swiglu": 990278012,
+        "encode_down": 28803855,
+        "down_combine": 472351615
+      }
+    },
+    "23": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6795794.5,
+        "copy": 102793.5,
+        "validation": 42373.0,
+        "encode": 198646.0,
+        "projection_swiglu": 4260414.0,
+        "encode_down": 120997.5,
+        "down_combine": 2025273.0
+      },
+      "sum_ns": {
+        "wall": 1581035273,
+        "copy": 24449831,
+        "validation": 10000518,
+        "encode": 47007860,
+        "projection_swiglu": 989318505,
+        "encode_down": 29250280,
+        "down_combine": 471529026
+      }
+    },
+    "24": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6790593.5,
+        "copy": 101150.5,
+        "validation": 41762.5,
+        "encode": 197644.5,
+        "projection_swiglu": 4260448.0,
+        "encode_down": 120958.5,
+        "down_combine": 2025130.5
+      },
+      "sum_ns": {
+        "wall": 1579799532,
+        "copy": 23491545,
+        "validation": 9785830,
+        "encode": 46682979,
+        "projection_swiglu": 988775397,
+        "encode_down": 29050233,
+        "down_combine": 472840381
+      }
+    },
+    "25": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6788299.5,
+        "copy": 100475.5,
+        "validation": 42060.0,
+        "encode": 195852.0,
+        "projection_swiglu": 4260187.0,
+        "encode_down": 120816.0,
+        "down_combine": 2025397.5
+      },
+      "sum_ns": {
+        "wall": 1576866705,
+        "copy": 23183624,
+        "validation": 9849253,
+        "encode": 46251587,
+        "projection_swiglu": 989050158,
+        "encode_down": 28998592,
+        "down_combine": 470453187
+      }
+    },
+    "27": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6793793.0,
+        "copy": 102869.0,
+        "validation": 42466.0,
+        "encode": 198505.0,
+        "projection_swiglu": 4259989.5,
+        "encode_down": 120923.0,
+        "down_combine": 2025301.0
+      },
+      "sum_ns": {
+        "wall": 1580104897,
+        "copy": 23671651,
+        "validation": 9975805,
+        "encode": 46833167,
+        "projection_swiglu": 990893586,
+        "encode_down": 28958066,
+        "down_combine": 470586986
+      }
+    },
+    "29": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6792148.5,
+        "copy": 103563.0,
+        "validation": 42790.5,
+        "encode": 196804.5,
+        "projection_swiglu": 4260088.0,
+        "encode_down": 120887.5,
+        "down_combine": 2025103.5
+      },
+      "sum_ns": {
+        "wall": 1576516909,
+        "copy": 23612854,
+        "validation": 9843387,
+        "encode": 46334052,
+        "projection_swiglu": 988547168,
+        "encode_down": 28801477,
+        "down_combine": 470318262
+      }
+    },
+    "30": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6789919.5,
+        "copy": 101406.5,
+        "validation": 41942.5,
+        "encode": 197911.5,
+        "projection_swiglu": 4259875.0,
+        "encode_down": 120935.0,
+        "down_combine": 2024955.5
+      },
+      "sum_ns": {
+        "wall": 1581295107,
+        "copy": 23394889,
+        "validation": 9787415,
+        "encode": 46709290,
+        "projection_swiglu": 990873036,
+        "encode_down": 29211918,
+        "down_combine": 472175987
+      }
+    },
+    "31": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6776105.0,
+        "copy": 95039.5,
+        "validation": 41031.0,
+        "encode": 194818.5,
+        "projection_swiglu": 4259277.0,
+        "encode_down": 120874.5,
+        "down_combine": 2024216.0
+      },
+      "sum_ns": {
+        "wall": 1573393953,
+        "copy": 22085056,
+        "validation": 9892368,
+        "encode": 45843386,
+        "projection_swiglu": 988425377,
+        "encode_down": 28335103,
+        "down_combine": 469931106
+      }
+    },
+    "32": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6785353.5,
+        "copy": 100613.5,
+        "validation": 41751.5,
+        "encode": 197849.0,
+        "projection_swiglu": 4257710.0,
+        "encode_down": 119638.5,
+        "down_combine": 2023095.5
+      },
+      "sum_ns": {
+        "wall": 1578872497,
+        "copy": 23629171,
+        "validation": 9774746,
+        "encode": 46832083,
+        "projection_swiglu": 988218353,
+        "encode_down": 28984546,
+        "down_combine": 472359836
+      }
+    },
+    "36": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6791072.0,
+        "copy": 104136.5,
+        "validation": 43173.5,
+        "encode": 199054.0,
+        "projection_swiglu": 4257552.5,
+        "encode_down": 120854.5,
+        "down_combine": 2023374.5
+      },
+      "sum_ns": {
+        "wall": 1579017707,
+        "copy": 23679831,
+        "validation": 10031352,
+        "encode": 46859855,
+        "projection_swiglu": 990077581,
+        "encode_down": 28937680,
+        "down_combine": 470074122
+      }
+    },
+    "38": {
+      "rows": 232,
+      "median_ns": {
+        "wall": 6786000.0,
+        "copy": 103180.0,
+        "validation": 42327.5,
+        "encode": 196820.0,
+        "projection_swiglu": 4257975.0,
+        "encode_down": 120904.5,
+        "down_combine": 2023170.5
+      },
+      "sum_ns": {
+        "wall": 1578594695,
+        "copy": 23352831,
+        "validation": 9682762,
+        "encode": 46323568,
+        "projection_swiglu": 988384966,
+        "encode_down": 28614007,
+        "down_combine": 473259844
+      }
+    },
+    "39": {
+      "rows": 121,
+      "median_ns": {
+        "wall": 6774957,
+        "copy": 95925,
+        "validation": 40952,
+        "encode": 195804,
+        "projection_swiglu": 4258281,
+        "encode_down": 121002,
+        "down_combine": 2023371
+      },
+      "sum_ns": {
+        "wall": 819968187,
+        "copy": 11678468,
+        "validation": 4971746,
+        "encode": 23644367,
+        "projection_swiglu": 515269110,
+        "encode_down": 14545997,
+        "down_combine": 245139173
+      }
+    }
+  },
+  "per_step_17_median_sum_ms": {
+    "wall": 115.5330595,
+    "copy": 1.7287585,
+    "validation": 0.7249535,
+    "encode": 3.358347,
+    "projection_swiglu": 72.459509,
+    "encode_down": 2.0575165,
+    "down_combine": 34.4696285
+  },
+  "resident_ns": 116263548930,
+  "startup_h2d": [
+    7135304576,
+    6888091520
+  ],
+  "hot_h2d": 31645248,
+  "hot_d2h": 232801088,
+  "submissions": 199316,
+  "waits": 15332,
+  "top8_rows": 3833,
+  "queues": [
+    [
+      72384,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      126932,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ]
+}

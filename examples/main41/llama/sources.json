@@ -1,0 +1,41 @@
+{
+  "upstream": "0da2b846c5ab3a009f8ee022e065c95a3c4f4ac4",
+  "files": {
+    "src/llama-model.cpp": [
+      "839d8464d46d13eece6fbc337100fddf445f4aab3009e01078ace4058a73133b",
+      "2ee80ee7935b827a19b34ff51fa6c87f899c9bf0910a284dd325a523819a0177"
+    ],
+    "src/llama-mmap.cpp": [
+      "681e6065c7d291536a22b257f2c0c128eed4c06c3c522937e36e473f1c39ea9b",
+      "82305a2798495778be8c13c0b8a29f08aeaed8bcd84fe06c687c6f7903a2b243"
+    ],
+    "src/llama-graph.cpp": [
+      "be7e242da2b32e509edf30254a60beb4c3efc98647cd5f1b3d37f9b83b1aa2a7",
+      "a5b702af2d2c17d7acb94a2897cc729440c5d50d58609bf9a96fb38c2db749fa"
+    ],
+    "src/llama.cpp": [
+      "b848662663738a41888acbf803a7c6aac641ead31070b44d9ee6d7cc9c73b597",
+      "1c85c4714b3aa20d7478fa2c23129501d5046bcd28b281dcfa02544e8108660d"
+    ],
+    "ggml/src/ggml-cpu/ggml-cpu.c": [
+      "815a814f3e1178a5bcf35d0c59cf618aeae20a959607d419b15b107df3f83514",
+      "cb7daf5e6274d820e9272390ba7f35a03dfc5c6f478e99591ee7e3e0b5878b6e"
+    ],
+    "src/k2rt41-cache.h": [
+      null,
+      "6c98403fc780c99c8a7006cb297272d3bad57562c1b345f646bd7d14e14ce4c9"
+    ],
+    "src/moe-main41.h": [
+      null,
+      "888fb721d46ccfc202bbd48e266c0b5ba3bc5c8a095b321d1ed836ea661a8ef1"
+    ],
+    "src/abi41.h": [
+      null,
+      "66dd84d9d0add05d9acf6a0fbe6c2fb03834efa2ea905b0c0a377f3d76c68c86"
+    ],
+    "src/moe-rows41.h": [
+      null,
+      "e8f301b32a770b41d9a7cde32a482d00e3e581f7e66d774f3d4e00fb498f4d28"
+    ]
+  }
+}

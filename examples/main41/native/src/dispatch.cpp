@@ -1,0 +1,388 @@
+#include "dispatch.h"
+
+#include <algorithm>
+#include <cfenv>
+#include <chrono>
+#include <cmath>
+#include <cstring>
+#include <initializer_list>
+#include <limits>
+
+namespace main41 {
+namespace {
+
+using Clock = std::chrono::steady_clock;
+using Bytes = std::uint8_t;
+constexpr std::uint32_t f32_one = 0x3f800000;
+constexpr std::size_t gu_k = 2048, gu_n = 1024, down_k = 512, down_n = 2048;
+constexpr std::size_t sdnn_arguments = 17;
+constexpr std::array<std::size_t, 4> phase_counts{1, 25, 1, 25};
+constexpr std::size_t launch_count = 52;
+static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559);
+static_assert(model_width == gu_k && model_width == down_n);
+static_assert(K2RT_V04_ARGS == sdnn_arguments, "use the admitted 17-argument provider header");
+
+constexpr std::size_t index(Slot slot) { return static_cast<std::size_t>(slot); }
+constexpr std::size_t size(Slot slot) { return slot_bytes[index(slot)]; }
+
+struct Command {
+    std::uint64_t kernel;
+    std::size_t count;
+    std::array<k2rt_v04_arg, sdnn_arguments> args;
+};
+using Commands = std::array<Command, launch_count>;
+
+std::uint64_t elapsed(Clock::time_point begin) {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - begin).count();
+}
+
+std::uint32_t word(float v) {
+    std::uint32_t bits;
+    std::memcpy(&bits, &v, sizeof(bits));
+    return bits;
+}
+
+bool domain(const float* values, std::size_t count) {
+    for (std::size_t i = 0; i != count; ++i) {
+        const auto magnitude = word(values[i]) & 0x7fffffffu;
+        if (magnitude && (magnitude < 0x2b800000u || magnitude > 0x5f800000u)) return false;
+    }
+    return true;
+}
+
+bool finite(float value) {
+    return (word(value) & 0x7f800000u) != 0x7f800000u;
+}
+
+bool coefficients(const float* coeff) {
+    double sum = 0;
+    for (std::size_t i = 0; i != expert_count; ++i) {
+        const auto v = coeff[i];
+        if (!finite(v) || v < 0 || v > 1) return false;
+        sum += v;
+    }
+    return std::abs(sum - 1.0) <= 0x1p-19;
+}
+
+bool good_kernels(const Kernels& k) {
+    std::array<std::uint64_t, 6> handles{k.encode, k.decode12, k.sdnn, k.fold, k.combine, k.group13};
+    std::sort(handles.begin(), handles.end());
+    return handles.front() && std::adjacent_find(handles.begin(), handles.end()) == handles.end();
+}
+
+bool good_views(const Views& views, const Experts& experts) {
+    std::array<View, slot_bytes.size() + expert_count * 2> spans{};
+    auto add = [&](View v, std::size_t bytes, std::size_t pos) {
+        if (v.id == 0 || v.bytes != bytes || v.offset % 256 != 0 ||
+            v.offset > std::numeric_limits<std::uint64_t>::max() - v.bytes) return false;
+        for (std::size_t i = 0; i != pos; ++i) {
+            const auto& p = spans[i];
+            if (p.id == v.id && p.offset < v.offset + v.bytes && v.offset < p.offset + p.bytes) return false;
+        }
+        spans[pos] = v;
+        return true;
+    };
+    for (std::size_t i = 0; i != views.size(); ++i) {
+        if (!add(views[i], slot_bytes[i], i)) return false;
+    }
+    for (std::size_t i = 0; i != experts.size(); ++i) {
+        const auto j = views.size() + 2 * i;
+        if (!add(experts[i].gu, gu_weight_bytes, j) ||
+            !add(experts[i].down, down_weight_bytes, j + 1)) return false;
+    }
+    return true;
+}
+
+View sub(View view, std::size_t offset, std::size_t bytes) {
+    return {view.id, view.offset + offset, bytes};
+}
+
+k2rt_v04_arg ptr(View v) { return {v.id, v.offset, v.bytes, K2RT_V04_PTR, 0}; }
+k2rt_v04_arg u32(std::uint32_t v) { return {v, 0, 0, K2RT_V04_U32, 0}; }
+
+Commands build(const Kernels& kernels, const Views& views, const Experts& experts) {
+    Commands commands{};
+    std::size_t next = 0;
+    auto emit = [&](std::uint64_t kernel, std::initializer_list<k2rt_v04_arg> args) {
+        auto& cmd = commands[next++];
+        cmd.kernel = kernel;
+        cmd.count = args.size();
+        std::copy(args.begin(), args.end(), cmd.args.begin());
+    };
+    auto at = [&](Slot slot) { return views[index(slot)]; };
+    auto project = [&](bool gu) {
+        const auto k = gu ? gu_k : down_k;
+        const auto n = gu ? gu_n : down_n;
+        const auto wsd = at(gu ? Slot::gu_wsd : Slot::down_wsd);
+        const auto products = at(gu ? Slot::gu_p : Slot::down_p);
+        const auto unit = at(gu ? Slot::sdnn_u_gu : Slot::sdnn_u_down);
+        const auto all_outputs = at(gu ? Slot::pairs : Slot::down);
+        for (std::size_t i = 0; i != expert_count; ++i) {
+            const auto raw = gu ? experts[i].gu : experts[i].down;
+            const auto decoded = sub(wsd, i * (wsd.bytes / expert_count), wsd.bytes / expert_count);
+            const auto p = sub(products, i * (products.bytes / expert_count), products.bytes / expert_count);
+            const auto weights = sub(decoded, 0, k * n / 2);
+            const auto q = gu ? at(Slot::gu_q) : sub(at(Slot::down_q), i * 3072, 3072);
+            const auto ar = gu ? at(Slot::gu_ar) : sub(at(Slot::down_ar), i * 256, 128);
+            const auto out = sub(all_outputs, i * n * sizeof(float), n * sizeof(float));
+            emit(kernels.decode12, {ptr(raw), ptr(at(Slot::rom)), ptr(decoded), u32(k), u32(n)});
+            emit(kernels.sdnn, {ptr(p), ptr(weights), ptr(q), u32(k), u32(n), u32(1), u32(0), u32(n),
+                                u32(2), u32(8), u32(f32_one), u32(f32_one), u32(f32_one), u32(1),
+                                ptr(unit), u32(0), ptr(at(Slot::sdnn_params))});
+            emit(kernels.fold, {ptr(p), ptr(decoded), ptr(ar), ptr(out), u32(k), u32(n)});
+        }
+        emit(kernels.combine, {ptr(all_outputs), ptr(at(Slot::coeff)),
+                               ptr(at(gu ? Slot::h : Slot::y)), u32(gu ? 0 : 1)});
+    };
+    emit(kernels.encode, {ptr(at(Slot::x)), ptr(at(Slot::gu_q)), ptr(at(Slot::gu_ar)),
+                          ptr(at(Slot::gu_x2)), u32(gu_k), u32(gu_n)});
+    project(true);
+    emit(kernels.group13, {ptr(at(Slot::h)), ptr(at(Slot::down_q)), ptr(at(Slot::down_ar)),
+                           ptr(at(Slot::down_x2)), u32(down_k), u32(down_n)});
+    project(false);
+    return commands;
+}
+
+bool zero_bytes(const Bytes* p, std::size_t count) {
+    return std::all_of(p, p + count, [](Bytes v) { return v == 0; });
+}
+
+bool same_word(const Bytes* p, std::uint32_t expected) {
+    for (std::size_t i = 0; i != 4; ++i) {
+        if (p[i] != static_cast<Bytes>(expected >> (8 * i))) return false;
+    }
+    return true;
+}
+
+// Validate the Q and AR consumed by W13/fold. The first signed peak defines
+// the block's scale sign and must code at -127. No activation is requantized.
+bool check_codes(const float* x, std::size_t k, const Bytes* q, const Bytes* ar) {
+    const std::size_t groups = k / 32;
+    for (std::size_t block = 0; block != k / 256; ++block) {
+        const auto* activation = x + block * 256;
+        std::size_t pivot = 0;
+        for (std::size_t i = 1; i != 256; ++i) {
+            if ((word(activation[i]) & 0x7fffffffu) > (word(activation[pivot]) & 0x7fffffffu)) pivot = i;
+        }
+        const auto peak = word(activation[pivot]);
+        const bool zero = !(peak & 0x7fffffffu);
+        std::uint32_t scale;
+        std::memcpy(&scale, ar + groups * 4 + block * 4, sizeof(scale));
+        if (zero) {
+            if (scale != 0 || !zero_bytes(q + block * 512, 512)) return false;
+        } else {
+            constexpr std::uint32_t sign = 0x80000000u;
+            const auto magnitude = scale & ~sign;
+            if (!magnitude || magnitude >= 0x7f800000u || ((scale ^ peak) & sign) != sign ||
+                q[block * 512 + (pivot / 32) * 64 + pivot % 32] != 129) return false;
+        }
+        for (std::size_t group = block * 8; group != (block + 1) * 8; ++group) {
+            const auto* row = q + group * 64;
+            if (!zero_bytes(row + 32, 32)) return false;
+            int sum = 0;
+            for (std::size_t j = 0; j != 32; ++j) {
+                const auto code = row[j];
+                if (code == 128) return false;
+                sum += code < 128 ? code : static_cast<int>(code) - 256;
+            }
+            if (!same_word(ar + group * 4, word(static_cast<float>(sum)))) return false;
+        }
+    }
+    const auto unused_scale_bytes = (16 - k / 256) * 4;
+    return zero_bytes(q + 2 * k, 2 * k + 1024)
+        && zero_bytes(ar + groups * 4 + k / 64, unused_scale_bytes);
+}
+
+bool idle(const k2rt_v04_report& state, std::uint32_t pd) {
+    return (state.pd_mask & (1u << pd)) && !state.pending_mask && !state.ambiguous_mask &&
+           !state.failed && !state.closing && !state.status && !state.sdk &&
+           !state.release_status && !state.release_sdk;
+}
+
+bool clean_resources(const k2rt_v04_report& before, const k2rt_v04_report& after) {
+    return before.allocations == after.allocations && before.releases == after.releases &&
+           before.bindings == after.bindings && before.code_h2d_bytes == after.code_h2d_bytes &&
+           before.code_d2h_bytes == after.code_d2h_bytes && before.copy_bytes == after.copy_bytes &&
+           before.pd_mask == after.pd_mask && before.pinned_mask == after.pinned_mask;
+}
+
+}  // namespace
+
+DispatchStatus dispatch(k2rt_v04_session* session, std::uint32_t pd,
+                        const Kernels& kernels, const Views& views, const Experts& experts,
+                        const float* x, const float* coeff, float* y, DispatchReport& report) noexcept {
+    report = {};
+    const auto start = Clock::now();
+    auto finish = [&](DispatchStatus status) {
+        report.elapsed_ns = elapsed(start);
+        return status;
+    };
+    if (!session || pd >= K2RT_V04_PDS || !x || !coeff || !y ||
+        std::fegetround() != FE_TONEAREST || !good_kernels(kernels) ||
+        !coefficients(coeff) || !good_views(views, experts)) {
+        return finish(DispatchStatus::invalid);
+    }
+    if (!domain(x, model_width)) return finish(DispatchStatus::x_range);
+
+    k2rt_v04_report initial{}, state{};
+    bool reached_device = false;
+    auto refresh = [&]() { return k2rt_v04_report_state(session, &state); };
+    auto accounting = [&]() {
+        report.pending_mask = state.pending_mask;
+        report.ambiguous_mask = state.ambiguous_mask;
+        report.h2d_bytes = state.h2d_bytes - initial.h2d_bytes;
+        report.d2h_bytes = state.d2h_bytes - initial.d2h_bytes;
+        report.upload_ns = state.upload_ns - initial.upload_ns;
+        report.download_ns = state.download_ns - initial.download_ns;
+        report.launch_attempts = state.launch_attempts - initial.launch_attempts;
+        report.launches = state.launches - initial.launches;
+        report.waits = state.waits - initial.waits;
+    };
+    auto stop = [&](DispatchStatus status) {
+        const auto observed = refresh();
+        if (observed) {
+            if (!report.native_status) report.native_status = observed;
+            report.owner_must_retire = true;
+        } else {
+            // Only drain work from this call on this PD. Never submit a retry.
+            if (reached_device && ((state.pending_mask | state.ambiguous_mask) & (1u << pd))) {
+                report.drain_status = k2rt_v04_wait(session, pd);
+                const auto drained = refresh();
+                if (drained && !report.drain_status) report.drain_status = drained;
+                report.owner_must_retire = true;
+            }
+            accounting();
+            if (!idle(state, pd)) report.owner_must_retire = true;
+        }
+        return finish(status);
+    };
+    auto native_failure = [&](k2rt_status status) {
+        report.native_status = status;
+        report.owner_must_retire = true;
+        return stop(DispatchStatus::native_error);
+    };
+    auto state_failure = [&]() {
+        report.owner_must_retire = true;
+        return stop(DispatchStatus::state_error);
+    };
+
+    if (const auto rc = refresh()) {
+        report.native_status = rc;
+        report.owner_must_retire = true;
+        return finish(DispatchStatus::native_error);
+    }
+    initial = state;
+    if (!idle(state, pd)) return state_failure();
+    const auto commands = build(kernels, views, experts);
+    for (const auto& cmd : commands) {
+        const auto rc = k2rt_v04_validate_launch(session, pd, cmd.kernel, cmd.args.data(), cmd.count);
+        if (rc) return native_failure(rc);
+    }
+    report.validation_ns = elapsed(start);
+
+    auto upload = [&](Slot slot, const void* content) {
+        const auto v = views[index(slot)];
+        return k2rt_v04_upload(session, pd, v.id, v.offset, content, v.bytes);
+    };
+    auto download = [&](Slot slot, void* content) {
+        const auto v = views[index(slot)];
+        return k2rt_v04_download(session, pd, v.id, v.offset, content, v.bytes);
+    };
+    std::size_t next = 0;
+    auto issue = [&](Phase phase) {
+        const auto i = static_cast<std::size_t>(phase);
+        auto& timing = report.phase[i];
+        report.native_status = refresh();
+        if (report.native_status || !idle(state, pd)) return false;
+        const auto before = state;
+        const auto submit = Clock::now();
+        for (std::size_t j = 0; j != phase_counts[i]; ++j) {
+            const auto& cmd = commands[next++];
+            report.native_status = k2rt_v04_launch(session, pd, cmd.kernel, cmd.args.data(), cmd.count);
+            if (report.native_status) return false;
+        }
+        report.native_status = k2rt_v04_wait(session, pd);
+        timing.submit_wait_ns = elapsed(submit);
+        if (report.native_status) return false;
+        report.native_status = refresh();
+        if (report.native_status) return false;
+        timing.launches = state.launches - before.launches;
+        timing.waits = state.waits - before.waits;
+        timing.launch_ns = state.launch_ns - before.launch_ns;
+        timing.wait_ns = state.wait_ns - before.wait_ns;
+        return idle(state, pd) && clean_resources(before, state) && timing.launches == phase_counts[i] &&
+               timing.waits == 1 && state.launch_attempts - before.launch_attempts == phase_counts[i] &&
+               state.h2d_bytes == before.h2d_bytes && state.d2h_bytes == before.d2h_bytes;
+    };
+    auto issue_failure = [&]() {
+        return report.native_status ? native_failure(report.native_status) : state_failure();
+    };
+
+    std::array<float, size(Slot::coeff) / sizeof(float)> padded_coeff{};
+    std::copy_n(coeff, expert_count, padded_coeff.begin());
+    reached_device = true;
+    if (const auto rc = upload(Slot::x, x)) return native_failure(rc);
+    if (const auto rc = upload(Slot::coeff, padded_coeff.data())) return native_failure(rc);
+
+    if (!issue(Phase::gu_encode)) return issue_failure();
+    std::array<Bytes, size(Slot::gu_q)> gu_q;
+    std::array<Bytes, size(Slot::gu_ar)> gu_ar;
+    if (const auto rc = download(Slot::gu_q, gu_q.data())) return native_failure(rc);
+    if (const auto rc = download(Slot::gu_ar, gu_ar.data())) return native_failure(rc);
+    if (!check_codes(x, gu_k, gu_q.data(), gu_ar.data())) {
+        report.owner_must_retire = true;
+        return stop(DispatchStatus::q8_invalid);
+    }
+
+    if (!issue(Phase::gu_project)) return issue_failure();
+    std::array<float, size(Slot::h) / sizeof(float)> h;
+    if (const auto rc = download(Slot::h, h.data())) return native_failure(rc);
+    bool h_nonfinite = false;
+    for (std::size_t i = 0; i != expert_count; ++i) {
+        const auto* row = h.data() + i * down_k;
+        if (!domain(row, down_k)) {
+            report.invalid_h_rows |= 1u << i;
+            h_nonfinite |= !std::all_of(row, row + down_k, finite);
+        }
+    }
+    if (h_nonfinite) {
+        report.owner_must_retire = true;
+        return stop(DispatchStatus::output_invalid);
+    }
+    if (report.invalid_h_rows) return stop(DispatchStatus::h_range);
+
+    if (!issue(Phase::down_encode)) return issue_failure();
+    std::array<Bytes, size(Slot::down_q)> down_q;
+    std::array<Bytes, size(Slot::down_ar)> down_ar;
+    if (const auto rc = download(Slot::down_q, down_q.data())) return native_failure(rc);
+    if (const auto rc = download(Slot::down_ar, down_ar.data())) return native_failure(rc);
+    for (std::size_t i = 0; i != expert_count; ++i) {
+        if (!check_codes(h.data() + i * down_k, down_k, down_q.data() + i * 3072,
+                         down_ar.data() + i * 256)) {
+            report.owner_must_retire = true;
+            return stop(DispatchStatus::q8_invalid);
+        }
+    }
+
+    if (!issue(Phase::down_project)) return issue_failure();
+    std::array<float, model_width> output;
+    if (const auto rc = download(Slot::y, output.data())) return native_failure(rc);
+    const auto status = stop(DispatchStatus::ok);
+    if (report.native_status) return finish(DispatchStatus::native_error);
+    constexpr auto expected_d2h = size(Slot::gu_q) + size(Slot::gu_ar) + size(Slot::h) +
+                                  size(Slot::down_q) + size(Slot::down_ar) + size(Slot::y);
+    if (report.owner_must_retire || !clean_resources(initial, state) ||
+        report.h2d_bytes != size(Slot::x) + size(Slot::coeff) || report.d2h_bytes != expected_d2h) {
+        report.owner_must_retire = true;
+        return finish(DispatchStatus::state_error);
+    }
+    report.compressed_weight_bytes = expert_count * (gu_weight_bytes + down_weight_bytes);
+    if (!std::all_of(output.begin(), output.end(), finite)) {
+        report.owner_must_retire = true;
+        return finish(DispatchStatus::output_invalid);
+    }
+    std::copy(output.begin(), output.end(), y);
+    return finish(status);
+}
+
+}  // namespace main41
