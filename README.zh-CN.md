@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+[MAIN43 专家常驻与 Linux 部署实测](examples/main43/README.zh-CN.md)
+
 [MAIN42 Linux 本机推理与验收](examples/main42/README.zh-CN.md)
 
 K2RT 是面向昆仑 KL1 加速器的通用计算平台。应用面向一张逻辑 K200 整卡提交任务，同一项计算可以有多种实现。编译器规划张量放在哪里、算子怎样执行，Rust 运行时负责管理内存和设备程序，直到使用它们的任务完成。 · [MAIN41 同机部署与实测](examples/main41/README.zh-CN.md)
