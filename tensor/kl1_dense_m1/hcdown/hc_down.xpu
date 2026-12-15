@@ -1,0 +1,97 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned fixed_k = 8192, fixed_n = 260, stored_n = 272;
+constexpr unsigned tile = 16, block_k = 32, block_bytes = 34;
+constexpr unsigned blocks = fixed_k / block_k, stripe_blocks = 128;
+constexpr unsigned row_bytes = blocks*block_bytes, stripe_bytes = stripe_blocks*block_bytes;
+constexpr unsigned weight_bytes = fixed_n*row_bytes, output_bytes = stored_n*4U;
+constexpr unsigned qnan = 0x7fc00000U;
+static_assert(blocks == 2U*stripe_blocks && (row_bytes % 64) == 0 && (stripe_bytes % 64) == 0,
+              "raw Q8_0 rows and both parts cover complete sectors");
+static_assert(stored_n == (fixed_n + tile - 1U) / tile*tile && output_bytes % 64 == 0,
+              "the tail output occupies a separate sector");
+
+ROWS_INLINE bool apart(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    return a + na <= b || b + nb <= a;
+}
+
+ROWS_INLINE unsigned u16(const unsigned char *p) {
+    return static_cast<unsigned>(p[0]) | (static_cast<unsigned>(p[1]) << 8);
+}
+
+ROWS_INLINE float finite_half(unsigned bits) {
+    const unsigned mag = bits & 0x7fffU, sign = (bits & 0x8000U) << 16;
+    const unsigned expanded = mag < 1024U ? rows12::word(rows12::value(0x3f000000U | mag) - 0.5f)
+                                          : 0x38000000U + (mag << 13);
+    return rows12::value(expanded | sign);
+}
+
+ROWS_INLINE int dot32(const signed char *w, const signed char *x) {
+    int a = 0, b = 0, c = 0, d = 0;
+    for (unsigned i = 0; i < block_k; i += 4) {
+        a += w[i] * x[i];
+        b += w[i+1] * x[i+1];
+        c += w[i+2] * x[i+2];
+        d += w[i+3] * x[i+3];
+    }
+    return (a+b) + (c+d);
+}
+
+ROWS_INLINE float accumulate(const unsigned char *w, const unsigned char *x, const float *gain,
+                             float acc) {
+    for (unsigned b = 0; b < stripe_blocks; ++b) {
+        const auto *wb = w + b*block_bytes;
+        const auto *xb = x + b*block_bytes;
+        const unsigned d = u16(wb);
+        if ((d & 0x7fffU) >= 0x7c00U) return rows12::value(qnan);
+        const int dot = dot32(reinterpret_cast<const signed char *>(wb + 2),
+                              reinterpret_cast<const signed char *>(xb + 2));
+        const float scale = finite_half(d) * gain[b];
+        const float product = scale * static_cast<float>(dot);
+        acc = acc + product;
+    }
+    return acc;
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned char *w, _global_ptr_ const unsigned char *x,
+        _global_ptr_ float *y, unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker(), first = worker*tile;
+    if (k != fixed_k || n != fixed_n || worker >= 64 || first >= fixed_n) return;
+    const auto wa = reinterpret_cast<unsigned long long>(w);
+    const auto xa = reinterpret_cast<unsigned long long>(x);
+    const auto ya = reinterpret_cast<unsigned long long>(y);
+    if (!rows12::aperture(w,weight_bytes) || !rows12::aperture(x,row_bytes) ||
+        !rows12::aperture(y,output_bytes) || !apart(wa,weight_bytes,xa,row_bytes) ||
+        !apart(wa,weight_bytes,ya,output_bytes) || !apart(xa,row_bytes,ya,output_bytes)) return;
+
+    ROWS_LOCAL unsigned char activation[row_bytes], weights[stripe_bytes];
+    ROWS_LOCAL float gain[blocks], result[tile];
+    GM2LM(x,activation,row_bytes);
+    bool valid = true;
+    for (unsigned b = 0; b < blocks; ++b) {
+        const unsigned d = u16(activation + b*block_bytes);
+        if ((d & 0x7fffU) >= 0x7c00U) valid = false;
+        else gain[b] = finite_half(d);
+    }
+
+    const unsigned columns = fixed_n - first < tile ? fixed_n - first : tile;
+    for (unsigned c = 0; c < columns; ++c) {
+        float acc = rows12::value(qnan);
+        if (valid) {
+            const auto *row = w + (first+c)*row_bytes;
+            GM2LM(row,weights,stripe_bytes);
+            acc = accumulate(weights,activation,gain,0.0f);
+            if (rows12::word(acc) != qnan) {
+                GM2LM(row + stripe_bytes,weights,stripe_bytes);
+                acc = accumulate(weights,activation + stripe_bytes,gain + stripe_blocks,acc);
+            }
+        }
+        result[c] = (rows12::word(acc) & 0x7fffffffU) ? acc : 0.0f;
+    }
+    for (unsigned c = columns; c < tile; ++c) result[c] = 0.0f;
+    LM2GM(result,y+first,tile*4U);
+}

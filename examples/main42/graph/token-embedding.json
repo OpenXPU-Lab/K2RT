@@ -1,0 +1,8 @@
+{
+  "name": "token_embd.weight",
+  "format": "BF16",
+  "shape": [2048, 248320],
+  "offset": 436605728,
+  "size": 1017118720,
+  "sha256": "41b6777e2a8fa54ce5ba8b9884b61841a76184cc5d9e5c68cbc62f4036f53bb2"
+}

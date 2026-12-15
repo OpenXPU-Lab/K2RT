@@ -1,0 +1,119 @@
+{
+  "stage": "offline-candidate",
+  "operation": "dense.m1",
+  "numeric_contract": "ggml-q4k-q8k-affine-k256-f32-ordered-v1",
+  "symbol": "k2rt41_q4k_m1",
+  "engine": "cl",
+  "pc": 0,
+  "elf_symbol_pc": 4,
+  "clusters": 4,
+  "cores": 16,
+  "rows_per_tile": 16,
+  "worker_mapping": "worker=4*core+cluster; tile=worker+64*i; row0=16*tile; tile<N/16",
+  "m": 1,
+  "k": 2048,
+  "n_whitelist": [
+    512,
+    12288
+  ],
+  "argument_kinds": [
+    "BUFFER",
+    "BUFFER",
+    "BUFFER",
+    "U32",
+    "U32"
+  ],
+  "argument_names": [
+    "weight",
+    "x",
+    "y",
+    "K",
+    "N"
+  ],
+  "argument_dtypes": [
+    "Q4_K",
+    "Q8_K",
+    "F32"
+  ],
+  "argument_layouts": [
+    "ggml.block_q4_K.v1",
+    "k2rt.q8k.pad320.v1",
+    "row_major.v1"
+  ],
+  "argument_access": [
+    "READ",
+    "READ",
+    "WRITE"
+  ],
+  "view_shapes_in_storage_units": [
+    [
+      "N",
+      8
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      1,
+      "N"
+    ]
+  ],
+  "view_strides_bytes": [
+    [
+      1152,
+      144
+    ],
+    [
+      2560,
+      320
+    ],
+    [
+      "4*N",
+      4
+    ]
+  ],
+  "buffer_alignment_bytes": 256,
+  "maximum_address_bits": 36,
+  "single_4gib_aperture_per_argument": true,
+  "scratch_global_bytes": 0,
+  "rom_bytes": 0,
+  "lm_frame_bytes": 7424,
+  "shape_resources": {
+    "512": {
+      "argument_bytes": [
+        589824,
+        2560,
+        2048
+      ],
+      "active_workers": 32,
+      "tiles": 32,
+      "gm_reads": 160,
+      "gm_writes": 32,
+      "gm_to_lm_bytes": 671744,
+      "lm_to_gm_bytes": 2048
+    },
+    "12288": {
+      "argument_bytes": [
+        14155776,
+        2560,
+        49152
+      ],
+      "active_workers": 64,
+      "tiles": 768,
+      "gm_reads": 3136,
+      "gm_writes": 768,
+      "gm_to_lm_bytes": 14319616,
+      "lm_to_gm_bytes": 49152
+    }
+  },
+  "source_sha256": "fe25bf838edbc069404bf47ed62e3df1305cdc8fc8cc4e1f77114b336a1c0e2d",
+  "elf_sha256": "2583bc9428e7385e8f2346a53ae4cc1b8d70b9b6a4a05bdd1925efbf09df7fb0",
+  "image_bytes": 5532,
+  "sha256": "ff5a179ffc524058e7dc5981c848cdb6ab5e635085a8cb3453e1c952c201b2c5",
+  "upload_bytes": 5568,
+  "upload_sha256": "1322fbcd2ef77c3348cfddfa6e1e46bad5188136a69f68d566151ffd8037a0d3",
+  "sdk_sha256": "ac883d6be8c1ecccb18a26a5ee2d62fac90b4b9556642ce65c147ca800f1ca7a",
+  "container_sha256": "7069e6530d30257add1d1ebf91f51e35935da96101729eaa550aeec7fa09bdea",
+  "header_sha256": "a899493d0cc14b04b38a2f41eb0f55f28b56b6d107003512006bedfa028c864d"
+}

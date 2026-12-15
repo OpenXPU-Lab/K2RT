@@ -1,0 +1,108 @@
+{
+  "stage": "offline-candidate",
+  "symbol": "k2rt41_q8_0_m1",
+  "elf_symbol_pc": 4,
+  "engine": "cl",
+  "pc": 0,
+  "clusters": 4,
+  "cores": 16,
+  "m": 1,
+  "argument_kinds": [
+    "BUFFER",
+    "BUFFER",
+    "BUFFER",
+    "U32",
+    "U32"
+  ],
+  "argument_bytes": [
+    "N*K/32*34",
+    "round_up(K/32*34,64)",
+    "4*N",
+    4,
+    4
+  ],
+  "argument_access": [
+    "READ",
+    "READ",
+    "WRITE",
+    "VALUE",
+    "VALUE"
+  ],
+  "argument_alignment_bytes": 256,
+  "maximum_address_bits": 36,
+  "single_4gib_aperture_per_argument": true,
+  "shapes_in_storage_units": [
+    [
+      "N",
+      "K/32"
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      "N"
+    ]
+  ],
+  "strides_bytes": [
+    [
+      "K/32*34",
+      34
+    ],
+    [
+      "round_up(K/32*34,64)",
+      "round_up(K/32*34,64)"
+    ],
+    [
+      "4*N",
+      4
+    ]
+  ],
+  "argument_layouts": [
+    "ggml.block_q8_0.v1",
+    "k2rt.q8_0.row_pad64.v1",
+    "row_major.v1"
+  ],
+  "scratch_global_bytes": 0,
+  "rom_bytes": 0,
+  "lm_frame_bytes": 11328,
+  "source_sha256": "d743e081b61e445313d75d33df3b8193e22d81664ad6c8d768a408428923b4bd",
+  "header_sha256": "a899493d0cc14b04b38a2f41eb0f55f28b56b6d107003512006bedfa028c864d",
+  "elf_sha256": "631cc7ca4e710dd961600956b31fb2d5698b8e38d31d6f02b4ba50b2d589f78c",
+  "image_bytes": 6112,
+  "sha256": "35e01f5d11b2890f8e24a85a1c03a4206968f95fc100e9069d34f30a7af0b160",
+  "upload_bytes": 6144,
+  "upload_sha256": "c8fec88ac9a36fd88bb96397fd91d9780dccfe86463f81e225a3c805a8db5bd7",
+  "operation": "dense.m1",
+  "numeric_contract": "q8_0-i32-k32-f32-ordered-v1",
+  "argument_names": [
+    "weight",
+    "x",
+    "y",
+    "K",
+    "N"
+  ],
+  "shapes_kn": [
+    [
+      256,
+      16
+    ],
+    [
+      256,
+      512
+    ],
+    [
+      256,
+      8192
+    ],
+    [
+      512,
+      2048
+    ],
+    [
+      2048,
+      512
+    ]
+  ]
+}

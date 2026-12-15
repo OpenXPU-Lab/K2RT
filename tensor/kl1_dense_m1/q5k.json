@@ -1,0 +1,92 @@
+{
+  "stage": "offline-candidate",
+  "symbol": "k2rt41_gdn_q5k_m1",
+  "elf_symbol_pc": 4,
+  "engine": "cl",
+  "pc": 0,
+  "clusters": 4,
+  "cores": 16,
+  "m": 1,
+  "k": 2048,
+  "n": [
+    16,
+    512,
+    12288
+  ],
+  "argument_kinds": [
+    "BUFFER",
+    "BUFFER",
+    "BUFFER",
+    "U32",
+    "U32"
+  ],
+  "argument_bytes": [
+    "1408*N",
+    2560,
+    "4*N",
+    4,
+    4
+  ],
+  "argument_access": [
+    "READ",
+    "READ",
+    "WRITE",
+    "VALUE",
+    "VALUE"
+  ],
+  "argument_alignment_bytes": 256,
+  "maximum_address_bits": 36,
+  "single_4gib_aperture_per_argument": true,
+  "shapes_in_storage_units": [
+    [
+      "N/16",
+      8
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      1,
+      "N"
+    ]
+  ],
+  "strides_bytes": [
+    [
+      22528,
+      2816
+    ],
+    [
+      2560,
+      320
+    ],
+    [
+      "4*N",
+      4
+    ]
+  ],
+  "argument_layouts": [
+    "k2rt.q5k.n16_k256_xor88.v1",
+    "k2rt.q8k.pad320.v1",
+    "row_major.v1"
+  ],
+  "scratch_global_bytes": 0,
+  "rom_bytes": 0,
+  "lm_frame_bytes": 5696,
+  "source_sha256": "d5adedc38baa4e5a98d6089072525e77c8fa9ae8e3461cbd85be92c92b971f87",
+  "header_sha256": "a854b564d8cc126aa9fdca0eab0798c1f2aba2726e8902432d7c53f2c41c3781",
+  "elf_sha256": "9d768e4b88631b8e5fd6636856669845f72ab4c4fde19e243d62913ca13dc08b",
+  "image_bytes": 5588,
+  "sha256": "12fc7f4eeba1e09a6ea3f3646377c16df29278b35d224f652fe61892b70e03e2",
+  "upload_bytes": 5632,
+  "upload_sha256": "bf910a2c8e5b1e2585de3b8d811cecdb7ae0adf36037137001dd6bbed80cdef7",
+  "operation": "dense.m1",
+  "numeric_contract": "q5k-xor88-q8k-affine-k256-f32-ordered-v1",
+  "argument_names": [
+    "weight",
+    "x",
+    "y",
+    "K",
+    "N"
+  ]
+}

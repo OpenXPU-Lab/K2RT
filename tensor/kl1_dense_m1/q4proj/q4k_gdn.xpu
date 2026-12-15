@@ -1,0 +1,134 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+
+constexpr unsigned blocks = 8, workers = 64;
+constexpr unsigned w_block = 144, w_row = blocks * w_block;
+constexpr unsigned x_block = 320, x_bytes = blocks * x_block;
+constexpr unsigned tile_rows = 16, panel_rows = 4, panel_bytes = panel_rows * w_row;
+constexpr unsigned nan_word = 0x7fc00000U;
+static_assert(w_row % 64 == 0 && panel_bytes % 64 == 0 && x_bytes % 64 == 0, "whole DMA sectors");
+static_assert(tile_rows * sizeof(float) == 64 && tile_rows % panel_rows == 0, "whole output tiles");
+
+ROWS_INLINE unsigned u16(const unsigned char *p) {
+    return p[0] | (static_cast<unsigned>(p[1]) << 8);
+}
+
+ROWS_INLINE int s8(unsigned x) { return static_cast<int>(x ^ 128U) - 128; }
+ROWS_INLINE int s16(unsigned x) { return static_cast<int>(x ^ 32768U) - 32768; }
+
+ROWS_INLINE bool gain_valid(unsigned word) {
+    const unsigned abs = word & 0x7fffffffU;
+    return !abs || (abs >= 0x33800000U && abs <= 0x47800000U);
+}
+
+ROWS_INLINE float half_finite(unsigned word) {
+    const unsigned abs = word & 0x7fffU, sign = (word & 0x8000U) << 16;
+    const unsigned expanded = abs < 1024U ? rows12::word(rows12::value(0x3f000000U | abs) - 0.5f)
+                                           : 0x38000000U + (abs << 13);
+    return rows12::value(expanded | sign);
+}
+
+ROWS_INLINE bool activation_valid(const unsigned char *x, float *gains) {
+    bool valid = true;
+    for (unsigned block = 0; block < blocks; ++block) {
+        const unsigned char *p = x + block * x_block;
+        unsigned bits;
+        __builtin_memcpy(&bits, p, 4);
+        gains[block] = rows12::value(bits);
+        valid &= gain_valid(bits);
+        for (unsigned group = 0; group < 16; ++group) {
+            int group_sum = 0;
+            for (unsigned j = 0; j < 16; ++j) {
+                const unsigned code = p[4 + group * 16 + j];
+                valid &= code != 128U && ((bits & 0x7fffffffU) || !code);
+                group_sum += s8(code);
+            }
+            valid &= group_sum == s16(u16(p + 260 + group * 2));
+        }
+        for (unsigned j = 292; j < x_block; ++j) valid &= p[j] == 0;
+    }
+    return valid;
+}
+
+struct Moments { int dot, offset; };
+
+ROWS_INLINE Moments moments(const unsigned char *w, const unsigned char *x) {
+    Moments total{0, 0};
+    for (unsigned g = 0; g < 8; ++g) {
+        const unsigned i = g & 3U;
+        const unsigned scale_lo = w[4 + i], min_lo = w[8 + i], tail = w[12 + i];
+        const unsigned scale = g < 4 ? scale_lo & 63U : (tail & 15U) | ((scale_lo >> 6) << 4);
+        const unsigned minimum = g < 4 ? min_lo & 63U : (tail >> 4) | ((min_lo >> 6) << 4);
+        const auto *low = w + 16 + 32 * (g >> 1);
+        const auto *q8 = x + 4 + 32 * g;
+        const unsigned shift = (g & 1U) * 4;
+        int dot = 0;
+        for (unsigned lane = 0; lane < 32; ++lane) {
+            const int q = static_cast<int>((low[lane] >> shift) & 15U);
+            dot += q * s8(q8[lane]);
+        }
+        const int sum_x = s16(u16(x + 260 + g * 4)) + s16(u16(x + 262 + g * 4));
+        total.dot += static_cast<int>(scale) * dot;
+        total.offset += static_cast<int>(minimum) * sum_x;
+    }
+    return total;
+}
+
+ROWS_INLINE float row_dot(const unsigned char *w, const unsigned char *x, const float *gains) {
+    float acc = 0.0f;
+    for (unsigned block = 0; block < blocks; ++block) {
+        const auto *p = w + block * w_block;
+        const unsigned dw = u16(p), dm = u16(p + 2);
+        if ((dw & 0x7fffU) >= 0x7c00U || (dm & 0x7fffU) >= 0x7c00U) return rows12::value(nan_word);
+        const Moments m = moments(p, x + block * x_block);
+        const float d = half_finite(dw) * gains[block];
+        const float dmin = half_finite(dm) * gains[block];
+        const float product = d * static_cast<float>(m.dot);
+        const float offset = dmin * static_cast<float>(m.offset);
+        acc += product - offset;
+    }
+    return (rows12::word(acc) & 0x7fffffffU) ? acc : 0.0f;
+}
+
+ROWS_INLINE bool apart(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    return a < b ? b - a >= na : a - b >= nb;
+}
+
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned char *weight, _global_ptr_ const unsigned char *activation,
+        _global_ptr_ float *out, unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker();
+    if (worker >= workers || k != 2048 || (n != 512 && n != 12288)) return;
+    const unsigned tiles = n / tile_rows;
+    if (worker >= tiles) return;
+    const unsigned weight_bytes = n * w_row, out_bytes = n * 4;
+    const auto w = reinterpret_cast<unsigned long long>(weight);
+    const auto x = reinterpret_cast<unsigned long long>(activation);
+    const auto y = reinterpret_cast<unsigned long long>(out);
+    if (((w | x | y) & 255U) || !rows12::aperture(weight, weight_bytes) || !rows12::aperture(activation, x_bytes)
+            || !rows12::aperture(out, out_bytes) || !apart(w, weight_bytes, x, x_bytes)
+            || !apart(w, weight_bytes, y, out_bytes) || !apart(x, x_bytes, y, out_bytes)) return;
+
+    ROWS_LOCAL unsigned char local_x[x_bytes], panel[panel_bytes];
+    ROWS_LOCAL float result[tile_rows];
+    float gains[blocks];
+    GM2LM(activation, local_x, x_bytes);
+    const bool valid = activation_valid(local_x, gains);
+    for (unsigned tile = worker; tile < tiles; tile += workers) {
+        const unsigned first = tile * tile_rows;
+        if (valid) {
+            for (unsigned group = 0; group < tile_rows; group += panel_rows) {
+                GM2LM(weight + (first + group) * w_row, panel, panel_bytes);
+                for (unsigned row = 0; row < panel_rows; ++row)
+                    result[group + row] = row_dot(panel + row * w_row, local_x, gains);
+            }
+        } else {
+            for (unsigned row = 0; row < tile_rows; ++row) result[row] = rows12::value(nan_word);
+        }
+        LM2GM(result, out + first, sizeof(result));
+    }
+}

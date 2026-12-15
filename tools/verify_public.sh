@@ -157,3 +157,10 @@ python3 -B -m unittest runtime.test_endpoint37 examples.hpc.test_worker37 exampl
 python3 -IB tools/mlp37/metrics.py docs/research/mlp37.json --sha256 6a5c5114beaa3b3c04a114f5a17f64669e7846756f7831d105315285084fd511
 python3 -B -m unittest runtime.test_endpoints36 compiler.platform.test_resident36 compiler.platform.test_native_io36
 python3 -B -m unittest backends.kl1.v04.test_stage_mlp35 runtime.test_q4_mlp35 compiler.platform.test_mixed35 tensor.kl1_hpc_mlp32.test_plan tensor.kl1_hpc_mlp32.test_gu34
+
+# MAIN42. Device windows are separate from these host checks.
+python3 -IB examples/main41/native/verify_main42.py --repo .
+sh examples/main41/native/tests/run_main42.sh
+python3 -IB examples/main42/graph/tests/tools.py
+python3 -B examples/main42/strata/test_combined42.py
+python3 -IB tensor/kl1_dense_m1/check_evidence.py

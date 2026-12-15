@@ -1,0 +1,102 @@
+{
+  "stage": "offline-candidate",
+  "operation": "dense.m1",
+  "numeric_contract": "ggml-q6k-q8k-i32-k256-f32-ordered-v1",
+  "symbol": "k2rt_dense_q6k_q8k_m1",
+  "engine": "cl",
+  "pc": 0,
+  "elf_symbol_pc": 4,
+  "clusters": 4,
+  "cores": 16,
+  "active_cores_per_cluster": 2,
+  "rows_per_active_worker": 16,
+  "m": 1,
+  "k": 2048,
+  "n": 128,
+  "argument_kinds": [
+    "BUFFER",
+    "BUFFER",
+    "BUFFER",
+    "BUFFER"
+  ],
+  "argument_bytes": [
+    215040,
+    2336,
+    4096,
+    512
+  ],
+  "argument_access": [
+    "READ",
+    "READ",
+    "WRITE",
+    "WRITE"
+  ],
+  "argument_alignment_bytes": 256,
+  "maximum_address_bits": 36,
+  "single_4gib_aperture_per_argument": true,
+  "argument_names": [
+    "weight",
+    "x",
+    "sums",
+    "y"
+  ],
+  "argument_dtypes": [
+    "Q6_K",
+    "Q8_K",
+    "I32",
+    "F32"
+  ],
+  "shapes_in_storage_units": [
+    [
+      128,
+      8
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      128,
+      8
+    ],
+    [
+      1,
+      128
+    ]
+  ],
+  "strides_bytes": [
+    [
+      1680,
+      210
+    ],
+    [
+      2336,
+      292
+    ],
+    [
+      32,
+      4
+    ],
+    [
+      512,
+      4
+    ]
+  ],
+  "argument_layouts": [
+    "ggml.block_q6_K.v1",
+    "ggml.block_q8_K.v1",
+    "row_major.v1",
+    "row_major.v1"
+  ],
+  "scratch_global_bytes": 0,
+  "rom_bytes": 0,
+  "lm_frame_bytes": 9856,
+  "gm_to_lm_bytes": 233472,
+  "lm_to_gm_bytes": 4608,
+  "source_sha256": "35025bf32738c856edc4c722de083f4b33eba82f7e82b040d7006f4b75d8c1d7",
+  "elf_sha256": "48088c2d74bf2cf50dae76e293fd72b1da00b3dd7135202b8723b077c305f30c",
+  "image_bytes": 6688,
+  "sha256": "2cce8f5e02ef107d875e27b5c78e2a893e0ffac35131ec3846cba299d0359ad3",
+  "upload_bytes": 6720,
+  "upload_sha256": "2caefe8dc06fd96840ce6c394c24a59011c1122051b3bbc4a2f82442fc432ef8"
+}

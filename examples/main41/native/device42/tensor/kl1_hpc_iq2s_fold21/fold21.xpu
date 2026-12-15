@@ -1,0 +1,105 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#include "../kl1_rows12/common.h"
+
+namespace {
+using rows12::value;
+using rows12::word;
+constexpr unsigned width = 32;
+
+ROWS_INLINE bool disjoint(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    if ((a >> 32) != (b >> 32)) return true;
+    const unsigned left = static_cast<unsigned>(a), right = static_cast<unsigned>(b);
+    return left < right ? right - left >= na : left - right >= nb;
+}
+
+ROWS_INLINE float eighth_half(unsigned half) {
+    const unsigned sign = (half & 0x8000U) << 16;
+    const unsigned mag = half & 0x7fffU;
+    const unsigned positive = mag >= 0x0400U ? 0x36800000U + (mag << 13)
+        : word(value(0x3d800000U | mag) - 0.0625f);
+    return value(sign | positive);
+}
+
+ROWS_INLINE void pair_gains(unsigned left, unsigned right, const float *lookup, float *even, float *odd) {
+#pragma unroll
+    for (unsigned j = 0; j < 4U; ++j) {
+        const unsigned shift = 8U * j;
+        even[j] = lookup[(left >> shift) & 15U];
+        odd[j] = lookup[(left >> (shift + 4U)) & 15U];
+        even[j + 4U] = lookup[(right >> shift) & 15U];
+        odd[j + 4U] = lookup[(right >> (shift + 4U)) & 15U];
+    }
+}
+}  // namespace
+
+// Restricted entry: the ordered upstream MAC17 produces integral K16 FP32
+// values for the identical admitted panel. Each eight-group triangle bound
+// from the proof must be strictly below 2^24.
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *raw, _global_ptr_ const float *p,
+        _global_ptr_ const float *da, _global_ptr_ float *y, unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker();
+    if (worker >= 64U || !((k == 2048U && n == 1024U) || (k == 512U && n == 2048U))) return;
+    if (width * worker >= n) return;
+    const unsigned blocks = k >> 8;
+    const unsigned block_count = n * blocks;
+    const unsigned raw_bytes = 82U * block_count, p_bytes = (n * k) >> 2, y_bytes = 4U * n;
+    const auto ra = reinterpret_cast<unsigned long long>(raw);
+    const auto pa = reinterpret_cast<unsigned long long>(p);
+    const auto aa = reinterpret_cast<unsigned long long>(da);
+    const auto ya = reinterpret_cast<unsigned long long>(y);
+    if (!rows12::aperture(raw, raw_bytes) || !rows12::aperture(p, p_bytes)
+            || !rows12::aperture(da, 64U) || !rows12::aperture(y, y_bytes)
+            || !disjoint(ra, raw_bytes, pa, p_bytes) || !disjoint(ra, raw_bytes, aa, 64U)
+            || !disjoint(ra, raw_bytes, ya, y_bytes) || !disjoint(pa, p_bytes, aa, 64U)
+            || !disjoint(pa, p_bytes, ya, y_bytes) || !disjoint(aa, 64U, ya, y_bytes)) return;
+
+    ROWS_LOCAL unsigned metadata[80];
+    ROWS_LOCAL float partial[512], activation[16], accum[2][width], lookup[16];
+    ROWS_LOCAL float odd[8], even[8], scratch[2][8], product[8], halves[2][8], zero[8];
+    ROWS_LOCAL float weight[8], factor[8], total[8], term[8];
+    GM2LM(da, activation, 64U);
+    for (unsigned col = 0; col < width; ++col) accum[0][col] = 0.0f;
+    for (unsigned col = 0; col < 8U; ++col) zero[col] = 0.0f;
+    for (unsigned code = 0; code < 16U; ++code) {
+        lookup[code] = value(0x4b000001U | (code << 1)) - 8388608.0f;
+    }
+    for (unsigned block = 0; block < blocks; ++block) {
+        const float activation_scale = activation[block];
+        const unsigned mag = word(activation_scale) & 0x7fffffffU;
+        if (mag != 0U && (mag < 0x27800000U || mag > 0x5c800000U)) return;
+        const unsigned tile = worker * blocks + block;
+        GM2LM(raw + 18U * block_count + 80U * tile, metadata, 320U);
+        GM2LM(p + 512U * tile, partial, 2048U);
+        for (unsigned col = 0; col < width; col += 8U) {
+            for (unsigned part = 0; part < 2U; ++part) {
+                for (unsigned j = 0; j < 4U; ++j) {
+                    const unsigned pair = 4U * part + j;
+                    const unsigned *scales = metadata + 16U + 8U * pair + (col >> 2U);
+                    pair_gains(scales[0], scales[1], lookup, even, odd);
+                    const float *dots = partial + 64U * pair + col;
+                    _x256_vvmul_ls(dots, even, product);
+                    _x256_vvadd_ls(j == 0U ? zero : scratch[0], product, scratch[1]);
+                    _x256_vvmul_ls(dots + width, odd, product);
+                    _x256_vvadd_ls(scratch[1], product, j == 3U ? halves[part] : scratch[0]);
+                }
+            }
+            _x256_vvadd_ls(halves[0], halves[1], total);
+            unsigned bad = 0U;
+#pragma unroll
+            for (unsigned j = 0; j < 8U; ++j) {
+                const unsigned lane = col + j;
+                const unsigned half = (metadata[lane >> 1] >> (16U * (lane & 1U))) & 65535U;
+                bad |= static_cast<unsigned>((half & 0x7c00U) == 0x7c00U);
+                weight[j] = eighth_half(half);
+            }
+            if (bad) return;
+            _x256_svmul_ls(activation_scale, weight, factor);
+            _x256_vvmul_ls(total, factor, term);
+            _x256_vvadd_ls(accum[block & 1U] + col, term, accum[(block + 1U) & 1U] + col);
+        }
+    }
+    LM2GM(accum[blocks & 1U], y + width * worker, 4U * width);
+}

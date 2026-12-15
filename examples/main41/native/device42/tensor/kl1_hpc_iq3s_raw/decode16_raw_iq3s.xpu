@@ -1,0 +1,59 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "xpu/kernel/cluster_header.h"
+#include "../kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned RAW=1152U, ROM=8256U, PANEL=4096U;
+ROWS_INLINE bool separate(unsigned long long a, unsigned len_a, unsigned long long b, unsigned len_b) {
+    if ((a>>32)!=(b>>32)) return true;
+    const unsigned al=static_cast<unsigned>(a), bl=static_cast<unsigned>(b);
+    return al<bl ? bl-al>=len_a : al-bl>=len_b;
+}
+
+// ID18-R. One 36-byte packet holds two rows of one K64 slab.
+template<unsigned slot>
+ROWS_INLINE void expand4(const unsigned *grid, const unsigned *mask,
+                         const unsigned *x, unsigned *w) {
+    constexpr unsigned pos=slot*40U, word=pos/32U, shift=pos%32U;
+    const unsigned lo=x[word], hi=x[word+1U];
+    const unsigned bits=shift ? (lo>>shift)|(hi<<((32U-shift)&31U)) : lo;
+    const unsigned signs=x[5U+slot];
+    #pragma unroll
+    for (unsigned j=0;j<4U;++j) {
+        const unsigned i=j==3U ? ((bits>>30U)|(((hi>>shift)&255U)<<2U)) : ((bits>>(10U*j))&1023U);
+        const unsigned bits8=signs>>(8U*j);
+        const unsigned m0=mask[bits8&15U], m1=mask[(bits8>>4U)&15U];
+        w[8U*slot+2U*j]=(grid[2U*i]^m0)+(m0&0x01010101U);
+        w[8U*slot+2U*j+1U]=(grid[2U*i+1U]^m1)+(m1&0x01010101U);
+    }
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *raw, _global_ptr_ const unsigned *rom,
+        _global_ptr_ unsigned *y, unsigned k, unsigned n) {
+    const unsigned worker=rows12::worker();
+    if (worker>=64U || !((k==2048U && n==1024U)||(k==512U && n==2048U))) return;
+    const unsigned tiles=(n>>5)*(k>>7);
+    const unsigned raw_size=tiles*RAW, out_size=tiles*PANEL;
+    const auto ra=reinterpret_cast<unsigned long long>(raw);
+    const auto rb=reinterpret_cast<unsigned long long>(rom);
+    const auto ya=reinterpret_cast<unsigned long long>(y);
+    if (!rows12::aperture(raw,raw_size)||!rows12::aperture(rom,ROM)||!rows12::aperture(y,out_size)
+        ||!separate(ra,raw_size,rb,ROM)||!separate(ra,raw_size,ya,out_size)||!separate(rb,ROM,ya,out_size)) return;
+    ROWS_LOCAL unsigned input[RAW/4], grid[ROM/4], w[PANEL/4];
+    GM2LM(rom,grid,ROM);
+    for (unsigned tile=worker;tile<tiles;tile+=64U) {
+        GM2LM(raw+tile*(RAW/4),input,RAW);
+        const unsigned *mask=grid+2048U;
+        for (unsigned i=0;i<32U;++i) {
+            const unsigned *x=input+9U*i;
+            unsigned *out=w+32U*i;
+            expand4<0>(grid,mask,x,out);
+            expand4<1>(grid,mask,x,out);
+            expand4<2>(grid,mask,x,out);
+            expand4<3>(grid,mask,x,out);
+        }
+        LM2GM(w,y+tile*(PANEL/4),PANEL);
+    }
+}

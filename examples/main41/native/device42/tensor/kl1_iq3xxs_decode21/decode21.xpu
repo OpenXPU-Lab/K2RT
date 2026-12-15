@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: Apache-2.0
+// Lossless IQ3_XXS K256/N32 tiles to the existing MAC17 W8 layout.
+#include "xpu/kernel/cluster_header.h"
+#include "../kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned width = 32, tile_bytes = 3136, panel_bytes = 2048;
+constexpr unsigned rom_bytes = 1216, half_words = 16, aux_words = 8 * width;
+
+ROWS_INLINE bool separate(unsigned long long a, unsigned a_bytes, unsigned long long b, unsigned b_bytes) {
+    if ((a >> 32) != (b >> 32)) return true;
+    const unsigned left = static_cast<unsigned>(a), right = static_cast<unsigned>(b);
+    return left < right ? right - left >= a_bytes : left - right >= b_bytes;
+}
+
+ROWS_INLINE unsigned signed_grid(unsigned value, unsigned mask) {
+    return (value ^ mask) + (mask & 0x01010101U);
+}
+
+ROWS_INLINE void expand_group(const unsigned *rom, unsigned aux, const unsigned *ids, unsigned *out) {
+    const unsigned *signs = rom + 256;
+    const unsigned *masks = signs + 32;
+    #pragma unroll
+    for (unsigned octet = 0; octet < 4; ++octet) {
+        const unsigned sign_id = (aux >> (7U * octet)) & 127U;
+        const unsigned sign = signs[sign_id >> 2] >> (8U * (sign_id & 3U));
+        const unsigned pair = ids[octet >> 1] >> (16U * (octet & 1U));
+        out[2U * octet] = signed_grid(rom[pair & 255U], masks[sign & 15U]);
+        out[2U * octet + 1U] = signed_grid(rom[(pair >> 8U) & 255U], masks[(sign >> 4U) & 15U]);
+    }
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *raw, _global_ptr_ const unsigned *rom,
+        _global_ptr_ unsigned *w, unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker();
+    if (worker >= 64U || !((k == 2048U && (n == 512U || n == 1024U)) || (k == 512U && n == 2048U))) return;
+    const unsigned tiles = (n >> 5U) * (k >> 8U);
+    const unsigned raw_bytes = tiles * tile_bytes, w_bytes = n * k;
+    const auto r = reinterpret_cast<unsigned long long>(raw);
+    const auto table = reinterpret_cast<unsigned long long>(rom);
+    const auto out = reinterpret_cast<unsigned long long>(w);
+    if (!rows12::aperture(raw, raw_bytes) || !rows12::aperture(rom, rom_bytes) ||
+        !rows12::aperture(w, w_bytes) || !separate(r, raw_bytes, table, rom_bytes) ||
+        !separate(r, raw_bytes, out, w_bytes) || !separate(table, rom_bytes, out, w_bytes)) return;
+
+    ROWS_LOCAL unsigned input[tile_bytes / 4], book[rom_bytes / 4], panel[panel_bytes / 4];
+    GM2LM(rom, book, rom_bytes);
+    for (unsigned tile = worker; tile < tiles; tile += 64U) {
+        GM2LM(raw + tile * (tile_bytes / 4), input, tile_bytes);
+        const unsigned *aux = input + half_words;
+        const unsigned *indices = aux + aux_words;
+        for (unsigned slab = 0; slab < 4; ++slab) {
+            for (unsigned row = 0; row < width; ++row) {
+                const unsigned *ids = indices + 4U * (slab * width + row);
+                unsigned *dst = panel + 16U * row;
+                expand_group(book, aux[(2U * slab) * width + row], ids, dst);
+                expand_group(book, aux[(2U * slab + 1U) * width + row], ids + 2, dst + 8);
+            }
+            LM2GM(panel, w + (4U * tile + slab) * (panel_bytes / 4), panel_bytes);
+        }
+    }
+}

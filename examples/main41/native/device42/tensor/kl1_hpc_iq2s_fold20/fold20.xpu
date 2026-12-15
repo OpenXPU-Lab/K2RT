@@ -1,0 +1,223 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#include "../kl1_rows12/common.h"
+
+namespace {
+using rows12::value;
+using rows12::word;
+constexpr unsigned width = 32;
+
+ROWS_INLINE bool disjoint(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    if ((a >> 32) != (b >> 32)) return true;
+    const unsigned left = static_cast<unsigned>(a), right = static_cast<unsigned>(b);
+    return left < right ? right - left >= na : left - right >= nb;
+}
+
+ROWS_INLINE bool read_k16(unsigned w, int &dot) {
+    const unsigned m = w & 0x7fffffffU;
+    dot = 0;
+    if (!m) return true;
+    if (m < 0x3f800000U || m > 0x47aaa800U) return false;
+    const unsigned shift = 150U - (m >> 23);
+    const unsigned sig = (m & 0x7fffffU) | 0x800000U;
+    if (sig & ((1U << shift) - 1U)) return false;
+    const int magnitude = static_cast<int>(sig >> shift);
+    dot = (w >> 31) ? -magnitude : magnitude;
+    return true;
+}
+
+ROWS_INLINE unsigned scale_code(const unsigned *metadata, unsigned g, unsigned col) {
+    const unsigned packed = metadata[16U + 8U * (g >> 1) + (col >> 2)];
+    return (packed >> ((g & 1U) * 4U + (col & 3U) * 8U)) & 15U;
+}
+
+ROWS_INLINE bool prepare(const float *dots, const float *lookup, unsigned codes0, unsigned codes1,
+                         float *biased, float *rounded, float *gain) {
+    // All representable integers in the allowed range survive the two steps.
+    // Compare magnitude words to admit signed zero and reject every other change.
+    _x256_svadd_ls(12582912.0f, dots, biased);
+    _x256_svadd_ls(-12582912.0f, biased, rounded);
+    unsigned bad = 0;
+#pragma unroll
+    for (unsigned c = 0; c < 4U; ++c) {
+        const unsigned a = word(dots[c]) & 0x7fffffffU;
+        const unsigned b = word(dots[c + 4U]) & 0x7fffffffU;
+        bad |= (a ^ (word(rounded[c]) & 0x7fffffffU)) | (b ^ (word(rounded[c + 4U]) & 0x7fffffffU));
+        bad |= static_cast<unsigned>(static_cast<int>(a) > 0x47aaa800
+                                  || static_cast<int>(b) > 0x47aaa800);
+        gain[c] = lookup[(codes0 >> (8U * c)) & 15U];
+        gain[c + 4U] = lookup[(codes1 >> (8U * c)) & 15U];
+    }
+    return bad == 0U;
+}
+
+ROWS_INLINE float fp32_dot(int total) {
+    const unsigned magnitude = static_cast<unsigned>(total < 0 ? -total : total);
+    // Both parts are converted exactly; only their final addition can round.
+    const float hi = value(0x4b000000U | (magnitude >> 3)) - 8388608.0f;
+    const float lo = value(0x4b000000U | (magnitude & 7U)) - 8388608.0f;
+    const unsigned rounded = word(hi * 8.0f + lo);
+    return value(rounded | (total < 0 ? 0x80000000U : 0U));
+}
+
+ROWS_INLINE float fold_int32(const float *partial, const unsigned *metadata, unsigned col) {
+    int total = 0;
+    for (unsigned g = 0; g < 16U; ++g) {
+        int dot;
+        read_k16(word(partial[32U * g + col]), dot);
+        total += dot * static_cast<int>(2U * scale_code(metadata, g, col) + 1U);
+    }
+    return fp32_dot(total);
+}
+
+ROWS_INLINE unsigned fp16_scale(unsigned h) {
+    const unsigned sign = (h & 0x8000U) << 16;
+    const unsigned mag = h & 0x7fffU;
+    if (mag >= 0x0400U) return sign | (0x38000000U + (mag << 13));
+    return sign | word(value(0x3f000000U | mag) - 0.5f);
+}
+
+// hi:lo contains a 48-bit unsigned product. The discarded part forms one
+// round-to-nearest-even decision, including when the rounded result is tiny.
+ROWS_INLINE unsigned rounded_product(unsigned hi, unsigned lo, unsigned shift) {
+    unsigned kept, round, sticky;
+    if (shift >= 33U) {
+        const unsigned right = shift - 32U;
+        kept = hi >> right;
+        round = (hi >> (right - 1U)) & 1U;
+        sticky = lo | (hi & ((1U << (right - 1U)) - 1U));
+    } else if (shift == 32U) {
+        kept = hi;
+        round = lo >> 31;
+        sticky = lo & 0x7fffffffU;
+    } else {
+        kept = (hi << (32U - shift)) | (lo >> shift);
+        round = (lo >> (shift - 1U)) & 1U;
+        sticky = lo & ((1U << (shift - 1U)) - 1U);
+    }
+    return kept + (round && (sticky || (kept & 1U)));
+}
+
+ROWS_INLINE unsigned multiply(unsigned a, unsigned b) {
+    const unsigned sign = (a ^ b) & 0x80000000U;
+    const unsigned am = a & 0x7fffffffU, bm = b & 0x7fffffffU;
+    if (!am || !bm) return sign;
+    const int ae = static_cast<int>(am >> 23), be = static_cast<int>(bm >> 23);
+    if (ae && be && ae + be >= 129 && ae + be <= 380) return word(value(a) * value(b));
+    unsigned as = (am & 0x7fffffU) | (ae ? 0x800000U : 0U);
+    unsigned bs = (bm & 0x7fffffU) | (be ? 0x800000U : 0U);
+    int exp = (ae ? ae : 1) + (be ? be : 1) - 127;
+    while (as < 0x800000U) {
+        as <<= 1;
+        --exp;
+    }
+    while (bs < 0x800000U) {
+        bs <<= 1;
+        --exp;
+    }
+    const unsigned ah = as >> 12, al = as & 4095U;
+    const unsigned bh = bs >> 12, bl = bs & 4095U;
+    const unsigned middle = ah * bl + al * bh;
+    const unsigned low = al * bl + (middle << 12);
+    const unsigned upper = ah * bh;
+    const unsigned high = (upper >> 8) + (middle >> 20) + (low < (middle << 12));
+    const unsigned addend = (upper & 255U) << 24;
+    const unsigned lo = low + addend;
+    const unsigned hi = high + (lo < low);
+    const unsigned top = hi >> 15;
+    exp += static_cast<int>(top);
+    const int shift = 23 + static_cast<int>(top) + (exp < 1 ? 1 - exp : 0);
+    if (shift > 48) return sign;
+    unsigned sig = rounded_product(hi, lo, static_cast<unsigned>(shift));
+    if (exp < 1) return sign | sig;
+    if (sig == 0x1000000U) {
+        sig >>= 1;
+        ++exp;
+    }
+    if (exp >= 255) return sign | 0x7f800000U;
+    return sign | (static_cast<unsigned>(exp) << 23) | (sig & 0x7fffffU);
+}
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *raw, _global_ptr_ const unsigned *p,
+        _global_ptr_ const unsigned *da, _global_ptr_ float *y, unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker();
+    if (worker >= 64U || !((k == 2048U && n == 1024U) || (k == 512U && n == 2048U))) return;
+    if (width * worker >= n) return;
+    const unsigned blocks = k >> 8;
+    const unsigned block_count = n * blocks;
+    const unsigned raw_bytes = 82U * block_count, p_bytes = (n * k) >> 2, y_bytes = 4U * n;
+    const auto ra = reinterpret_cast<unsigned long long>(raw);
+    const auto pa = reinterpret_cast<unsigned long long>(p);
+    const auto aa = reinterpret_cast<unsigned long long>(da);
+    const auto ya = reinterpret_cast<unsigned long long>(y);
+    if (!rows12::aperture(raw, raw_bytes) || !rows12::aperture(p, p_bytes)
+            || !rows12::aperture(da, 64U) || !rows12::aperture(y, y_bytes)
+            || !disjoint(ra, raw_bytes, pa, p_bytes) || !disjoint(ra, raw_bytes, aa, 64U)
+            || !disjoint(ra, raw_bytes, ya, y_bytes) || !disjoint(pa, p_bytes, aa, 64U)
+            || !disjoint(pa, p_bytes, ya, y_bytes) || !disjoint(aa, 64U, ya, y_bytes)) return;
+
+    ROWS_LOCAL unsigned metadata[80], activation[16];
+    ROWS_LOCAL float partial[512], accum[width], lookup[16];
+    ROWS_LOCAL float gain[8], product[8], subtotal[4][8], scratch[2][8], half_sum[2][8], total[8];
+    GM2LM(da, activation, 64U);
+    for (unsigned col = 0; col < width; ++col) accum[col] = 0.0f;
+    for (unsigned code = 0; code < 16U; ++code) {
+        lookup[code] = value(0x4b000001U | (code << 1)) - 8388608.0f;
+    }
+    for (unsigned block = 0; block < blocks; ++block) {
+        const unsigned activation_scale = activation[block];
+        if (!rows12::finite(activation_scale)) return;
+        const unsigned tile = worker * blocks + block;
+        GM2LM(raw + 18U * block_count + 80U * tile, metadata, 320U);
+        GM2LM(p + 512U * tile, partial, 2048U);
+        for (unsigned col8 = 0; col8 < width; col8 += 8U) {
+            for (unsigned segment = 0; segment < 4U; ++segment) {
+                for (unsigned j = 0; j < 4U; ++j) {
+                    const unsigned g = 4U * segment + j;
+                    const float *dots = partial + 32U * g + col8;
+                    const unsigned *scales = metadata + 16U + 8U * (g >> 1U) + (col8 >> 2U);
+                    const unsigned shift = (g & 1U) * 4U;
+                    // These two vectors are free until all four subtotals are ready.
+                    if (!prepare(dots, lookup, scales[0] >> shift, scales[1] >> shift,
+                                 half_sum[0], half_sum[1], gain)) return;
+                    if (j == 0U) {
+                        _x256_vvmul_ls(dots, gain, scratch[0]);
+                    } else {
+                        _x256_vvmul_ls(dots, gain, product);
+                        float *out = j == 3U ? subtotal[segment] : scratch[j & 1U];
+                        _x256_vvadd_ls(scratch[(j - 1U) & 1U], product, out);
+                    }
+                }
+            }
+            // Four weighted K16 products are within 2^24 by construction.
+            // A rounded half strictly inside that range is exact. One final
+            // addition then rounds the true INT32 sum just once.
+            _x256_vvadd_ls(subtotal[0], subtotal[1], half_sum[0]);
+            _x256_vvadd_ls(subtotal[2], subtotal[3], half_sum[1]);
+            _x256_vvadd_ls(half_sum[0], half_sum[1], total);
+            for (unsigned c = 0; c < 8U; ++c) {
+                const unsigned col = col8 + c;
+                const unsigned half = (metadata[col >> 1] >> (16U * (col & 1U))) & 65535U;
+                if ((half & 0x7c00U) == 0x7c00U) return;
+                const unsigned half0 = word(half_sum[0][c]) & 0x7fffffffU;
+                const unsigned half1 = word(half_sum[1][c]) & 0x7fffffffU;
+                float exact = total[c];
+                if (half0 >= 0x4b800000U || half1 >= 0x4b800000U) {
+                    exact = fold_int32(partial, metadata, col);
+                }
+                const unsigned sum = word(exact);
+                const unsigned factor = multiply(fp16_scale(half), activation_scale);
+                if (!rows12::finite(factor)) return;
+                const unsigned scaled = multiply((sum & 0x7fffffffU) == 0U ? 0U : sum, factor);
+                if (!rows12::finite(scaled)) return;
+                const unsigned term = multiply(scaled, 0x3e000000U);
+                accum[col] = rows12::add_rows(word(accum[col]), term);
+                if (!rows12::finite(word(accum[col]))) return;
+            }
+        }
+    }
+    LM2GM(accum, y + width * worker, 4U * width);
+}

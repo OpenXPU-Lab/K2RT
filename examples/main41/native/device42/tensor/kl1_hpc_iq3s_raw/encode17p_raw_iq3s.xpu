@@ -1,0 +1,106 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "xpu/kernel/cluster_header.h"
+#include "../kl1_rows12/common.h"
+
+namespace {
+
+// Validated bounded inputs make both quotient results normal and finite.
+ROWS_INLINE unsigned divide_rn(unsigned numerator, unsigned denominator) {
+    unsigned remainder=(numerator&0x7fffffU)|0x800000U;
+    const unsigned divisor=(denominator&0x7fffffU)|0x800000U;
+    unsigned exponent=((numerator>>23)&255U)+127U-((denominator>>23)&255U);
+    if (remainder<divisor) {
+        remainder<<=1;
+        --exponent;
+    }
+    remainder-=divisor;
+    unsigned quotient=1U;
+    for (unsigned bit=0;bit<23U;++bit) {
+        remainder<<=1;
+        quotient<<=1;
+        if (remainder>=divisor) {
+            remainder-=divisor;
+            quotient|=1U;
+        }
+    }
+    const unsigned doubled=remainder<<1;
+    quotient+=static_cast<unsigned>(doubled>divisor || (doubled==divisor && (quotient&1U)));
+    return ((numerator^denominator)&0x80000000U)|(((exponent-1U)<<23)+quotient);
+}
+
+ROWS_INLINE int round_q(float value) {
+    const unsigned biased = rows12::word(value + 12582912.0f);
+    const int q = static_cast<int>(biased & 0x7fffffU) - 0x400000;
+    return q > 127 ? 127 : q;
+}
+
+ROWS_INLINE bool peak_of(const unsigned *in, unsigned &peak) {
+    unsigned maximum = 0U;
+    peak = 0U;
+    for (unsigned j = 0; j < 256U; ++j) {
+        const unsigned bits = in[j], mag = bits & 0x7fffffffU;
+        if (mag != 0U && (mag < 0x2b800000U || mag > 0x5f800000U)) return false;
+        if (mag > maximum) {
+            maximum = mag;
+            peak = bits;
+        }
+    }
+    return true;
+}
+
+ROWS_INLINE bool separate(unsigned long long a,unsigned na,unsigned long long b,unsigned nb) {
+    if ((a>>32)!=(b>>32)) return true;
+    const unsigned x=static_cast<unsigned>(a),y=static_cast<unsigned>(b);
+    return x<y ? y-x>=na : x-y>=nb;
+}
+}
+
+// One shared input or a group of independently encoded Down activations.
+// Status is a per-row 64-byte record. The first word is one on success.
+// A rejected block writes zeros. The caller must not publish an invalid row.
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *x, _global_ptr_ unsigned *q, _global_ptr_ unsigned *da,
+        _global_ptr_ unsigned *status, unsigned k, unsigned rows) {
+    const unsigned lane = rows12::worker();
+    if (lane>=64U || !((k==512U && (rows==1U || rows==8U)) || (k==2048U && rows==1U))) return;
+    const unsigned blocks=k>>8U, data_workers=blocks*rows;
+    if (lane>=data_workers+rows) return;
+    const unsigned nx=k*rows*4U, nq=k*rows*32U, na=rows*256U, ns=rows*64U;
+    const auto ax=reinterpret_cast<unsigned long long>(x), aq=reinterpret_cast<unsigned long long>(q);
+    const auto aa=reinterpret_cast<unsigned long long>(da), ap=reinterpret_cast<unsigned long long>(status);
+    if (!rows12::aperture(x,nx)||!rows12::aperture(q,nq)||!rows12::aperture(da,na)||!rows12::aperture(status,ns)
+        ||!separate(ax,nx,aq,nq)||!separate(ax,nx,aa,na)||!separate(ax,nx,ap,ns)
+        ||!separate(aq,nq,aa,na)||!separate(aq,nq,ap,ns)||!separate(aa,na,ap,ns)) return;
+    ROWS_LOCAL unsigned in[256], tile[2048], scales[64], flags[16];
+    if (lane>=data_workers) {
+        const unsigned row=lane-data_workers;
+        unsigned valid=1U;
+        for (unsigned i=0;i<64U;++i) scales[i]=0U;
+        for (unsigned i=0;i<16U;++i) flags[i]=0U;
+        for (unsigned b=0;b<blocks;++b) {
+            GM2LM(x+row*k+256U*b,in,1024U);
+            unsigned peak;
+            if (!peak_of(in,peak)) {valid=0U;continue;}
+            if (peak!=0U) scales[b]=divide_rn(0x3f800000U,divide_rn(0xc2fe0000U,peak));
+        }
+        flags[0]=valid;
+        LM2GM(scales,da+64U*row,256U);
+        LM2GM(flags,status+16U*row,64U);
+        return;
+    }
+    GM2LM(x+256U*lane,in,1024U);
+    for (unsigned i=0;i<2048U;++i) tile[i]=0U;
+    unsigned peak;
+    if (peak_of(in,peak) && peak!=0U) {
+        const float scale=rows12::value(divide_rn(0xc2fe0000U,peak));
+        for (unsigned i=0;i<64U;++i) {
+            const unsigned at=4U*i;
+            const unsigned a=static_cast<unsigned>(round_q(rows12::value(in[at])*scale));
+            const unsigned b=static_cast<unsigned>(round_q(rows12::value(in[at+1U])*scale));
+            const unsigned c=static_cast<unsigned>(round_q(rows12::value(in[at+2U])*scale));
+            const unsigned d=static_cast<unsigned>(round_q(rows12::value(in[at+3U])*scale));
+            tile[512U*(i>>4U)+20U*((i>>2U)&3U)+(i&3U)]=(a&255U)|((b&255U)<<8)|((c&255U)<<16)|(d<<24);
+        }
+    }
+    LM2GM(tile,q+2048U*lane,8192U);
+}

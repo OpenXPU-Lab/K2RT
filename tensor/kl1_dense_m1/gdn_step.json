@@ -1,0 +1,113 @@
+{
+  "stage": "offline-candidate",
+  "symbol": "k2rt41_gdn_recurrent_m1",
+  "elf_symbol_pc": 4,
+  "engine": "cl",
+  "pc": 0,
+  "clusters": 4,
+  "cores": 16,
+  "m": 1,
+  "argument_kinds": [
+    "BUFFER",
+    "BUFFER",
+    "BUFFER",
+    "BUFFER",
+    "U32",
+    "U32"
+  ],
+  "argument_bytes": [
+    2097152,
+    33024,
+    2097152,
+    16384,
+    4,
+    4
+  ],
+  "argument_access": [
+    "READ",
+    "READ",
+    "WRITE",
+    "WRITE",
+    "VALUE",
+    "VALUE"
+  ],
+  "argument_alignment_bytes": 256,
+  "maximum_address_bits": 36,
+  "single_4gib_aperture_per_argument": true,
+  "shapes_in_storage_units": [
+    [
+      4096,
+      128
+    ],
+    [
+      1,
+      8256
+    ],
+    [
+      4096,
+      128
+    ],
+    [
+      32,
+      128
+    ]
+  ],
+  "strides_bytes": [
+    [
+      512,
+      4
+    ],
+    [
+      33024,
+      4
+    ],
+    [
+      512,
+      4
+    ],
+    [
+      512,
+      4
+    ]
+  ],
+  "argument_layouts": [
+    "k2rt.gdn.hji.v1",
+    "k2rt.gdn.qkv_decay_beta.v1",
+    "k2rt.gdn.hji.v1",
+    "row_major.v1"
+  ],
+  "scratch_global_bytes": 0,
+  "rom_bytes": 0,
+  "lm_frame_bytes": 10176,
+  "source_sha256": "150fbc563140c39c8759658de8943524db6ff89715a36dbfec0a0042a0f4dd87",
+  "header_sha256": "a899493d0cc14b04b38a2f41eb0f55f28b56b6d107003512006bedfa028c864d",
+  "elf_sha256": "54cccae798a2d453e3b7b8e97b924486a4798b82e2ef88024540a749045850c1",
+  "image_bytes": 7052,
+  "sha256": "85a67c60f49760a909846ad7a46ac676ae780d91a5578ce68418d95c7a99e4a9",
+  "upload_bytes": 7104,
+  "upload_sha256": "eb7f2602a3357ac98519bf1430b49c848a66439840162c93b81f5ea3a5e96ad9",
+  "operation": "gdn.step.m1",
+  "numeric_contract": "gdn-f32-tree32-ftz-nofma-v1",
+  "argument_names": [
+    "state_in",
+    "input_pack",
+    "state_out",
+    "y",
+    "D",
+    "HV"
+  ],
+  "shape": {
+    "D": 128,
+    "HV": 32,
+    "HQ": 16,
+    "tokens": 1,
+    "sequences": 1
+  },
+  "input_pack_byte_offsets": {
+    "q": 0,
+    "k": 8192,
+    "v": 16384,
+    "decay": 32768,
+    "beta": 32896
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "base": "3bc55843daab4875084041f017c34e9d877028d4cda509e354fd6fd2e46a817b",
+  "images": [
+    {
+      "clusters": 4,
+      "cores": 16,
+      "elf_sha256": "a0569c26fd7d67642677a3f2e34564eb9c82f539893154f4b7d3a49edc72edc1",
+      "engine": "cl",
+      "file": "q8_encode.bin",
+      "kinds": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "loader_bytes": 5760,
+      "loader_sha256": "c552b174cc7ffa8633965b8806afa64705adbf6712adee35ca2e81f879b41607",
+      "pc": 0,
+      "raw_bytes": 5728,
+      "raw_sha256": "06dd2aa1942dcea63b067327490c9f460477a2921dfd4b1369bd9f4857324b41",
+      "symbol": "k2rt_hpc_iq2s_encode17"
+    },
+    {
+      "clusters": 4,
+      "cores": 16,
+      "elf_sha256": "2aca693855f34aa6b84aa975227d704baf8631833008ee0b330451784f2ebd1b",
+      "engine": "cl",
+      "file": "iq2s_decode.bin",
+      "kinds": [
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "loader_bytes": 3648,
+      "loader_sha256": "aa97c750bdba0b1bd7e463c5dee08b4bbe370761c93c06161d5baba285ef4bb7",
+      "pc": 0,
+      "raw_bytes": 3628,
+      "raw_sha256": "00ad338a7d7d466825c6572641e1dee494dcde68195c59a46ebaa31f0dc7ab79",
+      "symbol": "k2rt_hpc_iq2s_decode16"
+    },
+    {
+      "clusters": 4,
+      "cores": 1,
+      "elf_sha256": "e2aba5ae0fba1b0469605ea6ddf18f316599b3cf51222dbd24dbaf604dfbabad",
+      "engine": "sdnn",
+      "file": "sparse_mac.bin",
+      "kinds": [
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "loader_bytes": 2560,
+      "loader_sha256": "f2270f48e1d4a660612a3a32ffa411dff8ba0fd7fc98eb01da7729a05a87ae44",
+      "pc": 0,
+      "raw_bytes": 2420,
+      "raw_sha256": "7a99d32758f29074c097c9596510f1def4f3d90e488482f634d6666330a628fe",
+      "symbol": "k2rt_hpc_iq2s_mac17"
+    },
+    {
+      "clusters": 4,
+      "cores": 16,
+      "elf_sha256": "057bed8fce9e9501b2932396758702666f2289200f312762bf9a77f80fb92243",
+      "engine": "cl",
+      "file": "iq2s_fold20.bin",
+      "kinds": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "loader_bytes": 9088,
+      "loader_sha256": "500426598e6adc74df0d68652191905feb31cd995802724d28f5498ebd7ab7ee",
+      "pc": 0,
+      "raw_bytes": 8976,
+      "raw_sha256": "2e81e42453056f30890db47478c38a015b1ddaa9604f4b644cd0ef74cd10ea6e",
+      "symbol": "k2rt_hpc_iq2s_fold20"
+    },
+    {
+      "clusters": 4,
+      "cores": 16,
+      "elf_sha256": "5698e0092f53a6fffb9df9fb309416e5e6c83a59d92fd5fa561d33f8d7d177d8",
+      "engine": "cl",
+      "file": "iq2s_fold21.bin",
+      "kinds": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "loader_bytes": 5248,
+      "loader_sha256": "3fbe104a9ffb7e8f567c2c64233411fa8d2fdea9c9a74537325bd05d1b63f04d",
+      "pc": 0,
+      "raw_bytes": 5228,
+      "raw_sha256": "e8a298fa2dc682a54f829b96af7f05c9c8905e947e00a6d46ea13a6055aa64b9",
+      "symbol": "k2rt_hpc_iq2s_fold21"
+    },
+    {
+      "clusters": 4,
+      "cores": 16,
+      "elf_sha256": "f034c4897158640a60bff0b0382486832009ecd4bee021d99b9ce9d3831fc30b",
+      "engine": "cl",
+      "file": "xxs_decode.bin",
+      "kinds": [
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "loader_bytes": 3264,
+      "loader_sha256": "a1bf875d05dae380bbe95dce58ab051900bacd574ef9b5f99db86445a302be02",
+      "pc": 0,
+      "raw_bytes": 3228,
+      "raw_sha256": "fa252d1a7e82bcac3318a94e4b9759e2d00ab527996de0176546ca88c1e16f48",
+      "symbol": "k2rt_hpc_iq3xxs_decode21"
+    },
+    {
+      "clusters": 4,
+      "cores": 16,
+      "elf_sha256": "2876b710a3c8735eebc2ef55121339ea6b646e632681f47feff94e771754ca0c",
+      "engine": "cl",
+      "file": "xxs_fold.bin",
+      "kinds": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "loader_bytes": 7744,
+      "loader_sha256": "343c571e26ee5ad1ed1eefd361b55e1d3bc9ea39e54529e5ae762f15cc682bac",
+      "pc": 0,
+      "raw_bytes": 7744,
+      "raw_sha256": "343c571e26ee5ad1ed1eefd361b55e1d3bc9ea39e54529e5ae762f15cc682bac",
+      "symbol": "k2rt_hpc_iq3xxs_fold21"
+    }
+  ],
+  "layers": [
+    {
+      "id": 3,
+      "mode": "iq2s",
+      "packed": [
+        "5eccf43cefdd732f8b6b493b4388c70d822c4312be7ca4520653f331d0071a45",
+        "ab8ca394fb90d44ccc42646c23fa4b027746431da280c69bd1fcac8f1cef820d"
+      ],
+      "pd": 0,
+      "source": [
+        {
+          "at": 2361930784,
+          "bytes": 85983232,
+          "offset": 403947520,
+          "pool": 2,
+          "sha256": "aeed079e15a9ce3560b238277549bb908035b0f39cdb03539a00e0165d6347cd"
+        },
+        {
+          "at": 2451133472,
+          "bytes": 85983232,
+          "offset": 0,
+          "pool": 3,
+          "sha256": "744cae9223883904236050747191b23ec3980fdf4d3ffcc151499f0c3b93d7b1"
+        },
+        {
+          "at": 2274833440,
+          "bytes": 85983232,
+          "offset": 316850176,
+          "pool": 2,
+          "sha256": "6f56ee1bd6bdf06172d6e00078e2d6017d230ea5a5b51add5f67e454c78c74fc"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "mode": "iq2s",
+      "packed": [
+        "3bee9c0d517f971ae8e54acc1988af1897f8808f8ca688b8a61874ec81f5f76d",
+        "1ca515d3b209da47f0f96566be22e7ac54de0b9e816d92150df46dbfbc36e06c"
+      ],
+      "pd": 1,
+      "source": [
+        {
+          "at": 10830308896,
+          "bytes": 85983232,
+          "offset": 232526848,
+          "pool": 20,
+          "sha256": "fe0094907e7240ea938ad39901b96db4eab300b859181598cbb1f41d0c3f030f"
+        },
+        {
+          "at": 10919511584,
+          "bytes": 85983232,
+          "offset": 321729536,
+          "pool": 20,
+          "sha256": "45bc089524e0541784b501656e568e7b2f68c1fa34772b769cec93e8db964abc"
+        },
+        {
+          "at": 10743211552,
+          "bytes": 85983232,
+          "offset": 145429504,
+          "pool": 20,
+          "sha256": "7de571bc2c50adebee9a1da58fa800d1d7007847035a077f28f1ba700346064f"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "mode": "xxs",
+      "packed": [
+        "2ccd4f1831d75231e997be07d8fc1f19757e3248be2fe32c72eba8920eb2295b",
+        "3ad909726c5dba83c7dd1f7a16a84a847b4be534f524a1d95d928fb2119f337f"
+      ],
+      "pd": 1,
+      "source": [
+        {
+          "at": 14065287968,
+          "bytes": 102760448,
+          "offset": 103874560,
+          "pool": 27,
+          "sha256": "d2c109f64fe3ee45007610dd798822ed363d4f96289696f803929538bb5df312"
+        },
+        {
+          "at": 14171267872,
+          "bytes": 102760448,
+          "offset": 209854464,
+          "pool": 27,
+          "sha256": "d8488dce620356fc77dd7534b34f4d66125c5b0ae4dbeffef5d8a1de1245e75e"
+        },
+        {
+          "at": 13961413408,
+          "bytes": 102760448,
+          "offset": 0,
+          "pool": 27,
+          "sha256": "7f4b14aa5731079b0a51bf26ad214b5ad977045ae7b0c61f31f7de8bebe24ec6"
+        }
+      ]
+    }
+  ],
+  "model": {
+    "bytes": 15537914144,
+    "sha256": "6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033"
+  },
+  "roms": [
+    {
+      "bytes": 8256,
+      "file": "iq2s_rom.bin",
+      "mode": "iq2s",
+      "sha256": "4630c44a2b612b6fa1db2b9766a493f2dcb5d4effe35b21bd3313420653797f3"
+    },
+    {
+      "bytes": 1216,
+      "file": "xxs_rom.bin",
+      "mode": "xxs",
+      "sha256": "fe08b927bf876f829c9afb0796d3ee725f7dd1de0442283e4f0e344a1d89ffb2"
+    }
+  ],
+  "schema": "k2rt.main42.pure-layers.v1",
+  "workspace_bytes": 31798016
+}

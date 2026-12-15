@@ -1,0 +1,185 @@
+{
+  "stage": "offline-candidate",
+  "symbol": "k2rt41_q5k_fold_m1",
+  "elf_symbol_pc": 4,
+  "engine": "cl",
+  "pc": 0,
+  "clusters": 4,
+  "cores": 16,
+  "m": 1,
+  "argument_kinds": [
+    "BUFFER",
+    "BUFFER",
+    "BUFFER",
+    "BUFFER",
+    "U32",
+    "U32"
+  ],
+  "argument_bytes": [
+    "512*N",
+    "128*N",
+    2560,
+    "4*N",
+    4,
+    4
+  ],
+  "argument_access": [
+    "READ",
+    "READ",
+    "READ",
+    "WRITE",
+    "VALUE",
+    "VALUE"
+  ],
+  "argument_alignment_bytes": 256,
+  "maximum_address_bits": 36,
+  "single_4gib_aperture_per_argument": true,
+  "shapes_in_storage_units": [
+    [
+      "N/32",
+      32
+    ],
+    [
+      "N",
+      8
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      1,
+      "N"
+    ]
+  ],
+  "strides_bytes": [
+    [
+      16384,
+      512
+    ],
+    [
+      128,
+      16
+    ],
+    [
+      2560,
+      320
+    ],
+    [
+      "4*N",
+      4
+    ]
+  ],
+  "argument_layouts": [
+    "k2rt.mac17.p4x32.v1",
+    "k2rt.q5k.meta16.v1",
+    "k2rt.q8k.pad320.v1",
+    "row_major.v1"
+  ],
+  "scratch_global_bytes": 0,
+  "rom_bytes": 0,
+  "lm_frame_bytes": 11392,
+  "source_sha256": "a51bee6578d04220305c9c72df005d0985d0ebd38a053545ba4ff06d5ceff9dd",
+  "header_sha256": "a899493d0cc14b04b38a2f41eb0f55f28b56b6d107003512006bedfa028c864d",
+  "elf_sha256": "5098d2bbed4d95e3506fadcca6b99e7c41c6f952433b4ed2ccae15bcca0ad3d8",
+  "image_bytes": 7980,
+  "sha256": "f07576c63b047420de6df99d34d79524b36216a7c1225f32bff0411c47830efc",
+  "upload_bytes": 8000,
+  "upload_sha256": "b3bdf654d30574c09d28e50c233014469e652060baf781ce8b46a454aedc79bd",
+  "operation": "dense.m1",
+  "numeric_contract": "q5k-mac17-k16-affine-k256-f32-ordered-v1",
+  "argument_names": [
+    "p",
+    "meta",
+    "x",
+    "y",
+    "K",
+    "N"
+  ],
+  "shapes_kn": [
+    [
+      2048,
+      512
+    ],
+    [
+      2048,
+      12288
+    ]
+  ],
+  "producer": {
+    "revision": "1fcbf2ae5f010691b795de306c51bab0e9fa239e",
+    "source": "tensor/kl1_iq2s_mac17/product.xpu",
+    "source_sha256": "4462dfbc25523ae85b6752b5f9caca87f2b1c677af4c259a474047ec8a91d76e",
+    "symbol": "k2rt_hpc_iq2s_mac17",
+    "engine": "sdnn",
+    "pc": 0,
+    "clusters": 4,
+    "cores": 1,
+    "argument_names": [
+      "q",
+      "w",
+      "p",
+      "K",
+      "N"
+    ],
+    "argument_kinds": [
+      "BUFFER",
+      "BUFFER",
+      "BUFFER",
+      "U32",
+      "U32"
+    ],
+    "argument_access": [
+      "READ",
+      "READ",
+      "WRITE",
+      "VALUE",
+      "VALUE"
+    ],
+    "elf_sha256": "e2aba5ae0fba1b0469605ea6ddf18f316599b3cf51222dbd24dbaf604dfbabad",
+    "image_bytes": 2420,
+    "sha256": "7a99d32758f29074c097c9596510f1def4f3d90e488482f634d6666330a628fe",
+    "upload_bytes": 2432,
+    "upload_sha256": "428716de5bb55d786b245e96ef2ddc710e12968cb2b609d771b169573bf4ef18"
+  },
+  "view_names": [
+    "q",
+    "w",
+    "p",
+    "meta",
+    "x",
+    "y"
+  ],
+  "view_access": [
+    "READ",
+    "READ",
+    "WRITE",
+    "READ",
+    "READ",
+    "WRITE"
+  ],
+  "producer_input_layouts": [
+    "k2rt.mac17.q4x16.v1",
+    "k2rt.q5k.mac17.w32x64.v1"
+  ],
+  "producer_input_shapes": [
+    [
+      1,
+      32
+    ],
+    [
+      "N/32",
+      32
+    ]
+  ],
+  "producer_input_strides_bytes": [
+    [
+      65536,
+      2048
+    ],
+    [
+      65536,
+      2048
+    ]
+  ]
+}
