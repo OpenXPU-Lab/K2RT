@@ -147,7 +147,7 @@ def verify(run):
 
 
 def main():
-    for part in ("hc", "qsa"):
+    for part in ("hc", "qsa", "strict"):
         for row in (HERE / part / "SHA256SUMS").read_text().splitlines():
             expected, name = row.split(None, 1)
             check(hashlib.sha256((HERE / part / name).read_bytes()).hexdigest() == expected, name)
@@ -168,6 +168,14 @@ def main():
     for name, expected in (("ladder/ctx128-reuse",96), ("ladder/ctx512-reuse",480)):
         cold, reuse = (data[arm]["cases"][name] for arm in ("m43retroff","m43retron"))
         check(cold["reused_prompt_tokens"] == 0 and reuse["reused_prompt_tokens"] == expected, name)
+    baseline, retained, ordered = [data[n] for n in ("m43q512base", "m43q512a", "m43q512o1")]
+    for other in (retained, ordered):
+        check(baseline["queues"] != [] and baseline["submissions"] == other["submissions"], "panel launch count")
+        check(baseline["hot_d2h"] == other["hot_d2h"], "unchanged return path")
+        for name, case in baseline["cases"].items():
+            check(case["sample_sha256"] == other["cases"][name]["sample_sha256"], "512 sample sequence")
+        check(baseline["hot_h2d"] - other["hot_h2d"] == 4950 * 131840, "512 input delta")
+    check(baseline["waits"] == retained["waits"] == ordered["waits"] + 2 * 5610, "512 wait delta")
     print("Validated", len(data), "ledgers and the joint short pair")
 
 

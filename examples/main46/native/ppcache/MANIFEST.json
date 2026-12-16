@@ -1,0 +1,41 @@
+{
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "README.md": {
+      "bytes": 2003,
+      "sha256": "de9e28aa70b7569e97923e47ed7c94a6331288edcbd105dc09f9c0a825fb5d4d"
+    },
+    "ledger.py": {
+      "bytes": 1429,
+      "sha256": "14fd08d2b29e03733192fa517aeed6dc88c5bfa6464eb8b8e1fe11a356961994"
+    },
+    "overlay.py": {
+      "bytes": 1551,
+      "sha256": "e3c805ce18b55d5c2927f4ce0d41d76b8735519c688b938e1815af9f352033e0"
+    },
+    "test.cpp": {
+      "bytes": 9809,
+      "sha256": "4ed83448631b042afb57bb940649bbdd7fc81a383bb267cf221c77ba8d36c3a5"
+    },
+    "test.sh": {
+      "bytes": 689,
+      "sha256": "82a135bd491bc04daea0ce466d4edef2cd4d54bf865830c5ca5cc3202e795f6c"
+    }
+  },
+  "host_test": {
+    "compile_flags": [
+      "O0 UBSan",
+      "O3 UBSan"
+    ],
+    "log_sha256": "a67b3bf6ad9dfd9215850b274824c03996d90ed708ec8e45795dd5cbbf5c296d",
+    "mock_output_checksum": "78edaace3ffa4383",
+    "modes": [
+      "token",
+      "batch"
+    ]
+  },
+  "schema": "k2rt.main46.gdn-batch-cache.v1"
+}

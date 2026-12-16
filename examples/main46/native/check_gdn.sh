@@ -24,3 +24,4 @@ for opt in 0 3; do
     mkdir "$tmp/record-$opt"
     "$tmp/capture" "$tmp/record-$opt"
 done
+bash "$here/ppcache/test.sh" "$tmp/provider" "$tmp/cache/gdn_owner.inc" "$g"

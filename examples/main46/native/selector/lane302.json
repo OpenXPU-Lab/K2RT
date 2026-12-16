@@ -1,0 +1,961 @@
+{
+  "arena_bytes": [
+    [
+      649023232,
+      74680320,
+      7740416
+    ],
+    [
+      453053184,
+      57108480,
+      4578816
+    ]
+  ],
+  "layers": [
+    {
+      "base": [
+        0,
+        0,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "d46ew",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "d46quant",
+        "d46out"
+      ],
+      "layer": 0,
+      "pd": 0,
+      "shape": [
+        "Q4_K",
+        "Q6_K"
+      ]
+    },
+    {
+      "base": [
+        27005696,
+        4392960,
+        0
+      ],
+      "commands": [
+        "f32",
+        "activation",
+        "probe",
+        "fold",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 1,
+      "pd": 0,
+      "shape": [
+        "IQ4_XS",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        63318016,
+        8785920,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "d46ew",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "ordered"
+      ],
+      "layer": 2,
+      "pd": 0,
+      "shape": [
+        "Q4_K",
+        "Q4_K"
+      ]
+    },
+    {
+      "base": [
+        85211904,
+        13178880,
+        0
+      ],
+      "commands": [
+        "f32",
+        "activation",
+        "probe",
+        "fold",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 4,
+      "pd": 0,
+      "shape": [
+        "IQ4_XS",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        121524224,
+        17571840,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "d46ew",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 5,
+      "pd": 0,
+      "shape": [
+        "Q4_K",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        147612416,
+        21964800,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "d46ew",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "d46quant",
+        "d46out"
+      ],
+      "layer": 6,
+      "pd": 0,
+      "shape": [
+        "Q4_K",
+        "Q6_K"
+      ]
+    },
+    {
+      "base": [
+        174618112,
+        26357760,
+        0
+      ],
+      "commands": [
+        "lane_encode",
+        "probe",
+        "probe",
+        "lane_fold",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "f32",
+        "activation",
+        "probe",
+        "fold"
+      ],
+      "layer": 8,
+      "pd": 0,
+      "shape": [
+        "Q5_K",
+        "IQ4_XS"
+      ]
+    },
+    {
+      "base": [
+        237669632,
+        30750720,
+        0
+      ],
+      "commands": [
+        "f32",
+        "activation",
+        "probe",
+        "fold",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "d46quant",
+        "d46out"
+      ],
+      "layer": 9,
+      "pd": 0,
+      "shape": [
+        "IQ4_XS",
+        "Q6_K"
+      ]
+    },
+    {
+      "base": [
+        274899456,
+        35143680,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "r4front",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 10,
+      "pd": 0,
+      "shape": [
+        "Q5_K",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        313570560,
+        39536640,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "r4front",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "d46quant",
+        "d46out"
+      ],
+      "layer": 12,
+      "pd": 0,
+      "shape": [
+        "Q5_K",
+        "Q6_K"
+      ]
+    },
+    {
+      "base": [
+        353159168,
+        43929600,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "r4front",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 13,
+      "pd": 0,
+      "shape": [
+        "Q5_K",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        391830272,
+        48322560,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "r4front",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 14,
+      "pd": 0,
+      "shape": [
+        "Q5_K",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        430501376,
+        52715520,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "r4front",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 16,
+      "pd": 0,
+      "shape": [
+        "Q5_K",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        469172480,
+        57108480,
+        0
+      ],
+      "commands": [
+        "lane_encode",
+        "probe",
+        "probe",
+        "lane_fold",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 17,
+      "pd": 0,
+      "shape": [
+        "Q5_K",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        533009920,
+        61501440,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "r4front",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 18,
+      "pd": 0,
+      "shape": [
+        "Q5_K",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        571681024,
+        65894400,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "r4front",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 20,
+      "pd": 0,
+      "shape": [
+        "Q5_K",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        610352128,
+        70287360,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "r4front",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 21,
+      "pd": 0,
+      "shape": [
+        "Q5_K",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        0,
+        0,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "r4front",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 22,
+      "pd": 1,
+      "shape": [
+        "Q5_K",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        38671104,
+        4392960,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "r4front",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "d46quant",
+        "d46out"
+      ],
+      "layer": 24,
+      "pd": 1,
+      "shape": [
+        "Q5_K",
+        "Q6_K"
+      ]
+    },
+    {
+      "base": [
+        78259712,
+        8785920,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "r4front",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "d46quant",
+        "d46out"
+      ],
+      "layer": 25,
+      "pd": 1,
+      "shape": [
+        "Q5_K",
+        "Q6_K"
+      ]
+    },
+    {
+      "base": [
+        117848320,
+        13178880,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "d46ew",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 26,
+      "pd": 1,
+      "shape": [
+        "Q4_K",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        143936512,
+        17571840,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "r4front",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "f32",
+        "activation",
+        "probe",
+        "fold"
+      ],
+      "layer": 28,
+      "pd": 1,
+      "shape": [
+        "Q5_K",
+        "IQ4_XS"
+      ]
+    },
+    {
+      "base": [
+        181821696,
+        21964800,
+        0
+      ],
+      "commands": [
+        "f32",
+        "activation",
+        "probe",
+        "fold",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 29,
+      "pd": 1,
+      "shape": [
+        "IQ4_XS",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        218134016,
+        26357760,
+        0
+      ],
+      "commands": [
+        "f32",
+        "activation",
+        "probe",
+        "fold",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "f32",
+        "activation",
+        "probe",
+        "fold"
+      ],
+      "layer": 30,
+      "pd": 1,
+      "shape": [
+        "IQ4_XS",
+        "IQ4_XS"
+      ]
+    },
+    {
+      "base": [
+        253660416,
+        30750720,
+        0
+      ],
+      "commands": [
+        "f32",
+        "activation",
+        "probe",
+        "fold",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "f32",
+        "activation",
+        "probe",
+        "fold"
+      ],
+      "layer": 32,
+      "pd": 1,
+      "shape": [
+        "IQ4_XS",
+        "IQ4_XS"
+      ]
+    },
+    {
+      "base": [
+        289186816,
+        35143680,
+        0
+      ],
+      "commands": [
+        "f32",
+        "activation",
+        "probe",
+        "fold",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 33,
+      "pd": 1,
+      "shape": [
+        "IQ4_XS",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        325499136,
+        39536640,
+        0
+      ],
+      "commands": [
+        "f32",
+        "activation",
+        "probe",
+        "fold",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "ordered"
+      ],
+      "layer": 34,
+      "pd": 1,
+      "shape": [
+        "IQ4_XS",
+        "Q4_K"
+      ]
+    },
+    {
+      "base": [
+        357617152,
+        43929600,
+        0
+      ],
+      "commands": [
+        "f32",
+        "activation",
+        "probe",
+        "fold",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "d46quant",
+        "d46out"
+      ],
+      "layer": 36,
+      "pd": 1,
+      "shape": [
+        "IQ4_XS",
+        "Q6_K"
+      ]
+    },
+    {
+      "base": [
+        394846976,
+        48322560,
+        0
+      ],
+      "commands": [
+        "f32",
+        "activation",
+        "probe",
+        "fold",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "r4back"
+      ],
+      "layer": 37,
+      "pd": 1,
+      "shape": [
+        "IQ4_XS",
+        "Q5_K"
+      ]
+    },
+    {
+      "base": [
+        431159296,
+        52715520,
+        0
+      ],
+      "commands": [
+        "d46enc",
+        "d46ew",
+        "d46ba",
+        "conv",
+        "packet",
+        "recurrent",
+        "post",
+        "encode",
+        "ordered"
+      ],
+      "layer": 38,
+      "pd": 1,
+      "shape": [
+        "Q4_K",
+        "Q4_K"
+      ]
+    }
+  ],
+  "programs": {
+    "activation": {
+      "bytes": 1344,
+      "engine": "cl",
+      "grid": [
+        4,
+        16
+      ],
+      "sha256": "737b7d9b9dad6f3b6dc0346d9e4daf5f554cf2615a9e943d71d6626d90aeee0a",
+      "symbol": "k2rt45_iq4_activation"
+    },
+    "conv": {
+      "bytes": 8576,
+      "engine": "cl",
+      "grid": [
+        4,
+        16
+      ],
+      "sha256": "59000892cad64cfd2e6c93c55e83086f702f575861eb4e954ce00f2e22c4cbda",
+      "symbol": "k2rt42_gdn_conv_m1"
+    },
+    "d46ba": {
+      "bytes": 3520,
+      "engine": "cl",
+      "grid": [
+        4,
+        16
+      ],
+      "sha256": "f543a5f141eb99b0e49c2e2c82331d9c33656c40594d478c11d922d89ad81d01",
+      "symbol": "k2rt46_bf16_beta_alpha_m1"
+    },
+    "d46enc": {
+      "bytes": 7616,
+      "engine": "cl",
+      "grid": [
+        4,
+        16
+      ],
+      "sha256": "d248dba65e51446dc64065e40b1cef79296374db314203083baee4851d1c7f28",
+      "symbol": "k2rt46_encode_f32_q8k_w13_ew_m1"
+    },
+    "d46ew": {
+      "bytes": 6848,
+      "engine": "sdnn",
+      "grid": [
+        4,
+        8
+      ],
+      "sha256": "4e2a0dc3527c18c7b3b8c40ac32ca3c65129342dc3662980cea8a398da1a14a7",
+      "symbol": "k2rt44_q4k_affine_ew_w13_m1"
+    },
+    "d46out": {
+      "bytes": 11200,
+      "engine": "sdnn",
+      "grid": [
+        4,
+        8
+      ],
+      "sha256": "be4dbc097f3b8d0586033354fb3bff0af83aa4d0fc865fa95a27a31e2328f7cf",
+      "symbol": "_Z9q6_onchipPfPKaS1_iiPKfS3_"
+    },
+    "d46quant": {
+      "bytes": 3136,
+      "engine": "cl",
+      "grid": [
+        4,
+        16
+      ],
+      "sha256": "594363b20fbe5917169e287248261e47401f0e5ad2ee038384a7a2fbace99f98",
+      "symbol": "_Z8q6_quantPaPfPKvii"
+    },
+    "encode": {
+      "bytes": 8000,
+      "engine": "cl",
+      "grid": [
+        4,
+        16
+      ],
+      "sha256": "65773ccd4d8d463afc1753c9a8f0f50928bab3583d5396abbbe04b7d2dab538b",
+      "symbol": "k2rt46_encode_f32_w13_k4096"
+    },
+    "f32": {
+      "bytes": 3904,
+      "engine": "cl",
+      "grid": [
+        4,
+        16
+      ],
+      "sha256": "8e2c09a4ef93bb6b51f13bb6af32c3cd4ebdc523bd5a9c5b99cb0eed9ebf3409",
+      "symbol": "k2rt46_f32_q8k_tiny_pad320"
+    },
+    "fold": {
+      "bytes": 4352,
+      "engine": "cl",
+      "grid": [
+        4,
+        16
+      ],
+      "sha256": "fabf23dd35c37f38c11d176d22d4838fda73046c61f965944065f37f40e2e769",
+      "symbol": "k2rt45_iq4_fold"
+    },
+    "lane_encode": {
+      "bytes": 6720,
+      "engine": "cl",
+      "grid": [
+        4,
+        16
+      ],
+      "sha256": "84d794897461e0911e83756ba869810d4647942d1ca946c993bc19e54f7fec8d",
+      "symbol": "k2rt46_gdn_q5_lane8_encode_m1"
+    },
+    "lane_fold": {
+      "bytes": 12992,
+      "engine": "cl",
+      "grid": [
+        4,
+        16
+      ],
+      "sha256": "428b4b3cbd4a3beb3b4a113a68c6685eb2a73fd2d6b770615e1af15b1d60e071",
+      "symbol": "k2rt46_gdn_q5_lane8_fuse_m1"
+    },
+    "ordered": {
+      "bytes": 6976,
+      "engine": "sdnn",
+      "grid": [
+        4,
+        8
+      ],
+      "sha256": "5a5cddef64a3833e2113d44309c3394b37492e9aa15bef7873dd9824b3c40b52",
+      "symbol": "k2rt46_w13ew_out_m1"
+    },
+    "packet": {
+      "bytes": 5760,
+      "engine": "cl",
+      "grid": [
+        4,
+        16
+      ],
+      "sha256": "ac5a00d8b1fa793886e4698af52bc8a596a1c4b4a435c61df605342d540fb902",
+      "symbol": "k2rt46_gdn_packet_m1"
+    },
+    "post": {
+      "bytes": 4544,
+      "engine": "cl",
+      "grid": [
+        4,
+        16
+      ],
+      "sha256": "a8d9ba20b4cef048eeb29416a46465891abad3ae54a502a1e9c422329f888498",
+      "symbol": "k2rt46_gdn_post_m1"
+    },
+    "probe": {
+      "bytes": 4864,
+      "engine": "sdnn",
+      "grid": [
+        4,
+        8
+      ],
+      "sha256": "25581d4d6f8a3127e8ea75d40846ea0a929e0894d4f501bdd5999df45dc1b768",
+      "symbol": "k2rt45_iq4_probe"
+    },
+    "r4back": {
+      "bytes": 6400,
+      "engine": "sdnn",
+      "grid": [
+        4,
+        8
+      ],
+      "sha256": "615ed13d968387f6dcd283274b6e65b8f87c0467ef04a448ca881a40ccc03a50",
+      "symbol": "k2rt46b_w13r4_out_m1"
+    },
+    "r4front": {
+      "bytes": 6400,
+      "engine": "sdnn",
+      "grid": [
+        4,
+        8
+      ],
+      "sha256": "4d1ff12f19b1788d38b3d3ec3ed00a0da9d8c86fa5d256408326255c5c22074b",
+      "symbol": "k2rt46b_w13r4_qkvz_m1"
+    },
+    "recurrent": {
+      "bytes": 7104,
+      "engine": "cl",
+      "grid": [
+        4,
+        16
+      ],
+      "sha256": "eb7f2602a3357ac98519bf1430b49c848a66439840162c93b81f5ea3a5e96ad9",
+      "symbol": "k2rt41_gdn_recurrent_m1"
+    }
+  },
+  "table_sha256": "0d3a67a7b4e1932b8c1cacf7ec8fdbf3e2d7afd669017c4e6b5256f3967f8ddf"
+}

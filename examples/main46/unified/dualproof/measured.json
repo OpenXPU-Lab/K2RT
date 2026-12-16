@@ -1,0 +1,645 @@
+{
+  "accounting": {
+    "delta": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        92682,
+        0
+      ],
+      [
+        162142,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "launches": 254824,
+    "waits": 4078
+  },
+  "head": {
+    "matched": [
+      {
+        "decode": 1,
+        "dual_submit_ns": 5475632,
+        "dual_submit_to_last_wait_ns": 4986868,
+        "request_pair": [
+          1,
+          2
+        ],
+        "saved_ns": 4974805,
+        "serial_ns": 10450437,
+        "serial_submit_to_last_wait_ns": 9966836
+      },
+      {
+        "decode": 2,
+        "dual_submit_ns": 5479292,
+        "dual_submit_to_last_wait_ns": 4989892,
+        "request_pair": [
+          1,
+          2
+        ],
+        "saved_ns": 4970942,
+        "serial_ns": 10450234,
+        "serial_submit_to_last_wait_ns": 9966556
+      },
+      {
+        "decode": 3,
+        "dual_submit_ns": 5482540,
+        "dual_submit_to_last_wait_ns": 4990120,
+        "request_pair": [
+          1,
+          2
+        ],
+        "saved_ns": 4968335,
+        "serial_ns": 10450875,
+        "serial_submit_to_last_wait_ns": 9966322
+      },
+      {
+        "decode": 4,
+        "dual_submit_ns": 5477966,
+        "dual_submit_to_last_wait_ns": 4987553,
+        "request_pair": [
+          1,
+          2
+        ],
+        "saved_ns": 4975584,
+        "serial_ns": 10453550,
+        "serial_submit_to_last_wait_ns": 9967337
+      },
+      {
+        "decode": 1,
+        "dual_submit_ns": 5482306,
+        "dual_submit_to_last_wait_ns": 4993360,
+        "request_pair": [
+          3,
+          4
+        ],
+        "saved_ns": 4972340,
+        "serial_ns": 10454646,
+        "serial_submit_to_last_wait_ns": 9971782
+      },
+      {
+        "decode": 2,
+        "dual_submit_ns": 5485377,
+        "dual_submit_to_last_wait_ns": 4994579,
+        "request_pair": [
+          3,
+          4
+        ],
+        "saved_ns": 4974932,
+        "serial_ns": 10460309,
+        "serial_submit_to_last_wait_ns": 9972177
+      },
+      {
+        "decode": 3,
+        "dual_submit_ns": 5484145,
+        "dual_submit_to_last_wait_ns": 4994647,
+        "request_pair": [
+          3,
+          4
+        ],
+        "saved_ns": 4971305,
+        "serial_ns": 10455450,
+        "serial_submit_to_last_wait_ns": 9970915
+      },
+      {
+        "decode": 4,
+        "dual_submit_ns": 5483495,
+        "dual_submit_to_last_wait_ns": 4995530,
+        "request_pair": [
+          3,
+          4
+        ],
+        "saved_ns": 4973769,
+        "serial_ns": 10457264,
+        "serial_submit_to_last_wait_ns": 9971933
+      }
+    ],
+    "medians_ns": {
+      "dual_submit_ns": 5482423.0,
+      "dual_submit_to_last_wait_ns": 4991740.0,
+      "saved_ns": 4973054.5,
+      "serial_ns": 10454098.0,
+      "serial_submit_to_last_wait_ns": 9969126.0
+    },
+    "rows": [
+      {
+        "arm": "A",
+        "decode": 1,
+        "native_head_ns": 10489359,
+        "pd0": [
+          36963,
+          44278,
+          44307,
+          5021101
+        ],
+        "pd1": [
+          5021146,
+          5028100,
+          5028128,
+          10003799
+        ],
+        "request": 1,
+        "seq": 0,
+        "submit_to_last_wait_ns": 9966836,
+        "total_ns": 10450437
+      },
+      {
+        "arm": "B",
+        "decode": 2,
+        "native_head_ns": 5517962,
+        "pd0": [
+          36677,
+          43759,
+          50380,
+          5020573
+        ],
+        "pd1": [
+          43795,
+          50337,
+          5020599,
+          5026569
+        ],
+        "request": 1,
+        "seq": 1,
+        "submit_to_last_wait_ns": 4989892,
+        "total_ns": 5479292
+      },
+      {
+        "arm": "B",
+        "decode": 3,
+        "native_head_ns": 5519703,
+        "pd0": [
+          37258,
+          44424,
+          51093,
+          5020952
+        ],
+        "pd1": [
+          44463,
+          51050,
+          5020982,
+          5027378
+        ],
+        "request": 1,
+        "seq": 2,
+        "submit_to_last_wait_ns": 4990120,
+        "total_ns": 5482540
+      },
+      {
+        "arm": "A",
+        "decode": 4,
+        "native_head_ns": 10492734,
+        "pd0": [
+          36980,
+          44251,
+          44280,
+          5021702
+        ],
+        "pd1": [
+          5021750,
+          5029064,
+          5029092,
+          10004317
+        ],
+        "request": 1,
+        "seq": 3,
+        "submit_to_last_wait_ns": 9967337,
+        "total_ns": 10453550
+      },
+      {
+        "arm": "A",
+        "decode": 5,
+        "native_head_ns": 10493013,
+        "pd0": [
+          37051,
+          44371,
+          44401,
+          5020949
+        ],
+        "pd1": [
+          5021001,
+          5028130,
+          5028158,
+          10003787
+        ],
+        "request": 1,
+        "seq": 4,
+        "submit_to_last_wait_ns": 9966736,
+        "total_ns": 10453673
+      },
+      {
+        "arm": "B",
+        "decode": 6,
+        "native_head_ns": 5517304,
+        "pd0": [
+          36425,
+          43685,
+          50520,
+          5020628
+        ],
+        "pd1": [
+          43723,
+          50479,
+          5020654,
+          5026833
+        ],
+        "request": 1,
+        "seq": 5,
+        "submit_to_last_wait_ns": 4990408,
+        "total_ns": 5478914
+      },
+      {
+        "arm": "B",
+        "decode": 1,
+        "native_head_ns": 5518187,
+        "pd0": [
+          36819,
+          44100,
+          50568,
+          5020808
+        ],
+        "pd1": [
+          44136,
+          50529,
+          5020827,
+          5023687
+        ],
+        "request": 2,
+        "seq": 6,
+        "submit_to_last_wait_ns": 4986868,
+        "total_ns": 5475632
+      },
+      {
+        "arm": "A",
+        "decode": 2,
+        "native_head_ns": 10488325,
+        "pd0": [
+          35695,
+          42845,
+          42874,
+          5019261
+        ],
+        "pd1": [
+          5019373,
+          5026488,
+          5026516,
+          10002251
+        ],
+        "request": 2,
+        "seq": 7,
+        "submit_to_last_wait_ns": 9966556,
+        "total_ns": 10450234
+      },
+      {
+        "arm": "A",
+        "decode": 3,
+        "native_head_ns": 10497020,
+        "pd0": [
+          35929,
+          43236,
+          43265,
+          5019972
+        ],
+        "pd1": [
+          5020015,
+          5027162,
+          5027189,
+          10002251
+        ],
+        "request": 2,
+        "seq": 8,
+        "submit_to_last_wait_ns": 9966322,
+        "total_ns": 10450875
+      },
+      {
+        "arm": "B",
+        "decode": 4,
+        "native_head_ns": 5515495,
+        "pd0": [
+          36442,
+          43803,
+          50362,
+          5021022
+        ],
+        "pd1": [
+          43839,
+          50324,
+          5021041,
+          5023995
+        ],
+        "request": 2,
+        "seq": 9,
+        "submit_to_last_wait_ns": 4987553,
+        "total_ns": 5477966
+      },
+      {
+        "arm": "B",
+        "decode": 5,
+        "native_head_ns": 5505535,
+        "pd0": [
+          36100,
+          43227,
+          49817,
+          5020510
+        ],
+        "pd1": [
+          43262,
+          49776,
+          5020535,
+          5026354
+        ],
+        "request": 2,
+        "seq": 10,
+        "submit_to_last_wait_ns": 4990254,
+        "total_ns": 5476760
+      },
+      {
+        "arm": "A",
+        "decode": 6,
+        "native_head_ns": 10489737,
+        "pd0": [
+          36755,
+          44341,
+          44371,
+          5021001
+        ],
+        "pd1": [
+          5021040,
+          5027974,
+          5027999,
+          10003400
+        ],
+        "request": 2,
+        "seq": 11,
+        "submit_to_last_wait_ns": 9966645,
+        "total_ns": 10452582
+      },
+      {
+        "arm": "A",
+        "decode": 1,
+        "native_head_ns": 10493148,
+        "pd0": [
+          36358,
+          43638,
+          43667,
+          5022926
+        ],
+        "pd1": [
+          5022981,
+          5030407,
+          5030434,
+          10008140
+        ],
+        "request": 3,
+        "seq": 12,
+        "submit_to_last_wait_ns": 9971782,
+        "total_ns": 10454646
+      },
+      {
+        "arm": "B",
+        "decode": 2,
+        "native_head_ns": 5515067,
+        "pd0": [
+          36244,
+          43590,
+          49899,
+          5028877
+        ],
+        "pd1": [
+          43627,
+          49858,
+          5028902,
+          5030823
+        ],
+        "request": 3,
+        "seq": 13,
+        "submit_to_last_wait_ns": 4994579,
+        "total_ns": 5485377
+      },
+      {
+        "arm": "B",
+        "decode": 3,
+        "native_head_ns": 5521933,
+        "pd0": [
+          36258,
+          43613,
+          50054,
+          5028929
+        ],
+        "pd1": [
+          43657,
+          50012,
+          5028954,
+          5030905
+        ],
+        "request": 3,
+        "seq": 14,
+        "submit_to_last_wait_ns": 4994647,
+        "total_ns": 5484145
+      },
+      {
+        "arm": "A",
+        "decode": 4,
+        "native_head_ns": 10504574,
+        "pd0": [
+          36510,
+          43592,
+          43621,
+          5023218
+        ],
+        "pd1": [
+          5023286,
+          5030432,
+          5030460,
+          10008443
+        ],
+        "request": 3,
+        "seq": 15,
+        "submit_to_last_wait_ns": 9971933,
+        "total_ns": 10457264
+      },
+      {
+        "arm": "A",
+        "decode": 5,
+        "native_head_ns": 10491861,
+        "pd0": [
+          36216,
+          43602,
+          43630,
+          5023323
+        ],
+        "pd1": [
+          5023361,
+          5030153,
+          5030180,
+          10008648
+        ],
+        "request": 3,
+        "seq": 16,
+        "submit_to_last_wait_ns": 9972432,
+        "total_ns": 10453350
+      },
+      {
+        "arm": "B",
+        "decode": 6,
+        "native_head_ns": 5523344,
+        "pd0": [
+          36751,
+          43947,
+          50286,
+          5029555
+        ],
+        "pd1": [
+          43985,
+          50244,
+          5029580,
+          5031437
+        ],
+        "request": 3,
+        "seq": 17,
+        "submit_to_last_wait_ns": 4994686,
+        "total_ns": 5485902
+      },
+      {
+        "arm": "B",
+        "decode": 1,
+        "native_head_ns": 5521230,
+        "pd0": [
+          35833,
+          43430,
+          49868,
+          5026952
+        ],
+        "pd1": [
+          43469,
+          49824,
+          5026971,
+          5029193
+        ],
+        "request": 4,
+        "seq": 18,
+        "submit_to_last_wait_ns": 4993360,
+        "total_ns": 5482306
+      },
+      {
+        "arm": "A",
+        "decode": 2,
+        "native_head_ns": 10498551,
+        "pd0": [
+          36403,
+          43710,
+          43741,
+          5023142
+        ],
+        "pd1": [
+          5023181,
+          5030405,
+          5030432,
+          10008580
+        ],
+        "request": 4,
+        "seq": 19,
+        "submit_to_last_wait_ns": 9972177,
+        "total_ns": 10460309
+      },
+      {
+        "arm": "A",
+        "decode": 3,
+        "native_head_ns": 10493019,
+        "pd0": [
+          36326,
+          43387,
+          43416,
+          5022772
+        ],
+        "pd1": [
+          5022830,
+          5030226,
+          5030253,
+          10007241
+        ],
+        "request": 4,
+        "seq": 20,
+        "submit_to_last_wait_ns": 9970915,
+        "total_ns": 10455450
+      },
+      {
+        "arm": "B",
+        "decode": 4,
+        "native_head_ns": 5521221,
+        "pd0": [
+          36173,
+          43375,
+          49856,
+          5029405
+        ],
+        "pd1": [
+          43415,
+          49814,
+          5029429,
+          5031703
+        ],
+        "request": 4,
+        "seq": 21,
+        "submit_to_last_wait_ns": 4995530,
+        "total_ns": 5483495
+      },
+      {
+        "arm": "B",
+        "decode": 5,
+        "native_head_ns": 5518261,
+        "pd0": [
+          36649,
+          44083,
+          50597,
+          5030473
+        ],
+        "pd1": [
+          44122,
+          50551,
+          5030499,
+          5032998
+        ],
+        "request": 4,
+        "seq": 22,
+        "submit_to_last_wait_ns": 4996349,
+        "total_ns": 5480663
+      },
+      {
+        "arm": "A",
+        "decode": 6,
+        "native_head_ns": 10498216,
+        "pd0": [
+          36619,
+          44043,
+          44073,
+          5023331
+        ],
+        "pd1": [
+          5023386,
+          5030607,
+          5030633,
+          10008536
+        ],
+        "request": 4,
+        "seq": 23,
+        "submit_to_last_wait_ns": 9971917,
+        "total_ns": 10456374
+      }
+    ],
+    "unscored": 8,
+    "warmup_heads": 1
+  },
+  "kind": "device",
+  "schema": "k2rt.q6.dualproof.v1"
+}

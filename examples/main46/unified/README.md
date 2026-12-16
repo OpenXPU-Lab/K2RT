@@ -46,3 +46,30 @@ Run `python3 -IB examples/main46/unified/boundary.py` to recheck the published e
 Both original runs failed the Y checks at L8 and L17. Both lane8 runs passed the fixed tests, and both kept the English sample IDs. The Chinese sequences differed from normal10 at the second sampled token. The incoming states at L8 already differ across variants because prefill uses the selected implementation. The independent CPU comparison controls for those states within each trial. It does not establish free-running equivalence across prompts. Keep both implementations opt-in.
 
 新前投影的两次整图运行中，首个单行边界的 30 层输出、卷积历史和递推状态全部通过原误差门。中文第二个采样词元出现分歧。前填过程已改变部分输入状态，因此每层使用本次实采状态做独立 CPU 对照。这个结果只覆盖指定边界，不足以认定整段生成等价。
+
+## Longer panels and measured schedules
+
+The ordered QSA path, retained input tiles and the 302-command GDN profile ran on the same fixed request at four CPU threads. All rows below use 512 prompt tokens, eight sampled IDs and seven decode intervals. Startup adds two rows. The GDN column counts the 30 layers only during prompt processing. Run `python -IB fixed512.py` for the split and `python -IB verify.py` for full device counters.
+
+| Run | QSA input bytes | QSA waits | GDN prefill seconds | Prefill tok/s | Decode tok/s |
+|---|---:|---:|---:|---:|---:|
+| m43q512base | 2,399,823,360 | 16,830 | 177.755 | 2.313 | 1.590 |
+| m43q512a | 1,747,215,360 | 16,830 | 177.823 | 2.321 | 1.618 |
+| m43q512o1 | 1,747,215,360 | 5,610 | 177.620 | 2.329 | 1.648 |
+| m43q512l1 | 1,747,215,360 | 5,610 | 173.804 | 2.365 | 1.548 |
+
+The first three continuations match. The final run changes the GDN projection implementation. Its first five samples match and the sixth differs. The two lane-preserving projections at layers 8 and 17 raised their combined layer time during prefill from 12.833 to 26.347 seconds. The other layers saved more than the increase. Decode runs after divergence follow different histories. Single runs do not establish a stable speed difference. All four responses failed the exact retrieval rule. Queries beyond 512 keys used host attention in these builds.
+
+The [ordered M32 replay](ordered54/measured/README.md) covers one repeated and one ordinary request. Groups of 32 sharing a weight panel occurred 17 and 12 times respectively. Both domains registered three extra programs on demand on the first request. The initial 104 MiB scratch arena per domain did not grow. In this separate profile, large attention calls fell back to CPU.
+
+The [dual-domain test](dualproof/README.md) places both submissions before the first wait and compares with submitting the second half after the first wait. Each complete vocabulary projection keeps four launches, two waits and the same traffic. The median full call across eight position-matched pairs changed from 10.454 to 5.482 ms. The 24 captured decode intervals include eight unmatched observations excluded from these medians. These timestamps are taken by the host.
+
+## 真实整图复核
+
+512 词元四次整图使用同一请求。QSA 保留输入减少 652,608,000 字节上传，单尾等少了 11,220 次等待。前三次采样相同，改用 302 发 GDN 后第六个词开始分叉。四组均未通过严格检索。更长可见范围仍有 CPU 回退。双域输出头的 8 对匹配位置节省时间中位数为 4.973 毫秒。该数据限定在完整输出头调用，未据此推算整模型加速比。
+
+## Batch-state reuse
+
+The two runs m43q512lptoken and m43q512lpbatch share one owner build, the same 302 commands per GDN row and four CPU threads. Each layer checks the full history and recurrent state against its last successful publication. Both runs hit 210 times in decode. Enabling multirow checks produced 272 and 208 additional matches across the two domains. It avoided 1,053,818,880 bytes of uploads across the 16 batch boundaries. The first prompt batch had no hits. Full readback, 431,704 device submissions, waits, panel geometry and the eight sampled IDs matched. Prefill changed from 2.367 to 2.375 tok/s in this pair. Strict retrieval failed in both runs. See [the opt-in overlay](../native/ppcache/README.md).
+
+跨批状态复用要求同层、同代、历史与递推状态的全部字节相同。在一次 512 词元对照里，前填额外命中 480 次，省下约 1.05 GB 上传。两个版本都保留了完整回读与原始精度检查。当前样本只证明传输减少。

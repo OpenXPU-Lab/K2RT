@@ -1,0 +1,316 @@
+K46 qsa_direct_fallback layer=3 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=7 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=11 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=15 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=19 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=23 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=27 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=31 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=35 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=39 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=3 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=7 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=11 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=15 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=19 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=23 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=27 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=31 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=35 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=39 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=3 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=7 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=11 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=15 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=19 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=23 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=27 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=31 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=35 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=39 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=3 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=7 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=11 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=15 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=19 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=23 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=27 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=31 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=35 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=39 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=3 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=7 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=11 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=15 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=19 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=23 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=27 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=31 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=35 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=39 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=3 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=7 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=11 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=15 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=19 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=23 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=27 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=31 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=35 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=39 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=3 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=7 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=11 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=15 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=19 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=23 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=27 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=31 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=35 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=39 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=3 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=7 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=11 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=15 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=19 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=23 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=27 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=31 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=35 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=39 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=3 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=7 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=11 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=15 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=19 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=23 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=27 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=31 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=35 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=39 rows=1 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=3 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=7 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=11 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=15 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=19 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=23 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=27 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=31 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=35 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K46 qsa_direct_fallback layer=39 rows=64 physical_keys=4096 bound_cells=0 reason=shape-or-policy
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K41 pool=
+K46 HC/shared arena pd=0 bytes=282565632
+K46 HC/shared arena pd=1 bytes=231257088
+K46 QSA unified arena pd=0 bytes=427776
+K43 resident_wsd=1 other_hbm=0
+K46 HC40 bindings pd=0 base=34 final=40 cap=56
+K46 HC40 bindings pd=1 base=34 final=40 cap=56
+K46 QSA unified bindings pd0_base=40 pd0_final=42 pd1=40 cap=56
+K41 ready allocations=112 bindings=82 h2d_pd0=3927506816 h2d_pd1=6042710912 d2h=399616 code_h2d=447232 code_d2h=447232 pending=0 ambiguous=0 pinned=3
+K46GDN layer=0 pd=0 rows=2 launches=18 waits=2 h2d=2220032 d2h=2220032 wall_ns=23217273
+K46GDN state layer=0 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=0 rows=2 status=0 abi_us=23274
+K46GDN layer=1 pd=0 rows=2 launches=24 waits=2 h2d=2221056 d2h=2221056 wall_ns=28047719
+K46GDN state layer=1 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=1 rows=2 status=0 abi_us=28150
+K46GDN layer=2 pd=0 rows=2 launches=18 waits=2 h2d=2220032 d2h=2220032 wall_ns=22605270
+K46GDN state layer=2 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=2 rows=2 status=0 abi_us=22695
+K46 ordered_qsa panel=1 launches=3 waits=1
+K46 qsa_direct_multi layer=3 rows=2 physical_keys=256 visible_peak=2 panels=1 launches=3 waits=3
+K46GDN layer=4 pd=0 rows=2 launches=24 waits=2 h2d=2221056 d2h=2221056 wall_ns=27011299
+K46GDN state layer=4 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=4 rows=2 status=0 abi_us=27110
+K46GDN layer=5 pd=0 rows=2 launches=20 waits=2 h2d=2220032 d2h=2220032 wall_ns=24264838
+K46GDN state layer=5 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=5 rows=2 status=0 abi_us=24353
+K46GDN layer=6 pd=0 rows=2 launches=18 waits=2 h2d=2220032 d2h=2220032 wall_ns=22703739
+K46GDN state layer=6 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=6 rows=2 status=0 abi_us=23673
+K46 ordered_qsa panel=2 launches=3 waits=1
+K46 qsa_direct_multi layer=7 rows=2 physical_keys=256 visible_peak=2 panels=1 launches=3 waits=3
+K53 layer=7 rows=2 verified=1 ids_order=e70148599ce14a7517f201e780e4d318 0001
+K46 batch layer=7 pd=0 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3518108 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=378076,1743843,229954,795630
+K2RT41 event=top8 seq=0 layer=7 status=0 valid=1 abi_us=4019 rows=2
+K46 routes layer=7 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=8 pd=0 rows=2 launches=24 waits=2 h2d=2222080 d2h=2222080 wall_ns=28611313
+K46GDN state layer=8 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=8 rows=2 status=0 abi_us=29893
+K46GDN layer=9 pd=0 rows=2 launches=22 waits=2 h2d=2221056 d2h=2221056 wall_ns=25107266
+K46GDN state layer=9 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=9 rows=2 status=0 abi_us=26547
+K46GDN layer=10 pd=0 rows=2 launches=22 waits=2 h2d=2220032 d2h=2220032 wall_ns=37198104
+K46GDN state layer=10 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=10 rows=2 status=0 abi_us=37304
+K46 ordered_qsa panel=3 launches=3 waits=1
+K46 qsa_direct_multi layer=11 rows=2 physical_keys=256 visible_peak=2 panels=1 launches=3 waits=3
+K46GDN layer=12 pd=0 rows=2 launches=20 waits=2 h2d=2220032 d2h=2220032 wall_ns=27574057
+K46GDN state layer=12 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=12 rows=2 status=0 abi_us=27633
+K46GDN layer=13 pd=0 rows=2 launches=22 waits=2 h2d=2220032 d2h=2220032 wall_ns=29495445
+K46GDN state layer=13 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=13 rows=2 status=0 abi_us=29583
+K46GDN layer=14 pd=0 rows=2 launches=22 waits=2 h2d=2220032 d2h=2220032 wall_ns=29682981
+K46GDN state layer=14 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=14 rows=2 status=0 abi_us=31402
+K46 ordered_qsa panel=4 launches=3 waits=1
+K46 qsa_direct_multi layer=15 rows=2 physical_keys=256 visible_peak=2 panels=1 launches=3 waits=3
+K53 layer=15 rows=2 verified=1 ids_order=243391bd7943743bf2adaf117d933c43 0001
+K46 batch layer=15 pd=0 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=5416495 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=392621,3070235,239225,807569
+K2RT41 event=top8 seq=1 layer=15 status=0 valid=1 abi_us=9470 rows=2
+K46 routes layer=15 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=16 pd=0 rows=2 launches=22 waits=2 h2d=2220032 d2h=2220032 wall_ns=36374624
+K46GDN state layer=16 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=16 rows=2 status=0 abi_us=36524
+K53 layer=16 rows=2 verified=1 ids_order=06250e497c5a2423e57c0db10797965a 0001
+K46 batch layer=16 pd=0 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=4135864 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=392932,1759402,242266,809045
+K2RT41 event=top8 seq=2 layer=16 status=0 valid=1 abi_us=4286 rows=2
+K46 routes layer=16 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=17 pd=0 rows=2 launches=22 waits=2 h2d=2220032 d2h=2220032 wall_ns=32945013
+K46GDN state layer=17 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=17 rows=2 status=0 abi_us=33031
+K46GDN layer=18 pd=0 rows=2 launches=22 waits=2 h2d=2220032 d2h=2220032 wall_ns=31214243
+K46GDN state layer=18 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=18 rows=2 status=0 abi_us=31331
+K46 ordered_qsa panel=5 launches=3 waits=1
+K46 qsa_direct_multi layer=19 rows=2 physical_keys=256 visible_peak=2 panels=1 launches=3 waits=3
+K53 layer=19 rows=2 verified=1 ids_order=02d9354f6bb5822402d93550968e1c2a 0001
+K46 batch layer=19 pd=0 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3749967 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=383312,1756088,235382,802224
+K2RT41 event=top8 seq=3 layer=19 status=0 valid=1 abi_us=3845 rows=2
+K46 routes layer=19 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=20 pd=0 rows=2 launches=22 waits=2 h2d=2220032 d2h=2220032 wall_ns=31542277
+K46GDN state layer=20 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=20 rows=2 status=0 abi_us=31653
+K53 layer=20 rows=2 verified=1 ids_order=5744e80a8c5cdfece8eef6745ce0ae0a 0001
+K46 batch layer=20 pd=0 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3770053 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=404630,1752736,237154,802976
+K2RT41 event=top8 seq=4 layer=20 status=0 valid=1 abi_us=6164 rows=2
+K46 routes layer=20 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=21 pd=0 rows=2 launches=22 waits=2 h2d=2220032 d2h=2220032 wall_ns=33138681
+K46GDN state layer=21 pd=0 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=21 rows=2 status=0 abi_us=33243
+K53 layer=21 rows=2 verified=1 ids_order=d136c8573cba518436c857e5ba2b5a7f 0001
+K46 batch layer=21 pd=0 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3730778 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=382549,1748013,232934,801782
+K2RT41 event=top8 seq=5 layer=21 status=0 valid=1 abi_us=5637 rows=2
+K46 routes layer=21 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=22 pd=1 rows=2 launches=22 waits=2 h2d=2220032 d2h=2220032 wall_ns=33173008
+K46GDN state layer=22 pd=1 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=22 rows=2 status=0 abi_us=33290
+K46 ordered_qsa panel=6 launches=3 waits=1
+K46 qsa_direct_multi layer=23 rows=2 physical_keys=256 visible_peak=2 panels=1 launches=3 waits=3
+K53 layer=23 rows=2 verified=1 ids_order=39eda4fb55b68ce3eda4b68ce555e3fb 0001
+K46 batch layer=23 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3713327 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=382093,1741802,233089,785562
+K2RT41 event=top8 seq=6 layer=23 status=0 valid=1 abi_us=3800 rows=2
+K46 routes layer=23 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=24 pd=1 rows=2 launches=20 waits=2 h2d=2220032 d2h=2220032 wall_ns=33665711
+K46GDN state layer=24 pd=1 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=24 rows=2 status=0 abi_us=33855
+K53 layer=24 rows=2 verified=1 ids_order=220d676c795430f9f6262267796ffc02 0001
+K46 batch layer=24 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3748308 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=409788,1744968,236830,784437
+K2RT41 event=top8 seq=7 layer=24 status=0 valid=1 abi_us=6068 rows=2
+K46 routes layer=24 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=25 pd=1 rows=2 launches=20 waits=2 h2d=2220032 d2h=2220032 wall_ns=31298216
+K46GDN state layer=25 pd=1 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=25 rows=2 status=0 abi_us=31413
+K53 layer=25 rows=2 verified=1 ids_order=ea085f48c0ac1cb5085f78c0d172bbea 0001
+K46 batch layer=25 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=4969053 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=384456,2990163,235774,785067
+K2RT41 event=top8 seq=8 layer=25 status=0 valid=1 abi_us=16118 rows=2
+K46 routes layer=25 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=26 pd=1 rows=2 launches=20 waits=2 h2d=2220032 d2h=2220032 wall_ns=30757414
+K46GDN state layer=26 pd=1 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=26 rows=2 status=0 abi_us=31796
+K46 ordered_qsa panel=7 launches=3 waits=1
+K46 qsa_direct_multi layer=27 rows=2 physical_keys=256 visible_peak=2 panels=1 launches=3 waits=3
+K53 layer=27 rows=2 verified=1 ids_order=4eb63be80948f1cf4e671152203bcff1 0001
+K46 batch layer=27 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3704750 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=382631,1740007,232523,782539
+K2RT41 event=top8 seq=9 layer=27 status=0 valid=1 abi_us=4431 rows=2
+K46 routes layer=27 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=28 pd=1 rows=2 launches=24 waits=2 h2d=2222080 d2h=2222080 wall_ns=32035390
+K46GDN state layer=28 pd=1 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=28 rows=2 status=0 abi_us=32158
+K46GDN layer=29 pd=1 rows=2 launches=24 waits=2 h2d=2221056 d2h=2221056 wall_ns=31684471
+K46GDN state layer=29 pd=1 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=29 rows=2 status=0 abi_us=33009
+K53 layer=29 rows=2 verified=1 ids_order=b91d1694b120b0528db950f158e11686 0001
+K46 batch layer=29 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3705546 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=382916,1740731,232946,782690
+K2RT41 event=top8 seq=10 layer=29 status=0 valid=1 abi_us=6212 rows=2
+K46 routes layer=29 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=30 pd=1 rows=2 launches=26 waits=2 h2d=2223104 d2h=2223104 wall_ns=29543390
+K46GDN state layer=30 pd=1 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=30 rows=2 status=0 abi_us=30685
+K53 layer=30 rows=2 verified=1 ids_order=7d6eda0b392b9732cf1f7dda97396eeb 0001
+K46 batch layer=30 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3716006 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=382253,1739029,234851,782967
+K2RT41 event=top8 seq=11 layer=30 status=0 valid=1 abi_us=6226 rows=2
+K46 routes layer=30 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46 ordered_qsa panel=8 launches=3 waits=1
+K46 qsa_direct_multi layer=31 rows=2 physical_keys=256 visible_peak=2 panels=1 launches=3 waits=3
+K53 layer=31 rows=2 verified=1 ids_order=3bc3570f96519fe6f43b5d96511d2ab9 0001
+K46 batch layer=31 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3707052 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=383043,1737908,232925,783739
+K2RT41 event=top8 seq=12 layer=31 status=0 valid=1 abi_us=3795 rows=2
+K46 routes layer=31 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=32 pd=1 rows=2 launches=26 waits=2 h2d=2223104 d2h=2223104 wall_ns=29845909
+K46GDN state layer=32 pd=1 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=32 rows=2 status=0 abi_us=29975
+K53 layer=32 rows=2 verified=1 ids_order=d7214d1f5b9761a1214db7cfdfd7903c 0001
+K46 batch layer=32 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3752787 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=410003,1745141,236378,786488
+K2RT41 event=top8 seq=13 layer=32 status=0 valid=1 abi_us=6032 rows=2
+K46 routes layer=32 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=33 pd=1 rows=2 launches=24 waits=2 h2d=2221056 d2h=2221056 wall_ns=30355738
+K46GDN state layer=33 pd=1 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=33 rows=2 status=0 abi_us=30478
+K46GDN layer=34 pd=1 rows=2 launches=22 waits=2 h2d=2221056 d2h=2221056 wall_ns=28571788
+K46GDN state layer=34 pd=1 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=34 rows=2 status=0 abi_us=28855
+K46 ordered_qsa panel=9 launches=3 waits=1
+K46 qsa_direct_multi layer=35 rows=2 physical_keys=256 visible_peak=2 panels=1 launches=3 waits=3
+K46GDN layer=36 pd=1 rows=2 launches=22 waits=2 h2d=2221056 d2h=2221056 wall_ns=28525342
+K46GDN state layer=36 pd=1 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=36 rows=2 status=0 abi_us=28645
+K53 layer=36 rows=2 verified=1 ids_order=eaf4e300e13a25ec00ea50fce3085a53 0001
+K46 batch layer=36 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3755329 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=409636,1743907,237508,786599
+K2RT41 event=top8 seq=14 layer=36 status=0 valid=1 abi_us=5758 rows=2
+K46 routes layer=36 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46GDN layer=37 pd=1 rows=2 launches=24 waits=2 h2d=2221056 d2h=2221056 wall_ns=30423764
+K46GDN state layer=37 pd=1 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=37 rows=2 status=0 abi_us=30540
+K46GDN layer=38 pd=1 rows=2 launches=18 waits=2 h2d=2220032 d2h=2220032 wall_ns=28048094
+K46GDN state layer=38 pd=1 rows=2 hit=0 saved_h2d=0
+K46 gdn_graph layer=38 rows=2 status=0 abi_us=28398
+K53 layer=38 rows=2 verified=1 ids_order=d6875a1f6bf786a710875ad686f7c6b5 0001
+K46 batch layer=38 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3734649 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=382537,1743608,233298,800423
+K2RT41 event=top8 seq=15 layer=38 status=0 valid=1 abi_us=3846 rows=2
+K46 routes layer=38 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0
+K46 ordered_qsa panel=10 launches=3 waits=1
+K46 qsa_direct_multi layer=39 rows=2 physical_keys=256 visible_peak=2 panels=1 launches=3 waits=3
+K46 HC/shared layer=39 role=1 pd=1 ns=679561 h2d=32768 d2h=8256
+K41 layer=39 pd=1 status=0 launches=36 waits=4 ns=1925693 copy_ns=121841 validation_ns=59275 stages=200654,886701,125110,404650 h2d=8256 d2h=60736
+K42 wsd layer=39 pd=1 hits=8
+K2RT41 event=top8 seq=16 layer=39 status=0 valid=1 abi_us=1980 rows=1
+K46 HC/shared layer=39 role=2 pd=1 ns=326413 h2d=8192 d2h=8192
+K44 head ns=5631270 launch_ns=19762 wait_ns=4965404 upload_ns=41374 download_ns=564148
+K2RT44 event=head status=0 abi_us=5684

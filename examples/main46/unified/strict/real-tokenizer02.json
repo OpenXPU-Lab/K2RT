@@ -1,0 +1,393 @@
+{
+  "measure_sha256": "0f13f7ed8848d27511efd212517e736e842f216798567fd779d1632768babfc8",
+  "arms": {
+    "control": {
+      "field-ctx128-cold": {
+        "prompt_tokens": 128,
+        "record_sha256": "21100978d13b4c4165b55bd5b268dfecf6a9cc93b8dc35bb68c44a5fb7a385c1",
+        "prompt_ids_sha256": "81078784f5aea3cd2297f2486d7c21ff32d5062b5cb6f9967be0ae5dad1c7f1c",
+        "goal": {
+          "prompt_target": 128,
+          "role": "cold",
+          "answer_words": [
+            "basalt",
+            "amber"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 84,
+          "previous_prefix_tokens": 0,
+          "intervention_style": "control",
+          "lexical_group": "field",
+          "record_sha256": "21100978d13b4c4165b55bd5b268dfecf6a9cc93b8dc35bb68c44a5fb7a385c1",
+          "other_answer_words": [
+            "shale",
+            "onyx"
+          ]
+        },
+        "request_sha256": "872f233fa142af9fa6ac4143c7dcab2694207e86d8a3743bc64d42ee5925d08d"
+      },
+      "field-ctx128-reuse": {
+        "prompt_tokens": 128,
+        "record_sha256": "21100978d13b4c4165b55bd5b268dfecf6a9cc93b8dc35bb68c44a5fb7a385c1",
+        "prompt_ids_sha256": "5919822836e844ec7a9fb00c0fca5e8e359fcca67dc606fc99b2a10974bb6e78",
+        "goal": {
+          "prompt_target": 128,
+          "role": "reuse",
+          "answer_words": [
+            "shale",
+            "onyx"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 84,
+          "previous_prefix_tokens": 84,
+          "intervention_style": "control",
+          "lexical_group": "field",
+          "record_sha256": "21100978d13b4c4165b55bd5b268dfecf6a9cc93b8dc35bb68c44a5fb7a385c1",
+          "other_answer_words": [
+            "basalt",
+            "amber"
+          ]
+        },
+        "request_sha256": "7ffc6d992d222b7297b806c57b457543e48f1724b74254b31694cbbe96931be7"
+      },
+      "field-ctx512-cold": {
+        "prompt_tokens": 512,
+        "record_sha256": "ba80d86d29301d6c4c166fafc34ffe5c77c06695520510c4d5c68fa3fdf6db88",
+        "prompt_ids_sha256": "b078d82adf736fe40ff298ae0018cef48a338ff5e31f22480bc66b41d42ba3b8",
+        "goal": {
+          "prompt_target": 512,
+          "role": "cold",
+          "answer_words": [
+            "willow",
+            "copper"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 468,
+          "previous_prefix_tokens": 16,
+          "intervention_style": "control",
+          "lexical_group": "field",
+          "record_sha256": "ba80d86d29301d6c4c166fafc34ffe5c77c06695520510c4d5c68fa3fdf6db88",
+          "other_answer_words": [
+            "hazel",
+            "nickel"
+          ]
+        },
+        "request_sha256": "18be488d92304c8644107edac27257ee39c81fcd022bf5adc17958fb0fc856a4"
+      },
+      "field-ctx512-reuse": {
+        "prompt_tokens": 512,
+        "record_sha256": "ba80d86d29301d6c4c166fafc34ffe5c77c06695520510c4d5c68fa3fdf6db88",
+        "prompt_ids_sha256": "a1854e06f43181f0dcb8714465f796d5aea737a4d01b44ea5cd294d023075e06",
+        "goal": {
+          "prompt_target": 512,
+          "role": "reuse",
+          "answer_words": [
+            "hazel",
+            "nickel"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 468,
+          "previous_prefix_tokens": 468,
+          "intervention_style": "control",
+          "lexical_group": "field",
+          "record_sha256": "ba80d86d29301d6c4c166fafc34ffe5c77c06695520510c4d5c68fa3fdf6db88",
+          "other_answer_words": [
+            "willow",
+            "copper"
+          ]
+        },
+        "request_sha256": "8e4eaf12a7fee2409588361afae86329ec0307126a5608ef5396ccd80944b3a7"
+      },
+      "station-ctx128-cold": {
+        "prompt_tokens": 128,
+        "record_sha256": "a67067df7f305c783c3dc60a2fd4fd0455514c2928acf123c1678e1d0e2fdf40",
+        "prompt_ids_sha256": "49489d6039d54082d3a39b80150b29a2e2dbd1da436d8426bb20ef065e650de5",
+        "goal": {
+          "prompt_target": 128,
+          "role": "cold",
+          "answer_words": [
+            "otter",
+            "linen"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 84,
+          "previous_prefix_tokens": 16,
+          "intervention_style": "control",
+          "lexical_group": "station",
+          "record_sha256": "a67067df7f305c783c3dc60a2fd4fd0455514c2928acf123c1678e1d0e2fdf40",
+          "other_answer_words": [
+            "badger",
+            "velvet"
+          ]
+        },
+        "request_sha256": "4ed85cdb54b73d27bcf607eb85527038125e75e1e9fd7b797f34c581d9f9eba1"
+      },
+      "station-ctx128-reuse": {
+        "prompt_tokens": 128,
+        "record_sha256": "a67067df7f305c783c3dc60a2fd4fd0455514c2928acf123c1678e1d0e2fdf40",
+        "prompt_ids_sha256": "6251aea727672d3c0366cff50a5ecce0a5a327b3812e71ea8a57ac761166124c",
+        "goal": {
+          "prompt_target": 128,
+          "role": "reuse",
+          "answer_words": [
+            "badger",
+            "velvet"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 84,
+          "previous_prefix_tokens": 84,
+          "intervention_style": "control",
+          "lexical_group": "station",
+          "record_sha256": "a67067df7f305c783c3dc60a2fd4fd0455514c2928acf123c1678e1d0e2fdf40",
+          "other_answer_words": [
+            "otter",
+            "linen"
+          ]
+        },
+        "request_sha256": "3bceb39ca655605833866df5fdc7c3446c29d3b4d167b811b2a6b709cee8cf81"
+      },
+      "station-ctx512-cold": {
+        "prompt_tokens": 512,
+        "record_sha256": "9487de696b8574eed5d3c0a121c1d2d0b10cd0c9acef9341b895bc132a5c191d",
+        "prompt_ids_sha256": "35674bb259629916852156eb4550003fd0637bb4b500bb8c02bf7bfda43bfcfc",
+        "goal": {
+          "prompt_target": 512,
+          "role": "cold",
+          "answer_words": [
+            "spruce",
+            "quartz"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 468,
+          "previous_prefix_tokens": 16,
+          "intervention_style": "control",
+          "lexical_group": "station",
+          "record_sha256": "9487de696b8574eed5d3c0a121c1d2d0b10cd0c9acef9341b895bc132a5c191d",
+          "other_answer_words": [
+            "larch",
+            "agate"
+          ]
+        },
+        "request_sha256": "bac854899c232e777e73f8b457433c2250a2c1c591c320b62ad067faa6f33406"
+      },
+      "station-ctx512-reuse": {
+        "prompt_tokens": 512,
+        "record_sha256": "9487de696b8574eed5d3c0a121c1d2d0b10cd0c9acef9341b895bc132a5c191d",
+        "prompt_ids_sha256": "dcc9dbe123d020c43cec67f82e06c279b8aba8c7a456ce937f157dbd525ca82c",
+        "goal": {
+          "prompt_target": 512,
+          "role": "reuse",
+          "answer_words": [
+            "larch",
+            "agate"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 468,
+          "previous_prefix_tokens": 468,
+          "intervention_style": "control",
+          "lexical_group": "station",
+          "record_sha256": "9487de696b8574eed5d3c0a121c1d2d0b10cd0c9acef9341b895bc132a5c191d",
+          "other_answer_words": [
+            "spruce",
+            "quartz"
+          ]
+        },
+        "request_sha256": "d11854d61946107b73cdc2c8368724a5dbb56f6dab723e104f07efc3d0ff29a5"
+      }
+    },
+    "explicit": {
+      "field-ctx128-cold": {
+        "prompt_tokens": 128,
+        "record_sha256": "21100978d13b4c4165b55bd5b268dfecf6a9cc93b8dc35bb68c44a5fb7a385c1",
+        "prompt_ids_sha256": "85e378c109a2a5e98661980b4d01372512d0da4d36c0d57b97db25547f2510fb",
+        "goal": {
+          "prompt_target": 128,
+          "role": "cold",
+          "answer_words": [
+            "basalt",
+            "amber"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 84,
+          "previous_prefix_tokens": 0,
+          "intervention_style": "explicit",
+          "lexical_group": "field",
+          "record_sha256": "21100978d13b4c4165b55bd5b268dfecf6a9cc93b8dc35bb68c44a5fb7a385c1",
+          "other_answer_words": [
+            "shale",
+            "onyx"
+          ]
+        },
+        "request_sha256": "27812df63f984c8799a81379613f6b313b57d57cd574bc63c97306bc32eb8f0a"
+      },
+      "field-ctx128-reuse": {
+        "prompt_tokens": 128,
+        "record_sha256": "21100978d13b4c4165b55bd5b268dfecf6a9cc93b8dc35bb68c44a5fb7a385c1",
+        "prompt_ids_sha256": "a892d0bab062b49fabba76bc1120430755e7beb34c0fa4d651f5e68d85305eec",
+        "goal": {
+          "prompt_target": 128,
+          "role": "reuse",
+          "answer_words": [
+            "shale",
+            "onyx"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 84,
+          "previous_prefix_tokens": 84,
+          "intervention_style": "explicit",
+          "lexical_group": "field",
+          "record_sha256": "21100978d13b4c4165b55bd5b268dfecf6a9cc93b8dc35bb68c44a5fb7a385c1",
+          "other_answer_words": [
+            "basalt",
+            "amber"
+          ]
+        },
+        "request_sha256": "45579566e115ee91c3cf11d09d2060f2e023dececeb43f5a146a58c4867e025c"
+      },
+      "field-ctx512-cold": {
+        "prompt_tokens": 512,
+        "record_sha256": "ba80d86d29301d6c4c166fafc34ffe5c77c06695520510c4d5c68fa3fdf6db88",
+        "prompt_ids_sha256": "9b213b2a7af55781100263a49d788ab6c022650e4fc44f77b011b342d2e0c338",
+        "goal": {
+          "prompt_target": 512,
+          "role": "cold",
+          "answer_words": [
+            "willow",
+            "copper"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 468,
+          "previous_prefix_tokens": 16,
+          "intervention_style": "explicit",
+          "lexical_group": "field",
+          "record_sha256": "ba80d86d29301d6c4c166fafc34ffe5c77c06695520510c4d5c68fa3fdf6db88",
+          "other_answer_words": [
+            "hazel",
+            "nickel"
+          ]
+        },
+        "request_sha256": "899e4150b7d42980d80a3a1ede15c3007d41c1e119ca81e72d83351838bc65a6"
+      },
+      "field-ctx512-reuse": {
+        "prompt_tokens": 512,
+        "record_sha256": "ba80d86d29301d6c4c166fafc34ffe5c77c06695520510c4d5c68fa3fdf6db88",
+        "prompt_ids_sha256": "314d888c57d8cd029075d67e5c7ff05cab916970fbc3f33af64ea38d95129248",
+        "goal": {
+          "prompt_target": 512,
+          "role": "reuse",
+          "answer_words": [
+            "hazel",
+            "nickel"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 468,
+          "previous_prefix_tokens": 468,
+          "intervention_style": "explicit",
+          "lexical_group": "field",
+          "record_sha256": "ba80d86d29301d6c4c166fafc34ffe5c77c06695520510c4d5c68fa3fdf6db88",
+          "other_answer_words": [
+            "willow",
+            "copper"
+          ]
+        },
+        "request_sha256": "8a172cc8d17ff8ed021314c1e536553a98cd6ca56bfa8673e1bc8f8a9a39aed2"
+      },
+      "station-ctx128-cold": {
+        "prompt_tokens": 128,
+        "record_sha256": "a67067df7f305c783c3dc60a2fd4fd0455514c2928acf123c1678e1d0e2fdf40",
+        "prompt_ids_sha256": "69c67a53fe833f53a142ef4a0e4450a8265bb8b1a0076de5da7e3002fb551050",
+        "goal": {
+          "prompt_target": 128,
+          "role": "cold",
+          "answer_words": [
+            "otter",
+            "linen"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 84,
+          "previous_prefix_tokens": 16,
+          "intervention_style": "explicit",
+          "lexical_group": "station",
+          "record_sha256": "a67067df7f305c783c3dc60a2fd4fd0455514c2928acf123c1678e1d0e2fdf40",
+          "other_answer_words": [
+            "badger",
+            "velvet"
+          ]
+        },
+        "request_sha256": "0ac03b2337d85fd15e6234e32247157551f5c11ae8bfe23725fd9c44e1ba34bd"
+      },
+      "station-ctx128-reuse": {
+        "prompt_tokens": 128,
+        "record_sha256": "a67067df7f305c783c3dc60a2fd4fd0455514c2928acf123c1678e1d0e2fdf40",
+        "prompt_ids_sha256": "854e59bb4811d37ed7f005839d3ed44eb8f6606bbb36e07a8788cc4415d1bc8d",
+        "goal": {
+          "prompt_target": 128,
+          "role": "reuse",
+          "answer_words": [
+            "badger",
+            "velvet"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 84,
+          "previous_prefix_tokens": 84,
+          "intervention_style": "explicit",
+          "lexical_group": "station",
+          "record_sha256": "a67067df7f305c783c3dc60a2fd4fd0455514c2928acf123c1678e1d0e2fdf40",
+          "other_answer_words": [
+            "otter",
+            "linen"
+          ]
+        },
+        "request_sha256": "a8953516a54064275bcc5e6b111ea596c7d5333886b2d34aeda35dcd9028742d"
+      },
+      "station-ctx512-cold": {
+        "prompt_tokens": 512,
+        "record_sha256": "9487de696b8574eed5d3c0a121c1d2d0b10cd0c9acef9341b895bc132a5c191d",
+        "prompt_ids_sha256": "c65f326bbd649cab822a8717bfbd0994968fa0a8d5e7daa1e3cb333844c25b28",
+        "goal": {
+          "prompt_target": 512,
+          "role": "cold",
+          "answer_words": [
+            "spruce",
+            "quartz"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 468,
+          "previous_prefix_tokens": 16,
+          "intervention_style": "explicit",
+          "lexical_group": "station",
+          "record_sha256": "9487de696b8574eed5d3c0a121c1d2d0b10cd0c9acef9341b895bc132a5c191d",
+          "other_answer_words": [
+            "larch",
+            "agate"
+          ]
+        },
+        "request_sha256": "ebfad6e4893f4124068081920602b63117d79c22e262df8b666545ca3cee8908"
+      },
+      "station-ctx512-reuse": {
+        "prompt_tokens": 512,
+        "record_sha256": "9487de696b8574eed5d3c0a121c1d2d0b10cd0c9acef9341b895bc132a5c191d",
+        "prompt_ids_sha256": "5749c40650a3b2c62fd235244af39b27debf9ae12ebbacf11098251f7c0a7070",
+        "goal": {
+          "prompt_target": 512,
+          "role": "reuse",
+          "answer_words": [
+            "larch",
+            "agate"
+          ],
+          "prefix_reuse_enabled": false,
+          "shared_prefix_tokens": 468,
+          "previous_prefix_tokens": 468,
+          "intervention_style": "explicit",
+          "lexical_group": "station",
+          "record_sha256": "9487de696b8574eed5d3c0a121c1d2d0b10cd0c9acef9341b895bc132a5c191d",
+          "other_answer_words": [
+            "spruce",
+            "quartz"
+          ]
+        },
+        "request_sha256": "4ddc21784617dba94092699eeac31ddaec8f92e85c9a48aac224bfbc5d92758a"
+      }
+    }
+  }
+}

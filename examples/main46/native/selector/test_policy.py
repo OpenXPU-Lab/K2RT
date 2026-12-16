@@ -12,11 +12,11 @@ from selector_env import validate
 
 
 def spec(recipe="rollback"):
-    return {"recipe":recipe, "request":{"rows":1, "visible_keys":29, "physical_slots":256,
+    return {"recipe":recipe, "request":{"rows":32 if RECIPES[recipe].panel512 else 1, "visible_keys":32 if RECIPES[recipe].panel512 else 29, "physical_slots":256,
              "strict_retrieval":False, "workload":"unspecified", "native_numeric_admitted":True},
             "inventories":{recipe:{"engine":"1"*64, "provider":"2"*64, "model_receipt":"3"*64,
                  "cpu_backend":"4"*64, "native_runtime":"5"*64, "provider_config":"6"*64,
-                 "typed_plan":inv_typed_plan(MAIN), "loaded_slots":list(RECIPES[recipe].slots or (14,14)),
+                 "typed_plan":inv_typed_plan(MAIN, RECIPES[recipe].lane302), "loaded_slots":list(RECIPES[recipe].slots or (14,14)),
                  "free_slots":[56,56], "usable_hbm":[8<<30,8<<30],
                  "resident_hbm":[3200000000,5600000000], "admitted":True}}}
 
@@ -41,6 +41,24 @@ class PolicyTest(unittest.TestCase):
         args["request"]["strict_retrieval"]=False
         args["inventories"]["rollback"]["free_slots"]=[12,32]
         self.assertEqual(select(args)["engine_arm"],"cpu")
+
+    def test_lane_plan(self):
+        args = spec("lane-512")
+        args["request"].update(rows=4, visible_keys=512, physical_slots=512)
+        out = select(args)
+        self.assertEqual(out["native_entry"]["qsa"], "k2rt46_qsa_tile_v1")
+        self.assertEqual(out["limits"]["programs"], [43, 41])
+        self.assertEqual(sum(len(op["recurrent"]["commands"]) for op in out["operators"]
+                             if op["recurrent"]), 302)
+        for name, val in (("typed_plan", inv_typed_plan(MAIN)), ("loaded_slots", [42,40]),
+                          ("free_slots", [42,41]), ("usable_hbm", [4000000000, 6240000000])):
+            invalid = copy.deepcopy(args)
+            invalid["inventories"]["lane-512"][name] = val
+            with self.assertRaises(ValueError):
+                select(invalid)
+        args["request"].update(visible_keys=511)
+        with self.assertRaises(ValueError):
+            select(args)
 
     def test_invalid_compositions(self):
         tests=(

@@ -63,3 +63,9 @@ python3 -IB "$here/unified/boundary.py"
 bash "$op/q5_lane8/test.sh"
 bash "$here/native/selector/test.sh"
 python3 -IB "$here/unified/panel512/test_account.py"
+python3 -B -m unittest discover -s "$here/unified/strict" -p 'test_gate.py'
+python3 -IB "$here/unified/fixed512.py"
+python3 -IB "$here/unified/ordered54/measured/verify.py" --negative
+bash "$here/unified/dualproof/test.sh" "$root/examples/main45/native/q6.hpp" "$root/native/kl1" "$tmp/p/backends/kl1/v04" "$tmp/p/include" "$tmp/dualproof"
+python3 -IB "$here/unified/dualproof/convert.py" verify "$here/unified/dualproof/measured.json"
+bash "$here/unified/ordered54/test.sh" "$here/native/m32"

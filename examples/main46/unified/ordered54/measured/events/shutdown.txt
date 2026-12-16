@@ -1,0 +1,2 @@
+K41 before_close report_rc=0 attempts=82838 h2d=10400275008 d2h=631946240 pending=0 ambiguous=0 pinned=3 failed=0 status=0 sdk=0
+K41 closed=1 rc=0 pd0=660 pd1=1105 launches=82838 waits=4322

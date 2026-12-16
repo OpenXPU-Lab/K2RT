@@ -32,9 +32,20 @@ class Recipe:
     hc: bool
     environment: tuple[str, ...] = ()
     pairing: tuple[str, str] | None = None
+    panel512: bool = False
+    lane302: bool = False
 
+
+TILES = COMMON + ("K2RT46_HC_SHARED", "K2RT46_QSA_DIRECT_WIDE",
+                  "K2RT46_QSA_DIRECT_512", "K2RT46_QSA_TILE_STREAM")
 
 RECIPES = {
+    "lane-batch-512": Recipe("m43q512lpbatch", 32, 512, (43, 41), 56, True, True, True,
+                             TILES + ("K2RT46_GDN_CACHE_BATCH",), ("m43q512lptoken", "m43q512lpbatch"),
+                             panel512=True, lane302=True),
+    "ordered-512": Recipe("m43q512o1", 32, 512, (42, 40), 56, True, True, True, TILES, panel512=True),
+    "lane-512": Recipe("m43q512l1", 32, 512, (43, 41), 56, True, True, True, TILES,
+                       panel512=True, lane302=True),
     "rollback": Recipe(None, 8, 0, None, 32, False, False, False),
     "wide": Recipe("m43widea", 16, 0, (18, 18), 32, False, False, False),
     "joint-gdn": Recipe("m43gdnd", 8, 0, (29, 29), 32, True, False, False),
@@ -69,8 +80,26 @@ def inputs(main):
     return read_json(main/"unified/runs.json"), read_json(main/"native/gdn/images.json")
 
 
-def inv_typed_plan(main):
-    return sha256((main/"native/gdn/images.json").read_bytes()).hexdigest()
+def plan_file(main, lane):
+    return main / ("native/selector/lane302.json" if lane else "native/gdn/images.json")
+
+
+def inv_typed_plan(main, lane=False):
+    return sha256(plan_file(main, lane).read_bytes()).hexdigest()
+
+
+def lane_schedule(main, run, original):
+    table = read_json(plan_file(main, True))
+    need(len(table["programs"]) == 19, "program count")
+    for x, ref in zip(table["layers"], original["layers"], strict=True):
+        need(all(x[k] == ref[k] for k in ("layer", "pd", "shape")), "GDN input contract")
+        item = run["by_layer"][str(x["layer"])]
+        need(len(x["commands"]) * item["rows"] == item["launches"] and
+             all(op in table["programs"] for op in x["commands"]), "measured command inventory")
+        if x["layer"] in (8, 17):
+            need(x["commands"][:4] == ["lane_encode", "probe", "probe", "lane_fold"], "lane scope")
+    need(sum(len(x["commands"]) for x in table["layers"]) == 302, "GDN row")
+    return table
 
 
 def cost(run):
@@ -127,8 +156,10 @@ def lower_layers(recipe, typed, request):
         if layer in gdn:
             item["attention"] = "cpu"
             item["recurrent"] = {"abi": "k2rt46_gdn_v1", "shape": gdn[layer]["shape"]} if recipe.recurrent else "cpu"
+            if recipe.lane302:
+                item["recurrent"].update(commands=gdn[layer]["commands"], base=gdn[layer]["base"])
         else:
-            item.update(attention={"abi": "k2rt46_qsa_direct_v1", "pd": 0}
+            item.update(attention={"abi": "k2rt46_qsa_tile_v1" if recipe.panel512 else "k2rt46_qsa_direct_v1", "pd": 0}
                         if native_qsa else "cpu", recurrent=None)
         result.append(item)
     return result
@@ -208,14 +239,16 @@ def select(spec, main=MAIN):
             raise ValueError("HBM inventory")
         need(request["native_numeric_admitted"], "native numeric gate")
         need(not request["strict_retrieval"], "no strict retrieval qualification")
+        if r.lane302:
+            typed = lane_schedule(main, run, typed)
         if r.recurrent:
-            need(inv_typed_plan(main) == inventory["typed_plan"], "typed plan digest")
+            need(inv_typed_plan(main, r.lane302) == inventory["typed_plan"], "typed plan digest")
         if r.qsa:
             need(request["rows"] <= r.rows and 0 < request["visible_keys"] <= r.keys
-                 and request["physical_slots"] == 256, "QSA outside sealed graph range")
+                 and request["physical_slots"] in ((256, 512) if r.panel512 else (256,)), "QSA outside sealed graph range")
             need(any((e["rows"],e["visible_peak"],e["physical_keys"]) ==
                  (request["rows"],request["visible_keys"],request["physical_slots"])
-                 for e in run["qsa"]["events"]), "unobserved QSA row/KV combination")
+                 for e in run["panels512" if r.panel512 else "qsa"]["events"]), "unobserved QSA row/KV combination")
         else:
             need(request["rows"] <= r.rows, "rows outside reviewed route")
         chosen = (name, r, inventory, run, peak)
@@ -232,11 +265,11 @@ def select(spec, main=MAIN):
             "rowwise": True, "layers": list(ROUTED),
             "native_entry": {"layers_csv": ",".join(map(str, ROUTED)), "rowwise": True,
                 "gdn": "k2rt46_gdn_v1" if r.recurrent else None,
-                "qsa": "k2rt46_qsa_direct_v1" if r.qsa else None,
+                "qsa": ("k2rt46_qsa_tile_v1" if r.panel512 else "k2rt46_qsa_direct_v1") if r.qsa else None,
                 "head": "k2rt44_head_v1", "shared": "k2rt46_hc_shared_host_v1" if r.hc else None},
             "artifacts": {k:inv[k] for k in ARTIFACTS},
             "limits": {"prefill_rows": r.rows, "qsa_visible_keys": r.keys,
-                       "qsa_physical_slots": 256 if r.qsa else None,
+                       "qsa_physical_slots": request["physical_slots"] if r.qsa else None,
                        "observed_hbm": peak, "resident_hbm": inv["resident_hbm"], "programs": inv["loaded_slots"],
                        "program_cap": r.cap, "state": layouts(typed) if r.recurrent else None},
             "operators": lower_layers(r,typed,request),

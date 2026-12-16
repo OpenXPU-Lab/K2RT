@@ -1,0 +1,68 @@
+{
+  "status": "request_contract_only",
+  "arms": {
+    "reuse_off": {
+      "cold": {
+        "request_sha256": "1e55d5009dd514a82cc4c5689d1ecb9971ebaa73a8026adbc55aa13fb7c6feb7",
+        "rendered_ids_sha256": "7c3e0292393aa63cc42aed039cb4b002216b9c22d7753766348e0cb1cbc1a700",
+        "prompt_tokens": 2048,
+        "generation_cap": 32,
+        "required_with_reserve": 2088,
+        "context_tokens": 4096,
+        "headroom_tokens": 2008,
+        "shared_prefix_tokens": 2033,
+        "answers": [
+          "maple",
+          "agate"
+        ]
+      },
+      "reuse": {
+        "request_sha256": "b65ddfeba451a98591ecb8d46f72b025ea1edeba5de096f6f65740dc8897450d",
+        "rendered_ids_sha256": "28c426597c1b729122875f13b96a9300c848db6f42bc74e20adf27e151798529",
+        "prompt_tokens": 2048,
+        "generation_cap": 32,
+        "required_with_reserve": 2088,
+        "context_tokens": 4096,
+        "headroom_tokens": 2008,
+        "shared_prefix_tokens": 2033,
+        "answers": [
+          "willow",
+          "sapphire"
+        ]
+      }
+    },
+    "reuse_on": {
+      "cold": {
+        "request_sha256": "1e55d5009dd514a82cc4c5689d1ecb9971ebaa73a8026adbc55aa13fb7c6feb7",
+        "rendered_ids_sha256": "7c3e0292393aa63cc42aed039cb4b002216b9c22d7753766348e0cb1cbc1a700",
+        "prompt_tokens": 2048,
+        "generation_cap": 32,
+        "required_with_reserve": 2088,
+        "context_tokens": 4096,
+        "headroom_tokens": 2008,
+        "shared_prefix_tokens": 2033,
+        "answers": [
+          "maple",
+          "agate"
+        ]
+      },
+      "reuse": {
+        "request_sha256": "b65ddfeba451a98591ecb8d46f72b025ea1edeba5de096f6f65740dc8897450d",
+        "rendered_ids_sha256": "28c426597c1b729122875f13b96a9300c848db6f42bc74e20adf27e151798529",
+        "prompt_tokens": 2048,
+        "generation_cap": 32,
+        "required_with_reserve": 2088,
+        "context_tokens": 4096,
+        "headroom_tokens": 2008,
+        "shared_prefix_tokens": 2033,
+        "answers": [
+          "willow",
+          "sapphire"
+        ]
+      }
+    }
+  },
+  "same_role_payload_and_ids_equal": true,
+  "observed_reuse_qualified": false,
+  "strict_measure_sha256": "0f13f7ed8848d27511efd212517e736e842f216798567fd779d1632768babfc8"
+}

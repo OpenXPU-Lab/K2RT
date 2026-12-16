@@ -1,0 +1,323 @@
+{
+  "protocol_sha256": "99415d98e44480da7f5d8f1e00f1260176cf6636cbf886df8c44e31d2be1cd64",
+  "short_cache_off": {
+    "ctx128-cold": {
+      "goal": {
+        "prompt_target": 128,
+        "role": "cold",
+        "answer_words": [
+          "cedar",
+          "coral"
+        ],
+        "prefix_reuse_enabled": false,
+        "shared_prefix_tokens": 115,
+        "previous_prefix_tokens": 0
+      },
+      "request_sha256": "f5df15d1449168796dfbc12623d4fc5ead527b30469fa11746016bd8108be607",
+      "cache_contract": true,
+      "acceptance": "boundary_answer_mismatch",
+      "reused": 0,
+      "first_id": 5692,
+      "raw_sse_sha256": "efec2094fc12af9d69607d8e8e16ca8eeae4b25c7c9e1dfb8d5af2b386881841",
+      "raw_text": "Entry A: cedar, coral",
+      "strict_words": false,
+      "codes_ordered": true,
+      "other_entry_ordered": false,
+      "other_entry_mentioned": false,
+      "sampled_ids_sha256": "a1f496b7ec071d3f6b9548f6136d60f751df179df4ee39099d633cd8d3612609",
+      "prompt_ids_sha256": "132fb6cfc7dc0b7602f36c0a3aa6f5fb8865d1c40dbc20836f7c563d7e0c81b9"
+    },
+    "ctx128-reuse": {
+      "goal": {
+        "prompt_target": 128,
+        "role": "reuse",
+        "answer_words": [
+          "alder",
+          "pearl"
+        ],
+        "prefix_reuse_enabled": false,
+        "shared_prefix_tokens": 115,
+        "previous_prefix_tokens": 115
+      },
+      "request_sha256": "372d64bb5553795dbd1a030d26006120497db69371b3a3def07bb904a4cd6fde",
+      "cache_contract": true,
+      "acceptance": "boundary_answer_mismatch",
+      "reused": 0,
+      "first_id": 33,
+      "raw_sse_sha256": "74ded6f7b30ea7d989e9a1a067264fa0437b78cd1257c2e306059cebaa9e266e",
+      "raw_text": "B: alder, pearl",
+      "strict_words": false,
+      "codes_ordered": true,
+      "other_entry_ordered": false,
+      "other_entry_mentioned": false,
+      "sampled_ids_sha256": "58c6709e58d04c0525dacf2eb6d74f78c84fa8b0053bd0b485b191e3d6ee9455",
+      "prompt_ids_sha256": "57e6bc73399e75cbe4e7c88f8513388a5830b889a8d587847ee0e125093139e2"
+    },
+    "ctx512-cold": {
+      "goal": {
+        "prompt_target": 512,
+        "role": "cold",
+        "answer_words": [
+          "oak",
+          "topaz"
+        ],
+        "prefix_reuse_enabled": false,
+        "shared_prefix_tokens": 498,
+        "previous_prefix_tokens": 16
+      },
+      "request_sha256": "993d6d0f7447dbf693ae017c9de7dab46edb0baf22b95aee02d17abbe0ffaaad",
+      "cache_contract": true,
+      "acceptance": "boundary_answer_mismatch",
+      "reused": 0,
+      "first_id": 27775,
+      "raw_sse_sha256": "be0b42c4c9f805383aa9904d851f98b56ae2c4001dcde787d9ec1597d6c46a86",
+      "raw_text": "Based on the bulletin archive, entry A's opening code is **oak** and closing code is **topaz**.\n\n**A, A**",
+      "strict_words": false,
+      "codes_ordered": true,
+      "other_entry_ordered": false,
+      "other_entry_mentioned": false,
+      "sampled_ids_sha256": "e69172c9b268015678306299c10923cd66f8111d9bbac53210708c925d105ca0",
+      "prompt_ids_sha256": "369b1970a81f94b856cd4d568c8784efc1c20180e78eeb043a24a1642350a74a"
+    },
+    "ctx512-reuse": {
+      "goal": {
+        "prompt_target": 512,
+        "role": "reuse",
+        "answer_words": [
+          "birch",
+          "garnet"
+        ],
+        "prefix_reuse_enabled": false,
+        "shared_prefix_tokens": 498,
+        "previous_prefix_tokens": 498
+      },
+      "request_sha256": "82f3343b53d7337ccb752ada4b238fe9e691d89cc7abc1fd88f75be843ebcb1d",
+      "cache_contract": true,
+      "acceptance": "boundary_answer_mismatch",
+      "reused": 0,
+      "first_id": 27775,
+      "raw_sse_sha256": "100f699f9eba95377cde956f0f7181e2b43b0531c1d8be489623b83ba820adb9",
+      "raw_text": "Based on the bulletin, entry B has:\n\n- **Opening code: B = birch**\n- **Closing code: B = garnet**",
+      "strict_words": false,
+      "codes_ordered": true,
+      "other_entry_ordered": false,
+      "other_entry_mentioned": false,
+      "sampled_ids_sha256": "bbc7e6a27a1fe1ef377d49f68374e448faeca4b35727c2bbe2a495af593c3e58",
+      "prompt_ids_sha256": "87d7f8244e5f174d319bb2ccc7d5fc03ac2357d34608fd633f60c0487cadc592"
+    }
+  },
+  "short_cache_on": {
+    "ctx128-cold": {
+      "goal": {
+        "prompt_target": 128,
+        "role": "cold",
+        "answer_words": [
+          "cedar",
+          "coral"
+        ],
+        "prefix_reuse_enabled": true,
+        "shared_prefix_tokens": 115,
+        "previous_prefix_tokens": 0
+      },
+      "request_sha256": "f5df15d1449168796dfbc12623d4fc5ead527b30469fa11746016bd8108be607",
+      "cache_contract": true,
+      "acceptance": "boundary_answer_mismatch",
+      "reused": 0,
+      "first_id": 5692,
+      "raw_sse_sha256": "8648e48680dd3b1217766e7ca7fd0bb7aa145c2fac69f341f917732099cba1e1",
+      "raw_text": "Entry A: cedar, coral",
+      "strict_words": false,
+      "codes_ordered": true,
+      "other_entry_ordered": false,
+      "other_entry_mentioned": false,
+      "sampled_ids_sha256": "a1f496b7ec071d3f6b9548f6136d60f751df179df4ee39099d633cd8d3612609",
+      "prompt_ids_sha256": "132fb6cfc7dc0b7602f36c0a3aa6f5fb8865d1c40dbc20836f7c563d7e0c81b9"
+    },
+    "ctx128-reuse": {
+      "goal": {
+        "prompt_target": 128,
+        "role": "reuse",
+        "answer_words": [
+          "alder",
+          "pearl"
+        ],
+        "prefix_reuse_enabled": true,
+        "shared_prefix_tokens": 115,
+        "previous_prefix_tokens": 115
+      },
+      "request_sha256": "372d64bb5553795dbd1a030d26006120497db69371b3a3def07bb904a4cd6fde",
+      "cache_contract": true,
+      "acceptance": "boundary_answer_mismatch",
+      "reused": 96,
+      "first_id": 33,
+      "raw_sse_sha256": "9da0d954d6327e37c4d5307701f441315c079a331785ae36d193dc09d6689fa6",
+      "raw_text": "B: alder, pearl",
+      "strict_words": false,
+      "codes_ordered": true,
+      "other_entry_ordered": false,
+      "other_entry_mentioned": false,
+      "sampled_ids_sha256": "58c6709e58d04c0525dacf2eb6d74f78c84fa8b0053bd0b485b191e3d6ee9455",
+      "prompt_ids_sha256": "57e6bc73399e75cbe4e7c88f8513388a5830b889a8d587847ee0e125093139e2"
+    },
+    "ctx512-cold": {
+      "goal": {
+        "prompt_target": 512,
+        "role": "cold",
+        "answer_words": [
+          "oak",
+          "topaz"
+        ],
+        "prefix_reuse_enabled": true,
+        "shared_prefix_tokens": 498,
+        "previous_prefix_tokens": 16
+      },
+      "request_sha256": "993d6d0f7447dbf693ae017c9de7dab46edb0baf22b95aee02d17abbe0ffaaad",
+      "cache_contract": true,
+      "acceptance": "boundary_answer_mismatch",
+      "reused": 0,
+      "first_id": 27775,
+      "raw_sse_sha256": "203d1bdb0a0bbcaafef1cc5093b154e5e3a863d1763e1b9832512ba37b869320",
+      "raw_text": "Based on the bulletin archive, entry A's opening code is **oak** and closing code is **topaz**.\n\n**A, A**",
+      "strict_words": false,
+      "codes_ordered": true,
+      "other_entry_ordered": false,
+      "other_entry_mentioned": false,
+      "sampled_ids_sha256": "e69172c9b268015678306299c10923cd66f8111d9bbac53210708c925d105ca0",
+      "prompt_ids_sha256": "369b1970a81f94b856cd4d568c8784efc1c20180e78eeb043a24a1642350a74a"
+    },
+    "ctx512-reuse": {
+      "goal": {
+        "prompt_target": 512,
+        "role": "reuse",
+        "answer_words": [
+          "birch",
+          "garnet"
+        ],
+        "prefix_reuse_enabled": true,
+        "shared_prefix_tokens": 498,
+        "previous_prefix_tokens": 498
+      },
+      "request_sha256": "82f3343b53d7337ccb752ada4b238fe9e691d89cc7abc1fd88f75be843ebcb1d",
+      "cache_contract": true,
+      "acceptance": "boundary_answer_mismatch",
+      "reused": 480,
+      "first_id": 27775,
+      "raw_sse_sha256": "83d3752944945a8625677c44f9440ea46fe4d00e2afa7879737c24653bd9bdf9",
+      "raw_text": "Based on the bulletin, entry B has:\n\n- **Opening code: B = birch**\n- **Closing code: B = garnet**",
+      "strict_words": false,
+      "codes_ordered": true,
+      "other_entry_ordered": false,
+      "other_entry_mentioned": false,
+      "sampled_ids_sha256": "bbc7e6a27a1fe1ef377d49f68374e448faeca4b35727c2bbe2a495af593c3e58",
+      "prompt_ids_sha256": "87d7f8244e5f174d319bb2ccc7d5fc03ac2357d34608fd633f60c0487cadc592"
+    }
+  },
+  "paired": {
+    "ctx128-cold": {
+      "sampled_ids_equal": true,
+      "restored_off": 0,
+      "restored_on": 0
+    },
+    "ctx128-reuse": {
+      "sampled_ids_equal": true,
+      "restored_off": 0,
+      "restored_on": 96
+    },
+    "ctx512-cold": {
+      "sampled_ids_equal": true,
+      "restored_off": 0,
+      "restored_on": 0
+    },
+    "ctx512-reuse": {
+      "sampled_ids_equal": true,
+      "restored_off": 0,
+      "restored_on": 480
+    }
+  },
+  "long": {
+    "ctx2048-cold": {
+      "record_sha256": "7f1705c7abb178e90c441d2312e09878b5b3aac8da72125724be6809550e9ed3",
+      "prompt_tokens": 2048,
+      "restored": 0,
+      "finish": "length",
+      "historical_exact": false,
+      "raw_sse_verified": true,
+      "completion_tokens": 32,
+      "elapsed_seconds": 168.11980672198115,
+      "raw_text": "# Entry A: Opening and Closing Codes\n\n## Opening Code: **A = Maple**\n## Closing Code: **A = Agate**\n\nThe archive",
+      "strict_words": false,
+      "codes_ordered": true,
+      "other_entry_ordered": false,
+      "other_entry_mentioned": false
+    },
+    "ctx4032-cold": {
+      "record_sha256": "5653d7a89bd4f534a48742fe58e98ea21bb038da62200f6d9f4045f8f3a515a3",
+      "prompt_tokens": 4032,
+      "restored": 0,
+      "finish": "length",
+      "historical_exact": false,
+      "raw_sse_verified": true,
+      "completion_tokens": 32,
+      "elapsed_seconds": 322.8995175,
+      "raw_text": "## Result for Entry A\n\n**Opening code: spruce**\n**Closing code: opal**\n\n### Reasoning\n\nThe archive header defines the code",
+      "strict_words": false,
+      "codes_ordered": true,
+      "other_entry_ordered": false,
+      "other_entry_mentioned": false
+    }
+  },
+  "short_retirement": {
+    "off": {
+      "exit_sha256": "95af2bd0bf7a59996d38be03d161696165df441d8635abf87e314f0605ac5489",
+      "queue_delta": [
+        [
+          0,
+          0,
+          240028,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          418308,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "retired_processes": 2
+    },
+    "on": {
+      "exit_sha256": "aa64f5288d01de34b2892a30d075afbbd2c48a6ec03232776eee2248d9e30fb5",
+      "queue_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          139348,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          244220,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "retired_processes": 2
+    }
+  }
+}

@@ -13,7 +13,7 @@ remain in the existing owner.
   then compares complete request wall time. All other prices are reported as
   observations of their named fixtures.
 - An explicit recipe selects one existing composition. Arbitrary flags,
-  per-layer image substitutions, wide QSA, normal10 and multirow HC do not
+  per-layer image substitutions, unlisted wide QSA, standalone normal10 and multirow HC do not
   enter this deployment policy. Strict retrieval remains unqualified.
 
 ## Input and deployment
@@ -67,3 +67,22 @@ checks budgets, physical KV and numeric restrictions, paired full-request
 selection, denial of unpublished compositions and launch identity checks.
 This suite opens no device. It does not provide performance or quality
 evidence beyond the pinned historical ledger.
+
+## Extended explicit profiles
+
+Use ordered-512 or lane-512 only for an independently admitted provider.
+These options require an observed query width, physical cache size and
+visible peak triple. They select the retained QSA tile ABI. The latter uses
+43 and 41 registrations. It requires the digest of lane302.json in place
+of the original images.json. Regenerate it from the final compiled source
+table with python -IB inspect_lane.py path/to/gdn46_data.inc and compare
+the bytes with the committed JSON using LF endings. Layer 8 and layer 17
+keep the eight-lane reduction, and the plan returns each layer's exact
+kernel sequence and offsets. The 512 samples diverged at token six across
+these two implementations. Neither is auto-selected. Exceeding the sealed
+shape or changing the table requires new admission.
+
+The explicit lane-batch-512 profile uses the separately tested GDN batch
+cache overlay. Admission still requires the same lane table, program counts
+and exact QSA geometry. All runtime objects must come from the approved
+batch-capable build. The comparison applies only to the fixed 512 prompt.
