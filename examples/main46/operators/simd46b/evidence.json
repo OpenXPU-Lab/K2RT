@@ -1,0 +1,409 @@
+{
+  "cpu": "Intel(R) Core(TM) i3-9100T CPU @ 3.10GHz",
+  "hbm_bytes": {
+    "after-allocation": [
+      41811968,
+      0
+    ],
+    "after-binding": [
+      42205184,
+      0
+    ],
+    "before-open": [
+      0,
+      0
+    ]
+  },
+  "images_sha256": "fab144ff81ce3699bed71d45dc0477f01a148e4079e4dd58f82398e78f7a512c",
+  "launches": [
+    114,
+    0
+  ],
+  "offline": {
+    "counts": {
+      "k256_rows": 5701632,
+      "scaled_int_over_2pow24": 0,
+      "unsplit_differences": 0,
+      "words_p": 45613056,
+      "words_y": 614400
+    },
+    "matrices": [
+      "out-l01",
+      "out-l04",
+      "out-l05",
+      "out-l10",
+      "out-l13",
+      "out-l14",
+      "out-l16",
+      "out-l17",
+      "out-l18",
+      "out-l20",
+      "out-l21",
+      "out-l22",
+      "out-l26",
+      "out-l29",
+      "out-l33",
+      "out-l37",
+      "qkvz-l08",
+      "qkvz-l10",
+      "qkvz-l12",
+      "qkvz-l13",
+      "qkvz-l14",
+      "qkvz-l16",
+      "qkvz-l17",
+      "qkvz-l18",
+      "qkvz-l20",
+      "qkvz-l21",
+      "qkvz-l22",
+      "qkvz-l24",
+      "qkvz-l25",
+      "qkvz-l28"
+    ],
+    "real_cases": 90,
+    "retained_l10": {
+      "guards": 256,
+      "p_words": 3145728,
+      "passes": 2,
+      "steps": 3,
+      "y_words": 43008
+    }
+  },
+  "ordered_reference_differences": 0,
+  "owner_release": true,
+  "pins": {
+    "build-03-verified.json": "0d4be9ca371ffdf32769fd7724f596e42d8fcba0c9cbe2af7abb2464b6543966",
+    "build-03.json": "7040ae28ae01dddffca73b89fb2312a9b51388546b750d9cd6cad51ea5beb13b",
+    "closed.json": "8b71ddc2e7239f2cedf38d4d5f5f827037c93aaf5e13d87eeefdf68544d447d1",
+    "design.json": "c391a95620983d5906cb8d63e47749588985fed4f240374ddb93ada829d56df8",
+    "exit.json": "00d4c0b689637b1208bd5c5e21891894bcea48329f12122d4958f4709bb6b272",
+    "linked.json": "676eb17ef717c50844da4d8fc69ba1f91070fb8c6c1e509cf73620db044b7c04",
+    "receipt.json": "2a0056b5d712552d9739044725387d74ddee62507830ec680f26d7082c901004",
+    "replay.json": "5cfebb090199e3642725c42e528fcd65be6cc5082ab04abc0f0a7c396b876474",
+    "report.json": "a8cafb45beb0e8ebf9e7ba47ba5ac0c085c7580a5e426134b3544cbf863be0a4"
+  },
+  "reads": 404,
+  "results": {
+    "out": {
+      "device_wins": 0,
+      "hot_pairs": [
+        {
+          "cpu_ns": 400822,
+          "device_ns": 1496224,
+          "download_ns": 40856,
+          "graph_ns": 1427930,
+          "group": 2,
+          "order": "AB",
+          "step": 1,
+          "upload_ns": 27438
+        },
+        {
+          "cpu_ns": 567396,
+          "device_ns": 1513781,
+          "download_ns": 31781,
+          "graph_ns": 1456580,
+          "group": 2,
+          "order": "BA",
+          "step": 1,
+          "upload_ns": 25420
+        },
+        {
+          "cpu_ns": 559173,
+          "device_ns": 1481247,
+          "download_ns": 20289,
+          "graph_ns": 1433609,
+          "group": 3,
+          "order": "BA",
+          "step": 1,
+          "upload_ns": 27349
+        },
+        {
+          "cpu_ns": 399440,
+          "device_ns": 1477283,
+          "download_ns": 21333,
+          "graph_ns": 1428463,
+          "group": 3,
+          "order": "AB",
+          "step": 1,
+          "upload_ns": 27487
+        },
+        {
+          "cpu_ns": 406889,
+          "device_ns": 1475885,
+          "download_ns": 20664,
+          "graph_ns": 1428355,
+          "group": 2,
+          "order": "AB",
+          "step": 2,
+          "upload_ns": 26866
+        },
+        {
+          "cpu_ns": 574014,
+          "device_ns": 1513745,
+          "download_ns": 32055,
+          "graph_ns": 1455776,
+          "group": 2,
+          "order": "BA",
+          "step": 2,
+          "upload_ns": 25914
+        },
+        {
+          "cpu_ns": 570208,
+          "device_ns": 1477393,
+          "download_ns": 20357,
+          "graph_ns": 1429598,
+          "group": 3,
+          "order": "BA",
+          "step": 2,
+          "upload_ns": 27438
+        },
+        {
+          "cpu_ns": 423392,
+          "device_ns": 1473071,
+          "download_ns": 20720,
+          "graph_ns": 1425776,
+          "group": 3,
+          "order": "AB",
+          "step": 2,
+          "upload_ns": 26575
+        },
+        {
+          "cpu_ns": 399694,
+          "device_ns": 1475277,
+          "download_ns": 20509,
+          "graph_ns": 1428286,
+          "group": 2,
+          "order": "AB",
+          "step": 3,
+          "upload_ns": 26482
+        },
+        {
+          "cpu_ns": 562784,
+          "device_ns": 1515931,
+          "download_ns": 31732,
+          "graph_ns": 1458656,
+          "group": 2,
+          "order": "BA",
+          "step": 3,
+          "upload_ns": 25543
+        },
+        {
+          "cpu_ns": 560207,
+          "device_ns": 1471913,
+          "download_ns": 20164,
+          "graph_ns": 1424921,
+          "group": 3,
+          "order": "BA",
+          "step": 3,
+          "upload_ns": 26828
+        },
+        {
+          "cpu_ns": 387001,
+          "device_ns": 1475375,
+          "download_ns": 20328,
+          "graph_ns": 1428917,
+          "group": 3,
+          "order": "AB",
+          "step": 3,
+          "upload_ns": 26130
+        }
+      ],
+      "isolated_fold_graph_ns": [
+        995490,
+        995096,
+        995444
+      ],
+      "medians": {
+        "cpu_ns": 491282.5,
+        "device_ns": 1477338.0,
+        "download_ns": 20692.0,
+        "graph_ns": 1428690.0,
+        "upload_ns": 26701.5
+      },
+      "shape": [
+        1,
+        4096,
+        2048
+      ],
+      "versus_cpu4": [
+        {
+          "max_abs": 1.564621925354004e-06,
+          "rel_l2": 1.519878529096501e-06,
+          "step": 1
+        },
+        {
+          "max_abs": 1.2814998626708984e-06,
+          "rel_l2": 1.1420439522820747e-06,
+          "step": 2
+        },
+        {
+          "max_abs": 9.387731552124023e-07,
+          "rel_l2": 1.1946049668333322e-06,
+          "step": 3
+        }
+      ]
+    },
+    "qkvz": {
+      "device_wins": 0,
+      "hot_pairs": [
+        {
+          "cpu_ns": 1253829,
+          "device_ns": 3673108,
+          "download_ns": 47302,
+          "graph_ns": 3600613,
+          "group": 2,
+          "order": "AB",
+          "step": 1,
+          "upload_ns": 25193
+        },
+        {
+          "cpu_ns": 1189150,
+          "device_ns": 3654173,
+          "download_ns": 48059,
+          "graph_ns": 3582427,
+          "group": 2,
+          "order": "BA",
+          "step": 1,
+          "upload_ns": 23687
+        },
+        {
+          "cpu_ns": 1188917,
+          "device_ns": 3669344,
+          "download_ns": 48116,
+          "graph_ns": 3597649,
+          "group": 3,
+          "order": "BA",
+          "step": 1,
+          "upload_ns": 23579
+        },
+        {
+          "cpu_ns": 1189697,
+          "device_ns": 3699184,
+          "download_ns": 77323,
+          "graph_ns": 3597712,
+          "group": 3,
+          "order": "AB",
+          "step": 1,
+          "upload_ns": 24149
+        },
+        {
+          "cpu_ns": 1132857,
+          "device_ns": 3667041,
+          "download_ns": 47452,
+          "graph_ns": 3596143,
+          "group": 2,
+          "order": "AB",
+          "step": 2,
+          "upload_ns": 23446
+        },
+        {
+          "cpu_ns": 1186344,
+          "device_ns": 3669379,
+          "download_ns": 47510,
+          "graph_ns": 3597861,
+          "group": 2,
+          "order": "BA",
+          "step": 2,
+          "upload_ns": 24008
+        },
+        {
+          "cpu_ns": 1191010,
+          "device_ns": 3668866,
+          "download_ns": 47491,
+          "graph_ns": 3597830,
+          "group": 3,
+          "order": "BA",
+          "step": 2,
+          "upload_ns": 23545
+        },
+        {
+          "cpu_ns": 1072592,
+          "device_ns": 3695822,
+          "download_ns": 71188,
+          "graph_ns": 3601227,
+          "group": 3,
+          "order": "AB",
+          "step": 2,
+          "upload_ns": 23407
+        },
+        {
+          "cpu_ns": 1081282,
+          "device_ns": 3673197,
+          "download_ns": 49598,
+          "graph_ns": 3599752,
+          "group": 2,
+          "order": "AB",
+          "step": 3,
+          "upload_ns": 23847
+        },
+        {
+          "cpu_ns": 1192449,
+          "device_ns": 3701572,
+          "download_ns": 78085,
+          "graph_ns": 3599360,
+          "group": 2,
+          "order": "BA",
+          "step": 3,
+          "upload_ns": 24127
+        },
+        {
+          "cpu_ns": 1189387,
+          "device_ns": 3672074,
+          "download_ns": 49434,
+          "graph_ns": 3597987,
+          "group": 3,
+          "order": "BA",
+          "step": 3,
+          "upload_ns": 24653
+        },
+        {
+          "cpu_ns": 1063124,
+          "device_ns": 3675213,
+          "download_ns": 52876,
+          "graph_ns": 3597981,
+          "group": 3,
+          "order": "AB",
+          "step": 3,
+          "upload_ns": 24356
+        }
+      ],
+      "isolated_fold_graph_ns": [
+        2870491,
+        2866994,
+        2864800
+      ],
+      "medians": {
+        "cpu_ns": 1189033.5,
+        "device_ns": 3672591.0,
+        "download_ns": 48775.0,
+        "graph_ns": 3597921.0,
+        "upload_ns": 23927.5
+      },
+      "shape": [
+        1,
+        2048,
+        12288
+      ],
+      "versus_cpu4": [
+        {
+          "max_abs": 9.5367431640625e-07,
+          "rel_l2": 1.0218875160233364e-07,
+          "step": 1
+        },
+        {
+          "max_abs": 9.5367431640625e-07,
+          "rel_l2": 1.1899436278738993e-07,
+          "step": 2
+        },
+        {
+          "max_abs": 9.5367431640625e-07,
+          "rel_l2": 1.0539271345659806e-07,
+          "step": 3
+        }
+      ]
+    }
+  },
+  "schema": "k2rt.dense46b.replay.v1",
+  "scope": "PD0 L10 standalone and projection only. W5 Q5_K M1, three archived activations per shape.",
+  "threads": 4,
+  "waits": 42
+}

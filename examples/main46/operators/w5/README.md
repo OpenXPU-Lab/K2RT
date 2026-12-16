@@ -1,5 +1,7 @@
 # Lossless Q5_K expansion for GDN M1
 
+The [BF16 fix](../gdn46/SMALL.md) changes the shared d46ba binding. Rebuild the graph with the current manifest. The earlier diagnostic in evidence.json used the previous image. The [optional SIMD8 fold](../simd46b/) preserves all existing tensor layouts.
+
 [Images](images.csv) · [C pack and inverse](pack.h) · [Host reference](w5oracle.py) · [Offline coverage](public-receipt.json) · [K200 L10 diagnostic](evidence.json)
 
 Use this representation only when the owner has room for the additional resident bytes. W is a transpose of the original five-bit digits in signed byte storage. Values remain 0 through 31. Header bytes stay unchanged, including the half factors and packed scale and minimum fields. No weight is requantized.

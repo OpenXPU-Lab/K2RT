@@ -1,0 +1,96 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "xpu/kernel/cluster_header.h"
+#include "../kl1_rows12/common.h"
+
+namespace {
+using Address = unsigned long long;
+template<typename A, typename B>
+ROWS_INLINE bool apart(_global_ptr_ A *p, unsigned np, _global_ptr_ B *q, unsigned nq) {
+    const auto a = reinterpret_cast<Address>(p), b = reinterpret_cast<Address>(q);
+    if ((a >> 32) != (b >> 32)) return true;
+    const unsigned x = static_cast<unsigned>(a), y = static_cast<unsigned>(b);
+    return x < y ? y - x >= np : x - y >= nq;
+}
+
+template<typename T>
+ROWS_INLINE bool valid(_global_ptr_ T *p, unsigned bytes) {
+    return rows12::aperture(p, bytes) && !(reinterpret_cast<Address>(p) & 255U);
+}
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *q0,
+        _global_ptr_ const unsigned *q1,
+        _global_ptr_ const unsigned *q2,
+        _global_ptr_ const unsigned *q3,
+        _global_ptr_ const unsigned *ar0,
+        _global_ptr_ const unsigned *ar1,
+        _global_ptr_ const unsigned *ar2,
+        _global_ptr_ const unsigned *ar3,
+        _global_ptr_ unsigned *xwide,
+        _global_ptr_ unsigned *ar4,
+        unsigned k, unsigned stripe) {
+    const unsigned worker = rows12::worker();
+    if (worker >= 64U || (k != 2048U && k != 512U) || stripe < 1U || stripe > 7U) return;
+    if (worker >= (k >> 5)) return;
+    const unsigned qs = 4U*k+1024U, stride = k == 2048U ? 320U : 128U;
+    if (!valid(q0, qs) ||
+        !valid(q1, qs) ||
+        !valid(q2, qs) ||
+        !valid(q3, qs) ||
+        !valid(ar0, stride) ||
+        !valid(ar1, stride) ||
+        !valid(ar2, stride) ||
+        !valid(ar3, stride) ||
+        !valid(xwide, 32U*k) ||
+        !valid(ar4, 4U*stride) ||
+        !apart(xwide, 32U*k, q0, qs) ||
+        !apart(xwide, 32U*k, q1, qs) ||
+        !apart(xwide, 32U*k, q2, qs) ||
+        !apart(xwide, 32U*k, q3, qs) ||
+        !apart(xwide, 32U*k, ar0, stride) ||
+        !apart(xwide, 32U*k, ar1, stride) ||
+        !apart(xwide, 32U*k, ar2, stride) ||
+        !apart(xwide, 32U*k, ar3, stride) ||
+        !apart(ar4, 4U*stride, q0, qs) ||
+        !apart(ar4, 4U*stride, q1, qs) ||
+        !apart(ar4, 4U*stride, q2, qs) ||
+        !apart(ar4, 4U*stride, q3, qs) ||
+        !apart(ar4, 4U*stride, ar0, stride) ||
+        !apart(ar4, 4U*stride, ar1, stride) ||
+        !apart(ar4, 4U*stride, ar2, stride) ||
+        !apart(ar4, 4U*stride, ar3, stride) ||
+        !apart(ar4, 4U*stride, xwide, 32U*k)) return;
+
+    // After the original gather, append four rows per K32; ar4 is a sliced destination. Only the first 32 B of each
+    // M1 Q row are logical data. Preserve all AR words, including padding.
+    ROWS_LOCAL unsigned raw[4][16], panel[32], metadata[80];
+    const unsigned offset = worker * 16U;
+    GM2LM(q0 + offset, raw[0], 64U);
+    GM2LM(q1 + offset, raw[1], 64U);
+    GM2LM(q2 + offset, raw[2], 64U);
+    GM2LM(q3 + offset, raw[3], 64U);
+    for (unsigned j = 0; j < 8U; ++j) {
+        panel[j] = raw[0][j];
+        panel[8U + j] = raw[1][j];
+        panel[16U + j] = raw[2][j];
+        panel[24U + j] = raw[3][j];
+    }
+    LM2GM(panel, xwide + worker * 256U + stripe * 32U, 128U);
+    if (worker == 0U) {
+        GM2LM(ar0, metadata, stride);
+        LM2GM(metadata, ar4 + 0U * (stride >> 2), stride);
+    }
+    if (worker == 1U) {
+        GM2LM(ar1, metadata, stride);
+        LM2GM(metadata, ar4 + 1U * (stride >> 2), stride);
+    }
+    if (worker == 2U) {
+        GM2LM(ar2, metadata, stride);
+        LM2GM(metadata, ar4 + 2U * (stride >> 2), stride);
+    }
+    if (worker == 3U) {
+        GM2LM(ar3, metadata, stride);
+        LM2GM(metadata, ar4 + 3U * (stride >> 2), stride);
+    }
+}

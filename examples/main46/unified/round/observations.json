@@ -1,0 +1,603 @@
+{
+  "scope": "same captured states, conditional readout only",
+  "layers": [
+    {
+      "layer": 0,
+      "projections": []
+    },
+    {
+      "layer": 1,
+      "projections": [
+        {
+          "tag": "l01",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1877,
+            "rel": 2.86876503183453e-07,
+            "maximum": 3.5762786865234375e-07
+          }
+        }
+      ]
+    },
+    {
+      "layer": 2,
+      "projections": []
+    },
+    {
+      "layer": 4,
+      "projections": [
+        {
+          "tag": "l04",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1816,
+            "rel": 2.1979498775138614e-07,
+            "maximum": 1.8067657947540283e-07
+          }
+        }
+      ]
+    },
+    {
+      "layer": 5,
+      "projections": [
+        {
+          "tag": "l05",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1891,
+            "rel": 2.7552608744960744e-07,
+            "maximum": 1.9744038581848145e-07
+          }
+        }
+      ]
+    },
+    {
+      "layer": 6,
+      "projections": []
+    },
+    {
+      "layer": 8,
+      "projections": [
+        {
+          "tag": "l08",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 9781,
+            "rel": 1.419493589225019e-07,
+            "maximum": 1.430511474609375e-06
+          }
+        }
+      ],
+      "boundary": {
+        "index": 1628,
+        "cpu": {
+          "mid": -0.05416076257824898,
+          "peak": -0.7240439057350159,
+          "scaled": -9.5,
+          "q": -10,
+          "gain": 0.005701133050024509,
+          "single_round": -9
+        },
+        "reconstructed": {
+          "mid": -0.054160721600055695,
+          "peak": -0.7240437865257263,
+          "scaled": -9.499994277954102,
+          "q": -9,
+          "gain": 0.005701132118701935,
+          "single_round": -9
+        },
+        "original_rel": 0.0010685193207637985,
+        "original_max": 0.0009124279022216797,
+        "counterfactual_to_cpu": {
+          "neq": 1782,
+          "rel": 2.2975466061602162e-07,
+          "maximum": 1.7881393432617188e-07
+        }
+      }
+    },
+    {
+      "layer": 9,
+      "projections": []
+    },
+    {
+      "layer": 10,
+      "projections": [
+        {
+          "tag": "l10",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 8946,
+            "rel": 9.775017266401975e-08,
+            "maximum": 9.5367431640625e-07
+          }
+        },
+        {
+          "tag": "l10",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 2006,
+            "rel": 1.4389929209648053e-06,
+            "maximum": 1.4938414096832275e-06
+          }
+        }
+      ]
+    },
+    {
+      "layer": 12,
+      "projections": [
+        {
+          "tag": "l12",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 9349,
+            "rel": 1.10209617889494e-07,
+            "maximum": 1.430511474609375e-06
+          }
+        }
+      ]
+    },
+    {
+      "layer": 13,
+      "projections": [
+        {
+          "tag": "l13",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 9619,
+            "rel": 1.264929885014756e-07,
+            "maximum": 9.5367431640625e-07
+          }
+        },
+        {
+          "tag": "l13",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1931,
+            "rel": 5.780859316229611e-07,
+            "maximum": 1.5273690223693848e-07
+          }
+        }
+      ]
+    },
+    {
+      "layer": 14,
+      "projections": [
+        {
+          "tag": "l14",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 9499,
+            "rel": 1.1420661872593916e-07,
+            "maximum": 9.5367431640625e-07
+          }
+        },
+        {
+          "tag": "l14",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1907,
+            "rel": 6.902296350961166e-07,
+            "maximum": 7.301568984985352e-07
+          }
+        }
+      ]
+    },
+    {
+      "layer": 16,
+      "projections": [
+        {
+          "tag": "l16",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 9656,
+            "rel": 1.3147004926330683e-07,
+            "maximum": 1.1324882507324219e-06
+          }
+        },
+        {
+          "tag": "l16",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1888,
+            "rel": 4.376785049688586e-07,
+            "maximum": 2.384185791015625e-07
+          }
+        }
+      ]
+    },
+    {
+      "layer": 17,
+      "projections": [
+        {
+          "tag": "l17",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 9292,
+            "rel": 1.0897152005306784e-07,
+            "maximum": 1.9073486328125e-06
+          }
+        },
+        {
+          "tag": "l17",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1952,
+            "rel": 8.316770756940281e-07,
+            "maximum": 2.4586915969848633e-07
+          }
+        }
+      ],
+      "boundary": {
+        "index": 2211,
+        "cpu": {
+          "mid": -0.09323925524950027,
+          "peak": -0.26609858870506287,
+          "scaled": -44.49999237060547,
+          "q": -44,
+          "gain": 0.002095264382660389,
+          "single_round": -44
+        },
+        "reconstructed": {
+          "mid": -0.09323926270008087,
+          "peak": -0.2660985589027405,
+          "scaled": -44.500003814697266,
+          "q": -45,
+          "gain": 0.0020952641498297453,
+          "single_round": -45
+        },
+        "original_rel": 0.0008788888152955289,
+        "original_max": 0.0002832189202308655,
+        "counterfactual_to_cpu": {
+          "neq": 1976,
+          "rel": 9.05480126374528e-07,
+          "maximum": 3.0174851417541504e-07
+        }
+      }
+    },
+    {
+      "layer": 18,
+      "projections": [
+        {
+          "tag": "l18",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 9941,
+            "rel": 1.4048052079355656e-07,
+            "maximum": 9.5367431640625e-07
+          }
+        },
+        {
+          "tag": "l18",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1884,
+            "rel": 4.803992441051156e-07,
+            "maximum": 2.868473529815674e-07
+          }
+        }
+      ]
+    },
+    {
+      "layer": 20,
+      "projections": [
+        {
+          "tag": "l20",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 10006,
+            "rel": 1.6103664543190263e-07,
+            "maximum": 1.430511474609375e-06
+          }
+        },
+        {
+          "tag": "l20",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1996,
+            "rel": 1.412958785661671e-06,
+            "maximum": 6.854534149169922e-07
+          }
+        }
+      ]
+    },
+    {
+      "layer": 21,
+      "projections": [
+        {
+          "tag": "l21",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 9273,
+            "rel": 1.1058091084975284e-07,
+            "maximum": 1.1324882507324219e-06
+          }
+        },
+        {
+          "tag": "l21",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1878,
+            "rel": 5.147468381646904e-07,
+            "maximum": 2.905726432800293e-07
+          }
+        }
+      ]
+    },
+    {
+      "layer": 22,
+      "projections": [
+        {
+          "tag": "l22",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 9337,
+            "rel": 1.1298225075654927e-07,
+            "maximum": 9.5367431640625e-07
+          }
+        },
+        {
+          "tag": "l22",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 2011,
+            "rel": 1.7762356758618801e-06,
+            "maximum": 1.2218952178955078e-06
+          }
+        }
+      ]
+    },
+    {
+      "layer": 24,
+      "projections": [
+        {
+          "tag": "l24",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 10046,
+            "rel": 1.5385915209480257e-07,
+            "maximum": 9.5367431640625e-07
+          }
+        }
+      ]
+    },
+    {
+      "layer": 25,
+      "projections": [
+        {
+          "tag": "l25",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 9852,
+            "rel": 1.4084844446480971e-07,
+            "maximum": 1.9073486328125e-06
+          }
+        }
+      ]
+    },
+    {
+      "layer": 26,
+      "projections": [
+        {
+          "tag": "l26",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1975,
+            "rel": 9.257675072409643e-07,
+            "maximum": 9.164214134216309e-07
+          }
+        }
+      ]
+    },
+    {
+      "layer": 28,
+      "projections": [
+        {
+          "tag": "l28",
+          "side": "f",
+          "k": 2048,
+          "n": 12288,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 9710,
+            "rel": 1.2866230567614398e-07,
+            "maximum": 1.9073486328125e-06
+          }
+        }
+      ]
+    },
+    {
+      "layer": 29,
+      "projections": [
+        {
+          "tag": "l29",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1920,
+            "rel": 6.031676845102158e-07,
+            "maximum": 1.6689300537109375e-06
+          }
+        }
+      ]
+    },
+    {
+      "layer": 30,
+      "projections": []
+    },
+    {
+      "layer": 32,
+      "projections": []
+    },
+    {
+      "layer": 33,
+      "projections": [
+        {
+          "tag": "l33",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1993,
+            "rel": 1.6279885706927308e-06,
+            "maximum": 8.58306884765625e-06
+          }
+        }
+      ]
+    },
+    {
+      "layer": 34,
+      "projections": []
+    },
+    {
+      "layer": 36,
+      "projections": []
+    },
+    {
+      "layer": 37,
+      "projections": [
+        {
+          "tag": "l37",
+          "side": "b",
+          "k": 4096,
+          "n": 2048,
+          "above_24": 0,
+          "rounded": 0,
+          "ggml": {
+            "neq": 1999,
+            "rel": 1.3902485045973427e-06,
+            "maximum": 1.7285346984863281e-06
+          }
+        }
+      ]
+    },
+    {
+      "layer": 38,
+      "projections": []
+    }
+  ],
+  "failed": [
+    [
+      "l08",
+      "y"
+    ],
+    [
+      "l17",
+      "y"
+    ]
+  ],
+  "projection_words": 204800,
+  "readout_words": 28672,
+  "simd8_normal10_unequal": 0,
+  "ggml_lane_model_unequal": 0,
+  "split_min_unequal": 80330
+}

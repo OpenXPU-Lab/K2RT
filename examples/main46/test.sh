@@ -35,3 +35,31 @@ python3 -B "$here/verify.py"
 python3 -B "$here/quality/prefix_test.py"
 
 python3 -IB "$here/quality/verify_live.py"
+
+bash "$here/native/check_gdn.sh" "$root"
+bash "$here/native/wide/test.sh" "$root"
+bash "$op/simd46b/verify_host.sh"
+bash "$op/w13_radix4/verify_host.sh" "$tmp/w13-radix4"
+bash "$op/m32/test.sh" "$root"
+python3 -IB "$op/m32/verify.py"
+bash "$op/qsa/direct/unified/prefill128/test_dispatch.sh"
+python3 -IB "$here/unified/verify.py"
+
+"${CXX:-g++}" -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -I"$tmp/p/backends/kl1/v04" -I"$tmp/p/include" -I"$root/native/kl1" "$root/native/kl1/test_ordered_chain.cpp" -o "$tmp/check_ordered"
+"$tmp/check_ordered"
+
+python3 -IB "$here/unified/rows/test_counter.py"
+bash "$here/native/m32/order.sh"
+python3 -IB "$here/native/wide/resident/stage.py" "$root" "$here/native/wide/dispatch" "$tmp/m51"
+python3 -IB "$here/native/overlap/stage.py" "$tmp/m51" "$tmp/m52"
+bash "$here/native/m32/test.sh" "$root" "$tmp/m52" "$tmp/m53"
+
+python3 -B "$here/native/m32/measured/verify.py" "$here/native/m32/measured/records.json" >/dev/null
+python3 -B "$here/native/m32/measured/negative.py"
+bash "$here/unified/panel512/test.sh" "$op/qsa/direct" "$op/qsa/integration"
+python3 -B -m unittest discover -s "$here/graph/shared_async" -p 'test_account.py'
+
+python3 -IB "$here/unified/boundary.py"
+bash "$op/q5_lane8/test.sh"
+bash "$here/native/selector/test.sh"
+python3 -IB "$here/unified/panel512/test_account.py"

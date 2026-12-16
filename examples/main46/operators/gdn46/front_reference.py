@@ -4,15 +4,17 @@ import numpy as np
 
 
 def _beta(x, raw):
-    def expand(codes):
+    def expand(codes, weight=False):
         mag = codes & 0x7fff
-        if np.any((mag != 0) & ((mag < 0x2780) | (mag > 0x4780))):
+        if np.any(mag > 0x4780) or (weight and np.any((mag != 0) & (mag < 0x2780))):
             raise ValueError("BF16 value outside the admitted envelope")
         return (codes.astype("<u4") << 16).view("<f4")
 
     bits = x.view("<u4")
+    if np.any((bits & 0x7fffffff) >= 0x7f800000):
+        raise ValueError("nonfinite activation")
     xr = expand((bits + 0x7fff + ((bits >> 16) & 1)) >> 16)
-    w = expand(np.frombuffer(raw, "<u2").reshape(64, 2048))
+    w = expand(np.frombuffer(raw, "<u2").reshape(64, 2048), weight=True)
     acc = np.zeros((64, 32), "<f4")
     for start in range(0, 2048, 32):
         acc += w[:, start:start+32] * xr[start:start+32]

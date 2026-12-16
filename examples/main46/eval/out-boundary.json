@@ -1,0 +1,35 @@
+{
+  "kind": "offline sensitivity diagnosis from an original device boundary capture, same captured X and R/S",
+  "original_GGML_gate_changed": false,
+  "layers": [
+    {
+      "layer": 8,
+      "out": "IQ4_XS",
+      "original_rel_l2": 0.0010685193207637985,
+      "reconstructed_mid_rel_l2_vs_original": 2.1928049573953217e-7,
+      "q8_index": 1628,
+      "block": 6,
+      "original_scaled": -9.5,
+      "original_digit": -10,
+      "reconstructed_digit": -9,
+      "unexplained_fraction_after_linear_column": 0.00021579636686838743,
+      "reconstructed_out_rel_l2_vs_device": 1.3992195060711076e-7
+    },
+    {
+      "layer": 17,
+      "out": "Q5_K",
+      "original_rel_l2": 0.0008788888152955289,
+      "reconstructed_mid_rel_l2_vs_original": 1.7394482524298002e-7,
+      "q8_index": 2211,
+      "block": 8,
+      "original_scaled": -44.499996185302734,
+      "original_digit": -44,
+      "inferred_digit": -45,
+      "unexplained_fraction_after_linear_column": 0.0010311887772975435,
+      "counterfactual_mid_ulps": 2,
+      "counterfactual_all_other_codes_and_gains_equal": true,
+      "counterfactual_out_rel_l2_vs_device": 3.313117614752068e-7
+    }
+  ],
+  "scope": "Out digits shown here are reconstructed or inferred. The original capture did not record physical Out quantization bytes."
+}

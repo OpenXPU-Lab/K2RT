@@ -1,0 +1,185 @@
+{
+  "schema": "k2rt.q5lane8.source.v1",
+  "sources": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "LICENSE.upstream": {
+      "bytes": 1063,
+      "sha256": "5a6188205516b7179a3b8b869acaa22de1d6084f35b2cccade4225acd860966e"
+    },
+    "README.md": {
+      "bytes": 2714,
+      "sha256": "1142516f99d06f4b12cb246263bc2f58a1630471fcbfdfa1eb86bc14573e41eb"
+    },
+    "build.sh": {
+      "bytes": 769,
+      "sha256": "dcf11aa676a08d742d32766a356d06a9f1944db5a2112372991b59af04efe8a2"
+    },
+    "cmac.xpu": {
+      "bytes": 7378,
+      "sha256": "18f03b5c873638d4f8f92d4c585c29c4ed16b9cccab56c9ed81270f48e2dda02"
+    },
+    "encode.xpu": {
+      "bytes": 6107,
+      "sha256": "34348371d9b6e281c4bfdc8e326cdacfe4abc6c320a2cb8ea279d040b202510f"
+    },
+    "fold.xpu": {
+      "bytes": 7494,
+      "sha256": "ad6633249f58ecdfa8d57b3942d3cc825bd014685280e87782489d5e5e6e99e3"
+    },
+    "loader.json": {
+      "bytes": 875,
+      "sha256": "9de579b826f1a8760f6b06aaac134adf36b6e8f0faeaa788d2d250a4c2d84c12"
+    },
+    "pack.cpp": {
+      "bytes": 249,
+      "sha256": "7f7c67794af708dea2f74b562dfbca83b88f0b2334f5bc9e1e3470ae6b9c8d00"
+    },
+    "pack.h": {
+      "bytes": 1255,
+      "sha256": "95ee9f1dda999af5bf0ec061fbb1fbaf1c1073629c24ef5d8509a376787f1058"
+    },
+    "partial.xpu": {
+      "bytes": 6145,
+      "sha256": "7f33c0b6e8ce5d1ac2ce8d75d4e468bd03d3033d8c7d567b97ccf35829ecbe94"
+    },
+    "rms.xpu": {
+      "bytes": 6249,
+      "sha256": "607436d3c59c2f7d514dd08fd9b25bea04eccf9fe0ede3d2579b596a83aafb92"
+    },
+    "tensor/kl1_encoder/host.h": {
+      "bytes": 1889,
+      "sha256": "8acc49b0040c24c9b7f795974c7215fa3f57f9232091d85a5b5a45dfd5ba59b4"
+    },
+    "tensor/kl1_rows12/common.h": {
+      "bytes": 3786,
+      "sha256": "a899493d0cc14b04b38a2f41eb0f55f28b56b6d107003512006bedfa028c864d"
+    },
+    "test.cpp": {
+      "bytes": 7883,
+      "sha256": "e3f758f386a087106e4dddfdf19d7bf98db6f8d54e55dd46106e83cf3fa4b9e9"
+    },
+    "test.sh": {
+      "bytes": 563,
+      "sha256": "d695766a21de618679027594ba90473a52d13d9bdc7ac87c0cc9e205c884a69e"
+    },
+    "tools/kl1/build_kernel.sh": {
+      "bytes": 1930,
+      "sha256": "8dea3596be93807ee602223855546ee34a1bfe00d40cdff83319fa20d74e0984"
+    },
+    "tools/kl1/extract_image.py": {
+      "bytes": 1772,
+      "sha256": "262102fde912886d7d21dd5a44d4eca5a44ace5b41e29e72af4c46b98f6a94f1"
+    }
+  },
+  "verification": {
+    "built_images": {
+      "cmac": {
+        "bin": {
+          "bytes": 12808,
+          "sha256": "62df99a58eefdb83a4ff11af703eb5bcd2d08a2b6cd1fc210336a8c3ca151126"
+        },
+        "elf": {
+          "bytes": 18068,
+          "sha256": "29e8d526d8abcad4f72ee00d5faa2da565253ac2a9d55ddb18e0270a8e419509"
+        },
+        "ll": {
+          "bytes": 57649,
+          "sha256": "de5091fca36eee8acd9b8f333692252205311398a39e218d82769106d48879d2"
+        }
+      },
+      "encode": {
+        "bin": {
+          "bytes": 6672,
+          "sha256": "184f5a4d81047867c5dd37d74f65d45ed44453c5904f68b84e78972669913d92"
+        },
+        "elf": {
+          "bytes": 11564,
+          "sha256": "ef17ba7a78aa0c821f2fc54fbba2ec1779c122ed4ee142369e56e2d07488393e"
+        },
+        "ll": {
+          "bytes": 31218,
+          "sha256": "11f6607ca688228373219634a3559a5627e0baf13d54c10ddaea41dc61e27d58"
+        }
+      },
+      "fold": {
+        "bin": {
+          "bytes": 12940,
+          "sha256": "8d8894faf7d2720149ea3828e80fec5748e3fd800109016cdb6e3539759354ee"
+        },
+        "elf": {
+          "bytes": 18252,
+          "sha256": "aae4aa3a6cdeb107e10728aecfae9e48f7265203f81f21db8ac150125af5176d"
+        },
+        "ll": {
+          "bytes": 36353,
+          "sha256": "45d78f6457a17d212726be45f56d14a4bb19685d1b8d60736dbc5d6dccc89b79"
+        }
+      },
+      "mac": {
+        "bin": {
+          "bytes": 4836,
+          "sha256": "00ec5ac5804ded152f5e2637eb37e71b9a65e5aafd2b91af2efac1445ba3eb19"
+        },
+        "elf": {
+          "bytes": 10244,
+          "sha256": "6f513d51d517a1760157d9aa1aaf63e07d81a0def48ab07f90040440613418e0"
+        },
+        "ll": {
+          "bytes": 26566,
+          "sha256": "0377adc576b8927aa933d6e875afaf16eec8c501d30eb679174b52efb4aa230e"
+        }
+      },
+      "rms": {
+        "bin": {
+          "bytes": 13776,
+          "sha256": "ef6854e46fb55aede0f2ddf985d730e0c936180d1f3a70d9c9b591647caf811e"
+        },
+        "elf": {
+          "bytes": 19440,
+          "sha256": "76c541f8a2f0d913424933295725f000605d04e6181706fe3cc17f1a7244e0bc"
+        },
+        "ll": {
+          "bytes": 17159,
+          "sha256": "25012dc772f5a48e6d3c52a85c18f121174f8bd4f468c543310c8460c07371f9"
+        }
+      }
+    },
+    "claims": "Two independent offline builds and host test, no complete-graph device acceptance",
+    "host_test": "synthetic, O0 and O3 UBSan, 3 rows and 2,359,296 reconstructed P words per build",
+    "lf_rebuild": {
+      "build_log_sha256": "d9bd272e02110d7af1c2a9e78f12aa3d5a002310d826c788811b4dc7ec65f97b",
+      "identity": "same ELF and raw as original; LF LLVM IR pair identical",
+      "ir_format_changes": {
+        "encode": {
+          "change": "single source-position metadata row",
+          "current": {
+            "bytes": 31218,
+            "sha256": "11f6607ca688228373219634a3559a5627e0baf13d54c10ddaea41dc61e27d58"
+          },
+          "previous": {
+            "bytes": 31218,
+            "sha256": "fca2e0a222ef8dc689ac0a42285e18b2a0c8cd6496b52ec01d1aa3f41736d6df"
+          }
+        },
+        "fold": {
+          "change": "single source-position metadata row",
+          "current": {
+            "bytes": 36353,
+            "sha256": "45d78f6457a17d212726be45f56d14a4bb19685d1b8d60736dbc5d6dccc89b79"
+          },
+          "previous": {
+            "bytes": 36353,
+            "sha256": "12b951c9bc4048ff6d8bd84ae390395f05520ab783ed81938245dc965bda6fac"
+          }
+        }
+      },
+      "synthetic_ubsan": [
+        "O0",
+        "O3"
+      ]
+    }
+  }
+}

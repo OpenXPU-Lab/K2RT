@@ -1,5 +1,7 @@
 # MAIN46 | Grouped prefill and KL1 native operators
 
+[Full graph experiments, native scheduling and verification](unified/README.md) cover the subsequent research builds. The configuration below remains the rollback profile.
+
 [简体中文](README.zh-CN.md) · [Model counters](model.json) · [Earlier run](warm.json) · [MAIN45 rollback](../main45/README.md)
 
 ## Running configuration

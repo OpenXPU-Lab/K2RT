@@ -1,0 +1,22 @@
+{
+  "cmac": {
+    "loader_bytes": 12864,
+    "loader_sha256": "c8970043b9ad7526289bdc58c011ccef12b88fe0a2ee6a3ecd2194ad72f26c3b",
+    "raw_sha256": "62df99a58eefdb83a4ff11af703eb5bcd2d08a2b6cd1fc210336a8c3ca151126"
+  },
+  "encode": {
+    "loader_bytes": 6720,
+    "loader_sha256": "84d794897461e0911e83756ba869810d4647942d1ca946c993bc19e54f7fec8d",
+    "raw_sha256": "184f5a4d81047867c5dd37d74f65d45ed44453c5904f68b84e78972669913d92"
+  },
+  "fold": {
+    "loader_bytes": 12992,
+    "loader_sha256": "428b4b3cbd4a3beb3b4a113a68c6685eb2a73fd2d6b770615e1af15b1d60e071",
+    "raw_sha256": "8d8894faf7d2720149ea3828e80fec5748e3fd800109016cdb6e3539759354ee"
+  },
+  "rms": {
+    "loader_bytes": 13824,
+    "loader_sha256": "972082715b6c7fb4fab602ee1d54140bd794ca605f8c2c470922d22d0196b6bb",
+    "raw_sha256": "ef6854e46fb55aede0f2ddf985d730e0c936180d1f3a70d9c9b591647caf811e"
+  }
+}

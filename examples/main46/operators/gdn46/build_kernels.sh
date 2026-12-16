@@ -24,7 +24,7 @@ import hashlib, csv
 def sha(x):return hashlib.sha256(x).hexdigest()
 out=Path('/out/admitted')
 out.mkdir()
-pin='b1d88b2ab66f41088b032d204f04a42210f396a80e6a7afe35b0b95b2d1855e9'
+pin='a0f3be13288d02deb18701f1734614785ebdfb84045d3a89206104e5fda9f2d4'
 path=Path('/candidate/images.csv')
 if sha(path.read_bytes())!=pin:raise ValueError('manifest drift')
 for row in csv.DictReader(path.read_text().splitlines()):

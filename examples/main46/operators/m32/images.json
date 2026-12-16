@@ -1,0 +1,62 @@
+{
+  "append": {
+    "clusters": 4,
+    "cores": 16,
+    "elf_sha256": "9935a8d3429a4b1ddd12d37db45f63c4b1c8e68fd1569d84995cf6a6ea6e7f1e",
+    "engine": "cl",
+    "loader_bytes": 9088,
+    "loader_sha256": "95ed96b8e3c86072aa0ef0e3ad02a3b0e90eefbe0928d19b2c299f2108f620f6",
+    "pc": 0,
+    "raw_bytes": 9028,
+    "raw_sha256": "00f04cfa21e2557d388496da7246b4103bb43ad568a14fcdc3af8440c45c2657",
+    "symbol": "k2rt_moe53_append"
+  },
+  "fold32": {
+    "clusters": 4,
+    "cores": 16,
+    "elf_sha256": "219b0596f9c29dbfa6fc25a10c25603e4fe4171d89c050071c6099c46a5d72a9",
+    "engine": "cl",
+    "loader_bytes": 6848,
+    "loader_sha256": "a1b9f7c420a9460eda7311d63f905d1a0603272404d28eee12606bf0b61f4c4f",
+    "pc": 0,
+    "raw_bytes": 6840,
+    "raw_sha256": "98f45add02abdc07d0fadb722c97e9d82f472663f5a629c85681e0d1777da2d5",
+    "symbol": "k2rt_iq3s_fold53_m32"
+  },
+  "gather": {
+    "clusters": 4,
+    "cores": 16,
+    "elf_sha256": "a73681e8b70232f39771d29f00ca19deadea20933f75490eac3bf31d39fc385e",
+    "engine": "cl",
+    "loader_bytes": 8960,
+    "loader_sha256": "623ec4278e0a8457b8326aebc3e3be4095d5f82b525db296d042f5cbd8d98b32",
+    "pc": 0,
+    "raw_bytes": 8916,
+    "raw_sha256": "b3ec0cbc0fb20184243991e26951bec4389049f4aec2a43f8997d6c70d1ad77d",
+    "symbol": "k2rt_moe45_gather"
+  },
+  "mac32": {
+    "clusters": 4,
+    "cores": 1,
+    "elf_sha256": "69f66b19c2fc733f13eda6938f1339f33cae532d58cdb71f1fa8241b86f76e31",
+    "engine": "sdnn",
+    "loader_bytes": 2304,
+    "loader_sha256": "944ac27b7fdb1e0393490fe1450f40867ae9947766103a62a810aaa880ba9a20",
+    "pc": 0,
+    "raw_bytes": 2300,
+    "raw_sha256": "beed3e77694c4ab3d00cfe5446ef2a043e6692a04447be471a6cd76931b63e6f",
+    "symbol": "k2rt_moe53_mac_m32"
+  },
+  "scatter": {
+    "clusters": 4,
+    "cores": 16,
+    "elf_sha256": "bafb2f77a2a1f34c0c1affeab57ea5a077616fe6e9206e033e0d070966bdb541",
+    "engine": "cl",
+    "loader_bytes": 4608,
+    "loader_sha256": "881aa2bab11dd5a2689808542534e4db2b59f647f4dfa7deadba814f0f29d258",
+    "pc": 0,
+    "raw_bytes": 4600,
+    "raw_sha256": "fb93c9c7e1381883d44718037cd56492861019ab905ade1a65afb23055d96cb9",
+    "symbol": "k2rt_moe45_scatter"
+  }
+}

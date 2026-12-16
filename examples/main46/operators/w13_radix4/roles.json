@@ -1,0 +1,90 @@
+{
+  "d46enc": {
+    "arguments": [
+      "x",
+      "q",
+      "sums",
+      "gain"
+    ],
+    "decoded_words": 1903,
+    "elf_sha256": "16d879b13150439cd1b6932654813354314155d8bb400d06b03ebf0030f25991",
+    "engine": "cl",
+    "entry": "k2rt46_encode_f32_q8k_w13_ew_m1",
+    "grid": [
+      4,
+      16
+    ],
+    "image_bytes": 7612,
+    "image_sha256": "73be2708ba5f8d7bd4a4e8e0a6b704aebf7863c9b4e41c73596da251c29c50f7",
+    "loader_bytes": 7616,
+    "loader_sha256": "d248dba65e51446dc64065e40b1cef79296374db314203083baee4851d1c7f28",
+    "pc": 0
+  },
+  "out": {
+    "arguments": [
+      "y",
+      "weight",
+      "q",
+      "metadata",
+      "sums",
+      "gain"
+    ],
+    "decoded_words": 1600,
+    "elf_sha256": "bf9629f6aace9ef1c1f63fdf373ddd5dabdcbf6aeaa0dc29b7ead0e90ecaf649",
+    "engine": "sdnn",
+    "entry": "k2rt46b_w13r4_out_m1",
+    "grid": [
+      4,
+      8
+    ],
+    "image_bytes": 6400,
+    "image_sha256": "615ed13d968387f6dcd283274b6e65b8f87c0467ef04a448ca881a40ccc03a50",
+    "loader_bytes": 6400,
+    "loader_sha256": "615ed13d968387f6dcd283274b6e65b8f87c0467ef04a448ca881a40ccc03a50",
+    "pc": 0
+  },
+  "out4encode": {
+    "arguments": [
+      "x",
+      "q",
+      "sums",
+      "gain"
+    ],
+    "decoded_words": 1999,
+    "elf_sha256": "5cccadf2f45469381222966cb6c1e9f1a6805d2429c48e370c7d615b5d39a49b",
+    "engine": "cl",
+    "entry": "k2rt46_encode_f32_w13_k4096",
+    "grid": [
+      4,
+      16
+    ],
+    "image_bytes": 7996,
+    "image_sha256": "ce750751a16615353154281d11f59ab4f96a76dab4377281451a8a18b2957dd8",
+    "loader_bytes": 8000,
+    "loader_sha256": "65773ccd4d8d463afc1753c9a8f0f50928bab3583d5396abbbe04b7d2dab538b",
+    "pc": 0
+  },
+  "qkvz": {
+    "arguments": [
+      "y",
+      "weight",
+      "q",
+      "metadata",
+      "sums",
+      "gain"
+    ],
+    "decoded_words": 1594,
+    "elf_sha256": "a33a30595e4e3f87ac893ff6fcac81d6b558d336e0098da921bdc34d4da3dda8",
+    "engine": "sdnn",
+    "entry": "k2rt46b_w13r4_qkvz_m1",
+    "grid": [
+      4,
+      8
+    ],
+    "image_bytes": 6376,
+    "image_sha256": "f771e7611839954eeb73ce3f06f15faccb2a243968f5999b0abf6f76f7837e97",
+    "loader_bytes": 6400,
+    "loader_sha256": "4d1ff12f19b1788d38b3d3ec3ed00a0da9d8c86fa5d256408326255c5c22074b",
+    "pc": 0
+  }
+}

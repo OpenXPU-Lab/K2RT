@@ -1,0 +1,34 @@
+{
+  "activation": "finite F32 rounded RNE to BF16 with magnitude <= 2^16",
+  "arithmetic": "RNE product then RNE addition",
+  "constructed_decimal": "1.32441e-27",
+  "exact_y_words": 4608,
+  "fma_disagreements_in_constructed_case": 24,
+  "ftz_daz_modes": 4,
+  "gdn_manifest": "a0f3be13288d02deb18701f1734614785ebdfb84045d3a89206104e5fda9f2d4",
+  "host_cases": 18,
+  "old_gdn_manifest": "b1d88b2ab66f41088b032d204f04a42210f396a80e6a7afe35b0b95b2d1855e9",
+  "old_w5_manifest": "3e1820fa87ccfcb2fd705d6a33a05f9ab0292741d90525f3ad7cbe8b0dcc0612",
+  "pins": {
+    "admitted/d46ba.bin": "f543a5f141eb99b0e49c2e2c82331d9c33656c40594d478c11d922d89ad81d01",
+    "admitted/d46ba.elf": "2d8cbe8c0ae00d75477f1973365911fe12679da3325c74d154251c63a3c268c2",
+    "audit/dot.json": "957f77d21603221a6b977bfe523bbc62ab0f54ffd1d7ff9398b7434ae4d23efe",
+    "audit/static.json": "52e087d3454a5129e0699aa85a33d43ac0bad6bd620bd10ad345aa90d07a934c",
+    "build-01/receipt.json": "6020a976bc582992fb63abfa342fa8563577369bbc61fc10ea39fd3cf83b9920",
+    "cases/host.tsv": "d7d5a45b1958325373b2c09ed5ca19d89a4ac22530356809c83baa8fb3d60022",
+    "cases/reference.json": "6d905c5ac1fc4d14ff46659bd3585357948482ec6518c8da11da0c9e16793521",
+    "cases/supplement/host.tsv": "4c420380f60bd07808f08c8691b5113287f52eedac8bd7a386367d6f4ef1ea35",
+    "src/beta.xpu": "5442f8fbb8d93622c5fba631cad3eed8b532a3fbd743ed6c1d5007b463c03ea8",
+    "w5check/build-01/receipt.json": "9220fd28716ebcf40a85640daf27d6657c5611c746835ecb58949fccfdc7f11f"
+  },
+  "retained_inputs": 6,
+  "scope": "Host and double compilation only. Historical device inputs replayed on CPU.",
+  "shape": [
+    1,
+    2048,
+    64
+  ],
+  "signed_bf16_subnormals": 254,
+  "w5_manifest": "7946fc861bd0eb5b1299096efb8cc846a7f346064a63f3542668f6fc97c2812d",
+  "weights": "zero or BF16 magnitude in [2^-48, 2^16]"
+}

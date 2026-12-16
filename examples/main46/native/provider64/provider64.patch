@@ -1,0 +1,141 @@
+--- a/src/backends/kl1/v04/provider.c
++++ b/src/backends/kl1/v04/provider.c
+@@ -19,7 +19,9 @@
+ #error KL1 argument scalars require a little-endian host
+ #endif
+ 
+-enum { BUFFER_SLOTS = 32, COPY_CHUNK = 1024 * 1024, CODE_ALIGN = 64 };
++enum { BUFFER_SLOTS = 32, PROGRAM_SLOTS = 64, COPY_CHUNK = 1024 * 1024, CODE_ALIGN = 64 };
++enum { IMAGE_BANKS = PROGRAM_SLOTS / BUFFER_SLOTS };
++_Static_assert(PROGRAM_SLOTS % BUFFER_SLOTS == 0, "whole code owner banks");
+ enum { RESIDENT_BYTES = 16 * 1024 * 1024, RESIDENT_NAME = 255 };
+ 
+ typedef struct { uint64_t id, base, bytes; } buffer;
+@@ -40,17 +42,18 @@
+     uint8_t kinds[K2RT_V04_ARGS];
+ } resident_image;
+ typedef struct {
+-    k2rt_v03_archived_owner adapter;
+-    k2rt_context *image_owner;
++    k2rt_v03_archived_owner adapter[IMAGE_BANKS];
++    k2rt_context *image_owner[IMAGE_BANKS];
+     XPUStream stream;
+     size_t count, bytes;
+-    resident_image images[BUFFER_SLOTS];
++    resident_image images[PROGRAM_SLOTS];
+ } resident_domain;
+ typedef struct {
+     k2rt_v04_grant grant;
+     k2rt_context *owner;
+     k2rt_backend_v1 backend;
+     XPUStream stream, aux_stream;
++    unsigned image_bank;
+     bool registered, uncertain, pending, ambiguous, aux_pending, aux_ambiguous, image_pending;
+ #ifdef K2RT_ENABLE_XDNN_MATRIX
+     void *matrix;
+@@ -59,7 +62,7 @@
+     bool workspace_issued;
+ #endif
+     buffer data[BUFFER_SLOTS];
+-    kernel programs[BUFFER_SLOTS];
++    kernel programs[PROGRAM_SLOTS];
+ } domain;
+ 
+ struct k2rt_v04_session {
+@@ -141,7 +144,7 @@
+ static void refresh(k2rt_v04_session *s, uint32_t pd, const k2rt_state_v1 *state, bool image_owner) {
+     domain *d = &s->pd[pd];
+     const uint32_t bit = 1u << pd;
+-    const k2rt_v03_archived_pd *adapter = image_owner ? &resident_pool.pd[pd].adapter.pd[pd] : &s->adapter.pd[pd];
++    const k2rt_v03_archived_pd *adapter = image_owner ? &resident_pool.pd[pd].adapter[d->image_bank].pd[pd] : &s->adapter.pd[pd];
+     if (image_owner) d->image_pending = state->channel != K2RT_IDLE;
+     if (d->pending || d->aux_pending || d->image_pending || state->channel != K2RT_IDLE) s->report.pending_mask |= bit;
+     else s->report.pending_mask &= ~bit;
+@@ -494,7 +497,7 @@
+         return K2RT_UNSUPPORTED;
+     if (!image_hash_matches_with(payload, bytes, image->sha256, SHA256)) return K2RT_FAILED;
+     size_t i = 0;
+-    while (i < BUFFER_SLOTS && d->programs[i].id) ++i;
++    while (i < PROGRAM_SLOTS && d->programs[i].id) ++i;
+     if (s->mixed) {
+         /* Do not infer a separate XRE symbol namespace for the other engine
+          * or assume different images may safely share a name across PDs. */
+@@ -518,15 +521,15 @@
+                 *id = d->programs[j].id;
+                 return 0;
+             }
+-            if (i == BUFFER_SLOTS || resident_pool.next_kernel == UINT64_MAX) return K2RT_NOMEM;
++            if (i == PROGRAM_SLOTS || resident_pool.next_kernel == UINT64_MAX) return K2RT_NOMEM;
+             d->programs[i].function = known->function;
+             bind_kernel(s, &d->programs[i], image, id);
+             return 0;
+         }
+-        if (r->count == BUFFER_SLOTS || extent > RESIDENT_BYTES - r->bytes ||
++        if (r->count == PROGRAM_SLOTS || extent > RESIDENT_BYTES - r->bytes ||
+             resident_pool.next_kernel == UINT64_MAX) return K2RT_NOMEM;
+     }
+-    if (i == BUFFER_SLOTS) return K2RT_NOMEM;
++    if (i == PROGRAM_SLOTS || (!r && i >= BUFFER_SLOTS)) return K2RT_NOMEM;
+     unsigned char *padded = calloc(1, extent), *readback = malloc(extent);
+     char *symbol = strdup(image->symbol);
+     if (!padded || !readback || !symbol) {
+@@ -540,6 +543,7 @@
+     rc = image_hash_matches_with(padded, bytes, image->sha256, SHA256) ? 0 : K2RT_FAILED;
+     if (!rc) rc = select_owner(s, pd);
+     if (!rc && r) {
++        d->image_bank = (unsigned)(r->count / BUFFER_SLOTS);
+         rc = open_image_owner(s, pd);
+         if (rc) rc = fault(s, pd, K2RT_V04_BIND, rc, 0);
+     }
+@@ -611,8 +615,8 @@
+     if (!id || (count && !args)) return K2RT_INVALID;
+     domain *d = &s->pd[pd];
+     size_t slot = 0;
+-    while (slot < BUFFER_SLOTS && d->programs[slot].id != id) ++slot;
+-    if (slot == BUFFER_SLOTS || count != d->programs[slot].arg_count) return K2RT_INVALID;
++    while (slot < PROGRAM_SLOTS && d->programs[slot].id != id) ++slot;
++    if (slot == PROGRAM_SLOTS || count != d->programs[slot].arg_count) return K2RT_INVALID;
+     const kernel *k = &d->programs[slot];
+     for (size_t i = 0; i < count; ++i) {
+         const k2rt_v04_arg *a = &args[i];
+@@ -809,8 +813,9 @@
+     k2rt_state_v1 state = {0};
+     if (s->resident && !d->registered) {
+         resident_domain *r = &resident_pool.pd[pd];
+-        if (r->image_owner) {
+-            rc = s->buffers.close(&r->image_owner, &state);
++        for (unsigned bank = 0; bank < IMAGE_BANKS; ++bank) {
++            if (!r->image_owner[bank]) continue;
++            rc = s->buffers.close(&r->image_owner[bank], &state);
+             if (rc == K2RT_RELEASE) return release_fault(s, pd, rc, state.release_error);
+             if (rc) return fault(s, pd, K2RT_V04_RELEASE, rc, state.primary);
+         }
+--- a/src/backends/kl1/v04/provider_resident.inc
++++ b/src/backends/kl1/v04/provider_resident.inc
+@@ -104,19 +104,20 @@
+ 
+ static int open_image_owner(k2rt_v04_session *s, uint32_t pd) {
+     resident_domain *r = &resident_pool.pd[pd];
+-    if (r->image_owner) return 0;
++    const unsigned bank = s->pd[pd].image_bank;
++    if (r->image_owner[bank]) return 0;
+     const k2rt_v03_archived_grant *grant = &s->adapter.pd[pd].grant;
+     k2rt_v03_domains domains = {0};
+     k2rt_backend_v1 backend = {0};
+-    r->adapter = (k2rt_v03_archived_owner){0};
+-    int rc = k2rt_v03_archived_owner_init(&r->adapter, grant, 1, &domains);
+-    if (!rc) rc = k2rt_v03_archived_owner_backend(&r->adapter, pd, &backend);
++    r->adapter[bank] = (k2rt_v03_archived_owner){0};
++    int rc = k2rt_v03_archived_owner_init(&r->adapter[bank], grant, 1, &domains);
++    if (!rc) rc = k2rt_v03_archived_owner_backend(&r->adapter[bank], pd, &backend);
+     backend.destroy = detach_stream;
+-    return rc ? rc : s->buffers.open(&backend, &r->image_owner);
++    return rc ? rc : s->buffers.open(&backend, &r->image_owner[bank]);
+ }
+ 
+ static k2rt_context *transfer_owner(const k2rt_v04_session *s, uint32_t pd, bool code) {
+-    return s->resident && code ? resident_pool.pd[pd].image_owner : s->pd[pd].owner;
++    return s->resident && code ? resident_pool.pd[pd].image_owner[s->pd[pd].image_bank] : s->pd[pd].owner;
+ }
+ 
+ static bool image_matches(const resident_image *r, const k2rt_v04_image *image, size_t bytes, bool sdnn) {

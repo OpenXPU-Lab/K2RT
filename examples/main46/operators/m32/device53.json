@@ -1,0 +1,139 @@
+{
+  "device_call_transfers_bytes": 0,
+  "diagnostic_and_setup": {
+    "code_d2h_bytes": 31808,
+    "code_h2d_bytes": 31808,
+    "d2h_bytes": 62742528,
+    "download_ns": 49021978,
+    "h2d_bytes": 29159424,
+    "upload_ns": 27832708
+  },
+  "expert": 220,
+  "hbm_snapshots_bytes": {
+    "after-allocation": [
+      17432576,
+      0
+    ],
+    "after-binding": [
+      18087936,
+      0
+    ],
+    "before-open": [
+      0,
+      0
+    ]
+  },
+  "layer": 27,
+  "price_eligible": false,
+  "reads": 64,
+  "samples": [
+    {
+      "abi_ns": 1953547,
+      "k": 2048,
+      "launches": 18,
+      "logical_once_GBs": 0.46885983374082113,
+      "logical_row_equivalent_GBs": 15.003514679706276,
+      "logical_weight_bytes": 901120,
+      "n": 1024,
+      "output_sha256": {
+        "m32_gu_dst": "8652bc29013f9dda06934643d183eb548e2ba87392bad14831b83b9933ae8961",
+        "m32_gu_meta": "4400f9e48d1836ed61ec93ff1ade3befc24ff8564fd50b7ebdd735fb5dcf3579",
+        "m32_gu_p": "2b2580ca0734fe9065ac4aa0ff9e13d6082efdd2f6dfe1813d11422c719aca9f",
+        "m32_gu_x": "b6719919cd4db8c876bcde8b6f3f7b420bddc402cb2b339745f90fae9f00d878",
+        "m32_gu_y": "8652bc29013f9dda06934643d183eb548e2ba87392bad14831b83b9933ae8961"
+      },
+      "physical_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "projection_ns_per_row": 60060.59375,
+      "role": "gu",
+      "rows": 32,
+      "same_order_mismatches": 0,
+      "submit_ns": 115019,
+      "submit_wait_ns": 1921939,
+      "wait_ns": 1806920,
+      "waits": 1,
+      "wsd_bytes": 1196032
+    },
+    {
+      "abi_ns": 834781,
+      "k": 512,
+      "launches": 18,
+      "logical_once_GBs": 0.560931033967601,
+      "logical_row_equivalent_GBs": 17.949793086963233,
+      "logical_weight_bytes": 450560,
+      "n": 2048,
+      "output_sha256": {
+        "m32_down_dst": "42d0f83d95f3c03b57cfca5260ae2210c4176ca6f4d260c6484117b8a0e979fa",
+        "m32_down_meta": "220131a9b8830ba8b79fed4b741af4c64bc9fa7525cd5afd12c01b5f1205331b",
+        "m32_down_p": "70f173530ffd1b9b3a7c7f2de12db15d57905345d27db16c204ad65b88a1605f",
+        "m32_down_x": "e1a6a707a620c687b2978c1d35ea1537b42ca6b294b6135b4c522eb3b82947dd",
+        "m32_down_y": "42d0f83d95f3c03b57cfca5260ae2210c4176ca6f4d260c6484117b8a0e979fa"
+      },
+      "physical_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "projection_ns_per_row": 25101.125,
+      "role": "down",
+      "rows": 32,
+      "same_order_mismatches": 0,
+      "submit_ns": 115860,
+      "submit_wait_ns": 803236,
+      "wait_ns": 687376,
+      "waits": 1,
+      "wsd_bytes": 598016
+    }
+  ],
+  "scope": "Regrouped captured rows. Pre-encoded inputs through scatter. Independent projections.",
+  "sha256": {
+    "closed": "f0bbb9180324f13f48087286098dc0e273747cb56c1a4ca41ab4966e36059db1",
+    "exit": "d57f4b40d5105b80dd7a2e5b8d9a0266a9eefda2a6604e38ae7de2e107aa235b",
+    "gold": "0beb2b0b4b131a83bdb896226e2d642c970540ecc4f25d8c297118b133bc27f4",
+    "host": "3f5d83cb0bcd4e82e79f5b3fcb4de2377c86268b6942a58baba10ffd3fc269e3",
+    "images": "fd632402e0f200f26f8bc3540e0a056f75ec3f26492750c42c342d596eb523e0",
+    "plan": "27ba57ad661470a32f58d32a485b6e2f05d6ae3c4274c98a1d50e98681826845",
+    "receipt": "81317f20dab251b9bd4242a5de936691377e69a5d54de8018b007321da31d9a6",
+    "replay": "51cc69852fa4aa49174f807d97beb0d91caa953492ce11e2fb93c1156836dfd4",
+    "report": "7cb90d24919389d71df0663e306523b4effe96fcd9c36b773c298bafd99f58cd"
+  },
+  "stage": "DEVICE",
+  "window": "MOE53"
+}

@@ -1,0 +1,127 @@
+{
+  "closed_sha256": "eb14a76a1674dacf9a038875354e948f170c6be96043ed1bd7f3fa2a7987d205",
+  "design_sha256": "008b6a85a3a679d0904da970f3a1d7249d4e847dc28fca9e2c0a89323df9eafd",
+  "exit_sha256": "f6ce5ac158b69bc2ed75c4ec5d6ebf2ce3c2c566d5e29d2412208ceee5f50b33",
+  "hbm": {
+    "after-allocation": [
+      40108032,
+      0
+    ],
+    "after-binding": [
+      40632320,
+      0
+    ],
+    "before-open": [
+      0,
+      0
+    ]
+  },
+  "images": {
+    "d46enc": "d248dba65e51446dc64065e40b1cef79296374db314203083baee4851d1c7f28",
+    "out": "615ed13d968387f6dcd283274b6e65b8f87c0467ef04a448ca881a40ccc03a50",
+    "out4encode": "65773ccd4d8d463afc1753c9a8f0f50928bab3583d5396abbbe04b7d2dab538b",
+    "qkvz": "4d1ff12f19b1788d38b3d3ec3ed00a0da9d8c86fa5d256408326255c5c22074b"
+  },
+  "launches": 18,
+  "reads": 116,
+  "receipt_sha256": "207ddcea9c70bf82321885b4ddb7b9fc9e28e934d3ca13514819631086bd1848",
+  "reference_mismatched_bytes": 0,
+  "report_sha256": "0e2f90490fad7190dc963de8cfc8f33b9568b8041ab43380caf46b111c2b7a81",
+  "results": {
+    "out": {
+      "median_ns": {
+        "download_ns": 20259,
+        "ggml_ns": 428760,
+        "graph_ns": 840189,
+        "isolated_ns": 713717,
+        "upload_ns": 25605,
+        "wall_ns": 885841
+      },
+      "rel_l2_max": 1.519878529096501e-06,
+      "samples": [
+        {
+          "abs_max": 1.564621925354004e-06,
+          "download_ns": 40168,
+          "ggml_ns": 489094,
+          "graph_ns": 840189,
+          "isolated_ns": 727666,
+          "relative_l2": 1.519878529096501e-06,
+          "step": 1,
+          "upload_ns": 25432,
+          "wall_ns": 905789
+        },
+        {
+          "abs_max": 1.2814998626708984e-06,
+          "download_ns": 20259,
+          "ggml_ns": 428760,
+          "graph_ns": 839977,
+          "isolated_ns": 707661,
+          "relative_l2": 1.1420439522820747e-06,
+          "step": 2,
+          "upload_ns": 25605,
+          "wall_ns": 885841
+        },
+        {
+          "abs_max": 9.387731552124023e-07,
+          "download_ns": 19059,
+          "ggml_ns": 352865,
+          "graph_ns": 840807,
+          "isolated_ns": 713717,
+          "relative_l2": 1.1946049668333322e-06,
+          "step": 3,
+          "upload_ns": 25758,
+          "wall_ns": 885624
+        }
+      ]
+    },
+    "qkvz": {
+      "median_ns": {
+        "download_ns": 40725,
+        "ggml_ns": 1166215,
+        "graph_ns": 1761984,
+        "isolated_ns": 1774355,
+        "upload_ns": 24112,
+        "wall_ns": 1827739
+      },
+      "rel_l2_max": 1.1899436278738993e-07,
+      "samples": [
+        {
+          "abs_max": 9.5367431640625e-07,
+          "download_ns": 40725,
+          "ggml_ns": 1854556,
+          "graph_ns": 1762454,
+          "isolated_ns": 1808565,
+          "relative_l2": 1.0218875160233364e-07,
+          "step": 1,
+          "upload_ns": 24560,
+          "wall_ns": 1827739
+        },
+        {
+          "abs_max": 9.5367431640625e-07,
+          "download_ns": 60349,
+          "ggml_ns": 1166215,
+          "graph_ns": 1760384,
+          "isolated_ns": 1774355,
+          "relative_l2": 1.1899436278738993e-07,
+          "step": 2,
+          "upload_ns": 24112,
+          "wall_ns": 1844845
+        },
+        {
+          "abs_max": 9.5367431640625e-07,
+          "download_ns": 38779,
+          "ggml_ns": 1160528,
+          "graph_ns": 1761984,
+          "isolated_ns": 1771352,
+          "relative_l2": 1.0539271345659806e-07,
+          "step": 3,
+          "upload_ns": 23790,
+          "wall_ns": 1824553
+        }
+      ]
+    }
+  },
+  "scope": "L10 only. PD0, 3 historical inputs per end. Precision diagnostics, no warmup or performance gate.",
+  "timing": "GGML CPU4 then CL + SDNN. Device wall includes F32 H2D, graph execution with wait and Y D2H. Guard reads, static upload and setup excluded.",
+  "waits": 12
+}

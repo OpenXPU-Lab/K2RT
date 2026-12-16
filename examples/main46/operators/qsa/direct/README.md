@@ -1,0 +1,11 @@
+# Direct QSA on the MAIN46 graph
+
+This opt-in graph and owner adapter supports one stream and one sequence, FP16 K/V, D256, 16 query heads, two KV heads and scale 1/16. The sequence must have at most 32 occupied cache cells. An invocation takes up to eight query rows and runs QK, masked softmax and PV on PD0. The graph keeps the existing projections, RMS normalization, RoPE, Indexer, TopK and cache state on the host. The admitted path supplies device Y without building a host attention reference.
+
+On disposable MAIN46 source stages, use apply_direct.py graph SOURCE and apply_direct.py owner OWNER_STAGE. Rebuild the loader images with the public QSA example and install them under the asset root as qsa/matmul.bin and qsa/softmax.bin. The provider pins their full loader hashes.
+
+Set K2RT46_QSA_DIRECT=1 in the combined graph and owner process to opt in. Graph reuse rechecks the same sequence's occupied-cell bound. Unsupported configurations, including larger occupancies, select upstream attention. A cache aperture can be physically wider than 32. The owner checks scores, normalized probabilities, mask compliance, finite output and Native17 accounting. The command shape is three launches and three waits. This checked path moves 427,776 B to and 163,840 B from the device.
+
+The optional K2RT46_QSA_DIRECT_WIDE=1 groups up to 32 live queries into successive eight-row panels. K2RT46_QSA_DIRECT_CHUNKS=1 raises the sequence bound to 128 cells. The device returns per-panel scores and Y. A host FP64 log-sum-exp reduction merges panel values using their actual mask and mass. CPU QK/PV remain outside the selected graph. The GDN graph may be staged before this adapter. For a GDN owner, supply its verified PD0 image binding baseline and a separately verified 32- or 64-image capacity. The QSA addition uses two bindings. Wide, multi-panel and combined device execution need separate qualification.
+
+The direct graph has been compiled offline. Device component and graph comparison results qualify the underlying kernels. Direct end-to-end model equivalence and speed require separate device runs. The thread regression can link to the staged GGML libraries without a device. The archive replay tests probability checks against supplied readbacks.

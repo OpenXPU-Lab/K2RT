@@ -1,0 +1,140 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+#ifdef K2RT_ROWS12_HOST
+static inline void _x256_vvsub_ls(const float* lhs, const float* rhs, float* result) {
+    for (unsigned lane = 0; lane < 8; ++lane) result[lane] = lhs[lane] - rhs[lane];
+}
+static inline void _x256_vvmul_ls(const float* lhs, const float* rhs, float* result) {
+    for (unsigned lane = 0; lane < 8; ++lane) result[lane] = lhs[lane] * rhs[lane];
+}
+static inline void _x256_svmul_ls(float lhs, const float* rhs, float* result) {
+    for (unsigned lane = 0; lane < 8; ++lane) result[lane] = lhs * rhs[lane];
+}
+#endif
+
+namespace {
+constexpr unsigned groups = 8, tile = 32, workers = 64, block_batch = 4;
+
+ROWS_INLINE float half_to_float(unsigned bits) {
+    const unsigned sign = (bits & 0x8000U) << 16;
+    const unsigned exponent = (bits >> 10) & 31U;
+    unsigned mantissa = bits & 1023U;
+    if (exponent) return rows12::value(sign | ((exponent + 112U) << 23) | (mantissa << 13));
+    if (!mantissa) return rows12::value(sign);
+    unsigned unbiased = 113U;
+    while (!(mantissa & 1024U)) {
+        mantissa <<= 1;
+        --unbiased;
+    }
+    return rows12::value(sign | (unbiased << 23) | ((mantissa & 1023U) << 13));
+}
+
+// Build an exact binary32 value for each six-bit code with no uitofp opcode.
+ROWS_INLINE float exact_code(unsigned code) {
+    return rows12::value(0x4b000000U | code) - 8388608.0f;
+}
+
+ROWS_INLINE unsigned half_word(const unsigned char *p) {
+    return p[0] | (static_cast<unsigned>(p[1]) << 8);
+}
+ROWS_INLINE bool disjoint(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    return a < b ? b - a >= na : a - b >= nb;
+}
+
+ROWS_INLINE bool valid(_global_ptr_ const float *p, _global_ptr_ const unsigned char *header,
+                       _global_ptr_ const unsigned *aux, _global_ptr_ float *y,
+                       unsigned p_bytes, unsigned header_bytes, unsigned aux_bytes, unsigned y_bytes) {
+    if (!rows12::aperture(p, p_bytes) || !rows12::aperture(header, header_bytes)
+            || !rows12::aperture(aux, aux_bytes) || !rows12::aperture(y, y_bytes)) return false;
+    const auto p_at = reinterpret_cast<unsigned long long>(p);
+    const auto h_at = reinterpret_cast<unsigned long long>(header);
+    const auto a_at = reinterpret_cast<unsigned long long>(aux);
+    const auto y_at = reinterpret_cast<unsigned long long>(y);
+    return disjoint(p_at, p_bytes, h_at, header_bytes) && disjoint(p_at, p_bytes, a_at, aux_bytes)
+        && disjoint(p_at, p_bytes, y_at, y_bytes) && disjoint(h_at, header_bytes, a_at, aux_bytes)
+        && disjoint(h_at, header_bytes, y_at, y_bytes) && disjoint(a_at, aux_bytes, y_at, y_bytes);
+}
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *p, _global_ptr_ const unsigned char *headers,
+        _global_ptr_ const unsigned *x_aux, _global_ptr_ float *y, unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker();
+    if (worker >= workers || !((k == 2048U && n == 12288U) || (k == 4096U && n == 2048U))) return;
+    const unsigned blocks = k / 256, tile_count = n / tile;
+    const unsigned p_bytes = n * blocks * groups * sizeof(float);
+    const unsigned header_bytes = n * blocks * 16;
+    const unsigned aux_bytes = (blocks * (1 + groups) * 4 + 63U) & ~63U;
+    const unsigned y_bytes = n * sizeof(float);
+    if (!valid(p, headers, x_aux, y, p_bytes, header_bytes, aux_bytes, y_bytes)) return;
+
+    ROWS_LOCAL float partial[block_batch * groups * tile], result[tile];
+    ROWS_LOCAL unsigned char header_tile[tile * 16 * 16];
+    ROWS_LOCAL unsigned aux[576 / 4];
+    ROWS_LOCAL float work[9][8];
+
+    GM2LM(x_aux, aux, aux_bytes);
+    for (unsigned tile_index = worker; tile_index < tile_count; tile_index += workers) {
+        const unsigned first = tile_index * tile;
+        GM2LM(headers + first * blocks * 16, header_tile, tile * blocks * 16);
+        for (unsigned lane = 0; lane < tile; ++lane) result[lane] = 0.0f;
+        for (unsigned block_base = 0; block_base < blocks; block_base += block_batch) {
+            const unsigned panel = (tile_index * blocks + block_base) * groups;
+            GM2LM(p + panel * tile, partial, sizeof(partial));
+            for (unsigned local_block = 0; local_block < block_batch; ++local_block) {
+                const unsigned block = block_base + local_block;
+                const float gain = rows12::value(aux[block]);
+                for (unsigned col = 0; col < tile; col += 8) {
+                    auto* hi = work[0];
+                    auto* lo = work[1];
+                    auto* minimum = work[2];
+                    auto* scale_hi = work[3];
+                    auto* scale_lo = work[4];
+                    auto* min_code = work[5];
+                    auto* temp = work[6];
+                    auto* d = work[7];
+                    auto* dm = work[8];
+                    for (unsigned lane = 0; lane < 8; ++lane) {
+                        hi[lane] = lo[lane] = minimum[lane] = 0.0f;
+                        const auto* h = header_tile + ((col + lane) * blocks + block) * 16;
+                        d[lane] = half_to_float(half_word(h));
+                        dm[lane] = half_to_float(half_word(h + 2));
+                    }
+                    for (unsigned g = 0; g < groups; ++g) {
+                        for (unsigned lane = 0; lane < 8; ++lane) {
+                            const auto* h = header_tile + ((col + lane) * blocks + block) * 16;
+                            const unsigned sc = g < 4 ? h[4 + g] & 63
+                                : (h[8 + g] & 15) | ((h[g] >> 6) << 4);
+                            const unsigned mn = g < 4 ? h[8 + g] & 63
+                                : (h[8 + g] >> 4) | ((h[4 + g] >> 6) << 4);
+                            scale_hi[lane] = exact_code(sc & 60U);
+                            scale_lo[lane] = exact_code(sc & 3U);
+                            min_code[lane] = exact_code(mn);
+                        }
+                        const auto* dot = partial + (local_block * groups + g) * tile + col;
+                        const int sum = static_cast<int>(aux[blocks + block * groups + g]);
+                        _x256_vvmul_ls(dot, scale_hi, temp);
+                        _x256_vvadd_ls(hi, temp, hi);
+                        _x256_vvmul_ls(dot, scale_lo, temp);
+                        _x256_vvadd_ls(lo, temp, lo);
+                        _x256_svmul_ls(static_cast<float>(sum), min_code, temp);
+                        _x256_vvadd_ls(minimum, temp, minimum);
+                    }
+                    // Each high term is a multiple of four; all subtotal additions
+                    // are exact. The merge rounds once, like the original i32 cast.
+                    _x256_vvadd_ls(hi, lo, hi);
+                    _x256_svmul_ls(gain, d, d);
+                    _x256_svmul_ls(gain, dm, dm);
+                    _x256_vvmul_ls(d, hi, hi);
+                    _x256_vvmul_ls(dm, minimum, minimum);
+                    _x256_vvsub_ls(hi, minimum, temp);
+                    _x256_vvadd_ls(result + col, temp, result + col);
+                }
+            }
+        }
+        for (unsigned lane = 0; lane < tile; ++lane)
+            if (!(rows12::word(result[lane]) & 0x7fffffffU)) result[lane] = 0.0f;
+        LM2GM(result, y + first, sizeof(result));
+    }
+}

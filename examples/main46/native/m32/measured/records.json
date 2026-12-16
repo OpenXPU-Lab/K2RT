@@ -1,0 +1,1131 @@
+{
+  "origins": {
+    "cpu/evidence/run/service/llama-server.log": "fb5c7b6a9df47a662c2ee87d2dfb93999ffcab279681d5abd1c46ad4bb877376",
+    "cpu/evidence/run/startup.json": "ab91775466d5e29f12353da1c3cc9ae93ae6964fb9fadf65b9a79f67ce03ff54",
+    "cpu/evidence/run/ready.json": "cbf2aef51b9ab8e61f47123acad63292988d04213539c295dfa6254822b37274",
+    "cpu/evidence/run/cases/repeat-1/response.raw.json": "a1403e4d2cc2b41e5f1689526488167011cacb2a961810f0e9719f0f796ba9d4",
+    "cpu/evidence/task.json": "774cf23290c8fc9c832fe19f182d92db8a368af611cf7c05f729764bbe2c4c82",
+    "cpu/evidence/ok.json": "0c0994ab5538bc979c7a6d106d431438aadce0d91ec2d2bfa8084697e39cbb8f",
+    "cpu/evidence/run/closed.json": "f09d755294a75c1e8f4a29122d26c1c888642478088ddb8a0a5d9c7a924939d8",
+    "cpu/evidence/run/cases/repeat-1/request.json": "06d167830f2c010d867aaed05f3413076dd4059bb458a360be0033fec196427c",
+    "cpu/evidence/run/measurements.json": "be11f601158b0bb1061a7e435335cf57ba5a5ea0a933aec6af11e5b43ceb2908",
+    "hybrid/evidence/run/service/llama-server.log": "d0adaf01abee49014e12a7ef0c3fbc4c11935eb78694302483eea20af37de145",
+    "hybrid/evidence/run/startup.json": "23bc0001aa8d340e42cf262952ecf8c7b7f23d3f6dfe56def972252553e9ee03",
+    "hybrid/evidence/run/ready.json": "f67b5257ffb16887c31e4addab3a0f50192e530d903a68266415ac775e3e3233",
+    "hybrid/evidence/run/cases/repeat-1/response.raw.json": "afe0737e4aecad57b8d89497a2b7194abe24f8bbe23083969e31bb7e7c1d774e",
+    "hybrid/evidence/task.json": "7c577141bfd3d660328e148ef5499cd61791aae046e6c5ec8d483c7fbfffc343",
+    "hybrid/evidence/ok.json": "30ad15df19438067eff54ea91c6c4349f827687fe619a6bb6e91036b8c5cc2c6",
+    "hybrid/evidence/run/closed.json": "323d9bf7b9c32e467531cb7bd778da61cc4670c44004fd2bb3ee652fe3d56984",
+    "hybrid/evidence/run/cases/repeat-1/request.json": "06d167830f2c010d867aaed05f3413076dd4059bb458a360be0033fec196427c",
+    "hybrid/evidence/run/measurements.json": "d554e373f282699cac256fb2bdab6d8c8c1d1daec347a3c5cc841a4176560648",
+    "hybrid/evidence/start/pd0.tqinfo": "d960cf36ce0ed550557cee3ed7d029952ac0d61616ee4f39f5698283e08d16ee",
+    "hybrid/evidence/start/pd1.tqinfo": "1e5459ab6f8d57498db36af272ca9868a17d5923ea0d6d9cc1ceade799c2ad4e",
+    "hybrid/evidence/exit/pd0.tqinfo": "f5d27bc5eac1fef746389c19c457f17ca6f2fa0831cd25d4ee36b5ad33120e93",
+    "hybrid/evidence/exit/pd1.tqinfo": "89e1fcaaf656eee4b427a368e3b9a18167dc364f9abee13df3890d6980bc4519",
+    "hybrid/evidence/exit.json": "0b4b4c1d4d5f4260e4399dd1622f4eeb87a841cdf2b5433df015bba2723263ed",
+    "hybrid/closed.json": "706b49c0f92f95a82604e0b6e5c6d8db0d0b84ef4f3358048a1d0568b4b94682",
+    "hybrid/evidence/samples.jsonl": "d6cc7cb187c4f9e27d9c8c6994b97434d529982fa49849a8f539e3b06a9678a7",
+    "verified.json": "f663749cf338a59ed2c602761ab10ef3e677a9c32f7580a6e8733924c1c4f4a2",
+    "pair53.json": "06c8d7173f2e7b552d712fb7d5a813e6465d611fe13dfb531c9198eb22a12bba"
+  },
+  "data": {
+    "cpu": {
+      "request": {
+        "prompt": [
+          760,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13
+        ],
+        "n_predict": 1,
+        "cache_prompt": false,
+        "stream": false,
+        "return_tokens": true,
+        "temperature": 0,
+        "seed": 42
+      },
+      "response": {
+        "content": " The",
+        "tokens": [
+          561
+        ],
+        "tokens_evaluated": 60,
+        "tokens_predicted": 1,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 60,
+          "prompt_ms": 6855.736,
+          "prompt_per_token_ms": 114.26226666666666,
+          "prompt_per_second": 8.751795576725826,
+          "predicted_n": 1,
+          "predicted_ms": 0.001,
+          "predicted_per_token_ms": 0.0,
+          "predicted_per_second": 0.0
+        },
+        "prompt": "The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue."
+      },
+      "wall_reported_ms": 6858.027383,
+      "start_ns": 9335738647501,
+      "ready_ns": 9341153572210,
+      "options": {
+        "-b": "64",
+        "-ub": "64",
+        "--threads": "4",
+        "--threads-batch": "4",
+        "--parallel": "1",
+        "-c": "4096"
+      },
+      "weights": [
+        [
+          "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+          15537914144,
+          "6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033"
+        ],
+        [
+          "Qwen4-35B-A3B-ngram-BF16.gguf",
+          40960917696,
+          "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49"
+        ]
+      ],
+      "weights_rehashed": false,
+      "executables": {
+        "llama-server": "1ea0949b2170f246f5d943c84fc42b6fb694ae505c57e443037ca1a7831d5c48",
+        "libllama.so.1": "090ab7fc9284eb5a3af11fda54f336ead735c223edff1066fec44234a549c35a",
+        "libllama-server-impl.so": "ac8ab69c2a9f1279bcdc6c8dfe16c2dac07ed33e5ea1018db289659a8fa9ac2b",
+        "libggml-cpu.so.1": "79caa58cc3bba27f06ad9836130697fe0d9702482b28b5fd6b86e37f876a0cdc",
+        "libggml-base.so.1": "f0e8baf765b65ce8256a825df8b6b363076a9a3c6109bd30c67ed458aa4f9baf",
+        "libggml.so.1": "5862f0c3810c3eac02b896424ad4beddd22cb0e5cd12888a4e65c4586c4ddde3",
+        "libllama-common.so.1": "347df0fe9c6d1037becf33216105a4ac997719936c8a68b49904d2550732ac53",
+        "libmtmd.so.1": "8ba6c23d0c386d931f8110832d783757d7876b21b1b82b068bedb2b545190e3a"
+      },
+      "provider": {},
+      "retirement": [
+        [
+          0,
+          false
+        ],
+        [
+          0,
+          false
+        ]
+      ],
+      "layers": [
+        7,
+        15,
+        16,
+        19,
+        20,
+        21,
+        23,
+        24,
+        25,
+        27,
+        29,
+        30,
+        31,
+        32,
+        36,
+        38,
+        39
+      ],
+      "trace": "listening on http://127.0.0.1:REDACTED\nprompt eval time =    6855.74 ms /    60 tokens (  114.26 ms per token,     8.75 tokens per second)\n"
+    },
+    "hybrid": {
+      "request": {
+        "prompt": [
+          760,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13,
+          561,
+          12515,
+          369,
+          6105,
+          13
+        ],
+        "n_predict": 1,
+        "cache_prompt": false,
+        "stream": false,
+        "return_tokens": true,
+        "temperature": 0,
+        "seed": 42
+      },
+      "response": {
+        "content": " The",
+        "tokens": [
+          561
+        ],
+        "tokens_evaluated": 60,
+        "tokens_predicted": 1,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 60,
+          "prompt_ms": 5600.44,
+          "prompt_per_token_ms": 93.34066666666666,
+          "prompt_per_second": 10.713443943690141,
+          "predicted_n": 1,
+          "predicted_ms": 0.001,
+          "predicted_per_token_ms": 0.0,
+          "predicted_per_second": 0.0
+        },
+        "prompt": "The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue. The sky is blue."
+      },
+      "wall_reported_ms": 5602.785982,
+      "start_ns": 9392016439565,
+      "ready_ns": 9442104351018,
+      "options": {
+        "-b": "64",
+        "-ub": "64",
+        "--threads": "4",
+        "--threads-batch": "4",
+        "--parallel": "1",
+        "-c": "4096"
+      },
+      "weights": [
+        [
+          "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+          15537914144,
+          "6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033"
+        ],
+        [
+          "Qwen4-35B-A3B-ngram-BF16.gguf",
+          40960917696,
+          "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49"
+        ]
+      ],
+      "weights_rehashed": false,
+      "executables": {
+        "llama-server": "1ea0949b2170f246f5d943c84fc42b6fb694ae505c57e443037ca1a7831d5c48",
+        "libllama.so.1": "090ab7fc9284eb5a3af11fda54f336ead735c223edff1066fec44234a549c35a",
+        "libllama-server-impl.so": "ac8ab69c2a9f1279bcdc6c8dfe16c2dac07ed33e5ea1018db289659a8fa9ac2b",
+        "libggml-cpu.so.1": "79caa58cc3bba27f06ad9836130697fe0d9702482b28b5fd6b86e37f876a0cdc",
+        "libggml-base.so.1": "f0e8baf765b65ce8256a825df8b6b363076a9a3c6109bd30c67ed458aa4f9baf",
+        "libggml.so.1": "5862f0c3810c3eac02b896424ad4beddd22cb0e5cd12888a4e65c4586c4ddde3",
+        "libllama-common.so.1": "347df0fe9c6d1037becf33216105a4ac997719936c8a68b49904d2550732ac53",
+        "libmtmd.so.1": "8ba6c23d0c386d931f8110832d783757d7876b21b1b82b068bedb2b545190e3a"
+      },
+      "provider": {
+        "K2RT41_LIB": "1e066197017de68b02c67348191e353af43a2ddfb6b90e0dc2770a7bbabb33b3",
+        "K2RT41_CONFIG": "c51c6686873e0c07c4e801874c6dbc2d96aed667e8f2c8f308ff94652c585f2b"
+      },
+      "retirement": [
+        [
+          0,
+          false
+        ],
+        [
+          0,
+          false
+        ]
+      ],
+      "layers": [
+        7,
+        15,
+        16,
+        19,
+        20,
+        21,
+        23,
+        24,
+        25,
+        27,
+        29,
+        30,
+        31,
+        32,
+        36,
+        38,
+        39
+      ],
+      "trace": "K53 layer=7 rows=2 verified=1 ids_order=e70148599ce14a7517f2e70180e459d2 0001\nK41 pool=0 pd=0 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=1 pd=0 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=2 pd=0 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=3 pd=0 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=4 pd=0 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=5 pd=0 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=6 pd=1 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=7 pd=1 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=8 pd=1 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=9 pd=1 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=10 pd=1 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=11 pd=1 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=12 pd=1 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=13 pd=1 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=14 pd=1 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=18 pd=1 handle=REDACTED base=REDACTED bytes=218103808\nK41 pool=15 pd=1 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=16 pd=1 handle=REDACTED base=REDACTED bytes=459276288\nK41 pool=17 pd=0 handle=REDACTED base=REDACTED bytes=218103808\nK41 pool=19 pd=0 handle=REDACTED base=REDACTED bytes=318767104\nK41 pool=20 pd=1 handle=REDACTED base=REDACTED bytes=318767104\nK43 resident_wsd=1 other_hbm=0\nK41 cached_upload_bytes=0\nK46 workspace pd=0 end=106704384 bytes=218103808\nK46 workspace pd=1 end=106704384 bytes=218103808\nK41 resident_ns=45371245278 generation=926446580777773566 upload=8443795712\nK41 plan_model_sha256=6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033\nK41 ready allocations=63 bindings=42 h2d_pd0=3073707136 h2d_pd1=5370088576 d2h=399616 code_h2d=234880 code_d2h=234880 pending=0 ambiguous=0 pinned=3\nK46 batch layer=7 pd=0 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3632947 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=405076,1768859,257796,819987\nK2RT41 event=top8 seq=0 layer=7 status=0 valid=1 abi_us=4137 rows=2\nK46 routes layer=7 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=15 rows=2 verified=1 ids_order=243391bd7943743bf2afad1143937d49 0001\nK46 batch layer=15 pd=0 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3547596 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=378526,1746909,230251,798851\nK2RT41 event=top8 seq=1 layer=15 status=0 valid=1 abi_us=3618 rows=2\nK46 routes layer=15 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=16 rows=2 verified=1 ids_order=06250e495a7c2423e50d7cb10796973a 0001\nK46 batch layer=16 pd=0 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3543425 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=378876,1744456,229930,796946\nK2RT41 event=top8 seq=2 layer=16 status=0 valid=1 abi_us=3601 rows=2\nK46 routes layer=16 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=19 rows=2 verified=1 ids_order=02d9354f6bb58224d90235506f2a961c 0001\nK46 batch layer=19 pd=0 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3940362 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=387539,1758417,236876,805502\nK2RT41 event=top8 seq=3 layer=19 status=0 valid=1 abi_us=6017 rows=2\nK46 routes layer=19 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=20 rows=2 verified=1 ids_order=5744e80a8c5cdfece8eef6742a5c440a 0001\nK46 batch layer=20 pd=0 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3966915 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=386437,1758634,238885,814240\nK2RT41 event=top8 seq=4 layer=20 status=0 valid=1 abi_us=5771 rows=2\nK46 routes layer=20 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=21 rows=2 verified=1 ids_order=d136c8573cba518436c8e557ba5a2b3c 0001\nK46 batch layer=21 pd=0 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3922804 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=386799,1750662,237042,805923\nK2RT41 event=top8 seq=5 layer=21 status=0 valid=1 abi_us=4055 rows=2\nK46 routes layer=21 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=23 rows=2 verified=1 ids_order=39eda4fb55b68ce3eda4b6e58c55fbe3 0001\nK46 batch layer=23 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3887405 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=386633,1749372,236435,785606\nK2RT41 event=top8 seq=6 layer=23 status=0 valid=1 abi_us=4012 rows=2\nK46 routes layer=23 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=24 rows=2 verified=1 ids_order=220d676c795430f9f6267922676f6cea 0001\nK46 batch layer=24 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3733948 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=383564,1739929,233497,784343\nK2RT41 event=top8 seq=7 layer=24 status=0 valid=1 abi_us=3835 rows=2\nK46 routes layer=24 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=25 rows=2 verified=1 ids_order=ea085f48c0ac1cb5085f78c072d18fbb 0001\nK46 batch layer=25 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3774936 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=411334,1744089,233662,791129\nK2RT41 event=top8 seq=8 layer=25 status=0 valid=1 abi_us=6158 rows=2\nK46 routes layer=25 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=27 rows=2 verified=1 ids_order=4eb63b48e809f1cf52674e1120cf103b 0001\nK46 batch layer=27 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=3762890 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=384388,1741089,233954,784971\nK2RT41 event=top8 seq=9 layer=27 status=0 valid=1 abi_us=4286 rows=2\nK46 routes layer=27 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=29 rows=2 verified=1 ids_order=b91d1694b120b0528db95850f1e18616 0001\nK46 batch layer=29 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=4270955 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=393348,1749753,241975,793102\nK2RT41 event=top8 seq=10 layer=29 status=0 valid=1 abi_us=4453 rows=2\nK46 routes layer=29 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=30 rows=2 verified=1 ids_order=7d6eda0b392b9732cf1fda7d97adfae8 0001\nK46 batch layer=30 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=4286386 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=392734,1747171,249294,794728\nK2RT41 event=top8 seq=11 layer=30 status=0 valid=1 abi_us=4463 rows=2\nK46 routes layer=30 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=31 rows=2 verified=1 ids_order=3bc3570f96519fe6f43b5d96512ab957 0001\nK46 batch layer=31 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=4289947 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=392753,1752454,242966,791716\nK2RT41 event=top8 seq=12 layer=31 status=0 valid=1 abi_us=4446 rows=2\nK46 routes layer=31 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=32 rows=2 verified=1 ids_order=d7214d1f5b9761a1214db7dfcfd7903c 0001\nK46 batch layer=32 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=4284494 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=392720,1750417,242452,791823\nK2RT41 event=top8 seq=13 layer=32 status=0 valid=1 abi_us=4464 rows=2\nK46 routes layer=32 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=36 rows=2 verified=1 ids_order=eaf4e300e13aec1400eae3505afc081a 0001\nK46 batch layer=36 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=4227470 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=391381,1759533,243629,793063\nK2RT41 event=top8 seq=14 layer=36 status=0 valid=1 abi_us=4405 rows=2\nK46 routes layer=36 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=38 rows=2 verified=1 ids_order=d6875a1f6bf786a710875ad686f7c6b5 0001\nK46 batch layer=38 pd=1 rows=2 groups=0 launches=72 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=4239627 h2d=16512 d2h=121472 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=392097,1770380,244139,809573\nK2RT41 event=top8 seq=15 layer=38 status=0 valid=1 abi_us=6260 rows=2\nK46 routes layer=38 rows=2 groups=0 g4=0 g8=0 g16=0 g32=0\nK41 layer=39 pd=1 status=0 launches=36 waits=4 ns=2211241 copy_ns=183602 validation_ns=120231 stages=209507,894612,130333,413856 h2d=8256 d2h=60736\nK42 wsd layer=39 pd=1 hits=8\nK2RT41 event=top8 seq=16 layer=39 status=0 valid=1 abi_us=2342 rows=1\nK44 head ns=6001254 launch_ns=38553 wait_ns=4955682 upload_ns=66566 download_ns=860605\nK2RT44 event=head status=0 abi_us=6138\nlistening on http://127.0.0.1:REDACTED\nK53 layer=7 rows=56 verified=1 ids_order=9a9c48e7717601598ace397170d29a0b8ac139ce708da5c88a39a58c8d0bce618a398d4a5061bba59a8a86ed8d3950f986398a17d2ce8db7c1867e178d8a6ced178a868d39d2988c178df959ed4a0e01178ded9a868af96c178a8d86d2399ab7c18d177e866ced8a178d8a866c0e39e1178d4af9ed0159e1179aed8d864af9ad178d8ad286b79a39c1178d7e86ed6cf9178d8ae16c3d4a86174a8dedf90159e19a17ed4aad8d8659178dd28ab7869a39c18d177e86ed8af9178d8a4ae16cb7df174a8ded01f9599c9a17ed8d4aad3c868d8ad217b7869a39c18d177e868aed33178d8ab7e14a6cdf174aed8ddcf901449a174aed8d3caddc8d178ad2b7399af9c18d177e8a86ed44178d8ab7e14a6cdf174a8ded9c44dc019a174a8ded3cdc448d178ab7d29af939c18d177e86ed338a178d8ab7e14a6cdf174a8deddc449c019a174aed8d3cdc448d17b78ad2f99a86c18d177eed868a44178db78ae14a6cdf174aed8d01449cdc9a174aed448d3cdc8d17b78ad2f9869ac18d177eed86448a178db78a4ae16c48174adced8d9c44019a174a448deddc3c8db7178ad29a8668c18d17867e44ed4817b78d8ae14a6cdf174adced8d449c019a44174a8deddc3c 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637\nK46 batch layer=7 pd=0 rows=16 groups=14 launches=404 waits=4 status=0 first=0 g4=9 g8=5 g16=0 g32=0 ns=23329448 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2950236,10926751,1801602,4965080\nK46 batch layer=7 pd=0 rows=32 groups=24 launches=612 waits=4 status=0 first=16 g4=13 g8=6 g16=3 g32=2 ns=42312567 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5908092,19250611,3545300,8448958\nK46 batch layer=7 pd=0 rows=8 groups=6 launches=216 waits=4 status=0 first=48 g4=4 g8=2 g16=0 g32=0 ns=12130209 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1501725,5763304,917442,2599280\nK2RT41 event=top8 seq=17 layer=7 status=0 valid=1 abi_us=78291 rows=56\nK46 routes layer=7 rows=56 groups=44 g4=26 g8=13 g16=3 g32=2\nK53 layer=15 rows=56 verified=1 ids_order=912433edecaf1459416dc03f4236d235416d42830b3fc0d44135836d3fc259d941c2426d0a83177741c2830a42175935416d83425935c20bc2410a77831759b1c2418377596d0a3fc243834877a8d50a6d4142d2431a94a1416d83420b7743c077416d83294359c26d4329837794410b2948946d43c5114295ad48a8d5b18bc06d41422d83c0d5b1c2296d412d83354295bead4829d5a84329ad4895c5dd8b4e95ffadc08ba8d548a82941488b830a6d29488b43c5a8104e95ffd548be6d438b9548294339dd8b94ff9548c08b396d41426d412dc283c08b296d4348b8a12d4f95d54829ff4168be29488b3995dd9437ff9539c0416d48a2416d42c0f08b834829b848304351a4e695d54841ff096dad953948ffbe8bddc0ff953948c0a2d58b4142356dc23fd1084142c2f76d4eb8b195d5ff48298b39a2958b29482d41c5c0ff95a25ead6dc039416d42c08322f0b1294843a2b8c58b5795ff41d56d09488b95ff8b4839add55eff95a2395ead8bf241426d4fb1d28b2d296d48418b4243c595d5ffb148418b68958b2943a2a1573aff95a2a85e398b4e416d4283cdb1c0224142353f6dd1f0c24109486dffb1cdd595ffbed5dd8b48b1ff95a239f04ec08b 01020304050607080a0b0c0d101115191a1c1e1f21242527292b2e2f3033343500090e0f1213141617181b1d20222326282a2c2d31323637\nK46 batch layer=15 pd=0 rows=32 groups=23 launches=704 waits=4 status=0 first=0 g4=13 g8=6 g16=3 g32=1 ns=46094841 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5886531,20987611,3571340,9146606\nK46 batch layer=15 pd=0 rows=16 groups=13 launches=412 waits=4 status=0 first=32 g4=8 g8=5 g16=0 g32=0 ns=24203935 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2973607,11095316,1803853,5037241\nK46 batch layer=15 pd=0 rows=8 groups=6 launches=240 waits=4 status=0 first=48 g4=6 g8=0 g16=0 g32=0 ns=13036506 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1505215,6151409,919604,2780406\nK2RT41 event=top8 seq=18 layer=15 status=0 valid=1 abi_us=84290 rows=56\nK46 routes layer=15 rows=56 groups=42 g4=27 g8=11 g16=3 g32=1\nK53 layer=16 rows=56 verified=1 ids_order=06f8bf2397c67c0edc16f9b1ad754707f907926327adb19e6bdc925808fbf563923e9eb66327f8b192273e636b9b1bb62792ad6308e228f827921bad9bb63ee0279228633eada0a4927207273eb6639607331663e297733e639207274c3e16ad2707e26372731b92630746232c73273e630733273ef923b11b2707134c9749b6076316b1ad7992726392b127073ed42363130737962c2a2763974c72b12ceff9071349f8271b9e2a2707634ce5adc8462723b1074c637b3e072c6350272aad139707239663272c9e07272c2a13e5ad2363bb3e16addc2c3f230783b127635a3307272c632aad5f449763b12c23f8ef9e072a497372ad27efad07472a9273f8162327835a97f8b13307e5272a732cbd2497a52c2adce22407072aafef7597a5dc1692dcf9ad7947d2e2b1f8472f233ef90797bd2ae52c505f97e9e2ef2c5aad0797079e2a73ad49e5ad07e2472a50927927074997235a803a07325097e52a2cad9727a52c499ead50970727ad232a9e49ad92e247162a72f92363b1977b33f9bb9750075f2a322ce5979e802749965f2c97499e272a07237ce2072aad738a503adc9216f5e2ad33720773235032b1242c2497502ca588e5b50750a5972a232c75 0102090a0b0c0d0e0f1011121415161718191b1c1e1f212223262728292a2b2d00030405060708131a1d2024252c2e2f3031323334353637\nK46 batch layer=16 pd=0 rows=32 groups=24 launches=732 waits=4 status=0 first=0 g4=15 g8=6 g16=2 g32=1 ns=44940967 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5889176,20960263,3546168,9347791\nK46 batch layer=16 pd=0 rows=16 groups=11 launches=464 waits=4 status=0 first=32 g4=9 g8=2 g16=0 g32=0 ns=24910849 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2949989,12156130,1778577,5430933\nK46 batch layer=16 pd=0 rows=8 groups=5 launches=248 waits=4 status=0 first=48 g4=5 g8=0 g16=0 g32=0 ns=12807533 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1480108,6261105,894811,2846339\nK2RT41 event=top8 seq=19 layer=16 status=0 valid=1 abi_us=83408 rows=56\nK46 routes layer=16 rows=56 groups=40 g4=29 g8=8 g16=2 g32=1\nK53 layer=19 rows=56 verified=1 ids_order=02d92d4f2407dd6f3a1448a00241cfb6143a484ca0b62b13923a6c480fa0e38d9622a0c74d3a485a9622c7a04d3a5aef22a03ac7146c485a2296a05ac74d6f4c22c7a05a964d144c96a04d22c75a82c214482b3aa0a7dfc6a048143adfa72247c2a0ea5a0e8222555ac2482b140ec6a02b8e255ac7b305a7eaa096cca182c03ca748143ac6c9a047a05afcc75596e8a783eaa0c09e14379448fc3ac72ba71ccceaa08ea7374dc0cca7a04d5ac68e22d15a1cc62560a08ea7ea3aa7a0c09ed137a03aa725b382a1c7ea2ba0476ac09e0e48143aa0a7c9f8221c8ea725c6b365a0eac0a00e47d13a373a48cca0c0a76f8eeaa037c06a6b82f502a71a3a0ea46a2b8e1ccc37fca7a065eac037d9a00e9e6aeac0cba0379ea76bea023a37a0caa7c0483a14a0a76c2be83a92488d84a0a714eaa0c00ed183379eea8ea0b3e0c024c6eaa08eccc09e373ca00e477b6adfd1c01c258e2ca09ecca4eac0a03783d19ecceaa0c09ecb37248eeacc9e7b376aa047a0bfd12ba7c7a414a78e14483ae8c9f8eaa0c0cce0379e4ca0338e24fc9e82089e8ea03c82e0eac1a07b1a6a470e2bdf3aa09248c08da71437c0a7d1a082cc6aeacbc09ea082e0b4a082cc3a1a9ec037 0102030405060708090a0b0c0d0f1011121415161718191a1b1c1d1e20212223000e131f2425262728292a2b2c2d2e2f3031323334353637\nK46 batch layer=19 pd=0 rows=32 groups=23 launches=764 waits=4 status=0 first=0 g4=12 g8=10 g16=0 g32=1 ns=49631358 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5892773,21300025,3577816,9589508\nK46 batch layer=19 pd=0 rows=16 groups=13 launches=460 waits=4 status=0 first=32 g4=12 g8=1 g16=0 g32=0 ns=25679956 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2975272,12063753,1806987,5396091\nK46 batch layer=19 pd=0 rows=8 groups=4 launches=244 waits=4 status=0 first=48 g4=3 g8=1 g16=0 g32=0 ns=13192300 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1506703,6201048,921005,2819182\nK2RT41 event=top8 seq=20 layer=19 status=0 valid=1 abi_us=89536 rows=56\nK46 routes layer=19 rows=56 groups=40 g4=27 g8=12 g16=0 g32=1\nK53 layer=20 rows=56 verified=1 ids_order=42b0575c8e7d74ec7977b8a574ecef7d7977b8cb5d987209a598b879dcf5771c5d9879b809f515a55ddc7998b8a5cbe3b85d987972cbb0095db8721a79b098cbb85d72981579cbb95d5cb879051509e4790998f5cb5d0284795d9809b829cbf55d0279094432b974985d79f5cb092b027432cb0998b2d3025d877909328b98de985d7909cbf5297498cb5d5bb9f509f85d799874d309020eb279cbf53209d3025c79745d98d1fbc15d98b98bd33202873298b909875d0279799874325cd3de8b5d327909b28702985d095cde79adb298985d7909cbf58b29743279980902cbd35d5c09749879de3209f57998cba5b232447906de74985dd144f99879d174cb727432cbc8025c879899744406de7921d15c5d744406ad327944747906d198185c7998a509f5775d2998a5f579242baa1c7498440699d379885d099802e87932d15d44d332798b74069879f94488cb32e9875d013209b95c7998889979d374cb8bf65c5d67e809878f79d132c1985dcbde9879cb32b2095db9987932cbd1d3b209e879985c32188bcbe85d79673a32878f5d793274d13ae88b9879f94488cb327298a5f52479d3fbee3279f98898cb8bde685c796f2172f4ee79d198777432441c 0102030405060708090a0b0c0d0f10121314161718191a1b1c1d1e1f21222324000e11152025262728292a2b2c2d2e2f3031323334353637\nK46 batch layer=20 pd=0 rows=32 groups=26 launches=668 waits=4 status=0 first=0 g4=15 g8=7 g16=3 g32=1 ns=43547813 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5890434,20052185,3544704,8884333\nK46 batch layer=20 pd=0 rows=16 groups=13 launches=412 waits=4 status=0 first=32 g4=8 g8=5 g16=0 g32=0 ns=23701399 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2969750,11329883,1801164,5028734\nK46 batch layer=20 pd=0 rows=8 groups=3 launches=252 waits=4 status=0 first=48 g4=2 g8=1 g16=0 g32=0 ns=12955441 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1500286,6341118,915957,2873349\nK2RT41 event=top8 seq=21 layer=20 status=0 valid=1 abi_us=81100 rows=56\nK46 routes layer=20 rows=56 groups=42 g4=25 g8=13 g16=3 g32=1\nK53 layer=21 rows=56 verified=1 ids_order=ad9451d1c8da70af43c8ad9470b8a6ce9443c8b870adf3c62f949843a6e6c8ac9443c6c8f328847094284384adc650e29443284dc670f32a94284dc68e844381944d43282a8e5ae594d428435ad1388443d450f3be5785ad43d494854d84daf3d44350ec8efd94c843d4be8ec857fd244357c824be29d1d9d4944350c857e5d7434d94c8beda5f70c8434de8d55a946cd443e55750bbc89443c857e2f3d429bed4d19443843657204394d9c8e28e5f4d57c843d95f2429bed44357e5bb508449d4574338d18450e543d4e55784bb5f50434d8584be94da0957c8bd435fd9dd2bd443e55736d6bbc84357d4c8bb4d94d1d157d443e55f5184d844f9bbdaad2a4357c8bd43d1bbdd5fd4e5d143575044bbd4d1e557435084c8d1514357bbb8bdd84398eca64d852f709843e62fc8834da6d443e5573650d144d44357d9e53684d8d443d184e55750bb43bbecd8d14df9705743c8d138e0c6fdd4e5d14350578463d450e5d157368443d1d4436384575fbb4329be4dd9d55f065743bbbed9e25fd8d44357e5362bbbd157d443382b36e55057d443bb502bbd5f434d63da70d1bbf92f98e6e9a6acc843d443bbe584574dbad4e557ec50430dd1bb5143d1ec57ba20 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637\nK46 batch layer=21 pd=0 rows=16 groups=16 launches=412 waits=4 status=0 first=0 g4=13 g8=3 g16=0 g32=0 ns=23462499 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2951617,11038152,1803607,5019169\nK46 batch layer=21 pd=0 rows=32 groups=22 launches=724 waits=4 status=0 first=16 g4=11 g8=8 g16=2 g32=1 ns=44786423 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5908634,20938143,3567081,9285289\nK46 batch layer=21 pd=0 rows=8 groups=6 launches=228 waits=4 status=0 first=48 g4=5 g8=1 g16=0 g32=0 ns=12328348 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1502020,5915814,916424,2690574\nK2RT41 event=top8 seq=22 layer=21 status=0 valid=1 abi_us=81288 rows=56\nK46 routes layer=21 rows=56 groups=44 g4=29 g8=12 g16=2 g32=1\nK53 layer=23 rows=56 verified=1 ids_order=ed55a439d3d1ca5a55ed386a57d1cfce556a57ed2838cf7455ed18c56a4380b6ed6a55acaea357b36aa3280deda5d124286aa3a52e60b50d6a28a3602e03553b6a5528edd33a0dfd55ed6a72b68c7c286a0dc6247c2855974e0d6ac6cf28ea560d6a4ec655d3f97c6a0db655e3564d806ab356550fae38a46a554e287c57ae0d4e6a0dc6ea2856cf6afd0d395655b6a76a0d55caabb63a8c6ae3555639ae0db64e6aa7553a947c8c4e6a0dc6ea56557c6ab6560da9efbaa46a0d553ab6ab72d36aaee3ed55a7563a6a4ee394553acafe6aca80d356f928f0a7396aa4ae4ae3ca556ab60d3ae3e5726aaee3a4ed55390f4ee36a95ca94fe554a8be3caa739d3a4a739e3caaeed4a6ae36ad35552e50df9a76a55e3953a94564e6a55cae33aa794b4f018f97a6afe55036a563b8018c355e36a0d55e552d33ae36a55a7a4f056954e6a94fe95e3b7554e6a520dcaf9fee3b6a7ef6a5239edca526a94e33a55f9ab946aa7958c563aab4e6a94ca56e3a7950d6af9caf0c64eb46a560da7ca39d3956ae3520d72b6e5ab6ae394aeed557c286ae3560d4e94caae4e6a0dca52c656945556344fd3183bfe6aab0d943a5255d33a6aab949da795524ee3ca6ab495a73a 0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e2021001f22232425262728292a2b2c2d2e2f3031323334353637\nK46 batch layer=23 pd=1 rows=32 groups=22 launches=724 waits=4 status=0 first=0 g4=11 g8=8 g16=2 g32=1 ns=44853047 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5886760,20786731,3538045,9113882\nK46 batch layer=23 pd=1 rows=16 groups=16 launches=388 waits=4 status=0 first=32 g4=11 g8=5 g16=0 g32=0 ns=22819531 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2946440,10555471,1774373,4751375\nK46 batch layer=23 pd=1 rows=8 groups=5 launches=248 waits=4 status=0 first=48 g4=5 g8=0 g16=0 g32=0 ns=12776755 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1480550,6223853,893044,2783636\nK2RT41 event=top8 seq=23 layer=23 status=0 valid=1 abi_us=82022 rows=56\nK46 routes layer=23 rows=56 groups=43 g4=27 g8=13 g16=2 g32=1\nK53 layer=24 rows=56 verified=1 ids_order=54700d79670965294b70016595f3bc0970654b0801951dd9d6634aafac1795017065af08d9816c83654370af4bae1dd965af4a1d83019970651d83afeb4ab0706583af1d30b0c1631d656c7030af83d91d65af4bbc6c3063af1d65956c4beb631d65af08304b6cf36c1d6508954b72af818708676c514165651daf704bbc6c431daf65084b95b001830887b0918aaf70fc6c1daf7208654b6c0851fc70654bbc1d65af704b6c63fc1d0865af6c70b083086c874baf9172706cfcf61d08afea726c70fc08d99665511d6c65eb72af704baf63b083659574d66c5472af6341084b6c721d2908af65966c0872f696affc831d6c65eb72afad63548309eafc63ad8a29d96c635472f626fc6c726365afeb1d6cfc6572eb08511d1deb6c65726308add69501e3af4aae43d601ac4a17af43e0fc6c72af63651deb6c65720851961daf6c1d65eb724b08afeb1d656c0872af63086c91264b67af02fc6c72af1d0865f66c7265fc51d963081d6c72eb63af65706c1d72b0eb084b70af086c1d4bf5f6726cfc721d08d9af966c72967065fc63af1d6c7265affceb701deb6c720865af63d683ac17b7a44a8bfc6c1df6eb72af306cfc7265f608ebd96c1d72ad63ebf6ea 04090a0b0c0d0e0f12131415161718191b1c1d1e20212223262728292a2b2c2d000102030506070810111a1f24252e2f3031323334353637\nK46 batch layer=24 pd=1 rows=32 groups=23 launches=620 waits=4 status=0 first=0 g4=10 g8=7 g16=5 g32=1 ns=41941313 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5879963,18974526,3535596,8386597\nK46 batch layer=24 pd=1 rows=16 groups=13 launches=424 waits=4 status=0 first=32 g4=9 g8=4 g16=0 g32=0 ns=23826045 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2968306,11454476,1794361,5009139\nK46 batch layer=24 pd=1 rows=8 groups=7 launches=232 waits=4 status=0 first=48 g4=7 g8=0 g16=0 g32=0 ns=12346451 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1500790,5965049,912644,2661392\nK2RT41 event=top8 seq=24 layer=24 status=0 valid=1 abi_us=78689 rows=56\nK46 routes layer=24 rows=56 groups=43 g4=26 g8=11 g16=5 g32=1\nK53 layer=25 rows=56 verified=1 ids_order=3748c0ac975f994e1bab53a7513ec4761b5153ab3ec4a7c11b519a58c472df2ed153511b171ec4721b51c4f09216fc931b51c4dcab16c106511bdcc4c11692f01b5192dc17c4d15308d1532ca717d41b16081bc4a7aed146161baba7c4ae08d4c408161baea751d408d117a7d83e58c5d1171e085a9edcc51b08c4d1a79e3e16161bc4ab08a751ed92333e1bdc1755a708aed1d84899a72cd108c4172c16a748161bae08c499a7d8161baba708d8edfc08d63ed1a717555f08d899aed148a79708d148532cb9179eae1ba70608d816d11b1651ffabc4ede1489916d8c4a6eb3708aed1d848462c0608d1c4a7b92c1b48ae08d81b16ed99a7487ec4da96463700a697088837d153c708aed8d19997d0d708d1aed8a7ed1b4808aeed16d8a71b971b51ffedabdc06c41b519a16c4dcff0508aed899d1d797e008d1aea7179ed74808aed8a77916d7ed1b16d808ab993cae3e085f48d655d14608d89997aed1a0d708d148ae727ea7ed08aed8169799a73cd816ab1bd499974b161bd899d1a0a7080899d1d8aed797a708d1e02c0617aed8ae161b0827d899d1161bd827ab083ca71b5150389ac4a9750827d8aed199d74b08d1ae4899d8408cd816aeed0699884e 090a0b0c0d0e0f1012131415161718191c1d1e20212223262728292a2b2c2d2f000102030405060708111a1b1f24252e3031323334353637\nK46 batch layer=25 pd=1 rows=32 groups=22 launches=688 waits=4 status=0 first=0 g4=12 g8=5 g16=4 g32=1 ns=43495811 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5886105,20030629,3536092,8866925\nK46 batch layer=25 pd=1 rows=16 groups=10 launches=460 waits=4 status=0 first=32 g4=7 g8=3 g16=0 g32=0 ns=24432440 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2944000,11824429,1772885,5294542\nK46 batch layer=25 pd=1 rows=8 groups=5 launches=248 waits=4 status=0 first=48 g4=5 g8=0 g16=0 g32=0 ns=12739910 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1477386,6235258,892474,2784244\nK2RT41 event=top8 seq=25 layer=25 status=0 valid=1 abi_us=82110 rows=56\nK46 routes layer=25 rows=56 groups=37 g4=24 g8=8 g16=4 g32=1\nK53 layer=27 rows=56 verified=1 ids_order=cf95094ed4478ed30e11a09dcc16657aa0cc0e9d65116feb08a07a0eccef39faa0fb0e39e19d32efa00e369dc1efcce3a00e9ddeb5361108a00e9dde36116552a00edee39d36e1daa0fb4ee3ebf7ef1ba00e9de336ebef4ea00e9def36cc5047a0e30e9def36eb50a0e34efbebbbcc10a0fb314ee0a1f7cba00e9d36e316fbcca00eef9de450b5eba0f7e3e0de396afbe3a0474eeb7bef50a04eebfb3150e352a04e0e9d36ef0216a00e509debdb11efa0e04ef7e3e410d847a04ee37bbbcfeb4ea0cffbbb3147c0a04e36ef0ee39b16a0ef9d0edbcc665010c080bb708947b3e3a04e4749bbcfef4ea0e3ebbb1149314ea0e3ef36959b0e10c0ccbb474eef02ef4ec0eba0e3bb504ee347d3a0cfe8504ea0e352bb063acf4ee3a0ebef1195b7080eccdbfaefc9a008a00e4f52aadbfc4ee3a0d34749e8bb4ea0e3bb49fbeb3aa04ee3efcf951636a0e34edbf3c0ef024ea0f7e08df616cbe34eeba04702d39b4ee3a006bbcfef48a0e3954eefcfbbb7a0e3c0a650d9ef02a0ebe41052c0504ea04e4749e302bbe84ea0bbcf4750cb064ea0ebefe3959b36a0f3c04eef50e30208aafc4f3c8bf4fae3479b50bb49eb024ea0e3bbe8cf70724ee3efcc72b4eb11 0102030405060708090a0b0c0d0e0f101112131415161718191a1c1d1e202122001b1f232425262728292a2b2c2d2e2f3031323334353637\nK46 batch layer=27 pd=1 rows=32 groups=21 launches=684 waits=4 status=0 first=0 g4=10 g8=6 g16=4 g32=1 ns=44704637 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5886706,20102222,3539562,8838667\nK46 batch layer=27 pd=1 rows=16 groups=13 launches=424 waits=4 status=0 first=32 g4=9 g8=4 g16=0 g32=0 ns=24175018 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2949645,11188112,1775931,5012143\nK46 batch layer=27 pd=1 rows=8 groups=4 launches=256 waits=4 status=0 first=48 g4=4 g8=0 g16=0 g32=0 ns=13148709 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1479818,6362271,893617,2845264\nK2RT41 event=top8 seq=26 layer=27 status=0 valid=1 abi_us=82794 rows=56\nK46 routes layer=27 rows=56 groups=38 g4=23 g8=10 g16=4 g32=1\nK53 layer=29 rows=56 verified=1 ids_order=1db063c8e8ddc07ca289b045f18880cbf10880b045e42b7eb09af17e846d1d3998f11d18e42b0d5763f10f2b5fc2c5fc88f12ba94508e40f2be4e6f1088f801d2b1df13473e46da11dd8f198e7cb2bff63f12b5fe77cfc0ff1882b73fe45e4a92bf1e6e4738f08fc1df198e723d85c731d98e7e4e673571863f1e75f2bc27c4af12b88fc2345e473e7f12be6b4e4f676f11dd8234a2b395c1d98f1e77323664a2b63f123e71d7ca8f12bd823737ea08fe7f10373d840e61d1df14a2373d881f51d737c75f19823e7632bf1237c1dc0e72bf123d8731d7e8f132b3099921d03fe1d4af173a123d85c1de74a2373f1a12b2b63f14a231de77c03132b7e23febabd2b03d8f11dfebd7a1d234af1d892738f1df1234a7c2b73752b63f11d4aa2fe7c1d73b57e2b20e78c1db58ce67e39a22b1df14a2373f5d88f1d73f17c23664a2b632bf14a231d73fef12b73231dfef5c0e7f1d8f6411d7a4af11d23734a8ff5a11df12303737ce74a2bf1631d734afe7cf12b237347f5a292231d2b73bdf1fc7a1d4af12373d8e7f51d237375e78a7c4a2b631d734af1237cf12b2373feba1d8ab57ec539a2404a951d4ad823732bf1391d75738f23f1034a2b1d63fe8a730347 0102030405060708090a0b0c0d0f101112131415161718191a1c1d1e20212223000e1b1f2425262728292a2b2c2d2e2f3031323334353637\nK46 batch layer=29 pd=1 rows=32 groups=24 launches=720 waits=4 status=0 first=0 g4=14 g8=7 g16=2 g32=1 ns=45971418 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5886384,20521343,3539328,9092468\nK46 batch layer=29 pd=1 rows=16 groups=11 launches=428 waits=4 status=0 first=32 g4=6 g8=5 g16=0 g32=0 ns=24909416 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2970744,11567104,1800424,5042253\nK46 batch layer=29 pd=1 rows=8 groups=6 launches=240 waits=4 status=0 first=48 g4=6 g8=0 g16=0 g32=0 ns=13049173 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1507700,6103499,918967,2720781\nK2RT41 event=top8 seq=27 layer=29 status=0 valid=1 abi_us=85821 rows=56\nK46 routes layer=29 rows=56 groups=41 g4=26 g8=12 g16=2 g32=1\nK53 layer=30 rows=56 verified=1 ids_order=7ad532da2cf5eb30e624a98198d5e10b27b33066e3ad2ce63d2c248188ada2502c306db9bea824ad30036da5ad0026f430246d27e3a898286d3027b3e388ad49306d243de6d5e3296d302c10bed524e630a5e3036dadbbde30e3a8276424e66d306d27b364ade3d524d5e33010e618bbbe10a8d5a4b92f6d30036de3a5adbb0030a824bbe3276de630e8a46d5f7310492430d5e3edcbc62c30d52ce310be416d30e3adbb03a56d8530bbe0ade3e66d2410a8a4e8bbce414930d5242fc64181a9302cd5e381109f4130e3adbb03d5e0cbe330bbad4128e666e0b529d55b30d66230d576c66224e3da30d581102ce3bb4130ade3bbd5e08503e029d5b53085666230bbe0b56685b8fe30d5e3c676f624ff30d5fe2fbb62cbce30bb85ade3e0d581888128f4f8e3bbde288881ad30d3f890d5c624e03037bb81309fd5412c6de31030adbbe0e3039fd530bbe0e36641858110e82aa4248a30e3d52430c662819fe39f30d5ce62d385fe30ade3bbe0d59f8130e0bbe366d585b5e0d5bb6be3ab41ce30c6d541e3e02f1f30d59f2ce381bb1830d5e3e0bbad818530e0bb66d5e3b585d388852890b2f8ad30d59fe3d3e0c6bb309fd5ce1ffec6cfd530bbad85e08162 00020405060708090a0b0c0d0f1011121314151718191a1b1c1d1e1f2021222301030e162425262728292a2b2c2d2e2f3031323334353637\nK46 batch layer=30 pd=1 rows=32 groups=26 launches=716 waits=4 status=0 first=0 g4=17 g8=6 g16=2 g32=1 ns=44218472 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5889776,20538868,3536899,9041196\nK46 batch layer=30 pd=1 rows=16 groups=11 launches=428 waits=4 status=0 first=32 g4=6 g8=5 g16=0 g32=0 ns=23779343 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2947891,11422876,1773700,5052341\nK46 batch layer=30 pd=1 rows=8 groups=6 launches=240 waits=4 status=0 first=48 g4=6 g8=0 g16=0 g32=0 ns=12464427 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1481323,6077194,893096,2717524\nK2RT41 event=top8 seq=28 layer=30 status=0 valid=1 abi_us=82031 rows=56\nK46 routes layer=30 rows=56 groups=43 g4=29 g8=11 g16=2 g32=1\nK53 layer=31 rows=56 verified=1 ids_order=3be6570f96a8199fef3b67cb591c3994ef67941cfa59af57ef4f9467af577c1c574f69fc94562a6d57694fef1c017b2aef1c579459febb01ef941c57019e2a5957ec6a944f69011c69fc572a4f6759944f691c57efaf2afa59944f0f2d57bbfe941cb94fef59ecd8fc59ecd3bb2a67952a6d59fc95ef1c6c691c944fef57490194591c4fd8fe2aef6c2a595869563a904f4799bb5167afd3fc1c6794ef4f2aaf694f571cef9447af94d8594f2acb1cbb59d32ac656d295444f479f51d8332a2f4ffc671cef2a9451691cef574f67af94944fef591caf2d1957493baaf45d4ffa4f512a47f4d32fe24f1cfc6785ef2ab94f1cef69495747afac3b4957f4fa4fd8d84fb99f5dfa3b2f4fe2518dd8f49fd34fabe2582afc519f4f5749d8ef3b671cef4f1c67aa94570c4fef947c0c1c36aa4ff4e251c1b74d2a4ffc1c85672a58514f1cef67574749694f4d0f59572ff3d82ad258cb693a59c64fe22f51f48dd8474f51583bcbf42f5d4f4957472f1cd83b4f57494d7c47d8f32de22f7cf3d84fef4fd89ff451e233584ffcf41c2a03f1674fd85749ef471cb94fd84d2f57f3fa2d4f47ef0c7ca633674f9f478dd8acb95d4ff45d9f514d58474f49573bd89ff42f 03040508090a0b0c0f10121314151718191a1b1c1d1e1f20212223242526272800010206070d0e1116292a2b2c2d2e2f3031323334353637\nK46 batch layer=31 pd=1 rows=32 groups=22 launches=676 waits=4 status=0 first=0 g4=11 g8=6 g16=4 g32=1 ns=43390930 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5883094,20046939,3536363,8767244\nK46 batch layer=31 pd=1 rows=16 groups=10 launches=484 waits=4 status=0 first=32 g4=9 g8=1 g16=0 g32=0 ns=25074861 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2946719,12308239,1773533,5461403\nK46 batch layer=31 pd=1 rows=8 groups=5 launches=236 waits=4 status=0 first=48 g4=4 g8=1 g16=0 g32=0 ns=12411272 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1478628,5996301,892320,2694164\nK2RT41 event=top8 seq=29 layer=31 status=0 valid=1 abi_us=81459 rows=56\nK46 routes layer=31 rows=56 groups=37 g4=24 g8=8 g16=4 g32=1\nK53 layer=32 rows=56 verified=1 ids_order=a19772a4ea654dff1bf6e778d22f2744f11bf6b7fbd42c44189179e8e7c393cbb777bae81bd7ae1db71bd2e11de72452b71b7844edf21d70b71bfbf1ed2444d6e879ed1b24c3b79eb777bae8a3692400b72c1b1de124a3d2b769441ba0ab0aa3b7f1fb1b0a3e69a3b7e8a3796977abd7b777bae8ae69a35ab71b1dd2e1bb2c37b7441ba3f669ba78b700ba4c692419edb7e8a379ab69a05ab777d7a3bae8ab691bb7e11da3d29a2cb7a3441b690a2df6b7256e69a3baf24cb7e8a3d77a5a37abb7a3d777bae8ae381bb7e1a31d823837b71ba3444094a0a4a1cf6c6926aba338b7a3e8d7ab697a34b7a3d7ba77e8385ab71be138a3829ad2cfa1a3b7ab3726d9b7693e38aba3f10ab7a3d7e87a34ab5ab7a3d7e8baa4d67ab71ba338829aa469181be7c3cb62709118e7b762cb91a51bb7a3e8abd7345a37b7d7a377bae8d6abb71b389ae1a3820ab769aba30a40653eb72500ae1da3e8a0b7a37ad7e834ab5ab7d769a3aba47a67b79a381b8226a3a4b7a3693eab652d4069b7d7aba0a36594b7a37ad73426e85ab7d7a377ba38d6abb71b3837260ae082b76569aba30a403e1862cba5915d26aeb7a3d77aa0a48234b7d7a3d67a72675aa326a4b73882e094 020405060708090a0b0c0d0e0f101112131415161718191a1c1d1e1f202122230001031b2425262728292a2b2c2d2e2f3031323334353637\nK46 batch layer=32 pd=1 rows=32 groups=25 launches=724 waits=4 status=0 first=0 g4=16 g8=6 g16=2 g32=1 ns=44222512 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5881550,20485910,3535437,9105607\nK46 batch layer=32 pd=1 rows=16 groups=9 launches=468 waits=4 status=0 first=32 g4=6 g8=3 g16=0 g32=0 ns=24768998 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2968107,11990898,1794593,5386969\nK46 batch layer=32 pd=1 rows=8 groups=4 launches=256 waits=4 status=0 first=48 g4=4 g8=0 g16=0 g32=0 ns=12988638 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1503487,6392153,916966,2846443\nK2RT41 event=top8 seq=30 layer=32 status=0 valid=1 abi_us=82891 rows=56\nK46 routes layer=32 rows=56 groups=38 g4=26 g8=9 g16=2 g32=1\nK53 layer=36 rows=56 verified=1 ids_order=a00de8670050eacfa06529007bc62dadc655f9a72e7390847bc6f5298b94d8251d0057b97ec673500dc6687300b970a7c67319a76568f455c65568f973a71dad65c62968577336a71d5700507ec640b90d68c6707300b97f222e6540c657f4adadc62e5573f9684057657440903622295750002e7e4019ae680d70c60073f9e82ef465c6ad5740c268f9702e73c6a7ad65574094229036b957500040191d2e360d6870c60073f97f2240ad65252ec2f42ef9c24073a768ad57406525ae36b99457405000191d362e0d68c6700073b92222c26525f4ad40c640ad1d65c22225f4574025651936762257504036001d19250d68c6707300b9ca402265c2ada025f4ad254065c2221dc665405725769422365740501d360019b90dc668703622b90065c61df41940220ead401d57c6f4652257406525223669945750401d360025220dc66870220036b922ad654025c2f4576540ad36572ef97c5765253640941dae57361d50222576ae0dc636687022ca1422ad406525c21de24065c225ad1d222457254065366976945740191d253650b9c60d36ca6822c2b922ad406525c2f41dad1d9040b45725c65725653622949069572536221d50194022c6360dcaadc205 090b0c0d0e101213151617181a1b1c1d1f20212224252627292a2b2e2f3031330001020304050607080a0f1114191e23282c2d3234353637\nK46 batch layer=36 pd=1 rows=32 groups=22 launches=640 waits=4 status=0 first=0 g4=8 g8=9 g16=4 g32=1 ns=42538959 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5883395,19421275,3558383,8511558\nK46 batch layer=36 pd=1 rows=16 groups=11 launches=416 waits=4 status=0 first=32 g4=5 g8=6 g16=0 g32=0 ns=23637135 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2947641,11342758,1798099,4955551\nK46 batch layer=36 pd=1 rows=8 groups=6 launches=240 waits=4 status=0 first=48 g4=6 g8=0 g16=0 g32=0 ns=12635405 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1500761,6108431,917180,2763835\nK2RT41 event=top8 seq=31 layer=36 status=0 valid=1 abi_us=79370 rows=56\nK46 routes layer=36 rows=56 groups=39 g4=19 g8=15 g16=4 g32=1\nK53 layer=38 rows=56 verified=1 ids_order=6dd693a17615096c3ac96fb5cbf0db91b51cc9fa6f4bd0d6cb3ab56fd049c9815a34b517a50586d0a10c0f4bb5a5d0b83acbf06f1cd0b54bfa1c4b0cd08bb50acb3ab5d0981cf0e234175ab5a505d086a1020c6db50fd7d0b53a02f026a8c96f02b5fa1cd0d781263acb98e5a8d0e2b5345a17a50509d0b50c0f6da1024bd7b5b5023af026a81cc9b502fa1cd73226d03a98e5a8cad03e68345a17a50587d009026da10cd7b56c0fb5023a26a86fb13e02b5fa321cd726283aca98e53e68b51e345a17a587090593026da16c0cd7b593b53a0293263bc96f02fab53293e426e23aca1e3e68b409d0345a17a5870509936d02a16cb5d7930c023a93b5db6fd6c9b5fa0232930926283aca1e3e9868e5b5345a179387a509056d02a16cb593d7c6023a93b56f3ec94902fa9332b56fe4263aca1e6898a0f23e345a17a5870905d06d02a16cd793b50c02b53ac96f93263e02fab53293e4d71c3aca981e683ee5b45a3409179387a5026d02a16c93d7b5d602b53a936fc9bcdbfa02b53293d726c63aca091e68b43ee55a3409a5931787056da102936cb5d7d6b5023a93c96fdbbc02fa93b532d76f613aca681e3e02e5b45a3493870902d4a56d02a16c93d7b5d6 0102030405060708090a0b0c0d0e0f101114151617191a1b1e1f202123242528001213181c1d222627292a2b2c2d2e2f3031323334353637\nK46 batch layer=38 pd=1 rows=32 groups=26 launches=692 waits=4 status=0 first=0 g4=13 g8=11 g16=1 g32=1 ns=43876001 h2d=264192 d2h=1943552 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=5885765,20326449,3535033,8948311\nK46 batch layer=38 pd=1 rows=16 groups=15 launches=432 waits=4 status=0 first=32 g4=13 g8=2 g16=0 g32=0 ns=24242579 h2d=132096 d2h=971776 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=2967726,11758232,1794967,5132407\nK46 batch layer=38 pd=1 rows=8 groups=3 launches=264 waits=4 status=0 first=48 g4=3 g8=0 g16=0 g32=0 ns=13287149 h2d=66048 d2h=485888 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=1499523,6555873,917865,2963192\nK2RT41 event=top8 seq=32 layer=38 status=0 valid=1 abi_us=82021 rows=56\nK46 routes layer=38 rows=56 groups=44 g4=29 g8=13 g16=1 g32=1\nK53 layer=7 rows=4 verified=1 ids_order=8db7178ad2869a68c1178d86447eed8a17b78de18a4adf6c174adc8ded449c01 00010203\nK46 batch layer=7 pd=0 rows=4 groups=2 launches=128 waits=4 status=0 first=0 g4=2 g8=0 g16=0 g32=0 ns=6588514 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=751514,3214909,453018,1456511\nK2RT41 event=top8 seq=33 layer=7 status=0 valid=1 abi_us=7179 rows=4\nK46 routes layer=7 rows=4 groups=2 g4=2 g8=0 g16=0 g32=0\nK53 layer=15 rows=4 verified=1 ids_order=41356d42b169c20b29c58b484143b8a29541ff2d096db1cd952d8b416da12994 00010203\nK46 batch layer=15 pd=0 rows=4 groups=1 launches=136 waits=4 status=0 first=0 g4=1 g8=0 g16=0 g32=0 ns=6791069 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=747948,3358636,453355,1519300\nK2RT41 event=top8 seq=34 layer=15 status=0 valid=1 abi_us=6865 rows=4\nK46 routes layer=15 rows=4 groups=1 g4=1 g8=0 g16=0 g32=0\nK53 layer=16 rows=4 verified=1 ids_order=16ad924779b1b663b1f9236307975aac50073297752aef249763f823b5b12c9e 00010203\nK46 batch layer=16 pd=0 rows=4 groups=0 launches=144 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=7003725 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=747777,3495746,453014,1585709\nK2RT41 event=top8 seq=35 layer=16 status=0 valid=1 abi_us=7067 rows=4\nK46 routes layer=16 rows=4 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=19 rows=4 verified=1 ids_order=14a03aa7c9487b028e1c5a482c25a7a4eaa0c082e09ed1838ea0e09e3ab3c03c 00010203\nK46 batch layer=19 pd=0 rows=4 groups=0 launches=144 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=7002408 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=748292,3496832,452552,1587458\nK2RT41 event=top8 seq=36 layer=19 status=0 valid=1 abi_us=7070 rows=4\nK46 routes layer=19 rows=4 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=20 rows=4 verified=1 ids_order=799809774429cb84098779025df5b9744479f99872882106e80698f60979cb5d 00010203\nK46 batch layer=20 pd=0 rows=4 groups=1 launches=136 waits=4 status=0 first=0 g4=1 g8=0 g16=0 g32=0 ns=6794585 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=748477,3354995,453546,1522427\nK2RT41 event=top8 seq=37 layer=20 status=0 valid=1 abi_us=6862 rows=4\nK46 routes layer=20 rows=4 groups=1 g4=1 g8=0 g16=0 g32=0\nK53 layer=21 rows=4 verified=1 ids_order=43c885ecadbe57d857c843e031affda2d443e557ecd1c34443d457e58444bd2b 00010203\nK46 batch layer=21 pd=0 rows=4 groups=2 launches=128 waits=4 status=0 first=0 g4=2 g8=0 g16=0 g32=0 ns=6573267 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=748518,3206510,453114,1458134\nK2RT41 event=top8 seq=38 layer=21 status=0 valid=1 abi_us=6636 rows=4\nK46 routes layer=21 rows=4 groups=2 g4=2 g8=0 g16=0 g32=0\nK53 layer=23 rows=4 verified=1 ids_order=a7e2ca4af9fee3906aefa7564ab6f00352cae3e5946af955e36aae5595ed390d 00010203\nK46 batch layer=23 pd=1 rows=4 groups=0 launches=144 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=6937949 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=747507,3471872,451564,1550525\nK2RT41 event=top8 seq=39 layer=23 status=0 valid=1 abi_us=7001 rows=4\nK46 routes layer=23 rows=4 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=24 rows=4 verified=1 ids_order=95f64b42af703d74089102f1054b836cfc6c72f6af081deb6c72fc6596af41eb 00010203\nK46 batch layer=24 pd=1 rows=4 groups=0 launches=144 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=6952757 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=747641,3473324,451966,1554908\nK2RT41 event=top8 seq=40 layer=24 status=0 valid=1 abi_us=7019 rows=4\nK46 routes layer=24 rows=4 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=25 rows=4 verified=1 ids_order=06a699371bd8ebd03ed6555f3350a74808d8ae9997d1ed8808d1ae4899c488a7 00010203\nK46 batch layer=25 pd=1 rows=4 groups=0 launches=144 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=6947222 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=748360,3470272,451926,1555366\nK2RT41 event=top8 seq=41 layer=25 status=0 valid=1 abi_us=7010 rows=4\nK46 routes layer=25 rows=4 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=27 rows=4 verified=1 ids_order=efc0e3cc47504e10e0f7a0f6de8de3b9e3473a4ebbefd3494ea0bbeb47e34963 00010203\nK46 batch layer=27 pd=1 rows=4 groups=1 launches=136 waits=4 status=0 first=0 g4=1 g8=0 g16=0 g32=0 ns=6733412 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=748054,3328017,451775,1489522\nK2RT41 event=top8 seq=42 layer=27 status=0 valid=1 abi_us=6800 rows=4\nK46 routes layer=27 rows=4 groups=1 g4=1 g8=0 g16=0 g32=0\nK53 layer=29 rows=4 verified=1 ids_order=47a21df1f7032bd8e7f1f6d8418d4ac81d23f14a73f58ff71d73234af12b8f66 00010203\nK46 batch layer=29 pd=1 rows=4 groups=1 launches=136 waits=4 status=0 first=0 g4=1 g8=0 g16=0 g32=0 ns=6726210 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=747506,3324913,451930,1488150\nK2RT41 event=top8 seq=43 layer=29 status=0 valid=1 abi_us=6797 rows=4\nK46 routes layer=29 rows=4 groups=1 g4=1 g8=0 g16=0 g32=0\nK53 layer=30 rows=4 verified=1 ids_order=30e0bbad14b5ffd510e82a4930975f2430d5e0c61fe381d330d59f8141cee3bb 00010203\nK46 batch layer=30 pd=1 rows=4 groups=1 launches=136 waits=4 status=0 first=0 g4=1 g8=0 g16=0 g32=0 ns=6726108 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=748204,3324004,451539,1487490\nK2RT41 event=top8 seq=44 layer=30 status=0 valid=1 abi_us=6791 rows=4\nK46 routes layer=30 rows=4 groups=1 g4=1 g8=0 g16=0 g32=0\nK53 layer=31 rows=4 verified=1 ids_order=57b993f44f8949d858d23a592a6c44d74fe2f4d89f8dac474ff45885e203512a 00010203\nK46 batch layer=31 pd=1 rows=4 groups=0 launches=144 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=6937146 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=748196,3470994,451869,1547266\nK2RT41 event=top8 seq=45 layer=31 status=0 valid=1 abi_us=6998 rows=4\nK46 routes layer=31 rows=4 groups=0 g4=0 g8=0 g16=0 g32=0\nK53 layer=32 rows=4 verified=1 ids_order=a3b713a03e0a69e0b72500194cff89a3a3b77ad78234aba4a3b7d7d669aba438 00010203\nK46 batch layer=32 pd=1 rows=4 groups=2 launches=128 waits=4 status=0 first=0 g4=2 g8=0 g16=0 g32=0 ns=6514949 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=747780,3180601,451527,1427710\nK2RT41 event=top8 seq=46 layer=32 status=0 valid=1 abi_us=6582 rows=4\nK46 routes layer=32 rows=4 groups=2 g4=2 g8=0 g16=0 g32=0\nK53 layer=36 rows=4 verified=1 ids_order=6522ad2540c2f4e240ad65367c2290d125576594369040b457361d2540502276 00010203\nK46 batch layer=36 pd=1 rows=4 groups=1 launches=136 waits=4 status=0 first=0 g4=1 g8=0 g16=0 g32=0 ns=6733565 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=748731,3323206,451597,1489994\nK2RT41 event=top8 seq=47 layer=36 status=0 valid=1 abi_us=6800 rows=4\nK46 routes layer=36 rows=4 groups=1 g4=1 g8=0 g16=0 g32=0\nK53 layer=38 rows=4 verified=1 ids_order=023ab5c993d66d6f02fa93e4b5d732293aca681e3eb402985a34a587170993d4 00010203\nK46 batch layer=38 pd=1 rows=4 groups=0 launches=144 waits=4 status=0 first=0 g4=0 g8=0 g16=0 g32=0 ns=7003115 h2d=33024 d2h=242944 h_repair_h2d=0 x_zero_words=0 h_zero_words=0 dispatch=0 invalid_h_rows=0 retire=0 stages=749037,3487423,452536,1584708\nK2RT41 event=top8 seq=48 layer=38 status=0 valid=1 abi_us=7076 rows=4\nK46 routes layer=38 rows=4 groups=0 g4=0 g8=0 g16=0 g32=0\nK41 layer=39 pd=1 status=0 launches=36 waits=4 ns=1801576 copy_ns=99869 validation_ns=31793 stages=196824,882939,121567,403501 h2d=8256 d2h=60736\nK42 wsd layer=39 pd=1 hits=8\nK2RT41 event=top8 seq=49 layer=39 status=0 valid=1 abi_us=1834 rows=1\nK44 head ns=5481130 launch_ns=9810 wait_ns=4976619 upload_ns=27872 download_ns=449239\nK2RT44 event=head status=0 abi_us=5505\nprompt eval time =    5600.44 ms /    60 tokens (   93.34 ms per token,    10.71 tokens per second)\nK41 before_close report_rc=0 attempts=25332 h2d=8452034944 d2h=62757760 pending=0 ambiguous=0 pinned=3 failed=0 status=0 sdk=0\nK41 closed=1 rc=0 pd0=372 pd1=622 launches=25332 waits=332\n",
+      "exit": {
+        "passed": true,
+        "hold": false,
+        "exclusive": false,
+        "exit": "0b4b4c1d4d5f4260e4399dd1622f4eeb87a841cdf2b5433df015bba2723263ed",
+        "status": "ready",
+        "holders": 0,
+        "locks": 2
+      },
+      "queues": {
+        "start": [
+          [
+            "sse_errsv= 0",
+            "tq0 : NORMAL / 0 / 0 / 88578 / 0 / 86023 / 0",
+            "tq1 : NORMAL / 0 / 0 / 111032 / 0 / 108972 / 0",
+            "tq2 : NORMAL / 0 / 0 / 270087 / 0 / 243237 / 0",
+            "tq3 : NORMAL / 0 / 0 / 202695 / 0 / 192480 / 0",
+            "tq4 : NORMAL / 0 / 0 / 93942 / 0 / 89076 / 0",
+            "tq5 : NORMAL / 0 / 0 / 169101 / 0 / 156100 / 0",
+            "tq6 : NORMAL / 0 / 0 / 1075968 / 0 / 990581 / 0",
+            "tq7 : NORMAL / 0 / 0 / 235370 / 0 / 229166 / 0"
+          ],
+          [
+            "sse_errsv= 0",
+            "tq0 : NORMAL / 0 / 0 / 450394 / 0 / 411478 / 0",
+            "tq1 : NORMAL / 0 / 0 / 116690 / 0 / 112474 / 0",
+            "tq2 : NORMAL / 0 / 0 / 134150 / 0 / 128134 / 0",
+            "tq3 : NORMAL / 0 / 0 / 312504 / 0 / 289383 / 0",
+            "tq4 : NORMAL / 0 / 0 / 81978 / 0 / 78090 / 0",
+            "tq5 : NORMAL / 0 / 0 / 292006 / 0 / 276199 / 0",
+            "tq6 : NORMAL / 0 / 0 / 1873448 / 0 / 1726368 / 0",
+            "tq7 : NORMAL / 0 / 0 / 350538 / 0 / 341420 / 0"
+          ]
+        ],
+        "exit": [
+          [
+            "sse_errsv= 0",
+            "tq0 : NORMAL / 0 / 0 / 88578 / 0 / 86023 / 0",
+            "tq1 : NORMAL / 0 / 0 / 111032 / 0 / 108972 / 0",
+            "tq2 : NORMAL / 0 / 0 / 270087 / 0 / 243237 / 0",
+            "tq3 : NORMAL / 0 / 0 / 202695 / 0 / 192480 / 0",
+            "tq4 : NORMAL / 0 / 0 / 103390 / 0 / 97157 / 0",
+            "tq5 : NORMAL / 0 / 0 / 169101 / 0 / 156100 / 0",
+            "tq6 : NORMAL / 0 / 0 / 1075968 / 0 / 990581 / 0",
+            "tq7 : NORMAL / 0 / 0 / 235370 / 0 / 229166 / 0"
+          ],
+          [
+            "sse_errsv= 0",
+            "tq0 : NORMAL / 0 / 0 / 450394 / 0 / 411478 / 0",
+            "tq1 : NORMAL / 0 / 0 / 116690 / 0 / 112474 / 0",
+            "tq2 : NORMAL / 0 / 0 / 150034 / 0 / 142077 / 0",
+            "tq3 : NORMAL / 0 / 0 / 312504 / 0 / 289383 / 0",
+            "tq4 : NORMAL / 0 / 0 / 81978 / 0 / 78090 / 0",
+            "tq5 : NORMAL / 0 / 0 / 292006 / 0 / 276199 / 0",
+            "tq6 : NORMAL / 0 / 0 / 1873448 / 0 / 1726368 / 0",
+            "tq7 : NORMAL / 0 / 0 / 350538 / 0 / 341420 / 0"
+          ]
+        ]
+      },
+      "hbm": [
+        [
+          [
+            0,
+            131072,
+            64512
+          ],
+          [
+            0,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            0,
+            131072,
+            64512
+          ],
+          [
+            0,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            0,
+            131072,
+            64512
+          ],
+          [
+            0,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            0,
+            131072,
+            64512
+          ],
+          [
+            0,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25120,
+            131072,
+            64512
+          ],
+          [
+            42640,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25141,
+            131072,
+            64512
+          ],
+          [
+            42661,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25141,
+            131072,
+            64512
+          ],
+          [
+            42661,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25141,
+            131072,
+            64512
+          ],
+          [
+            42661,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25141,
+            131072,
+            64512
+          ],
+          [
+            42661,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25141,
+            131072,
+            64512
+          ],
+          [
+            42661,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25141,
+            131072,
+            64512
+          ],
+          [
+            42661,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25141,
+            131072,
+            64512
+          ],
+          [
+            42661,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25141,
+            131072,
+            64512
+          ],
+          [
+            42661,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25141,
+            131072,
+            64512
+          ],
+          [
+            42661,
+            131072,
+            64512
+          ]
+        ],
+        [
+          [
+            25141,
+            131072,
+            64512
+          ],
+          [
+            42661,
+            131072,
+            64512
+          ]
+        ]
+      ]
+    }
+  }
+}

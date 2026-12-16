@@ -1,0 +1,9 @@
+# Panel512 retained uploads and ordered tail wait
+
+The graph DSO, host selection, finite/mask checks, scores, probabilities, and Y readbacks are byte-identical to panel512. The only device scheduling change from retained panel512 is reuse of the existing published OrderedChain for QK, softmax and PV on the primary stream, with one tail wait before readback per panel. Each panel owner receipt is checked for a gapless ordinal, 3 launches and 1 wait, and bound to the actual number of panels in its callback. Graph log lines still carry their original accounting annotation of 3 waits per panel. This independent account records actual waits from the native owner, without altering the graph source.
+
+The comparator is the retained arm `m43q512a` under the previous provider with three waits. This ordered entry automatically uses retained upload mode. Keep runtime, panel image assets, model, graph, CPU DSO, prompt, max eight generated tokens, and cold batch/ubatch 32 constant. The synthetic full dense cold512 PP ledger is 5440 panels, 16320 launches, 5440 waits, 1694269440 H2D bytes, 891289600 D2H bytes. The prefill-only wait reduction from the same retained arm is 10880. These are nominal counts; real warmup, selection and tail shapes are tallied from the received log.
+
+The independent publication increment `increment.py` takes the published source containing `examples/main46/unified/ordered_qsa.py` and `native/kl1/ordered_chain.h`, and the previously published retained `stage.py`. Apply `owner(files, PUBLICATION_ROOT, RETAINED_STAGE)` before the original provider finalizer. Generate the independent verifier with `account_source(PANEL512_ACCOUNT)`. The unified graph DSO remains the already built panel512 graph.
+
+Run `python -IB test_increment.py PUBLICATION_ROOT PANEL512_PUBLIC BASE_OWNER_SRC` to check composition and receipts.

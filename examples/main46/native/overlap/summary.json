@@ -1,0 +1,39 @@
+{
+  "offline": true,
+  "trace": "3a8c8b6fda1be5cfd1f1e41a9a6cb26dc84f71feefceeb3ccd87e77c1c80756f",
+  "arms": {
+    "plain_0": {
+      "arm": 0,
+      "plans": 7,
+      "with_intersection": 0,
+      "host_plan_bytes": 347040,
+      "host_enqueue_intersection_ns": 0,
+      "host_prepare_ns": 1076256
+    },
+    "delayed_0": {
+      "arm": 0,
+      "plans": 7,
+      "with_intersection": 0,
+      "host_plan_bytes": 347040,
+      "host_enqueue_intersection_ns": 0,
+      "host_prepare_ns": 1004625
+    },
+    "plain_1": {
+      "arm": 1,
+      "plans": 7,
+      "with_intersection": 7,
+      "host_plan_bytes": 347040,
+      "host_enqueue_intersection_ns": 864797,
+      "host_prepare_ns": 914531
+    },
+    "delayed_1": {
+      "arm": 1,
+      "plans": 7,
+      "with_intersection": 7,
+      "host_plan_bytes": 347040,
+      "host_enqueue_intersection_ns": 829113,
+      "host_prepare_ns": 831358
+    }
+  },
+  "negative": 4
+}

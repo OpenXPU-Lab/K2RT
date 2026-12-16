@@ -1,0 +1,585 @@
+{
+  "candidate": "8bcae9d02ef3d8793d1700802d1297b4c3f69fe27d1a19de2bf2fe56143f0a02",
+  "gold": {
+    "e220/down_wsd.bin": {
+      "bytes": 598016,
+      "sha256": "6e50120e77af26a626a0eff81aabcbde1ef56d49a01a9568f44de02d7d38e9c9"
+    },
+    "e220/gu_wsd.bin": {
+      "bytes": 1196032,
+      "sha256": "aac49f16f8beb5f28f7fa1da6efab6ed12e55e47066ce63231915a061677862f"
+    },
+    "m32/down_activation.bin": {
+      "bytes": 65536,
+      "sha256": "c311cf9f4106f9fab54cfdf12643c0d55eeb5e33bb41908733f71af106752580"
+    },
+    "m32/down_ar.bin": {
+      "bytes": 4096,
+      "sha256": "220131a9b8830ba8b79fed4b741af4c64bc9fa7525cd5afd12c01b5f1205331b"
+    },
+    "m32/down_p.bin": {
+      "bytes": 4194304,
+      "sha256": "70f173530ffd1b9b3a7c7f2de12db15d57905345d27db16c204ad65b88a1605f"
+    },
+    "m32/down_q.bin": {
+      "bytes": 98304,
+      "sha256": "98fc03b126a386e257a56632f97c2d5058591b2d4b1427fbce912d00c4d15809"
+    },
+    "m32/down_x.bin": {
+      "bytes": 16384,
+      "sha256": "e1a6a707a620c687b2978c1d35ea1537b42ca6b294b6135b4c522eb3b82947dd"
+    },
+    "m32/down_y.bin": {
+      "bytes": 262144,
+      "sha256": "42d0f83d95f3c03b57cfca5260ae2210c4176ca6f4d260c6484117b8a0e979fa"
+    },
+    "m32/gu_activation.bin": {
+      "bytes": 262144,
+      "sha256": "73b2950bb6b7c8665916c40a899c0f2fb9706b4da9eae3f5f20832ce20a2f74c"
+    },
+    "m32/gu_ar.bin": {
+      "bytes": 10240,
+      "sha256": "4400f9e48d1836ed61ec93ff1ade3befc24ff8564fd50b7ebdd735fb5dcf3579"
+    },
+    "m32/gu_p.bin": {
+      "bytes": 8388608,
+      "sha256": "2b2580ca0734fe9065ac4aa0ff9e13d6082efdd2f6dfe1813d11422c719aca9f"
+    },
+    "m32/gu_q.bin": {
+      "bytes": 294912,
+      "sha256": "810fe4ee25adf2a5d48a55f98be2360f4fbbf5a35d0a65d4d1e48a1380bb2316"
+    },
+    "m32/gu_x.bin": {
+      "bytes": 65536,
+      "sha256": "b6719919cd4db8c876bcde8b6f3f7b420bddc402cb2b339745f90fae9f00d878"
+    },
+    "m32/gu_y.bin": {
+      "bytes": 131072,
+      "sha256": "8652bc29013f9dda06934643d183eb548e2ba87392bad14831b83b9933ae8961"
+    }
+  },
+  "images": "6c6ded4069c359503f6311edce2df6fbfe2a8d9d19ef34726b0c81fb94ff6ff8",
+  "model": {
+    "down": "200b1947fa9c3318461675865d5f2ee86d34a30906bd080ed674ab8e15d929f9",
+    "gate": "136b956dbea7a8aaf05e618fe487e267de20286a2ec95ddb4542312b09087bb1",
+    "up": "a2b7c5aaada35b8147fb7ce5601f9d3f4dcee6df3bfc301817ca5a0eb8c4c8d4"
+  },
+  "reads": [
+    [
+      {
+        "body": "aac49f16f8beb5f28f7fa1da6efab6ed12e55e47066ce63231915a061677862f",
+        "length": 1196544,
+        "name": "gu_wsd",
+        "phase": "pre",
+        "sha256": "bd2b6029dea606e98eccf3196f2b155640ffc27d41653400de02da29e0b213f9",
+        "storage": "input"
+      },
+      {
+        "body": "6e50120e77af26a626a0eff81aabcbde1ef56d49a01a9568f44de02d7d38e9c9",
+        "length": 598528,
+        "name": "down_wsd",
+        "phase": "pre",
+        "sha256": "656e428c4925f8a711e990a0515fc081abe81da777ad229072ad326757a008d9",
+        "storage": "input"
+      },
+      {
+        "body": "810fe4ee25adf2a5d48a55f98be2360f4fbbf5a35d0a65d4d1e48a1380bb2316",
+        "length": 295424,
+        "name": "m32_gu_q",
+        "phase": "pre",
+        "sha256": "4562801be01f5ec5f35039c3e0ee4b5c7267c9269be09ebd1abfccd7f2b532ab",
+        "storage": "input"
+      },
+      {
+        "body": "ca8ce1f703aa148896bbca7b40af820c26aceca922237b3192dadd0fbc68b640",
+        "length": 16896,
+        "name": "m32_gu_ar",
+        "phase": "pre",
+        "sha256": "7126ab7d733d4ea1b9e3c38e0a02a79803fcba3578b419e827625f0416849311",
+        "storage": "input"
+      },
+      {
+        "body": "9b13068befcff8332484213eb917d100dd2b3a5e8f63252000f6af71be2245b4",
+        "length": 66048,
+        "name": "m32_gu_x",
+        "phase": "pre",
+        "sha256": "34c91bcd16f1fef1ca0b15159be8752f39e84df8a0e79cf955cc06ad144f6145",
+        "storage": "input"
+      },
+      {
+        "body": "bd2f271f9178596b43c5c5356489c4c8dce59e6ffa37dc5a08a62aa5c28acfaa",
+        "length": 10752,
+        "name": "m32_gu_meta",
+        "phase": "pre",
+        "sha256": "96741223d3e7d7d750de1d223d9be268256f9f0e22e3d456eb2eb8b096536205",
+        "storage": "input"
+      },
+      {
+        "body": "06b4576d420edac1b0686d490477ffb7552bfd6f029136ae52eaf605648c183d",
+        "length": 8389120,
+        "name": "m32_gu_p",
+        "phase": "pre",
+        "sha256": "bc3efbf0ef1e3eb8eb056e930b9dae3b9378cae993a0eaf8b76bf13630f5e2cd",
+        "storage": "input"
+      },
+      {
+        "body": "47971723ebff89b6c9f8177b78acbf99e1412ae9de8a1f19c1e3a78853fcaa4c",
+        "length": 131584,
+        "name": "m32_gu_y",
+        "phase": "pre",
+        "sha256": "544865196a06e98777a6079837cfd115ae9b63b5335e657c0106d85315d8e493",
+        "storage": "input"
+      },
+      {
+        "body": "47971723ebff89b6c9f8177b78acbf99e1412ae9de8a1f19c1e3a78853fcaa4c",
+        "length": 131584,
+        "name": "m32_gu_dst",
+        "phase": "pre",
+        "sha256": "c666353607033735e366f845a9f5564c07c68c282c372878bcd7abc89b391778",
+        "storage": "input"
+      },
+      {
+        "body": "98fc03b126a386e257a56632f97c2d5058591b2d4b1427fbce912d00c4d15809",
+        "length": 98816,
+        "name": "m32_down_q",
+        "phase": "pre",
+        "sha256": "1051253d76db7e7f5e8276deeba59fe54a0844e2e841a845eac2d3dc1101af52",
+        "storage": "input"
+      },
+      {
+        "body": "42388462aa7bab89a914fa27e46ef51aabb4c097e7f16fce2bd71545d6cc37bf",
+        "length": 8704,
+        "name": "m32_down_ar",
+        "phase": "pre",
+        "sha256": "823272d59a6e445cc635ba2e11d0143368b537fc2947ef440382ce46832decb9",
+        "storage": "input"
+      },
+      {
+        "body": "2ef50d3d66ef6654fc4e54dd4606c9d1f4fd198105c1c6cad86af1f9006b3a7a",
+        "length": 16896,
+        "name": "m32_down_x",
+        "phase": "pre",
+        "sha256": "bc3d969d9233970291f92442f5458f887fa1a2ab5a4e2150685a88d6a5bad29c",
+        "storage": "input"
+      },
+      {
+        "body": "53d25efde6fa17ffe9747697a1fa49f7495223052f8f32e6486b4a8923e0d72e",
+        "length": 4608,
+        "name": "m32_down_meta",
+        "phase": "pre",
+        "sha256": "788c40a3c650a5a6f192ae5b7ff13e88b5dfd8523b1c12f7e13220c9e48a8e31",
+        "storage": "input"
+      },
+      {
+        "body": "25216a82a76711d6c604ea1cf68cc4fa1d91d1ef7929c2e3736030071cb4c3d8",
+        "length": 4194816,
+        "name": "m32_down_p",
+        "phase": "pre",
+        "sha256": "efd30ebb5214b50fe631c868adbecb9667cbbb447aa99ff4651497c97417296f",
+        "storage": "input"
+      },
+      {
+        "body": "e301c10dd88cf175422f27411ca7ed3bfa3fcab9ebc14c49cdedcd7dbaa6386f",
+        "length": 262656,
+        "name": "m32_down_y",
+        "phase": "pre",
+        "sha256": "f0bc1d96ab43b797f4ecf4826e1fdb91bc57cc4843217747a5f557fe672d8cee",
+        "storage": "input"
+      },
+      {
+        "body": "e301c10dd88cf175422f27411ca7ed3bfa3fcab9ebc14c49cdedcd7dbaa6386f",
+        "length": 262656,
+        "name": "m32_down_dst",
+        "phase": "pre",
+        "sha256": "44cd9b9cff7ba51a39de9e85cab38285335d0802aa6de76099be891c18e91273",
+        "storage": "input"
+      },
+      {
+        "body": "aac49f16f8beb5f28f7fa1da6efab6ed12e55e47066ce63231915a061677862f",
+        "length": 1196544,
+        "name": "gu_wsd",
+        "phase": "post",
+        "sha256": "bd2b6029dea606e98eccf3196f2b155640ffc27d41653400de02da29e0b213f9",
+        "storage": "input"
+      },
+      {
+        "body": "6e50120e77af26a626a0eff81aabcbde1ef56d49a01a9568f44de02d7d38e9c9",
+        "length": 598528,
+        "name": "down_wsd",
+        "phase": "post",
+        "sha256": "656e428c4925f8a711e990a0515fc081abe81da777ad229072ad326757a008d9",
+        "storage": "input"
+      },
+      {
+        "body": "810fe4ee25adf2a5d48a55f98be2360f4fbbf5a35d0a65d4d1e48a1380bb2316",
+        "length": 295424,
+        "name": "m32_gu_q",
+        "phase": "post",
+        "sha256": "4562801be01f5ec5f35039c3e0ee4b5c7267c9269be09ebd1abfccd7f2b532ab",
+        "storage": "input"
+      },
+      {
+        "body": "ca8ce1f703aa148896bbca7b40af820c26aceca922237b3192dadd0fbc68b640",
+        "length": 16896,
+        "name": "m32_gu_ar",
+        "phase": "post",
+        "sha256": "7126ab7d733d4ea1b9e3c38e0a02a79803fcba3578b419e827625f0416849311",
+        "storage": "input"
+      },
+      {
+        "body": "b6719919cd4db8c876bcde8b6f3f7b420bddc402cb2b339745f90fae9f00d878",
+        "length": 66048,
+        "name": "m32_gu_x",
+        "phase": "post",
+        "sha256": "947b460338086f9a1e13202fcb52bc465c658916a73b262719dbd815fa5688d1",
+        "storage": "stored"
+      },
+      {
+        "body": "4400f9e48d1836ed61ec93ff1ade3befc24ff8564fd50b7ebdd735fb5dcf3579",
+        "length": 10752,
+        "name": "m32_gu_meta",
+        "phase": "post",
+        "sha256": "6116eb34b78c908fffe0cfa3e4be4bf3373780c3f2185a056785a3f1de4a291b",
+        "storage": "stored"
+      },
+      {
+        "body": "2b2580ca0734fe9065ac4aa0ff9e13d6082efdd2f6dfe1813d11422c719aca9f",
+        "length": 8389120,
+        "name": "m32_gu_p",
+        "phase": "post",
+        "sha256": "26f44ec2e007e5fbb7960ee3521c5b168c2a1652c7216e87c5bea1fe43c8ddcd",
+        "storage": "stored"
+      },
+      {
+        "body": "8652bc29013f9dda06934643d183eb548e2ba87392bad14831b83b9933ae8961",
+        "length": 131584,
+        "name": "m32_gu_y",
+        "phase": "post",
+        "sha256": "6889ed9fbb38c52c08e8bab63b4fc807b4d6939d7b8fe07491bca32314798bbb",
+        "storage": "stored"
+      },
+      {
+        "body": "8652bc29013f9dda06934643d183eb548e2ba87392bad14831b83b9933ae8961",
+        "length": 131584,
+        "name": "m32_gu_dst",
+        "phase": "post",
+        "sha256": "1f0cb87023174fc6fbb54f341591373c84a669e59d21dde32bdd31fe6a7273ba",
+        "storage": "stored"
+      },
+      {
+        "body": "98fc03b126a386e257a56632f97c2d5058591b2d4b1427fbce912d00c4d15809",
+        "length": 98816,
+        "name": "m32_down_q",
+        "phase": "post",
+        "sha256": "1051253d76db7e7f5e8276deeba59fe54a0844e2e841a845eac2d3dc1101af52",
+        "storage": "input"
+      },
+      {
+        "body": "42388462aa7bab89a914fa27e46ef51aabb4c097e7f16fce2bd71545d6cc37bf",
+        "length": 8704,
+        "name": "m32_down_ar",
+        "phase": "post",
+        "sha256": "823272d59a6e445cc635ba2e11d0143368b537fc2947ef440382ce46832decb9",
+        "storage": "input"
+      },
+      {
+        "body": "2ef50d3d66ef6654fc4e54dd4606c9d1f4fd198105c1c6cad86af1f9006b3a7a",
+        "length": 16896,
+        "name": "m32_down_x",
+        "phase": "post",
+        "sha256": "bc3d969d9233970291f92442f5458f887fa1a2ab5a4e2150685a88d6a5bad29c",
+        "storage": "input"
+      },
+      {
+        "body": "53d25efde6fa17ffe9747697a1fa49f7495223052f8f32e6486b4a8923e0d72e",
+        "length": 4608,
+        "name": "m32_down_meta",
+        "phase": "post",
+        "sha256": "788c40a3c650a5a6f192ae5b7ff13e88b5dfd8523b1c12f7e13220c9e48a8e31",
+        "storage": "input"
+      },
+      {
+        "body": "25216a82a76711d6c604ea1cf68cc4fa1d91d1ef7929c2e3736030071cb4c3d8",
+        "length": 4194816,
+        "name": "m32_down_p",
+        "phase": "post",
+        "sha256": "efd30ebb5214b50fe631c868adbecb9667cbbb447aa99ff4651497c97417296f",
+        "storage": "input"
+      },
+      {
+        "body": "e301c10dd88cf175422f27411ca7ed3bfa3fcab9ebc14c49cdedcd7dbaa6386f",
+        "length": 262656,
+        "name": "m32_down_y",
+        "phase": "post",
+        "sha256": "f0bc1d96ab43b797f4ecf4826e1fdb91bc57cc4843217747a5f557fe672d8cee",
+        "storage": "input"
+      },
+      {
+        "body": "e301c10dd88cf175422f27411ca7ed3bfa3fcab9ebc14c49cdedcd7dbaa6386f",
+        "length": 262656,
+        "name": "m32_down_dst",
+        "phase": "post",
+        "sha256": "44cd9b9cff7ba51a39de9e85cab38285335d0802aa6de76099be891c18e91273",
+        "storage": "input"
+      }
+    ],
+    [
+      {
+        "body": "aac49f16f8beb5f28f7fa1da6efab6ed12e55e47066ce63231915a061677862f",
+        "length": 1196544,
+        "name": "gu_wsd",
+        "phase": "pre",
+        "sha256": "fa39631709b8d0c787a05933f44ca8688ffd752676bc1f5eb21e55a284b1d2ff",
+        "storage": "input"
+      },
+      {
+        "body": "6e50120e77af26a626a0eff81aabcbde1ef56d49a01a9568f44de02d7d38e9c9",
+        "length": 598528,
+        "name": "down_wsd",
+        "phase": "pre",
+        "sha256": "6e2e9ab0b58cddea56a6a9eccc332272659eb673ea598ac9a5f4777deb5d30ad",
+        "storage": "input"
+      },
+      {
+        "body": "810fe4ee25adf2a5d48a55f98be2360f4fbbf5a35d0a65d4d1e48a1380bb2316",
+        "length": 295424,
+        "name": "m32_gu_q",
+        "phase": "pre",
+        "sha256": "06c4a74ab68d8825a232568934a20ff206bd2ebdb4036da7c7105fb71f8ab95a",
+        "storage": "input"
+      },
+      {
+        "body": "ca8ce1f703aa148896bbca7b40af820c26aceca922237b3192dadd0fbc68b640",
+        "length": 16896,
+        "name": "m32_gu_ar",
+        "phase": "pre",
+        "sha256": "80054cb363997a624a9c2ad1710864792d41153ede848815a890d99a9de761d4",
+        "storage": "input"
+      },
+      {
+        "body": "ca7f1278aece7f2b78cf5e2459a905f4c4dd533c44ccab6d4f3628fdd418333e",
+        "length": 66048,
+        "name": "m32_gu_x",
+        "phase": "pre",
+        "sha256": "93f342dd7d1ec6f34cd8c9b28f9f40fa3f4425ae9f3c06bd5285d6ad4dd9b8b6",
+        "storage": "input"
+      },
+      {
+        "body": "c655564363dd2d4b32d882fe18852481bca45dba682354995db8a1955f813028",
+        "length": 10752,
+        "name": "m32_gu_meta",
+        "phase": "pre",
+        "sha256": "5a35b0a963df638eb308c325d4e6b987103f345c7dc66948df1032d6569edede",
+        "storage": "input"
+      },
+      {
+        "body": "14186b67339d660d2c6ad81559dd51ccdbc3d6c1368c87ba7a4de04db06a8516",
+        "length": 8389120,
+        "name": "m32_gu_p",
+        "phase": "pre",
+        "sha256": "a88a50054573fda8fda4e46f60099124e76efaeee98c1a7e79e2db19699197a2",
+        "storage": "input"
+      },
+      {
+        "body": "a779535b3d92bd63ef5f6f6afc2772b5328d0480ffa4ef6c7114d507ddb53ceb",
+        "length": 131584,
+        "name": "m32_gu_y",
+        "phase": "pre",
+        "sha256": "71084afa4e1411611e6530658605c62128bf84e6c1499f556a9f48da89f0490a",
+        "storage": "input"
+      },
+      {
+        "body": "a779535b3d92bd63ef5f6f6afc2772b5328d0480ffa4ef6c7114d507ddb53ceb",
+        "length": 131584,
+        "name": "m32_gu_dst",
+        "phase": "pre",
+        "sha256": "ff7e8687a0dbb1a5c2ab05c4f9a5424da7d9cd34a4bc27d758b415c95f4f85d2",
+        "storage": "input"
+      },
+      {
+        "body": "98fc03b126a386e257a56632f97c2d5058591b2d4b1427fbce912d00c4d15809",
+        "length": 98816,
+        "name": "m32_down_q",
+        "phase": "pre",
+        "sha256": "581269b2460b0d20492fdeb6605658a7ba5fa0b0f3e48d556f91d1f80700f6be",
+        "storage": "input"
+      },
+      {
+        "body": "42388462aa7bab89a914fa27e46ef51aabb4c097e7f16fce2bd71545d6cc37bf",
+        "length": 8704,
+        "name": "m32_down_ar",
+        "phase": "pre",
+        "sha256": "78b020c927853d2ad65891de8b87c9464fe72a697700f85552a42ad9e8386784",
+        "storage": "input"
+      },
+      {
+        "body": "948610f38c3976e53c10ca43a3e38fd200f2bead96a20bebfec6219e6457d009",
+        "length": 16896,
+        "name": "m32_down_x",
+        "phase": "pre",
+        "sha256": "e34848e004040cfeb72f86c52ecbcd340d0500b41ef3a567e2e784596276a5f6",
+        "storage": "input"
+      },
+      {
+        "body": "0158ff9b7ba3cc7fa833004dd266fcc3f18e7b4fda7b875c3a46fa2ef549f5a3",
+        "length": 4608,
+        "name": "m32_down_meta",
+        "phase": "pre",
+        "sha256": "54878983f17600c94883d06553e5e6e64abd1ca38aeb71639d3e261ed133c06c",
+        "storage": "input"
+      },
+      {
+        "body": "6850fb9e50551e562c6bbb5827d416ee6c19903dce5f7c322625508489a6be93",
+        "length": 4194816,
+        "name": "m32_down_p",
+        "phase": "pre",
+        "sha256": "925491e388acb4650e3e9ad81981f2e97f2e208d29ae56171464ef65b1cccc77",
+        "storage": "input"
+      },
+      {
+        "body": "4b503a854eff419fc584d29b38f45cf48e5dab8bae506112dfb8a707f75c1a04",
+        "length": 262656,
+        "name": "m32_down_y",
+        "phase": "pre",
+        "sha256": "8c035c96f7d2f84f286c70e91b440da6f0d35a459a4c2b2d1b966abd6cedae50",
+        "storage": "input"
+      },
+      {
+        "body": "4b503a854eff419fc584d29b38f45cf48e5dab8bae506112dfb8a707f75c1a04",
+        "length": 262656,
+        "name": "m32_down_dst",
+        "phase": "pre",
+        "sha256": "b8f7696e7ceb9d51f96d41a8fdfc4d7182099299afdd36c39abfef1f4c87ff45",
+        "storage": "input"
+      },
+      {
+        "body": "aac49f16f8beb5f28f7fa1da6efab6ed12e55e47066ce63231915a061677862f",
+        "length": 1196544,
+        "name": "gu_wsd",
+        "phase": "post",
+        "sha256": "fa39631709b8d0c787a05933f44ca8688ffd752676bc1f5eb21e55a284b1d2ff",
+        "storage": "input"
+      },
+      {
+        "body": "6e50120e77af26a626a0eff81aabcbde1ef56d49a01a9568f44de02d7d38e9c9",
+        "length": 598528,
+        "name": "down_wsd",
+        "phase": "post",
+        "sha256": "6e2e9ab0b58cddea56a6a9eccc332272659eb673ea598ac9a5f4777deb5d30ad",
+        "storage": "input"
+      },
+      {
+        "body": "810fe4ee25adf2a5d48a55f98be2360f4fbbf5a35d0a65d4d1e48a1380bb2316",
+        "length": 295424,
+        "name": "m32_gu_q",
+        "phase": "post",
+        "sha256": "06c4a74ab68d8825a232568934a20ff206bd2ebdb4036da7c7105fb71f8ab95a",
+        "storage": "input"
+      },
+      {
+        "body": "ca8ce1f703aa148896bbca7b40af820c26aceca922237b3192dadd0fbc68b640",
+        "length": 16896,
+        "name": "m32_gu_ar",
+        "phase": "post",
+        "sha256": "80054cb363997a624a9c2ad1710864792d41153ede848815a890d99a9de761d4",
+        "storage": "input"
+      },
+      {
+        "body": "ca7f1278aece7f2b78cf5e2459a905f4c4dd533c44ccab6d4f3628fdd418333e",
+        "length": 66048,
+        "name": "m32_gu_x",
+        "phase": "post",
+        "sha256": "93f342dd7d1ec6f34cd8c9b28f9f40fa3f4425ae9f3c06bd5285d6ad4dd9b8b6",
+        "storage": "input"
+      },
+      {
+        "body": "c655564363dd2d4b32d882fe18852481bca45dba682354995db8a1955f813028",
+        "length": 10752,
+        "name": "m32_gu_meta",
+        "phase": "post",
+        "sha256": "5a35b0a963df638eb308c325d4e6b987103f345c7dc66948df1032d6569edede",
+        "storage": "input"
+      },
+      {
+        "body": "14186b67339d660d2c6ad81559dd51ccdbc3d6c1368c87ba7a4de04db06a8516",
+        "length": 8389120,
+        "name": "m32_gu_p",
+        "phase": "post",
+        "sha256": "a88a50054573fda8fda4e46f60099124e76efaeee98c1a7e79e2db19699197a2",
+        "storage": "input"
+      },
+      {
+        "body": "a779535b3d92bd63ef5f6f6afc2772b5328d0480ffa4ef6c7114d507ddb53ceb",
+        "length": 131584,
+        "name": "m32_gu_y",
+        "phase": "post",
+        "sha256": "71084afa4e1411611e6530658605c62128bf84e6c1499f556a9f48da89f0490a",
+        "storage": "input"
+      },
+      {
+        "body": "a779535b3d92bd63ef5f6f6afc2772b5328d0480ffa4ef6c7114d507ddb53ceb",
+        "length": 131584,
+        "name": "m32_gu_dst",
+        "phase": "post",
+        "sha256": "ff7e8687a0dbb1a5c2ab05c4f9a5424da7d9cd34a4bc27d758b415c95f4f85d2",
+        "storage": "input"
+      },
+      {
+        "body": "98fc03b126a386e257a56632f97c2d5058591b2d4b1427fbce912d00c4d15809",
+        "length": 98816,
+        "name": "m32_down_q",
+        "phase": "post",
+        "sha256": "581269b2460b0d20492fdeb6605658a7ba5fa0b0f3e48d556f91d1f80700f6be",
+        "storage": "input"
+      },
+      {
+        "body": "42388462aa7bab89a914fa27e46ef51aabb4c097e7f16fce2bd71545d6cc37bf",
+        "length": 8704,
+        "name": "m32_down_ar",
+        "phase": "post",
+        "sha256": "78b020c927853d2ad65891de8b87c9464fe72a697700f85552a42ad9e8386784",
+        "storage": "input"
+      },
+      {
+        "body": "e1a6a707a620c687b2978c1d35ea1537b42ca6b294b6135b4c522eb3b82947dd",
+        "length": 16896,
+        "name": "m32_down_x",
+        "phase": "post",
+        "sha256": "fd082d3c6a7eb68833c3bf44949d2e2b8d64b1631df179c1aa19eeca9dc3c11d",
+        "storage": "stored"
+      },
+      {
+        "body": "220131a9b8830ba8b79fed4b741af4c64bc9fa7525cd5afd12c01b5f1205331b",
+        "length": 4608,
+        "name": "m32_down_meta",
+        "phase": "post",
+        "sha256": "56ad3c7209d0a3821a6c6beb992a939b5f370451748eaf1e9e41e66ba87adcbb",
+        "storage": "stored"
+      },
+      {
+        "body": "70f173530ffd1b9b3a7c7f2de12db15d57905345d27db16c204ad65b88a1605f",
+        "length": 4194816,
+        "name": "m32_down_p",
+        "phase": "post",
+        "sha256": "f33c8af7f9f5d767e266883446d6644f7602a2e235257873a10d69113d906c75",
+        "storage": "stored"
+      },
+      {
+        "body": "42d0f83d95f3c03b57cfca5260ae2210c4176ca6f4d260c6484117b8a0e979fa",
+        "length": 262656,
+        "name": "m32_down_y",
+        "phase": "post",
+        "sha256": "b369387acfd608058067a4adbb6e791dd0e8f9ac804bbfaa908a6258fe3e742f",
+        "storage": "stored"
+      },
+      {
+        "body": "42d0f83d95f3c03b57cfca5260ae2210c4176ca6f4d260c6484117b8a0e979fa",
+        "length": 262656,
+        "name": "m32_down_dst",
+        "phase": "post",
+        "sha256": "fc0247f3125a90362df600aedfe6888384a1b3e25b71481a864aa55d4e3f13c9",
+        "storage": "stored"
+      }
+    ]
+  ]
+}

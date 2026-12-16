@@ -1,0 +1,20 @@
+{
+  "out": {
+    "decoded_words": 1600,
+    "elf_sha256": "bf9629f6aace9ef1c1f63fdf373ddd5dabdcbf6aeaa0dc29b7ead0e90ecaf649",
+    "entry": "k2rt46b_w13r4_out_m1",
+    "image_bytes": 6400,
+    "image_sha256": "615ed13d968387f6dcd283274b6e65b8f87c0467ef04a448ca881a40ccc03a50",
+    "loader_bytes": 6400,
+    "loader_sha256": "615ed13d968387f6dcd283274b6e65b8f87c0467ef04a448ca881a40ccc03a50"
+  },
+  "qkvz": {
+    "decoded_words": 1594,
+    "elf_sha256": "a33a30595e4e3f87ac893ff6fcac81d6b558d336e0098da921bdc34d4da3dda8",
+    "entry": "k2rt46b_w13r4_qkvz_m1",
+    "image_bytes": 6376,
+    "image_sha256": "f771e7611839954eeb73ce3f06f15faccb2a243968f5999b0abf6f76f7837e97",
+    "loader_bytes": 6400,
+    "loader_sha256": "4d1ff12f19b1788d38b3d3ec3ed00a0da9d8c86fa5d256408326255c5c22074b"
+  }
+}

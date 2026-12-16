@@ -1,0 +1,148 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+namespace {
+constexpr unsigned lanes=8, tile=32, workers=64;
+ROWS_INLINE float half_to_float(unsigned bits) {
+    const unsigned sign = (bits & 0x8000U) << 16;
+    const unsigned exponent = (bits >> 10) & 31U;
+    unsigned mantissa = bits & 1023U;
+    if (exponent) return rows12::value(sign | ((exponent + 112U) << 23) | (mantissa << 13));
+    if (!mantissa) return rows12::value(sign);
+    unsigned unbiased = 113U;
+    while (!(mantissa & 1024U)) {
+        mantissa <<= 1;
+        --unbiased;
+    }
+    return rows12::value(sign | (unbiased << 23) | ((mantissa & 1023U) << 13));
+}
+
+ROWS_INLINE unsigned half_word(const unsigned char *p) {
+    return p[0] | (static_cast<unsigned>(p[1]) << 8);
+}
+ROWS_INLINE bool disjoint(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    return a < b ? b - a >= na : a - b >= nb;
+}
+
+ROWS_INLINE bool valid(_global_ptr_ const float *p, _global_ptr_ const unsigned char *header,
+                       _global_ptr_ const unsigned *aux, _global_ptr_ float *y,
+                       unsigned p_bytes, unsigned header_bytes, unsigned aux_bytes, unsigned y_bytes) {
+    if (!rows12::aperture(p, p_bytes) || !rows12::aperture(header, header_bytes)
+            || !rows12::aperture(aux, aux_bytes) || !rows12::aperture(y, y_bytes)) return false;
+    const auto p_at = reinterpret_cast<unsigned long long>(p);
+    const auto h_at = reinterpret_cast<unsigned long long>(header);
+    const auto a_at = reinterpret_cast<unsigned long long>(aux);
+    const auto y_at = reinterpret_cast<unsigned long long>(y);
+    return disjoint(p_at, p_bytes, h_at, header_bytes) && disjoint(p_at, p_bytes, a_at, aux_bytes)
+        && disjoint(p_at, p_bytes, y_at, y_bytes) && disjoint(h_at, header_bytes, a_at, aux_bytes)
+        && disjoint(h_at, header_bytes, y_at, y_bytes) && disjoint(a_at, aux_bytes, y_at, y_bytes);
+}
+ROWS_INLINE float flush(float x) {
+    const unsigned bits = rows12::word(x);
+    return (bits & 0x7f800000U) ? x : rows12::value(bits & 0x80000000U);
+}
+
+ROWS_INLINE float mul(float a, float b) { return flush(a*b); }
+ROWS_INLINE float add(float a, float b) { return flush(a+b); }
+ROWS_INLINE float sub(float a, float b) { return flush(a-b); }
+
+
+// Align the 48-bit exact product and the binary32 addend on a common
+// 62-bit scale, retaining all lost low bits with a round-to-odd jam.
+ROWS_INLINE unsigned long long jam(unsigned long long x,unsigned n) {
+    if (!n) return x;
+    if (n>=64) return x!=0;
+    return (x>>n)|static_cast<unsigned long long>((x<<(64-n))!=0);
+}
+static __device__ __attribute__((noinline)) float fma_normal_ftz(float a,float b,float c) {
+    a=flush(a); b=flush(b); c=flush(c);
+    const unsigned ax=rows12::word(a), bx=rows12::word(b), cx=rows12::word(c);
+    if (!(ax&0x7fffffffU) || !(bx&0x7fffffffU)) return flush(a*b+c);
+    if (!(cx&0x7fffffffU)) return flush(a*b);
+    const auto product=static_cast<unsigned long long>((ax&0x7fffffU)|0x800000U)*((bx&0x7fffffU)|0x800000U);
+    const bool tall=(product>>47)!=0;
+    unsigned long long left=product<<(tall?14:15);
+    unsigned long long right=static_cast<unsigned long long>((cx&0x7fffffU)|0x800000U)<<38;
+    int exponent=static_cast<int>(((ax>>23)&255U)+((bx>>23)&255U))-254+static_cast<int>(tall);
+    const int other=static_cast<int>((cx>>23)&255U)-127;
+    unsigned sign=(ax^bx)&0x80000000U, csign=cx&0x80000000U;
+    if (other>exponent || (other==exponent && right>left)) {
+        const auto saved=left;
+        left=right;
+        right=jam(saved,static_cast<unsigned>(other-exponent));
+        exponent=other;
+        const auto saved_sign=sign;
+        sign=csign;
+        csign=saved_sign;
+    } else {
+        right=jam(right,static_cast<unsigned>(exponent-other));
+    }
+    unsigned long long sum=sign==csign ? left+right : left-right;
+    if (!sum) return 0.0f;
+    if (sum>>62) { sum=jam(sum,1); ++exponent; }
+    while (!(sum>>61)) { sum<<=1; --exponent; }
+    if (exponent < -126) {
+        const bool rounds_to_minimum=exponent==-127 && sum>=((1ULL<<62)-(1ULL<<38));
+        return rows12::value(sign|(rounds_to_minimum?0x00800000U:0U));
+    }
+    unsigned m=static_cast<unsigned>(sum>>38);
+    const auto remainder=sum&((1ULL<<38)-1);
+    m+=static_cast<unsigned>(remainder>(1ULL<<37) || (remainder==(1ULL<<37) && (m&1)));
+    if (m>>24) {m>>=1; ++exponent;}
+    if (exponent>127) return rows12::value(sign|0x7f800000U);
+    return rows12::value(sign|((static_cast<unsigned>(exponent+127)<<23)|(m&0x7fffffU)));
+}
+
+
+} // namespace
+
+// P[tile32,K256,8,N32] contains exact integers already multiplied by the
+// matching Q5 K32 header scale. It is incompatible with the old K32 P.
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float* p, _global_ptr_ const float* p_high, _global_ptr_ const unsigned char* headers,
+        _global_ptr_ const unsigned* x_aux, _global_ptr_ float* y,
+        unsigned k, unsigned n) {
+    const unsigned worker=rows12::worker();
+    if (worker>=workers || !((k==2048U && n==12288U)||(k==4096U && n==2048U))) return;
+    const unsigned blocks=k/256U, chunks=n/tile;
+    const unsigned aux_bytes=(blocks*9U*4U+63U)&~63U;
+    if (!valid(p,headers,x_aux,y,n*blocks*lanes*4U,n*blocks*16U,aux_bytes,n*4U)) return;
+    const unsigned p_bytes=n*blocks*lanes*4U;
+    if (!rows12::aperture(p_high,p_bytes) || !valid(p_high,headers,x_aux,y,p_bytes,n*blocks*16U,aux_bytes,n*4U) ||
+        !disjoint(reinterpret_cast<unsigned long long>(p),p_bytes,reinterpret_cast<unsigned long long>(p_high),p_bytes)) return;
+    ROWS_LOCAL unsigned aux[576/4];
+    ROWS_LOCAL float part[lanes*tile], high[lanes*tile], acc[lanes*tile], min_acc[tile], result[tile];
+    ROWS_LOCAL unsigned char htile[tile*16*16];
+    GM2LM(x_aux,aux,aux_bytes);
+    for (unsigned t=worker;t<chunks;t+=workers) {
+        GM2LM(headers+t*tile*blocks*16,htile,tile*blocks*16);
+        for (unsigned i=0;i<lanes*tile;++i) acc[i]=0.0f;
+        for (unsigned i=0;i<tile;++i) min_acc[i]=0.0f;
+        for (unsigned b=0;b<blocks;++b) {
+            GM2LM(p+(t*blocks+b)*lanes*tile,part,sizeof part);
+            GM2LM(p_high+(t*blocks+b)*lanes*tile,high,sizeof high);
+            const float gain=rows12::value(aux[b]);
+            for (unsigned col=0;col<tile;++col) {
+                const auto* h=htile+(col*blocks+b)*16;
+                const float d=gain*half_to_float(half_word(h));
+                const float m=(-gain)*half_to_float(half_word(h+2));
+                int correction=0;
+                for (unsigned g=0;g<lanes;++g) {
+                    const unsigned minimum=g<4 ? h[8+g]&63U : (h[8+g]>>4)|((h[4+g]>>6)<<4);
+                    correction+=static_cast<int>(minimum)*static_cast<int>(aux[blocks+b*lanes+g]);
+                    const unsigned at=g*tile+col;
+                    const float combined=part[at]+16.0f*high[at];
+                    acc[at]=fma_normal_ftz(d,combined,acc[at]);
+                }
+                min_acc[col]=fma_normal_ftz(m,static_cast<float>(correction),min_acc[col]);
+            }
+        }
+        for (unsigned col=0;col<tile;++col) {
+            const float a=acc[col]+acc[4*tile+col];
+            const float b=acc[tile+col]+acc[5*tile+col];
+            const float c=acc[2*tile+col]+acc[6*tile+col];
+            const float d=acc[3*tile+col]+acc[7*tile+col];
+            result[col]=((a+c)+(b+d))+min_acc[col];
+        }
+        LM2GM(result,y+t*tile,sizeof result);
+    }
+}

@@ -1,0 +1,112 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#include "../kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned tile = 32;
+constexpr unsigned rows = FOLD_ROWS, chunk = 8;
+static_assert(rows == 8 || rows == 16);
+
+// The bridge emits only positive normal FP16 odd integers in S.
+ROWS_INLINE void scale_tile(const unsigned *packed, float *values) {
+    for (unsigned j = 0; j < 4U; ++j) {
+        const unsigned pair = packed[j];
+        values[2U*j] = rows12::value(0x38000000U + ((pair & 65535U) << 13));
+        values[2U*j+1U] = rows12::value(0x38000000U + ((pair >> 16) << 13));
+    }
+}
+
+// D is shifted by 1024 while packing. Undo that exponent shift.
+// Every nonzero D admitted by the bridge is a normal binary16 number.
+ROWS_INLINE float unshift_d(unsigned half) {
+    const unsigned magnitude = half & 0x7fffU;
+    const unsigned sign = (half & 0x8000U) << 16;
+    return rows12::value(sign | (magnitude ? 0x33000000U + (magnitude << 13) : 0U));
+}
+ROWS_INLINE bool disjoint(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    if ((a >> 32) != (b >> 32)) return true;
+    const unsigned left = static_cast<unsigned>(a), right = static_cast<unsigned>(b);
+    return left < right ? right - left >= na : left - right >= nb;
+}
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *p, _global_ptr_ const unsigned short *wsd,
+        _global_ptr_ const float *ar, _global_ptr_ float *y, unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker();
+    if (worker >= 64U || !((k == 2048U && n == 1024U) || (k == 512U && n == 2048U))) return;
+    const unsigned first = tile * worker;
+    if (first >= n) return;
+    const unsigned groups = k >> 5, blocks = k >> 8;
+    const unsigned p_bytes = 4U * rows * n * groups, w_bytes = 16U * n * groups;
+    const unsigned s_bytes = 2U * n * groups, d_bytes = 2U * n * blocks;
+    const unsigned wsd_bytes = w_bytes + s_bytes + d_bytes;
+    const unsigned stride = (4U * (groups + blocks) + 63U) & ~63U;
+    const unsigned ar_bytes = rows * stride;
+    const unsigned y_bytes = 4U * rows * n;
+    const auto pa = reinterpret_cast<unsigned long long>(p);
+    const auto wa = reinterpret_cast<unsigned long long>(wsd);
+    const auto aa = reinterpret_cast<unsigned long long>(ar);
+    const auto ya = reinterpret_cast<unsigned long long>(y);
+    if (!rows12::aperture(p, p_bytes) || !rows12::aperture(wsd, wsd_bytes)
+            || !rows12::aperture(ar, ar_bytes) || !rows12::aperture(y, y_bytes)
+            || !disjoint(pa, p_bytes, wa, wsd_bytes) || !disjoint(pa, p_bytes, aa, ar_bytes)
+            || !disjoint(pa, p_bytes, ya, y_bytes) || !disjoint(wa, wsd_bytes, aa, ar_bytes)
+            || !disjoint(wa, wsd_bytes, ya, y_bytes) || !disjoint(aa, ar_bytes, ya, y_bytes)) return;
+
+    // P is tile-major, with all source rows consecutive within a K32 group.
+    ROWS_LOCAL float partial[8*chunk*tile], activation[chunk*80], result[2][chunk*tile];
+    ROWS_LOCAL unsigned scales[128], multipliers[128];
+    ROWS_LOCAL float coeff[8], doubled[8], corrected[8], product[8], factor[8], d[8];
+    ROWS_LOCAL float group_sum[2][chunk*8];
+    GM2LM(wsd + ((w_bytes + s_bytes) >> 1) + first * blocks, multipliers, 2U * tile * blocks);
+    for (unsigned slice = 0; slice < rows; slice += chunk) {
+        GM2LM(ar + slice * (stride >> 2), activation, chunk * stride);
+        for (unsigned i = 0; i < chunk*tile; ++i) result[0][i] = 0.0f;
+        for (unsigned b = 0; b < blocks; ++b) {
+            const unsigned base = first * groups + b * 256U;
+            if (rows == chunk) {
+                GM2LM(p + base * rows, partial, 8*chunk*tile*sizeof(float));
+            } else {
+                for (unsigned j = 0; j < 8U; ++j)
+                    GM2LM(p + (base+j*tile)*rows+slice*tile, partial+j*chunk*tile, chunk*tile*sizeof(float));
+            }
+            GM2LM(wsd + (w_bytes >> 1) + base, scales, 512U);
+            unsigned block = b;
+            __asm__ __volatile__("" : "+r"(block) :: "memory");
+            for (unsigned col = 0; col < tile; col += 8U) {
+                for (unsigned i = 0; i < chunk*8; ++i) group_sum[0][i] = 0.0f;
+                for (unsigned j = 0; j < 8U; ++j) {
+                    scale_tile(scales + ((j * tile + col) >> 1), coeff);
+                    for (unsigned r = 0; r < chunk; ++r) {
+                        const unsigned at = (j * chunk + r) * tile + col;
+                        const unsigned a = r * (stride >> 2) + block * 8U + j;
+                        _x256_svmul_ls(2.0f, partial + at, doubled);
+                        _x256_svadd_ls(activation[a], doubled, corrected);
+                        _x256_vvmul_ls(corrected, coeff, product);
+                        _x256_vvadd_ls(group_sum[j & 1U] + r*8, product, group_sum[1U-(j & 1U)] + r*8);
+                    }
+                }
+                for (unsigned j = 0; j < 4U; ++j) {
+                    const unsigned pair = multipliers[(block * tile + col)/2 + j];
+                    d[2*j] = unshift_d(pair & 65535U);
+                    d[2*j+1U] = unshift_d(pair >> 16);
+                }
+                for (unsigned r = 0; r < chunk; ++r) {
+                    const unsigned z = r*tile + col;
+                    _x256_svmul_ls(activation[r*(stride >> 2)+groups+block], d, factor);
+                    _x256_vvmul_ls(group_sum[0]+r*8, factor, product);
+                    _x256_vvadd_ls(result[block&1U]+z, product, result[1U-(block&1U)]+z);
+                }
+            }
+        }
+        // Both supported K lengths have an even number of K256 blocks.
+        for (unsigned r = 0; r < chunk; ++r) {
+            float *row = result[0]+r*tile;
+            for (unsigned j = 0; j < tile; ++j)
+                if ((rows12::word(row[j]) & 0x7fffffffU) == 0) row[j] = 0.0f;
+            LM2GM(row, y+(slice+r)*n+first, 128U);
+        }
+    }
+}

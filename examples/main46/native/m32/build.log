@@ -1,0 +1,23 @@
+PASS widths 1..64 and 193 negative controls
+PASS independent physical accounting and five negative controls
+resident.cpp 80138c3cf12ad7b4095059cba25f62f918c5cf7d67c2783ef30b19168df2cb86
+moe45.cpp 06aa1c0273f90a90b5a3a5298a4458afe7b4aac5b5f18fb0d0d7abc3a98a681e
+moe45.h a2914fdc3d425f59fb5e851a6be4ea8d9cd20c9821f0781130adecd5cb022479
+plan.inc 108acb3b27b294ae886b71c88aee464412ebdc84d30b42ff726ad4e8f87a813d
+rows46.h 5ce0d1a51b57eb40d6c949919bb1bbec8841b2d721526867bfcaa5ef842c8e1a
+aa8b5d9834809d4f0ee676d323ed9cc43443d57efbbe8b18a17b473efbebd91c  trace.txt
+{"arm": 0, "plans": 10, "with_intersection": 0, "host_plan_bytes": 702240, "host_enqueue_intersection_ns": 0, "host_prepare_ns": 2459636}
+{"arm": 0, "plans": 10, "with_intersection": 0, "host_plan_bytes": 702240, "host_enqueue_intersection_ns": 0, "host_prepare_ns": 3007683}
+Host test plain
+Host test delayed
+aa8b5d9834809d4f0ee676d323ed9cc43443d57efbbe8b18a17b473efbebd91c  trace.txt
+{"arm": 1, "plans": 10, "with_intersection": 10, "host_plan_bytes": 702240, "host_enqueue_intersection_ns": 2510514, "host_prepare_ns": 2510824}
+{"arm": 1, "plans": 10, "with_intersection": 10, "host_plan_bytes": 702240, "host_enqueue_intersection_ns": 2068834, "host_prepare_ns": 2788004}
+Host test plain
+Host test delayed
+00000000000138d0 T k2rt46_top8_rows_v1
+00000000000138d0 T k2rt46_top8_rows_v1
+7fe104b36c03eb8b056f65b386c0977dfdd536846c8c5bacea3ff06906eee05d  liba.so
+00000000000147c0 T k2rt46_top8_rows_v1
+00000000000147c0 T k2rt46_top8_rows_v1
+1e066197017de68b02c67348191e353af43a2ddfb6b90e0dc2770a7bbabb33b3  liba.so

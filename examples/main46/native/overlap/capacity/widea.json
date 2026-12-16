@@ -1,0 +1,17 @@
+{
+  "sha256": "96daf5c718532996f61c1eefb8cdae0b1b196cfc413350c5d65b810c00b9b7de",
+  "geometry_sha256": "ab08c7ffecbf380092263ae0f5fcded843d548781e4d4f4cd42cad201888d1b8",
+  "groups": [
+    2921,
+    798,
+    12
+  ],
+  "tiles": 496,
+  "next_plans": 176,
+  "multiple_calls": 320,
+  "long_calls": 176,
+  "multi_abi_us": 9480699,
+  "long_abi_us": 8392930,
+  "single_abi_us": 4083321,
+  "diagnostic": null
+}

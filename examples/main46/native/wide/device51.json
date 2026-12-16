@@ -1,0 +1,233 @@
+{
+  "device_call_transfers_bytes": 0,
+  "diagnostic_and_setup": {
+    "code_d2h_bytes": 40448,
+    "code_h2d_bytes": 40448,
+    "d2h_bytes": 98594816,
+    "download_ns": 60700600,
+    "h2d_bytes": 42975232,
+    "upload_ns": 38077531
+  },
+  "expert": 138,
+  "hbm_snapshots_bytes": {
+    "after-allocation": [
+      15466496,
+      0
+    ],
+    "after-binding": [
+      16384000,
+      0
+    ],
+    "before-open": [
+      0,
+      0
+    ]
+  },
+  "layer": 7,
+  "price_eligible": false,
+  "reads": 240,
+  "samples": [
+    {
+      "abi_ns": 539602,
+      "k": 2048,
+      "launches": 6,
+      "logical_once_GBs": 1.7268326709260033,
+      "logical_row_equivalent_GBs": 13.814661367408027,
+      "logical_weight_bytes": 901120,
+      "n": 1024,
+      "output_sha256": {
+        "m8_gu_dst": "4441be4ae4c536e1696df9d839d6098a57a3dbb830d84f0bdff1fd16baa26362",
+        "m8_gu_meta": "8848a9ebe5adbf46bdc161c36978dfbe00138487eb35fee62a47085873bab841",
+        "m8_gu_p": "8285f9a5ab14f3a5aa0b36b5331f98f35c7589adad73adf0370305f6d4a596be",
+        "m8_gu_x": "44a64064c7789043dda49c4c81d8b6787bdb1cba8025f0e314093269b6e1e00c",
+        "m8_gu_y": "4441be4ae4c536e1696df9d839d6098a57a3dbb830d84f0bdff1fd16baa26362"
+      },
+      "physical_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "projection_ns_per_row": 65229.25,
+      "role": "gu",
+      "rows": 8,
+      "same_order_mismatches": 0,
+      "submit_ns": 22189,
+      "submit_wait_ns": 521834,
+      "wait_ns": 499645,
+      "waits": 1,
+      "wsd_bytes": 1196032
+    },
+    {
+      "abi_ns": 262186,
+      "k": 512,
+      "launches": 6,
+      "logical_once_GBs": 1.8184533298892929,
+      "logical_row_equivalent_GBs": 14.547626639114343,
+      "logical_weight_bytes": 450560,
+      "n": 2048,
+      "output_sha256": {
+        "m8_down_dst": "01745f42eb12875d7a2bdaec122240eb3405e6a408129b0c0190962ae564931f",
+        "m8_down_meta": "07c198ad9b981904cb530a8bf82cc152c47131ad744e24db9631e30e89ca32fe",
+        "m8_down_p": "df70b8215300a8241fe255793ade7963803ec7714f32e5719820874668f3735e",
+        "m8_down_x": "18527e51c08e7d93fe74a90a48e33c93b9bc78c142f2ba9178f3c071b9b321e8",
+        "m8_down_y": "01745f42eb12875d7a2bdaec122240eb3405e6a408129b0c0190962ae564931f"
+      },
+      "physical_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "projection_ns_per_row": 30971.375,
+      "role": "down",
+      "rows": 8,
+      "same_order_mismatches": 0,
+      "submit_ns": 21473,
+      "submit_wait_ns": 247771,
+      "wait_ns": 226298,
+      "waits": 1,
+      "wsd_bytes": 598016
+    },
+    {
+      "abi_ns": 1007694,
+      "k": 2048,
+      "launches": 10,
+      "logical_once_GBs": 0.9117390244173893,
+      "logical_row_equivalent_GBs": 14.587824390678229,
+      "logical_weight_bytes": 901120,
+      "n": 1024,
+      "output_sha256": {
+        "m16_gu_dst": "052922ac717c80825391404869d8305aef6c070083dd38c93c2e6d47ceb6cf9b",
+        "m16_gu_meta": "ecc2ebe46bd89ca1b72c4131bfd527e4e6c81ebc586548221a51a4af6b65a787",
+        "m16_gu_p": "2da39ad2044e9c89bf9d04be4b0e4e882d1fd389d0ccf4fb1c5401a2e87d8933",
+        "m16_gu_x": "7c2ff3f29d8a7639365d799515a2e26e11f88330f698788f97ccd0bc07029310",
+        "m16_gu_y": "052922ac717c80825391404869d8305aef6c070083dd38c93c2e6d47ceb6cf9b"
+      },
+      "physical_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          10,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "projection_ns_per_row": 61772.0625,
+      "role": "gu",
+      "rows": 16,
+      "same_order_mismatches": 0,
+      "submit_ns": 49110,
+      "submit_wait_ns": 988353,
+      "wait_ns": 939243,
+      "waits": 1,
+      "wsd_bytes": 1196032
+    },
+    {
+      "abi_ns": 447604,
+      "k": 512,
+      "launches": 10,
+      "logical_once_GBs": 1.0516242571923387,
+      "logical_row_equivalent_GBs": 16.82598811507742,
+      "logical_weight_bytes": 450560,
+      "n": 2048,
+      "output_sha256": {
+        "m16_down_dst": "830f1cdbe314c38e590d1b64abc2d50c139e979b268c1af9b85f46074377a517",
+        "m16_down_meta": "50c2c5028c62ade022570fc8e654fab88844ce3c5a2916d2177410a8800f7ed1",
+        "m16_down_p": "ab005f7f7354e0cd77417b98e3f24f20b4619155ecadf9dbe997d02ef562a1db",
+        "m16_down_x": "45f3a1f919a2f80a6f842d2253611ff0c4f60f34ee3336568fb4037e1520796c",
+        "m16_down_y": "830f1cdbe314c38e590d1b64abc2d50c139e979b268c1af9b85f46074377a517"
+      },
+      "physical_delta": [
+        [
+          0,
+          0,
+          0,
+          0,
+          10,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "projection_ns_per_row": 26777.625,
+      "role": "down",
+      "rows": 16,
+      "same_order_mismatches": 0,
+      "submit_ns": 49680,
+      "submit_wait_ns": 428442,
+      "wait_ns": 378762,
+      "waits": 1,
+      "wsd_bytes": 598016
+    }
+  ],
+  "scope": "Regrouped captured rows. Pre-encoded inputs through scatter. Independent projections.",
+  "sha256": {
+    "closed": "7876024d8b1dc6a79082c60b03a553e6fafdbe4e5b7ea174cc3957376fe40975",
+    "exit": "3e8585813e05df7e43a7ef095cd4b8f91ad498f74e770199be7515c50d12c5d5",
+    "gold": "8a981f9936bc504cb7ae3a50dca30c4cb843669ae6a24834fb32750c23c50ba5",
+    "host": "094f69e246868b61a06f3f38b8c834487c3e5c985ddcedfbc8902533570d03ac",
+    "images": "79fa6ef71f9e1356e36de9a2c57c3806a3d7edd4542e89ada5db1343e15e1dcf",
+    "plan": "062b5571cbc03dffe37ca724db914725aba31d3409901bfa16ebcd26e6d001c3",
+    "receipt": "afe91f78acf9ecf235cd0f199558312dfbd2f6a211ae3f121728618438e99130",
+    "replay": "565645befc904522e85c66d332f7437450aabf88465d117625e3d02870b884fc",
+    "report": "ff3a4537105200dd9f1c89f031c90c595fc13d83231d005d673c3bf4011a3859"
+  },
+  "stage": "DEVICE",
+  "window": "MOE51"
+}

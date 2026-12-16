@@ -1,5 +1,7 @@
 # MAIN46 分组前填与 KL1 原生算子
 
+[整图实验、原生调度与复验](unified/README.md) 记录后续研究版本。下文所述配置保留为回退版本。
+
 [English and build commands](README.md) · [整模型账本](model.json) · [早期窗口](warm.json) · [MAIN45 回退](../main45/README.zh-CN.md)
 
 ## 当前服务执行路径

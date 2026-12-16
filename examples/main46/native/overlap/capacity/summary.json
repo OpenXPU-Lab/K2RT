@@ -1,0 +1,65 @@
+{
+  "wide": {
+    "code_upload_bytes_both": 198400,
+    "domains": [
+      {
+        "pd": 0,
+        "sampled_peak_hbm_bytes": 3185836032,
+        "data_pool_bytes": 3183476736,
+        "data_pool_count": 8,
+        "code_slots": 18,
+        "allocations_including_code": 26,
+        "room_code": 14,
+        "room_data_slots": 24,
+        "moe_workspace_bytes": 109051904
+      },
+      {
+        "pd": 1,
+        "sampled_peak_hbm_bytes": 5482217472,
+        "data_pool_bytes": 5479858176,
+        "data_pool_count": 13,
+        "code_slots": 18,
+        "allocations_including_code": 31,
+        "room_code": 14,
+        "room_data_slots": 19,
+        "moe_workspace_bytes": 109051904
+      }
+    ]
+  },
+  "gdn": {
+    "code_upload_bytes_both": 326016,
+    "domains": [
+      {
+        "pd": 0,
+        "sampled_peak_hbm_bytes": 3788111872,
+        "data_pool_bytes": 3784221184,
+        "data_pool_count": 11,
+        "code_slots": 29,
+        "allocations_including_code": 40,
+        "room_code": 3,
+        "room_data_slots": 21,
+        "moe_workspace_bytes": 58720256
+      },
+      {
+        "pd": 1,
+        "sampled_peak_hbm_bytes": 5937037312,
+        "data_pool_bytes": 5933125888,
+        "data_pool_count": 16,
+        "code_slots": 29,
+        "allocations_including_code": 45,
+        "room_code": 3,
+        "room_data_slots": 16,
+        "moe_workspace_bytes": 58720256
+      }
+    ]
+  },
+  "wide_workspace": {
+    "max_used": 108035584,
+    "tail": 1016320
+  },
+  "hypothetical_gdn_with_five_extra_bindings": {
+    "total_programs": 68,
+    "total_slots_two_domains": 64,
+    "workspace_growth_per_domain": 50331648
+  }
+}

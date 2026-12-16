@@ -1,0 +1,86 @@
+{
+  "append": {
+    "clusters": 4,
+    "cores": 16,
+    "elf_sha256": "0022f8d1a05e8b8540795fa5a766bea823cd3d15ccc4eaf34ffce865a8153ebb",
+    "engine": "cl",
+    "loader_bytes": 9088,
+    "loader_sha256": "aef5a19cce29f3e270a0cf17172702cd8a8723075749d51bdbe58ceda96d8369",
+    "pc": 0,
+    "raw_bytes": 9028,
+    "raw_sha256": "d6c92bc91ad46a109a8b20d2337fcfb34e5d4d631600475d00a4df3c40632b3e",
+    "symbol": "k2rt_moe46_append"
+  },
+  "fold16": {
+    "clusters": 4,
+    "cores": 16,
+    "elf_sha256": "70880f67a4c13ca57ad90127ddac4aac867651f5770d6151547b2f1f4a4a3251",
+    "engine": "cl",
+    "loader_bytes": 6720,
+    "loader_sha256": "b9ad03123f5bf69815fd1836b01ab6633d331e6e3e233358e50a43b832c15d27",
+    "pc": 0,
+    "raw_bytes": 6712,
+    "raw_sha256": "ae7f01fc57a982760d0fb86753632e767594d26dfbf24bf201d99b27dc3e2c89",
+    "symbol": "k2rt_iq3s_fold46b_m16"
+  },
+  "fold8": {
+    "clusters": 4,
+    "cores": 16,
+    "elf_sha256": "209fc2cf93626adf586383ad85b95db418258963093f5412b7562c935b0abdec",
+    "engine": "cl",
+    "loader_bytes": 5696,
+    "loader_sha256": "3c25624dd72b4ddc62afdbfc795e8510c6da9548dfbd50955a3600d88cae7f2a",
+    "pc": 0,
+    "raw_bytes": 5652,
+    "raw_sha256": "e50bf7b59f10a7b9e8079238d18b5bd560bbd41b5b1e0b79b8af29dcfabfd99a",
+    "symbol": "k2rt_iq3s_fold46b_m8"
+  },
+  "gather": {
+    "clusters": 4,
+    "cores": 16,
+    "elf_sha256": "a73681e8b70232f39771d29f00ca19deadea20933f75490eac3bf31d39fc385e",
+    "engine": "cl",
+    "loader_bytes": 8960,
+    "loader_sha256": "623ec4278e0a8457b8326aebc3e3be4095d5f82b525db296d042f5cbd8d98b32",
+    "pc": 0,
+    "raw_bytes": 8916,
+    "raw_sha256": "b3ec0cbc0fb20184243991e26951bec4389049f4aec2a43f8997d6c70d1ad77d",
+    "symbol": "k2rt_moe45_gather"
+  },
+  "mac16": {
+    "clusters": 4,
+    "cores": 1,
+    "elf_sha256": "53116192455570862550ba8ae3d22334dc431bd017a8bbe650fe894cb9ea0de4",
+    "engine": "sdnn",
+    "loader_bytes": 2560,
+    "loader_sha256": "54253b651424c9f77980186e9e84d9b2a5b1092ecc0040155c4ee87a1278c7f5",
+    "pc": 0,
+    "raw_bytes": 2384,
+    "raw_sha256": "49666b8a05da827f077a69d4a184807e805166c82d2129967d13df2660e43db7",
+    "symbol": "k2rt_moe46_mac_m16"
+  },
+  "mac8": {
+    "clusters": 4,
+    "cores": 1,
+    "elf_sha256": "7327f46cd354f3e595ac660ba30ebd1ea23092da37f21b506f02115d8eb6e5be",
+    "engine": "sdnn",
+    "loader_bytes": 2816,
+    "loader_sha256": "4d935c4b0b203f5a31be37e0dc866e962cf2fb451949498fd672cce6e6fa8c8f",
+    "pc": 0,
+    "raw_bytes": 2680,
+    "raw_sha256": "f1ebf0679c0dc379f79c32ca365ee772764c990a6d799a055150ed11f0f1e400",
+    "symbol": "k2rt_moe46_mac_m8"
+  },
+  "scatter": {
+    "clusters": 4,
+    "cores": 16,
+    "elf_sha256": "bafb2f77a2a1f34c0c1affeab57ea5a077616fe6e9206e033e0d070966bdb541",
+    "engine": "cl",
+    "loader_bytes": 4608,
+    "loader_sha256": "881aa2bab11dd5a2689808542534e4db2b59f647f4dfa7deadba814f0f29d258",
+    "pc": 0,
+    "raw_bytes": 4600,
+    "raw_sha256": "fb93c9c7e1381883d44718037cd56492861019ab905ade1a65afb23055d96cb9",
+    "symbol": "k2rt_moe45_scatter"
+  }
+}

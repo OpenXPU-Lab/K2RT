@@ -19,8 +19,41 @@ ROWS_INLINE float widen(unsigned v) {
     return rows12::value(v << 16);
 }
 
-// Preserve the decoded x86 GGML BF16 reduction tree. Multiplication is
-// exact in F32 throughout the admitted BF16 magnitude interval.
+// Lift BF16 activations by 2^64 using integer bits, including subnormals.
+// The smallest nonzero lifted product is 2^-117. All FP operations use
+// normal operands or zero, even with the smallest permitted weight.
+ROWS_INLINE unsigned lifted(unsigned code) {
+    const unsigned mag = code & 0x7fffU;
+    if (!mag) return code << 16;
+    if (mag >= 128U) return (code + 8192U) << 16;
+    unsigned significand = mag, exponent = 65U;
+    while (significand < 128U) {
+        significand <<= 1;
+        --exponent;
+    }
+    return ((code & 0x8000U) << 16) | (exponent << 23) | ((significand & 127U) << 16);
+}
+
+constexpr unsigned bias_bits = 0x20800000U;  // 2^-62, ULP = 2^-85
+ROWS_INLINE float rounded_product(float exact) {
+    const unsigned bits = rows12::word(exact);
+    const unsigned mag = bits & 0x7fffffffU;
+    if (mag >= bias_bits) return exact;
+    const float bias = rows12::value(bias_bits);
+    const float quantized = (rows12::value(mag) + bias) - bias;
+    return rows12::value((bits & 0x80000000U) | rows12::word(quantized));
+}
+
+ROWS_INLINE float restore(float value) {
+    const unsigned bits = rows12::word(value);
+    const unsigned mag = bits & 0x7fffffffU;
+    if (mag >= bias_bits) return rows12::value(bits - (64U << 23));
+    const unsigned small = rows12::word(rows12::value(mag) + rows12::value(bias_bits)) - bias_bits;
+    return rows12::value((bits & 0x80000000U) | small);
+}
+
+// Keep the original 32-lane reduction. Each term is rounded to the
+// unscaled F32 lattice before addition. Sums remain multiples of 2^-85.
 ROWS_INLINE float dot(const unsigned short *w, const unsigned *x) {
     float a[32];
     for (unsigned i = 0; i < 32; ++i) a[i] = 0.0f;
@@ -30,7 +63,7 @@ ROWS_INLINE float dot(const unsigned short *w, const unsigned *x) {
             const auto code = w[base+i];
             const bool ok = finite_domain(code);
             valid &= ok;
-            a[i] += widen(ok ? code : 0U) * rows12::value(x[base+i]);
+            a[i] += rounded_product(widen(ok ? code : 0U) * rows12::value(x[base+i]));
         }
     }
     if (!valid) return rows12::value(qnan);
@@ -40,7 +73,7 @@ ROWS_INLINE float dot(const unsigned short *w, const unsigned *x) {
         const float hi = (a[i+4]+a[i+20]) + (a[i+12]+a[i+28]);
         v[i] = lo + hi;
     }
-    return (v[0]+v[2]) + (v[1]+v[3]);
+    return restore((v[0]+v[2]) + (v[1]+v[3]));
 }
 }
 
@@ -68,8 +101,8 @@ extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
         const unsigned code = (bits & 0x7fffffffU) > 0x7f800000U
             ? (bits >> 16) | 64U
             : (bits + 0x7fffU + ((bits >> 16) & 1U)) >> 16;
-        valid &= finite_domain(code);
-        activation[i] = code << 16;
+        valid &= (code & 0x7fffU) <= max_mag;
+        activation[i] = lifted(code);
     }
     const unsigned first = worker*tile;
     for (unsigned row = 0; row < tile; ++row) {

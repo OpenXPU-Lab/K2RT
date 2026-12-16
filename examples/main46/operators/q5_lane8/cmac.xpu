@@ -1,0 +1,161 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned dim = 128, q_heads = 16, v_heads = 32;
+constexpr unsigned half_rows = dim/2, tile = 16;
+constexpr unsigned state_words = v_heads*dim*dim, ywords = v_heads*dim;
+constexpr unsigned qoff = 0, koff = q_heads*dim, voff = 2*q_heads*dim;
+constexpr unsigned decay_off = voff+v_heads*dim, beta_off = decay_off+v_heads;
+constexpr unsigned input_words = beta_off+v_heads;
+constexpr unsigned qnan = 0x7fc00000U, max_value = 0x4b800000U;
+constexpr unsigned scale_bits = 0x3db504f3U;  // RN32(1/sqrt(128))
+static_assert(dim % 32 == 0 && half_rows % tile == 0, "dot and DMA tiles");
+
+ROWS_INLINE bool apart(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    return a + na <= b || b + nb <= a;
+}
+
+ROWS_INLINE bool admitted(float x) {
+    return (rows12::word(x) & 0x7fffffffU) <= max_value;
+}
+
+ROWS_INLINE bool unit(float x) {
+    const unsigned bits = rows12::word(x);
+    return bits <= 0x3f800000U || bits == 0x80000000U;
+}
+
+ROWS_INLINE float flush(float x) {
+    const unsigned bits = rows12::word(x);
+    return (bits & 0x7f800000U) ? x : rows12::value(bits & 0x80000000U);
+}
+
+ROWS_INLINE float mul(float a, float b) { return flush(a*b); }
+ROWS_INLINE float add(float a, float b) { return flush(a+b); }
+ROWS_INLINE float sub(float a, float b) { return flush(a-b); }
+
+
+// Align the 48-bit exact product and the binary32 addend on a common
+// 62-bit scale, retaining all lost low bits with a round-to-odd jam.
+ROWS_INLINE unsigned long long jam(unsigned long long x,unsigned n) {
+    if (!n) return x;
+    if (n>=64) return x!=0;
+    return (x>>n)|static_cast<unsigned long long>((x<<(64-n))!=0);
+}
+ROWS_INLINE float fma_normal_ftz(float a,float b,float c) {
+    a=flush(a); b=flush(b); c=flush(c);
+    const unsigned ax=rows12::word(a), bx=rows12::word(b), cx=rows12::word(c);
+    if (!(ax&0x7fffffffU) || !(bx&0x7fffffffU)) return flush(a*b+c);
+    if (!(cx&0x7fffffffU)) return flush(a*b);
+    const auto product=static_cast<unsigned long long>((ax&0x7fffffU)|0x800000U)*((bx&0x7fffffU)|0x800000U);
+    const bool tall=(product>>47)!=0;
+    unsigned long long left=product<<(tall?14:15);
+    unsigned long long right=static_cast<unsigned long long>((cx&0x7fffffU)|0x800000U)<<38;
+    int exponent=static_cast<int>(((ax>>23)&255U)+((bx>>23)&255U))-254+static_cast<int>(tall);
+    const int other=static_cast<int>((cx>>23)&255U)-127;
+    unsigned sign=(ax^bx)&0x80000000U, csign=cx&0x80000000U;
+    if (other>exponent || (other==exponent && right>left)) {
+        const auto saved=left;
+        left=right;
+        right=jam(saved,static_cast<unsigned>(other-exponent));
+        exponent=other;
+        const auto saved_sign=sign;
+        sign=csign;
+        csign=saved_sign;
+    } else {
+        right=jam(right,static_cast<unsigned>(exponent-other));
+    }
+    unsigned long long sum=sign==csign ? left+right : left-right;
+    if (!sum) return 0.0f;
+    if (sum>>62) { sum=jam(sum,1); ++exponent; }
+    while (!(sum>>61)) { sum<<=1; --exponent; }
+    if (exponent < -126) {
+        const bool rounds_to_minimum=exponent==-127 && sum>=((1ULL<<62)-(1ULL<<38));
+        return rows12::value(sign|(rounds_to_minimum?0x00800000U:0U));
+    }
+    unsigned m=static_cast<unsigned>(sum>>38);
+    const auto remainder=sum&((1ULL<<38)-1);
+    m+=static_cast<unsigned>(remainder>(1ULL<<37) || (remainder==(1ULL<<37) && (m&1)));
+    if (m>>24) {m>>=1; ++exponent;}
+    if (exponent>127) return rows12::value(sign|0x7f800000U);
+    return rows12::value(sign|((static_cast<unsigned>(exponent+127)<<23)|(m&0x7fffffU)));
+}
+
+// Preserve the GGML grouping of 32 positions per block and the final
+// 4x8 reduction tree with one FP32 rounding per multiply-add.
+ROWS_INLINE float dot_tree(const float *row, const float *vec) {
+    float accum[32];
+    for (unsigned lane = 0; lane < 32; ++lane) accum[lane] = 0.0f;
+    for (unsigned i = 0; i < dim; i += 32) {
+        for (unsigned lane = 0; lane < 32; ++lane) {
+            accum[lane] = flush(fma_normal_ftz(row[i+lane],vec[i+lane],accum[lane]));
+        }
+    }
+    float v[4];
+    for (unsigned i = 0; i < 4; ++i) {
+        const float lo = add(add(accum[i],accum[i+16]),add(accum[i+8],accum[i+24]));
+        const float hi = add(add(accum[i+4],accum[i+20]),add(accum[i+12],accum[i+28]));
+        v[i] = add(lo,hi);
+    }
+    return add(add(v[0],v[1]),add(v[2],v[3]));
+}
+
+ROWS_INLINE float update(float *state, const float *q, const float *k, float v,
+                        float decay, float beta, bool params_valid) {
+    bool valid = params_valid && admitted(v);
+    for (unsigned j = 0; j < dim; ++j) valid &= admitted(state[j]);
+    if (!valid) {
+        for (unsigned j = 0; j < dim; ++j) state[j] = rows12::value(qnan);
+        return rows12::value(qnan);
+    }
+    for (unsigned i = 0; i < dim; ++i) state[i] = mul(flush(state[i]),decay);
+    const float delta = mul(sub(flush(v),dot_tree(state,k)),beta);
+    for (unsigned i = 0; i < dim; ++i) state[i] = flush(fma_normal_ftz(k[i],delta,state[i]));
+    return mul(dot_tree(state,q),rows12::value(scale_bits));
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *state_in, _global_ptr_ const float *packet,
+        _global_ptr_ float *state_out, _global_ptr_ float *y, unsigned d, unsigned heads) {
+    const unsigned worker = rows12::worker();
+    if (d != dim || heads != v_heads || worker >= 64) return;
+    constexpr unsigned sb = 4U*state_words, pb = 4U*input_words, yb = 4U*ywords;
+    const auto si = reinterpret_cast<unsigned long long>(state_in);
+    const auto pi = reinterpret_cast<unsigned long long>(packet);
+    const auto so = reinterpret_cast<unsigned long long>(state_out);
+    const auto yo = reinterpret_cast<unsigned long long>(y);
+    if (!rows12::aperture(state_in,sb) || !rows12::aperture(packet,pb) ||
+        !rows12::aperture(state_out,sb) || !rows12::aperture(y,yb) ||
+        !apart(si,sb,pi,pb) || !apart(si,sb,so,sb) || !apart(si,sb,yo,yb) ||
+        !apart(pi,pb,so,sb) || !apart(pi,pb,yo,yb) || !apart(so,sb,yo,yb)) return;
+
+    const unsigned h = worker/2U, qh = h % q_heads;
+    const unsigned first = (worker % 2U)*half_rows;
+    const unsigned row0 = h*dim + first;
+    const unsigned control_base = h & ~15U, control_lane = h & 15U;
+    ROWS_LOCAL float q[dim], k[dim], v[half_rows], out[half_rows];
+    ROWS_LOCAL float state[tile*dim], control[16];
+    GM2LM(packet+qoff+qh*dim,q,sizeof q);
+    GM2LM(packet+koff+qh*dim,k,sizeof k);
+    GM2LM(packet+voff+row0,v,sizeof v);
+    GM2LM(packet+decay_off+control_base,control,sizeof control);
+    const float decay = control[control_lane];
+    GM2LM(packet+beta_off+control_base,control,sizeof control);
+    const float beta = control[control_lane];
+    bool valid = unit(decay) && unit(beta);
+    for (unsigned i = 0; i < dim; ++i) {
+        valid &= admitted(q[i]) && admitted(k[i]);
+        q[i] = flush(q[i]);
+        k[i] = flush(k[i]);
+    }
+    for (unsigned j = 0; j < half_rows; j += tile) {
+        const unsigned off = (row0+j)*dim;
+        GM2LM(state_in+off,state,sizeof state);
+        for (unsigned i = 0; i < tile; ++i) {
+            out[j+i] = update(state+i*dim,q,k,v[j+i],flush(decay),flush(beta),valid);
+        }
+        LM2GM(state,state_out+off,sizeof state);
+    }
+    LM2GM(out,y+row0,sizeof out);
+}

@@ -1,0 +1,148 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned D=128, H=32, C=8192;
+constexpr float EPS=0.000001f;
+ROWS_INLINE bool finite(float v) { return (rows12::word(v)&0x7fffffffU)<=0x4b800000U; }
+ROWS_INLINE float absf(float v) { return rows12::value(rows12::word(v)&0x7fffffffU); }
+ROWS_INLINE float qnan() { return rows12::value(0x7fc00000U); }
+ROWS_INLINE float decay(float d) {
+    if (d>=87.0f) return 0.0f;
+    const float round=12582912.0f+d*1.4426950408889634f;
+    const float n=round-12582912.0f;
+    const float t=(n*0.693145751953125f-d)+n*1.428606765330187e-6f;
+    float p=1.0f/40320.0f;
+    p=p*t+1.0f/5040.0f; p=p*t+1.0f/720.0f; p=p*t+1.0f/120.0f;
+    p=p*t+1.0f/24.0f; p=p*t+1.0f/6.0f; p=p*t+0.5f;
+    p=p*t+1.0f; p=p*t+1.0f;
+    return p*rows12::value(0x3f800000U-((rows12::word(round)&255U)<<23));
+}
+ROWS_INLINE float reciprocal(float x) {
+    float a=rows12::value(0x7ef311c3U-rows12::word(x));
+    for (unsigned i=0;i<4;++i) a*=2.0f-x*a;
+    return a;
+}
+ROWS_INLINE float sigmoid(float x) {
+    const float e=decay(absf(x)), r=reciprocal(1.0f+e);
+    return x<0.0f?e*r:r;
+}
+ROWS_INLINE float softplus(float x) {
+    const float u=decay(absf(x));
+    const float t=u*reciprocal(2.0f+u), t2=t*t;
+    float p=1.0f/19.0f;
+    p=p*t2+1.0f/17.0f; p=p*t2+1.0f/15.0f; p=p*t2+1.0f/13.0f;
+    p=p*t2+1.0f/11.0f; p=p*t2+1.0f/9.0f; p=p*t2+1.0f/7.0f;
+    p=p*t2+1.0f/5.0f; p=p*t2+1.0f/3.0f; p=p*t2+1.0f;
+    return (x>0.0f?x:0.0f)+(2.0f*t)*p;
+}
+ROWS_INLINE float inv_sqrt(float x) {
+    float v=rows12::value(0x5f375a86U-(rows12::word(x)>>1));
+    for (unsigned i=0;i<4;++i) v*=1.5f-((0.5f*x)*v)*v;
+    return v;
+}
+ROWS_INLINE unsigned divide_rn(unsigned numerator, unsigned denominator) {
+    unsigned remainder=(numerator&0x7fffffU)|0x800000U;
+    const unsigned divisor=(denominator&0x7fffffU)|0x800000U;
+    unsigned exponent=((numerator>>23)&255U)+127U-((denominator>>23)&255U);
+    if (remainder<divisor) {
+        remainder<<=1;
+        --exponent;
+    }
+    remainder-=divisor;
+    unsigned quotient=1U;
+    for (unsigned bit=0;bit<23U;++bit) {
+        remainder<<=1;
+        quotient<<=1;
+        if (remainder>=divisor) {
+            remainder-=divisor;
+            quotient|=1U;
+        }
+    }
+    const unsigned doubled=remainder<<1;
+    quotient+=static_cast<unsigned>(doubled>divisor || (doubled==divisor && (quotient&1U)));
+    return ((numerator^denominator)&0x80000000U)|(((exponent-1U)<<23)+quotient);
+}
+
+
+// The radix-4 integer square root uses the exact normal binary32 input
+// mantissa. Round at the midpoint in squared units before assembling RNE.
+ROWS_INLINE unsigned sqrt_normal(unsigned x) {
+    int e=static_cast<int>((x>>23)&255U)-127;
+    unsigned m=(x&0x7fffffU)|0x800000U;
+    if (e%2) { m<<=1; --e; }
+    const unsigned long long rad=static_cast<unsigned long long>(m)<<23;
+    unsigned root=0;
+    for (unsigned bit=1U<<24;bit;bit>>=1) {
+        const unsigned test=root|bit;
+        if (static_cast<unsigned long long>(test)*test<=rad) root=test;
+    }
+    if (rad-static_cast<unsigned long long>(root)*root>root) ++root;
+    return (static_cast<unsigned>(e/2+126)<<23)+root;
+}
+
+ROWS_INLINE float factor(const float *x,float eps) {
+    double sum=0.0;
+    for (unsigned i=0;i<D;++i) {
+        const float square=x[i]*x[i];
+        sum+=static_cast<double>(square);
+    }
+    const float mean=static_cast<float>(sum*(1.0/128.0));
+    const unsigned root=sqrt_normal(rows12::word(mean+eps));
+    return rows12::value(divide_rn(0x3f800000U,root));
+}
+ROWS_INLINE bool disjoint(_global_ptr_ const float *a,unsigned al,_global_ptr_ const float *b,unsigned bl) {
+    const auto l=reinterpret_cast<unsigned long long>(a);
+    const auto r=reinterpret_cast<unsigned long long>(b);
+    return l+al<=r || r+bl<=l;
+}
+ROWS_INLINE bool bounds(_global_ptr_ const float *a,unsigned ab,_global_ptr_ const float *b,unsigned bb,
+                        _global_ptr_ const float *c,unsigned cb,_global_ptr_ const float *d,unsigned db) {
+    return rows12::aperture(a,ab)&&rows12::aperture(b,bb)&&rows12::aperture(c,cb)&&rows12::aperture(d,db)&&
+        disjoint(a,ab,b,bb)&&disjoint(a,ab,c,cb)&&disjoint(a,ab,d,db)&&
+        disjoint(b,bb,c,cb)&&disjoint(b,bb,d,db)&&disjoint(c,cb,d,db);
+}
+}
+#if GDN_POST == 0
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+    _global_ptr_ const float *raw,_global_ptr_ const float *ba,
+    _global_ptr_ const float *dt_a,_global_ptr_ float *packet,unsigned d,unsigned h) {
+    const unsigned row=rows12::worker();
+    if (d!=D||h!=H||row>=64||!bounds(raw,32768,ba,256,dt_a,256,packet,33024)) return;
+    ROWS_LOCAL float x[D], control[64], coeff[64];
+    GM2LM(raw+row*D,x,sizeof(x));
+    for (unsigned i=0;i<D;++i) x[i]=finite(x[i])?x[i]*sigmoid(x[i]):qnan();
+    if (row<32) {
+        const float gain=factor(x,EPS/128.0f);
+        for (unsigned i=0;i<D;++i) x[i]=(x[i]*gain)*rows12::value(0x3db504f3U);
+    }
+    LM2GM(x,packet+row*D,sizeof(x));
+    if (row==0) {
+        GM2LM(ba,control,sizeof(control));
+        GM2LM(dt_a,coeff,sizeof(coeff));
+        for (unsigned i=0;i<H;++i) {
+            const float b=control[i], a=control[H+i], dt=coeff[i], A=coeff[H+i];
+            const bool valid=finite(b)&&finite(a)&&finite(dt)&&finite(A)&&A<=0.0f;
+            control[i]=valid?decay(-(softplus(a+dt)*A)):qnan();
+            control[H+i]=valid?sigmoid(b):qnan();
+        }
+        LM2GM(control,packet+C,sizeof(control));
+    }
+}
+#else
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+    _global_ptr_ const float *y,_global_ptr_ const float *z,
+    _global_ptr_ const float *norm,_global_ptr_ float *out,unsigned d,unsigned h) {
+    const unsigned row=rows12::worker();
+    if (d!=D||h!=H||row>=H||!bounds(y,16384,z,16384,norm,512,out,16384)) return;
+    ROWS_LOCAL float x[D], zrow[D], weight[D];
+    GM2LM(y+row*D,x,sizeof(x));
+    GM2LM(z+row*D,zrow,sizeof(zrow));
+    GM2LM(norm,weight,sizeof(weight));
+    bool valid=true;
+    for (unsigned i=0;i<D;++i) valid=valid&&finite(x[i])&&finite(zrow[i])&&finite(weight[i]);
+    const float gain=valid?factor(x,EPS):0.0f;
+    for (unsigned i=0;i<D;++i) x[i]=valid?((x[i]*gain)*weight[i])*sigmoid(zrow[i]):qnan();
+    LM2GM(x,out+row*D,sizeof(x));
+}
+#endif

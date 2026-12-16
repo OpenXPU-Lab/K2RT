@@ -1,0 +1,1136 @@
+{
+  "schema": "k2rt.main46.gdn.redacted.v1",
+  "scope": "M1 GDN per-layer fixed upstream inputs, three continuous device state updates",
+  "tested_layers": 10,
+  "windows": [
+    {
+      "case_status": "signed-pass",
+      "cases": [
+        {
+          "exact_same_contract_convolution_history_words": 73728,
+          "exact_same_contract_output_words": 6144,
+          "exact_same_contract_recurrent_state_words": 1572864,
+          "front": "Q4_K",
+          "layer": 0,
+          "out": "Q6_K",
+          "steps": [
+            {
+              "diagnostic_graph_ns": 8821051,
+              "mid_original": {
+                "different_words": 3695,
+                "max_abs": 7.152557373046875e-07,
+                "rel_l2": 2.1530639445991608e-07,
+                "words": 4096
+              },
+              "mid_same_contract": {
+                "different_words": 2254,
+                "max_abs": 3.5762786865234375e-07,
+                "rel_l2": 7.844157985926873e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1825,
+                "max_abs": 9.5367431640625e-07,
+                "rel_l2": 2.70752229846431e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0.0,
+                "rel_l2": 0.0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 425282,
+                "max_abs": 1.7881393432617188e-07,
+                "rel_l2": 1.7313476087455575e-07,
+                "words": 524288
+              },
+              "step": 1,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 8810378,
+              "mid_original": {
+                "different_words": 3686,
+                "max_abs": 4.76837158203125e-07,
+                "rel_l2": 1.75808880274598e-07,
+                "words": 4096
+              },
+              "mid_same_contract": {
+                "different_words": 2345,
+                "max_abs": 3.5762786865234375e-07,
+                "rel_l2": 9.495024045590125e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1796,
+                "max_abs": 5.21540641784668e-07,
+                "rel_l2": 2.813117538833532e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0.0,
+                "rel_l2": 0.0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 459672,
+                "max_abs": 2.384185791015625e-07,
+                "rel_l2": 1.771893085774974e-07,
+                "words": 524288
+              },
+              "step": 2,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 8824928,
+              "mid_original": {
+                "different_words": 3681,
+                "max_abs": 4.76837158203125e-07,
+                "rel_l2": 1.762806873818427e-07,
+                "words": 4096
+              },
+              "mid_same_contract": {
+                "different_words": 2271,
+                "max_abs": 3.5762786865234375e-07,
+                "rel_l2": 8.997375807158766e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1789,
+                "max_abs": 4.172325134277344e-07,
+                "rel_l2": 2.4897641424440687e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0.0,
+                "rel_l2": 0.0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 471213,
+                "max_abs": 2.384185791015625e-07,
+                "rel_l2": 1.7766399043576347e-07,
+                "words": 524288
+              },
+              "step": 3,
+              "wait": 1
+            }
+          ]
+        }
+      ],
+      "data_d2h_bytes": 191129472,
+      "data_h2d_bytes": 37170624,
+      "exit_sha256": "77b0572fee32e337761b02ad80c3cb882deef4dee48a69842aa61e63c0092b74",
+      "full_guard_reads": 156,
+      "independent_replay_sha256": null,
+      "pd0_launches": 27,
+      "pd1_launches": 0,
+      "report_sha256": "289f03c9482558c5b01632a1ce5438e24e39eff9b7dc55bf24c5fbcf0b11c574",
+      "waits": 3
+    },
+    {
+      "case_status": "signed-pass",
+      "cases": [
+        {
+          "exact_same_contract_convolution_history_words": 73728,
+          "exact_same_contract_output_words": 6144,
+          "exact_same_contract_recurrent_state_words": 1572864,
+          "front": "Q5_K",
+          "layer": 10,
+          "out": "Q5_K",
+          "steps": [
+            {
+              "diagnostic_graph_ns": 9619397,
+              "mid_original": {
+                "different_words": 3482,
+                "max_abs": 2.384185791015625e-07,
+                "rel_l2": 1.8317938868372148e-07,
+                "words": 4096
+              },
+              "mid_same_contract": {
+                "different_words": 2182,
+                "max_abs": 1.1920928955078125e-07,
+                "rel_l2": 7.96797100612226e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 2010,
+                "max_abs": 1.430511474609375e-06,
+                "rel_l2": 1.5848889609237744e-06,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0.0,
+                "rel_l2": 0.0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 324437,
+                "max_abs": 4.470348358154297e-08,
+                "rel_l2": 5.758410492995367e-08,
+                "words": 524288
+              },
+              "step": 1,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 9621352,
+              "mid_original": {
+                "different_words": 3547,
+                "max_abs": 2.980232238769531e-07,
+                "rel_l2": 2.2891796343941413e-07,
+                "words": 4096
+              },
+              "mid_same_contract": {
+                "different_words": 2143,
+                "max_abs": 1.1920928955078125e-07,
+                "rel_l2": 7.908009060247388e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1990,
+                "max_abs": 8.642673492431641e-07,
+                "rel_l2": 1.1610483142781128e-06,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0.0,
+                "rel_l2": 0.0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 401022,
+                "max_abs": 7.450580596923828e-08,
+                "rel_l2": 8.266234331253658e-08,
+                "words": 524288
+              },
+              "step": 2,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 9620889,
+              "mid_original": {
+                "different_words": 3579,
+                "max_abs": 2.384185791015625e-07,
+                "rel_l2": 2.2428159698589803e-07,
+                "words": 4096
+              },
+              "mid_same_contract": {
+                "different_words": 2434,
+                "max_abs": 1.1920928955078125e-07,
+                "rel_l2": 9.910355947144589e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1991,
+                "max_abs": 1.4156103134155273e-06,
+                "rel_l2": 1.2103409791637926e-06,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0.0,
+                "rel_l2": 0.0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 433167,
+                "max_abs": 8.940696716308594e-08,
+                "rel_l2": 1.0180349624894211e-07,
+                "words": 524288
+              },
+              "step": 3,
+              "wait": 1
+            }
+          ]
+        }
+      ],
+      "data_d2h_bytes": 270063360,
+      "data_h2d_bytes": 58549632,
+      "exit_sha256": "3b52ebb6214e388f0ab006ee3bed3e4a874aa9c5346dc595e872682bfbbb2d1a",
+      "full_guard_reads": 162,
+      "independent_replay_sha256": null,
+      "pd0_launches": 33,
+      "pd1_launches": 0,
+      "report_sha256": "40d2048839e69bddf62eb10138d84c35d4ec0482e1a75874b29467f46eaba27f",
+      "waits": 3
+    },
+    {
+      "case_status": "signed-pass",
+      "cases": [
+        {
+          "exact_same_contract_convolution_history_words": 73728,
+          "exact_same_contract_output_words": 6144,
+          "exact_same_contract_recurrent_state_words": 1572864,
+          "front": "IQ4_XS",
+          "layer": 30,
+          "out": "IQ4_XS",
+          "steps": [
+            {
+              "diagnostic_graph_ns": 10137450,
+              "mid_original": {
+                "different_words": 3536,
+                "max_abs": 1.7881393432617188e-07,
+                "rel_l2": 2.0634413493166906e-07,
+                "words": 4096
+              },
+              "mid_same_contract": {
+                "different_words": 2129,
+                "max_abs": 1.1920928955078125e-07,
+                "rel_l2": 7.905062197865027e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1836,
+                "max_abs": 1.2665987014770508e-07,
+                "rel_l2": 2.527840690288493e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 312481,
+                "max_abs": 5.960464477539063e-08,
+                "rel_l2": 6.086093169706584e-08,
+                "words": 524288
+              },
+              "step": 1,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 10141953,
+              "mid_original": {
+                "different_words": 3592,
+                "max_abs": 2.682209014892578e-07,
+                "rel_l2": 2.4056691800983615e-07,
+                "words": 4096
+              },
+              "mid_same_contract": {
+                "different_words": 2179,
+                "max_abs": 8.940696716308594e-08,
+                "rel_l2": 8.60274807854861e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1891,
+                "max_abs": 1.341104507446289e-07,
+                "rel_l2": 3.078463012296511e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 385973,
+                "max_abs": 5.960464477539063e-08,
+                "rel_l2": 8.227155661972754e-08,
+                "words": 524288
+              },
+              "step": 2,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 10144972,
+              "mid_original": {
+                "different_words": 3587,
+                "max_abs": 4.470348358154297e-07,
+                "rel_l2": 2.7940892679152895e-07,
+                "words": 4096
+              },
+              "mid_same_contract": {
+                "different_words": 2115,
+                "max_abs": 5.960464477539063e-08,
+                "rel_l2": 6.552805778185336e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1918,
+                "max_abs": 4.172325134277344e-07,
+                "rel_l2": 3.668203601708183e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 408539,
+                "max_abs": 1.1920928955078125e-07,
+                "rel_l2": 9.972559355005215e-08,
+                "words": 524288
+              },
+              "step": 3,
+              "wait": 1
+            }
+          ]
+        }
+      ],
+      "data_d2h_bytes": 266986752,
+      "data_h2d_bytes": 58059904,
+      "exit_sha256": "f5b5ad4911fccf23112950985282c20c49a418991d75ee7118174de72306a9bf",
+      "full_guard_reads": 198,
+      "independent_replay_sha256": null,
+      "pd0_launches": 39,
+      "pd1_launches": 0,
+      "report_sha256": "42577d384682aff937c6d04b067d71e5af3f8958638e6fe9fcba089102bba88b",
+      "waits": 3
+    },
+    {
+      "case_status": "signed-hold-independent-replay-pass",
+      "cases": [
+        {
+          "exact_same_contract_convolution_history_words": 73728,
+          "exact_same_contract_output_words": 6144,
+          "exact_same_contract_recurrent_state_words": 1572864,
+          "front": "IQ4_XS",
+          "layer": 1,
+          "out": "Q5_K",
+          "steps": [
+            {
+              "diagnostic_graph_ns": 10130600,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2009,
+                "max_abs": 2.384185791015625e-07,
+                "rel_l2": 7.627996421996512e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1844,
+                "max_abs": 3.2782554626464844e-07,
+                "rel_l2": 2.480050227019184e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 320849,
+                "max_abs": 5.960464477539063e-08,
+                "rel_l2": 1.0738270180147175e-07,
+                "words": 524288
+              },
+              "step": 1,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 10124745,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2054,
+                "max_abs": 2.384185791015625e-07,
+                "rel_l2": 7.021933389197528e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1835,
+                "max_abs": 9.5367431640625e-07,
+                "rel_l2": 2.3713196906910969e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 402878,
+                "max_abs": 5.960464477539063e-08,
+                "rel_l2": 1.1887026843578308e-07,
+                "words": 524288
+              },
+              "step": 2,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 10128493,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2104,
+                "max_abs": 2.384185791015625e-07,
+                "rel_l2": 7.907910298577018e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1826,
+                "max_abs": 4.917383193969727e-07,
+                "rel_l2": 2.710275488435431e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 420967,
+                "max_abs": 8.940696716308594e-08,
+                "rel_l2": 1.6725904156024047e-07,
+                "words": 524288
+              },
+              "step": 3,
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "exact_same_contract_convolution_history_words": 73728,
+          "exact_same_contract_output_words": 6144,
+          "exact_same_contract_recurrent_state_words": 1572864,
+          "front": "Q4_K",
+          "layer": 2,
+          "out": "Q4_K",
+          "steps": [
+            {
+              "diagnostic_graph_ns": 8733512,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2423,
+                "max_abs": 2.384185791015625e-07,
+                "rel_l2": 1.0490019394870608e-07,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1924,
+                "max_abs": 9.5367431640625e-07,
+                "rel_l2": 6.265840624886204e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 345958,
+                "max_abs": 4.470348358154297e-08,
+                "rel_l2": 1.1274130241406835e-07,
+                "words": 524288
+              },
+              "step": 1,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 8734280,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2190,
+                "max_abs": 2.384185791015625e-07,
+                "rel_l2": 8.988505809958433e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1938,
+                "max_abs": 8.195638656616211e-07,
+                "rel_l2": 6.82647434521847e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 436365,
+                "max_abs": 5.21540641784668e-08,
+                "rel_l2": 1.730598666905948e-07,
+                "words": 524288
+              },
+              "step": 2,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 8732958,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2067,
+                "max_abs": 1.1920928955078125e-07,
+                "rel_l2": 7.493314927652728e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1926,
+                "max_abs": 6.854534149169922e-07,
+                "rel_l2": 7.05572948923147e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 455911,
+                "max_abs": 2.9802322387695312e-08,
+                "rel_l2": 1.7132235608804145e-07,
+                "words": 524288
+              },
+              "step": 3,
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "exact_same_contract_convolution_history_words": 73728,
+          "exact_same_contract_output_words": 6144,
+          "exact_same_contract_recurrent_state_words": 1572864,
+          "front": "Q4_K",
+          "layer": 5,
+          "out": "Q5_K",
+          "steps": [
+            {
+              "diagnostic_graph_ns": 8934884,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2154,
+                "max_abs": 5.960464477539063e-08,
+                "rel_l2": 8.091030477437583e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1869,
+                "max_abs": 2.2351741790771484e-07,
+                "rel_l2": 3.342414623098243e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 363213,
+                "max_abs": 4.470348358154297e-08,
+                "rel_l2": 1.3273582913484782e-07,
+                "words": 524288
+              },
+              "step": 1,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 8937545,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2214,
+                "max_abs": 3.5762786865234375e-07,
+                "rel_l2": 1.036270610692628e-07,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1883,
+                "max_abs": 4.172325134277344e-07,
+                "rel_l2": 4.0477043163695773e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 432699,
+                "max_abs": 5.960464477539063e-08,
+                "rel_l2": 1.881231929560608e-07,
+                "words": 524288
+              },
+              "step": 2,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 8933282,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2068,
+                "max_abs": 1.1920928955078125e-07,
+                "rel_l2": 8.191579534700924e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1894,
+                "max_abs": 3.5762786865234375e-07,
+                "rel_l2": 4.0263089860372355e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 460774,
+                "max_abs": 5.960464477539063e-08,
+                "rel_l2": 1.8884946017756368e-07,
+                "words": 524288
+              },
+              "step": 3,
+              "wait": 1
+            }
+          ]
+        }
+      ],
+      "data_d2h_bytes": 282078976,
+      "data_h2d_bytes": 127866752,
+      "exit_sha256": "e97bcdc5fdc071a6b3be949825cd685eefc1cb37bc07a5b66141f11b3f6d0ad2",
+      "full_guard_reads": 404,
+      "independent_replay_sha256": "245f2e5be16e66b7eb6f66824bc86449565d11184530742763b6fff4727cc096",
+      "pd0_launches": 93,
+      "pd1_launches": 0,
+      "report_sha256": "057740d9cc71c28afa66c41f6add94f46e0cc9e3ae6b6ea9add1036d2ac84c2f",
+      "waits": 9
+    },
+    {
+      "case_status": "signed-pass",
+      "cases": [
+        {
+          "exact_same_contract_convolution_history_words": 73728,
+          "exact_same_contract_output_words": 6144,
+          "exact_same_contract_recurrent_state_words": 1572864,
+          "front": "Q5_K",
+          "layer": 8,
+          "out": "IQ4_XS",
+          "steps": [
+            {
+              "diagnostic_graph_ns": 9661935,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2371,
+                "max_abs": 1.7881393432617188e-07,
+                "rel_l2": 8.692984901630235e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1715,
+                "max_abs": 1.4901161193847656e-07,
+                "rel_l2": 1.8320701274258007e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 365586,
+                "max_abs": 5.960464477539063e-08,
+                "rel_l2": 1.2142056375392922e-07,
+                "words": 524288
+              },
+              "step": 1,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 9662581,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2112,
+                "max_abs": 1.1920928955078125e-07,
+                "rel_l2": 7.806151127480573e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1713,
+                "max_abs": 8.940696716308594e-08,
+                "rel_l2": 1.6089875834073127e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 428709,
+                "max_abs": 5.960464477539063e-08,
+                "rel_l2": 1.5417069497219304e-07,
+                "words": 524288
+              },
+              "step": 2,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 9668627,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2146,
+                "max_abs": 2.384185791015625e-07,
+                "rel_l2": 8.935451215261742e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1839,
+                "max_abs": 1.6391277313232422e-07,
+                "rel_l2": 2.652945764670643e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 453550,
+                "max_abs": 7.450580596923828e-08,
+                "rel_l2": 1.6587244902043748e-07,
+                "words": 524288
+              },
+              "step": 3,
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "exact_same_contract_convolution_history_words": 73728,
+          "exact_same_contract_output_words": 6144,
+          "exact_same_contract_recurrent_state_words": 1572864,
+          "front": "IQ4_XS",
+          "layer": 9,
+          "out": "Q6_K",
+          "steps": [
+            {
+              "diagnostic_graph_ns": 9901394,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2567,
+                "max_abs": 8.940696716308594e-08,
+                "rel_l2": 8.820504098791831e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1811,
+                "max_abs": 2.086162567138672e-07,
+                "rel_l2": 3.242869643722181e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0.0,
+                "rel_l2": 0.0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 330068,
+                "max_abs": 1.7881393432617188e-07,
+                "rel_l2": 9.945417206031073e-08,
+                "words": 524288
+              },
+              "step": 1,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 9908358,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2264,
+                "max_abs": 1.7881393432617188e-07,
+                "rel_l2": 9.53161386837044e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1844,
+                "max_abs": 1.7881393432617188e-07,
+                "rel_l2": 3.3251803086047554e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0.0,
+                "rel_l2": 0.0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 393398,
+                "max_abs": 5.960464477539063e-08,
+                "rel_l2": 1.0285159120070712e-07,
+                "words": 524288
+              },
+              "step": 2,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 9900238,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2020,
+                "max_abs": 8.940696716308594e-08,
+                "rel_l2": 7.862136034479712e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1865,
+                "max_abs": 1.862645149230957e-07,
+                "rel_l2": 3.848172708614589e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0.0,
+                "rel_l2": 0.0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 425642,
+                "max_abs": 1.4901161193847656e-07,
+                "rel_l2": 1.4611436573921514e-07,
+                "words": 524288
+              },
+              "step": 3,
+              "wait": 1
+            }
+          ]
+        }
+      ],
+      "data_d2h_bytes": 248386176,
+      "data_h2d_bytes": 115411264,
+      "exit_sha256": "f0e0c3a887021a9697e2571f714ddbdb258e004d90dbeb9a59389053f0e8e2db",
+      "full_guard_reads": 282,
+      "independent_replay_sha256": null,
+      "pd0_launches": 69,
+      "pd1_launches": 0,
+      "report_sha256": "418608ca0c17e63e4999277dd9a6c57a2e9bbf4c73963c0ce7e2eb7358b00a50",
+      "waits": 6
+    },
+    {
+      "case_status": "signed-pass",
+      "cases": [
+        {
+          "exact_same_contract_convolution_history_words": 73728,
+          "exact_same_contract_output_words": 6144,
+          "exact_same_contract_recurrent_state_words": 1572864,
+          "front": "Q5_K",
+          "layer": 12,
+          "out": "Q6_K",
+          "steps": [
+            {
+              "diagnostic_graph_ns": 9424892,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2121,
+                "max_abs": 1.1920928955078125e-07,
+                "rel_l2": 8.989362319856037e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1875,
+                "max_abs": 2.5331974029541016e-07,
+                "rel_l2": 4.4585159347203647e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0.0,
+                "rel_l2": 0.0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 334376,
+                "max_abs": 4.470348358154297e-08,
+                "rel_l2": 8.46398120419742e-08,
+                "words": 524288
+              },
+              "step": 1,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 9424278,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2063,
+                "max_abs": 5.960464477539063e-08,
+                "rel_l2": 8.286588390540791e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1895,
+                "max_abs": 2.682209014892578e-07,
+                "rel_l2": 4.4498404470716347e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0.0,
+                "rel_l2": 0.0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 426538,
+                "max_abs": 2.9802322387695312e-08,
+                "rel_l2": 1.210496666648662e-07,
+                "words": 524288
+              },
+              "step": 2,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 9412430,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2349,
+                "max_abs": 8.940696716308594e-08,
+                "rel_l2": 9.104285970421965e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1899,
+                "max_abs": 1.7881393432617188e-07,
+                "rel_l2": 5.059874859373388e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0.0,
+                "rel_l2": 0.0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 447264,
+                "max_abs": 5.960464477539063e-08,
+                "rel_l2": 1.4978587704086864e-07,
+                "words": 524288
+              },
+              "step": 3,
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "exact_same_contract_convolution_history_words": 73728,
+          "exact_same_contract_output_words": 6144,
+          "exact_same_contract_recurrent_state_words": 1572864,
+          "front": "IQ4_XS",
+          "layer": 34,
+          "out": "Q4_K",
+          "steps": [
+            {
+              "diagnostic_graph_ns": 9905374,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2188,
+                "max_abs": 8.940696716308594e-08,
+                "rel_l2": 8.231336543121558e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1945,
+                "max_abs": 4.3213367462158203e-07,
+                "rel_l2": 6.705886720312645e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 352323,
+                "max_abs": 1.1920928955078125e-07,
+                "rel_l2": 7.740342537328818e-08,
+                "words": 524288
+              },
+              "step": 1,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 9911826,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2180,
+                "max_abs": 1.1920928955078125e-07,
+                "rel_l2": 9.306914742770687e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1970,
+                "max_abs": 2.5331974029541016e-07,
+                "rel_l2": 8.051925667316499e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 421245,
+                "max_abs": 8.940696716308594e-08,
+                "rel_l2": 1.210175034866068e-07,
+                "words": 524288
+              },
+              "step": 2,
+              "wait": 1
+            },
+            {
+              "diagnostic_graph_ns": 9910869,
+              "mid_original": null,
+              "mid_same_contract": {
+                "different_words": 2374,
+                "max_abs": 1.1920928955078125e-07,
+                "rel_l2": 9.868610874235117e-08,
+                "words": 4096
+              },
+              "output_original": {
+                "different_words": 1982,
+                "max_abs": 4.917383193969727e-07,
+                "rel_l2": 9.256832391816788e-07,
+                "words": 2048
+              },
+              "output_same_contract": {
+                "different_words": 0,
+                "max_abs": 0,
+                "rel_l2": 0,
+                "words": 2048
+              },
+              "state_original": {
+                "different_words": 437147,
+                "max_abs": 8.940696716308594e-08,
+                "rel_l2": 1.387174091117911e-07,
+                "words": 524288
+              },
+              "step": 3,
+              "wait": 1
+            }
+          ]
+        }
+      ],
+      "data_d2h_bytes": 234651264,
+      "data_h2d_bytes": 108543808,
+      "exit_sha256": "df5584439750a0cd4f334f4cdd7994d77cdb7da19f593cf0a7808a333c16b19b",
+      "full_guard_reads": 268,
+      "independent_replay_sha256": null,
+      "pd0_launches": 63,
+      "pd1_launches": 0,
+      "report_sha256": "0d96a19e788644d83a7b39d40138a7606c3ec9e390c135f3e2c3fee3d6113278",
+      "waits": 6
+    }
+  ]
+}

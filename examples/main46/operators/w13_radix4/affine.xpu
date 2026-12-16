@@ -1,0 +1,225 @@
+/* SPDX-License-Identifier: MIT */
+#define NEXT_DS_PAIRS 4
+#define NEXT_MIN_CLEAR 1
+#define NEXT_A_2D 1
+#define NEXT_PASS 0
+#include "w13_mac.h"
+#include "activation-stage.h"
+
+namespace {
+#ifndef W13_K
+#error W13_K is required
+#endif
+#ifndef W13_N
+#error W13_N is required
+#endif
+static_assert((W13_K==4096 && W13_N==2048) || (W13_K==2048 && W13_N==12288), "radix shapes");
+constexpr int columns=W13_N, groups=W13_K/32, window=16, blocks=groups/8, tiles_per_cluster=columns/128;
+constexpr int acc_start=1024, min_reduced_start=1216;
+static_assert(tiles_per_cluster<=96 && groups%window==0, "EW accumulator and tile window");
+static_assert(acc_start+tiles_per_cluster*2<=min_reduced_start, "accumulator extent");
+static_assert(7*128*256*63<(1<<24) && 3*128*256*63<(1<<24), "exact digit sums");
+constexpr int offsets[4] = {256, 448, 640, 664};
+constexpr int lengths[4] = {groups, groups, blocks, blocks};
+constexpr int global_meta_group[4] = {0, groups, groups * 2, groups * 2 + blocks};
+constexpr int stage_offset[4] = {0, 2048, 4096, 4352};
+constexpr int stage_bytes = 4608;
+
+static __device__ inline v16f32* vectors(int i) { return ((v16f32*)0) + i; }
+
+static __device__ inline void ds32(int datatype) {
+    ds_shuffle_cfg_datatype(datatype);
+    ds_shuffle_cfg_blkx(32);
+    ds_cfg_output_bank(16);
+}
+
+static __device__ void metadata_dma(_global_ptr_ const unsigned short* data, int tile, int base, int slot) {
+    for (int plane = 0; plane < 4; ++plane) {
+        const int count = plane < 2 ? window : 2;
+        const int first = plane < 2 ? base : base / 8;
+        const auto* src = data + global_meta_group[plane] * columns + (tile * lengths[plane] + first) * 32;
+        auto* dst = (float*)(slot * stage_bytes + stage_offset[plane]);
+        dma_cfg(DMA_L2_1 | DMA_FP32, DMA_GM | DMA_FP16 | highptr(src), 0.f);
+        dma_i(dst, lowptr(src), count * 64);
+    }
+}
+
+static __device__ void metadata_ds(int buf, int slot) {
+    ds32(DS_FP32);
+    for (int plane = 0; plane < 4; ++plane) {
+        const int count = plane < 2 ? window : 2;
+        auto* dst = vectors(offsets[plane] + slot * count * 2);
+        auto* src = (float*)(buf * stage_bytes + stage_offset[plane]);
+        ds_shuffle_coa(count, &dst[0][0], src, DS_L1E);
+        ds_shuffle_coa(count, &dst[count][0], src + 16, DS_L1E);
+    }
+}
+
+static __device__ void sums_window(_global_ptr_ const float* sums, int base) {
+    const auto* src = sums + base * 32;
+    xfence_lock(DMAIN_1);
+    dma_cfg(DMA_L2_1 | DMA_FP32, DMA_GM | DMA_FP32 | highptr(src), 0.f);
+    dma_i((float*)0, lowptr(src), window * 128);
+    xfence_unlock(DMAIN_1);
+    xfence_lock(DS_1);
+    ds32(DS_FP32);
+    for (int bank = 0; bank < 2; ++bank) {
+        auto* dst = vectors(736 + bank * window);
+        ds_shuffle_coa(window, &dst[0][0], ((float*)0) + bank * 16, DS_L1E);
+    }
+    xfence_unlock(DS_1);
+}
+
+static __device__ inline void add(v16f32* out, v16f32* a, v16f32* b, int count) {
+    ew_cfg_stream_size(count);
+    ew_dsmadd(out, a, b, EW_L1E);
+    xfence();
+}
+
+static __device__ void fold_window(int buf, int slot, int tile, int base, const float* gain) {
+    auto* p = vectors(buf * 128);
+    auto* sc = vectors(offsets[0] + slot * 32);
+    auto* mn = vectors(offsets[1] + slot * 32);
+    auto* d = vectors(offsets[2] + slot * 4);
+    auto* dm = vectors(offsets[3] + slot * 4);
+    auto* sums = vectors(736);
+    auto* dot_scaled = vectors(800);
+    auto* min_scaled = vectors(864);
+    auto* factor = vectors(928);
+    auto* dot = vectors(960);
+    auto* minimum = vectors(min_reduced_start);
+    auto* acc = vectors(acc_start + tile * 2);
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0, 0.f);
+    ew_cfg_col_size(NBANKS);
+    ew_cfg_stream_size(32);
+    ew_cfg_coeff_scalar(0.f, 0.f, 1.f);
+    // MAC planes are [high-left, high-right, low-left, low-right].
+    ew_dsmul(dot_scaled, p, sc, EW_L1E);
+    ew_dsmul(dot_scaled + 32, p + 32, sc, EW_L1E);
+    ew_dsmul(min_scaled, mn, sums, EW_L1E);
+    xfence();
+    ew_cfg_coeff_scalar(1.f, 1.f, 0.f);
+    // Only offsets 0,8,...,56 and 0,8,16,24 survive. Each digit sum is exact.
+    add(dot, dot_scaled, dot_scaled + 2, 62);
+    add(dot_scaled, dot, dot + 1, 61);
+    add(dot, dot_scaled, dot_scaled + 4, 57);
+    add(minimum, min_scaled, min_scaled + 4, 28);
+    add(min_scaled, minimum, minimum + 2, 26);
+    add(minimum, min_scaled, min_scaled + 1, 25);
+    ew_cfg_stream_size(1);
+    ew_cfg_coeff_scalar(4.f, 1.f, 0.f);
+    // Scaling by four is exact. The add makes the single required rounding
+    // of the integer dot moment, including results greater than 2^24.
+    for (int b = 0; b < 2; ++b) {
+        for (int bank = 0; bank < 2; ++bank) {
+            const int at = bank * window + b * 8;
+            ew_dsmadd(dot + at, dot + at, dot + 32 + at, EW_L1E);
+        }
+    }
+    xfence();
+    for (int b = 0; b < 2; ++b) {
+        const float g = gain[base / 8 + b];
+        ew_cfg_stream_size(1);
+        ew_cfg_coeff_scalar(g, 0.f, 0.f);
+        for (int bank = 0; bank < 2; ++bank) {
+            ew_dsmadd(factor + bank, d + bank * 2 + b, d + bank * 2 + b, EW_L1E);
+            ew_dsmadd(factor + 2 + bank, dm + bank * 2 + b, dm + bank * 2 + b, EW_L1E);
+        }
+        xfence();
+        ew_cfg_coeff_scalar(0.f, 0.f, 1.f);
+        for (int bank = 0; bank < 2; ++bank) {
+            const int at = bank * window + b * 8;
+            ew_dsmul(dot + at, dot + at, factor + bank, EW_L1E);
+            ew_dsmul(minimum + at, minimum + at, factor + 2 + bank, EW_L1E);
+        }
+        xfence();
+        ew_cfg_coeff_scalar(1.f, -1.f, 0.f);
+        for (int bank = 0; bank < 2; ++bank) {
+            const int at = bank * window + b * 8;
+            ew_dsmadd(factor + bank, dot + at, minimum + at, EW_L1E);
+        }
+        xfence();
+        ew_cfg_stream_size(2);
+        if (base == 0 && b == 0) {
+            ew_cfg_coeff_scalar(0.f, -0.f, 0.f);
+            ew_dsmadd(acc, factor, factor, EW_L1E);
+            xfence();
+        }
+        ew_cfg_coeff_scalar(1.f, 1.f, 0.f);
+        ew_dsmadd(acc, acc, factor, EW_L1E);
+        xfence();
+    }
+    if (base + window == groups) {
+        ew_cfg_stream_size(2);
+        ew_cfg_coeff_scalar(1.f, 0.f, 0.f);
+        ew_dsmadd(p, acc, acc, EW_L2E);
+    }
+}
+
+template<class T> static __device__ bool aperture(_global_ptr_ T* ptr, unsigned bytes) {
+    const auto address = reinterpret_cast<unsigned long long>(ptr);
+    const unsigned low = static_cast<unsigned>(address);
+    return address && !(address >> 36) && !(low & 63U) && low <= 0xffffffffU - (bytes - 1);
+}
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ float* y,
+        _global_ptr_ const int8_t* weight,
+        _global_ptr_ const int8_t* q,
+        _global_ptr_ const unsigned short* metadata, _global_ptr_ const float* sums,
+        _global_ptr_ const float* gains) {
+    if (cluster_num() != 4 || core_num() != 8 || !aperture(y, columns * 4) ||
+        !aperture(metadata, columns * (groups + blocks) * 4) ||
+        !aperture(sums, groups * 128) || !aperture(gains, 64)) return;
+    if (!aperture(weight, columns * W13_K) || !aperture(q, 4 * W13_K + 1024)) return;
+    const int core = core_id();
+    const int cluster = cluster_id();
+    const int engine = core == 0 ? DMAIN_0 : core == 1 ? DMAIN_1 : core == 2 ? MAC :
+                       core == 3 ? DS_0 : core == 4 ? DS_1 : core == 5 ? EW : core == 6 ? RS : DMAOUT;
+    const int delay = core == 3 ? 1 : core == 4 ? 1 :
+                      core == 2 ? 2 : core == 5 ? 3 : core == 6 ? 4 : core == 7 ? 5 : 0;
+    __local__ __attribute__((aligned(64))) float gain[16];
+    if (core == 5) GM2LM(gains, gain, 64);
+    for (int base = 0; base < groups; base += window) {
+        if (core == 1) sums_window(sums, base);
+        if (core == 0) next_activation_stage(q, W13_K, base, window);
+        sync();
+        bool held = false;
+        for (int step = 0; step < tiles_per_cluster + 5; ++step) {
+            if (held) {
+                xfence_unlock(engine);
+                held = false;
+            }
+            sync();
+            const int item = step - delay;
+            if (item < 0 || item >= tiles_per_cluster) continue;
+            const int tile = cluster + item * 4, buf = item & 1, slot = item % 3;
+            if (core > 5 && base + window != groups) continue;
+            xfence_lock(engine);
+            if (core == 0) weight_dma(weight + (tile * 2 * groups + base) * 512, buf, window, groups);
+            if (core == 3) weight_ds(buf, window);
+            if (core == 2) mac_group(buf, window, 1, 1.f, 1.f);
+            if (core == 1) metadata_dma(metadata, tile, base, buf);
+            if (core == 4) metadata_ds(buf, slot);
+            if (core == 5) fold_window(buf, slot, item, base, gain);
+            if (core == 6) {
+                auto* output = vectors(buf * 128);
+                rs_row_cfg_stride(1, 2);
+                rs_row_cfg_loop(1);
+                for (int bank = 0; bank < 2; ++bank) rs_row_batch(&output[bank][0], &output[bank][0], 16);
+            }
+            if (core == 7) {
+                auto* dst = y + tile * 32;
+                dma_cfg(DMA_GM | DMA_FP32 | highptr(dst), DMA_L2R | DMA_FP32, 0.f);
+                dma_o(lowptr(dst), vectors(buf * 128), 128);
+            }
+            held = true;
+        }
+        if (held) {
+            xfence_unlock(engine);
+        }
+        sync();
+    }
+}
