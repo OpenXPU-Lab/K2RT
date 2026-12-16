@@ -51,3 +51,20 @@ Both MAIN46 runs matched all five MAIN45 sampled sequences. Each had 2558 actual
 - [GDN plans](operators/w5/plan.py) and the [optional Q4_K Out path](operators/w13_out/README.md) select actual front/back pairs. The three arenas hold weights, alternating history/state and shared scratch. [Transactions](operators/txn/README.md) publish the next state only on successful completion. The 30-layer plan check covers both domains and both parities on the host. [IQ4_XS](operators/iq4ew/) selection is scoped to measured layouts and contracts.
 - [Shared experts](operators/shared/) and [HC](operators/hc/) have L1 device diagnostics. HC consumes pre-normalized input and retains the residual for host POST. [QSA](operators/qsa/) has host tests only.
 - The experimental Q5_K E1 fused kernel failed with wait status 714. It was quarantined and excluded. The controller stopped work and recovered the host before further testing. No fault PC was available. An observed alignment discrepancy is inconclusive. The verified Q5_K path still materializes partial sums. Never retry failed stateful work inside the same generation.
+
+
+## Recurrent device evidence
+
+[Precision ledger](operators/middle/precision-ledger.json) and [scope](operators/middle/PRECISION.md).
+One representative layer per distinct projection pair ran three consecutive
+positions. Real captured inputs drive each layer independently. Each step
+threads the prior convolution history and recurrent state through a complete
+GDN layer with a single tail wait. Across 30 steps, all 61,440 output words,
+737,280 history words and 15,728,640 recurrent words matched the respective
+reference for that contract. Peak relative L2 against the original GGML
+layer outputs was 1.585e-6. This comparison permits rounding differences in
+intermediate normalization. Seven layers have signed passes. The other
+three have successful worker receipts and corrected independent replay,
+with the original A2 host-verifier HOLD retained. A rejected earlier
+attempt is excluded. See [serial placement](operators/txn/README.md#serial-arena-placement)
+for the separate 30-layer host integration check.

@@ -1,0 +1,7 @@
+# MAIN46 GDN device precision
+
+`precision-ledger.json` records one representative layer for each tested input/output quantization pair. Each layer runs three consecutive positions from the same captured sequence. The prefill convolution and recurrence state initializes the first position. Later positions use state left by the preceding device graph. Upstream layer activations are supplied from the capture, so this is a layer-component qualification and the durations are diagnostic.
+
+The same-contract reference checks final output, convolution history and recurrence state independently of the original GGML comparisons. Beta/alpha, activation packet and normalization can have expected rounding differences. The output from the two mixed Q6_K cases is compared to the Q6 reference within its declared tolerance, and the ledger reports measured word equality separately. The native window counts are shared by their layer cases. The ledger contains no host identities, addresses or input bodies.
+
+For A2, the device worker passed and the device retired normally. The original host replay put the signed window on HOLD because it compared logical arena IDs to Native17 allocation tokens. The corrected independent replay validated the original readbacks and counts without dispatching again. The signed A2 status remains HOLD. The earlier A window is retained separately as a rejected attempt and excluded from the ledger totals.

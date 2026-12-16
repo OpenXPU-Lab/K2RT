@@ -29,7 +29,7 @@ def zero(size):
 
 
 class Owner:
-    def __init__(self, rows, *, cross_domain=False, layout_fault=None):
+    def __init__(self, rows, *, cross_domain=False, layout_fault=None, compact=False):
         self.native = n = object.__new__(Native17)
         n.session = c.c_void_p(101)
         n.owner_thread = get_ident()
@@ -58,11 +58,26 @@ class Owner:
             alloc += 1
             return v
 
+        import placement
+        if compact:
+            import out_plan, w13ew
+            entries = []
+            for row in rows:
+                p = (out_plan.layer(row, gdn_middle, w13_out=w13ew)
+                     if row["output"]["format"] == "Q4_K" else plan.layer(row, gdn_middle))
+                entries.append((row["layer"], int(row["layer"] >= 22), p))
+            self.layout = placement.placement(entries, (8064 << 20,)*2)
+            pools = {pd: reserve(pd, size) for pd, size in enumerate(self.layout.required) if size}
+            self.packed = placement.bind(entries, pools, n.extents)
         for index, row in enumerate(rows):
-            pd = index % 2 if cross_domain else 0
-            p = plan.layer(row, gdn_middle)
-            a = {k: reserve(pd, size) for k, size in p.bytes.items()}
-            if index % 3:
+            if compact:
+                layer = self.packed[index]
+                pd, p, a = layer.pd, layer.plan, layer.arenas
+            else:
+                pd = index % 2 if cross_domain else 0
+                p = plan.layer(row, gdn_middle)
+                a = {k: reserve(pd, size) for k, size in p.bytes.items()}
+            if not compact and index % 3:
                 x, y = (reserve(pd,p.sizes[r]) for r in ("x","y"))
                 resident = ResidentIO(x,y,self.verify if index % 3 == 2 else None)
             else:
@@ -169,6 +184,35 @@ class Owner:
 
 
 class TransactionTests(unittest.TestCase):
+    def test_compact_serial_graph(self):
+        from compiler.v04.residency import serial_layout, Stage
+        o = Owner(ROWS, compact=True)
+        self.assertEqual(len(o.native.buffers), 2)
+        layout = o.layout
+        self.assertEqual(sum(layout.required), 1013602816 + 30*4390912 + sum(layout.scratch))
+        for pd in range(2):
+            layers = [b for b in o.layers if b.pd == pd]
+            self.assertTrue(layers)
+            self.assertEqual(len({b.arenas["scratch"].offset for b in layers}), 1)
+            self.assertEqual(max(b.arenas["scratch"].size for b in layers), layout.scratch[pd])
+        ex = o.init()
+        for step in range(2):
+            with ex.begin(700, step) as tx:
+                self.assertEqual(len(o.run(tx)), 30)
+                tx.commit()
+        self.assertEqual((o.counters["launches"], o.counters["waits"]), (656,60))
+        self.assertEqual(ex.parity, 0)
+        self.assertEqual(o.retired, [])
+        print("GDN pool bytes", layout.required, "scratch", layout.scratch)
+        with self.assertRaises(ValueError):
+            serial_layout(layout.stages, (layout.required[0]-1, layout.required[1]))
+        with self.assertRaises(ValueError):
+            serial_layout(layout.stages*2, layout.required)
+        with self.assertRaises(ValueError):
+            serial_layout([Stage(0, 0, 2**32, 1, 0)], (2**33,0))
+        with self.assertRaises(ValueError):
+            layout.bind({0: View(0,1,0,layout.required[0])}, o.native.extents)
+
     def test_30_layers_two_steps_and_host_resident(self):
         o=Owner(ROWS,cross_domain=True)
         ex=o.init()

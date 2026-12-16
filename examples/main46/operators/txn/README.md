@@ -34,3 +34,26 @@ The owner may provide ResidentIO(x, y, verify=validate_attested_status) only whe
     bash test.sh K2RT_ROOT [MAIN46_OVERLAY_ROOT]
 
 The tests run against the real Native17 Python graph serialization and replay functions with host-only functions at the C boundary. They prepare and replay both states across all 30 inventory layers, exercise Host/resident boundaries, cross-layer PD assignments, and inject status, NaN, stale allocation, generation, counter and graph errors. No device admission, SDK, remote operation or device file access is part of the test.
+
+## Serial arena placement
+
+[placement.py](placement.py) adapts a sequence of plans to the reusable
+[serial layout compiler](../../../../compiler/v04/residency.py). Use the
+owner's usable per-PD budgets after reserving code and guards. The example
+assumes Host boundaries and a completed layer before reusing any scratch.
+Weights and both state parities have distinct persistent spans. Resolve
+logical allocation IDs through Native17 when binding actual device handles.
+
+    entries = [(i, int(i >= 22), plans[i]) for i in sorted(plans)]
+    layout = placement.placement(entries, budgets)
+    # The owner reserves and probes layout.required[pd] bytes per active PD.
+    layers = placement.bind(entries, pools, caps)
+
+For the 30-entry inventory using W13/EW Out on L2/34/38, this needs
+650,960,896 and 503,504,640 bytes including 4,566,272 and 4,569,088
+reusable scratch bytes. These sizes exclude code, allocator rounding,
+additional endpoints and guards. Two state transitions through all layers
+were checked at the host Native17 boundary (656 launches, 60 waits).
+The service does not allocate these pools. Physical aperture validation,
+kernel and graph handle capacity, placement against other resident operators
+and issuing the whole plan on hardware remain the owner's responsibility.

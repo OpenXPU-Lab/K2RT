@@ -4,3 +4,5 @@ operators/iq4/** -text whitespace=cr-at-eol,-blank-at-eof
 operators/w13ew/LICENSE.upstream -text whitespace=cr-at-eol
 operators/w13_out/** text eol=lf
 operators/qsa/kernels/LICENSE.upstream -text whitespace=cr-at-eol
+
+operators/middle/precision-ledger.json -text whitespace=cr-at-eol

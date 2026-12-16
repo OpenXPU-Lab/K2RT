@@ -1,9 +1,9 @@
 name: MAIN46 host checks
 on:
   push:
-    paths: ['examples/main4*/**', 'compiler/v04/**', 'native/kl1/**', 'runtime/native17.py', 'runtime/q4_mlp35.py', 'include/**', '.github/workflows/main46.yml']
+    paths: ['examples/main4*/**', 'compiler/v04/**', 'native/kl1/**', 'runtime/native.py', 'runtime/native17.py', 'runtime/q4_mlp35.py', 'include/**', '.github/workflows/main46.yml']
   pull_request:
-    paths: ['examples/main4*/**', 'compiler/v04/**', 'native/kl1/**', 'runtime/native17.py', 'runtime/q4_mlp35.py', 'include/**', '.github/workflows/main46.yml']
+    paths: ['examples/main4*/**', 'compiler/v04/**', 'native/kl1/**', 'runtime/native.py', 'runtime/native17.py', 'runtime/q4_mlp35.py', 'include/**', '.github/workflows/main46.yml']
   workflow_dispatch:
 
 permissions:

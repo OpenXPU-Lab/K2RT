@@ -6,5 +6,5 @@ root=$(realpath "$1")
 overlay=$(realpath "${2:-$root}")
 here=$(cd "$(dirname "$0")" && pwd)
 ops="$overlay/examples/main46/operators"
-export PYTHONPATH="$overlay:$root:$ops/w5:$ops/gdn46:$ops/middle"
+export PYTHONPATH="$overlay:$root:$ops/w5:$ops/gdn46:$ops/middle:$ops/w13_out:$ops/w13ew"
 python3 -B "$here/test_gdn_txn.py" "$ops/w5/geometry.json"
