@@ -1,0 +1,54 @@
+{
+  "conv_history_same_contract_words": 73728,
+  "diagnostic_only": true,
+  "exit_sha256": "77b0572fee32e337761b02ad80c3cb882deef4dee48a69842aa61e63c0092b74",
+  "graph_ns": [
+    8821051,
+    8810378,
+    8824928
+  ],
+  "hbm": {
+    "after-allocation": [
+      34865152,
+      0
+    ],
+    "after-binding": [
+      36044800,
+      0
+    ],
+    "before-open": [
+      0,
+      0
+    ]
+  },
+  "launches": 27,
+  "max_packet_rel_l2": 9.426492987924443e-08,
+  "max_post_rel_l2": 9.495024045590125e-08,
+  "output_original": [
+    {
+      "different_words": 1825,
+      "max_abs": 9.5367431640625e-07,
+      "rel_l2": 2.70752229846431e-07,
+      "words": 2048
+    },
+    {
+      "different_words": 1796,
+      "max_abs": 5.21540641784668e-07,
+      "rel_l2": 2.813117538833532e-07,
+      "words": 2048
+    },
+    {
+      "different_words": 1789,
+      "max_abs": 4.172325134277344e-07,
+      "rel_l2": 2.4897641424440687e-07,
+      "words": 2048
+    }
+  ],
+  "output_same_contract_words": 6144,
+  "reads": 156,
+  "receipt_sha256": "2bfab6241b87327b1765d2be1b21cb34c53873a32bb25f934543faa0eac11600",
+  "replay_sha256": "2725d34fdb78114b37c065c92741ea0d40b9177e9deb299b30342b6bb3f77415",
+  "scope": "three consecutive layer-zero fixed true inputs; device R/S chained",
+  "state_same_contract_words": 1572864,
+  "waits": 3
+}

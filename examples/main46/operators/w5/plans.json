@@ -1,0 +1,556 @@
+[
+  {
+    "layer": 0,
+    "formats": [
+      "Q4_K",
+      "Q6_K"
+    ],
+    "arenas": {
+      "weights": 27001600,
+      "state": 4390912,
+      "scratch": 449280
+    },
+    "launches": 9,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 9
+  },
+  {
+    "layer": 1,
+    "formats": [
+      "IQ4_XS",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 35652352,
+      "state": 4390912,
+      "scratch": 4563456
+    },
+    "launches": 12,
+    "waits": 1,
+    "status": [
+      "status",
+      "code_status0"
+    ],
+    "images": 12
+  },
+  {
+    "layer": 2,
+    "formats": [
+      "Q4_K",
+      "Q4_K"
+    ],
+    "arenas": {
+      "weights": 25428736,
+      "state": 4390912,
+      "scratch": 1366528
+    },
+    "launches": 10,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 10
+  },
+  {
+    "layer": 4,
+    "formats": [
+      "IQ4_XS",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 35652352,
+      "state": 4390912,
+      "scratch": 4563456
+    },
+    "launches": 12,
+    "waits": 1,
+    "status": [
+      "status",
+      "code_status0"
+    ],
+    "images": 12
+  },
+  {
+    "layer": 5,
+    "formats": [
+      "Q4_K",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 25428736,
+      "state": 4390912,
+      "scratch": 1366528
+    },
+    "launches": 10,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 10
+  },
+  {
+    "layer": 6,
+    "formats": [
+      "Q4_K",
+      "Q6_K"
+    ],
+    "arenas": {
+      "weights": 27001600,
+      "state": 4390912,
+      "scratch": 449280
+    },
+    "launches": 9,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 9
+  },
+  {
+    "layer": 8,
+    "formats": [
+      "Q5_K",
+      "IQ4_XS"
+    ],
+    "arenas": {
+      "weights": 35914496,
+      "state": 4390912,
+      "scratch": 4566272
+    },
+    "launches": 12,
+    "waits": 1,
+    "status": [
+      "status",
+      "code_status1"
+    ],
+    "images": 12
+  },
+  {
+    "layer": 9,
+    "formats": [
+      "IQ4_XS",
+      "Q6_K"
+    ],
+    "arenas": {
+      "weights": 37225216,
+      "state": 4390912,
+      "scratch": 3646208
+    },
+    "launches": 11,
+    "waits": 1,
+    "status": [
+      "status",
+      "code_status0"
+    ],
+    "images": 11
+  },
+  {
+    "layer": 10,
+    "formats": [
+      "Q5_K",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 36045568,
+      "state": 4390912,
+      "scratch": 4560640
+    },
+    "launches": 11,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 8
+  },
+  {
+    "layer": 12,
+    "formats": [
+      "Q5_K",
+      "Q6_K"
+    ],
+    "arenas": {
+      "weights": 37618432,
+      "state": 4390912,
+      "scratch": 3643392
+    },
+    "launches": 10,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 10
+  },
+  {
+    "layer": 13,
+    "formats": [
+      "Q5_K",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 36045568,
+      "state": 4390912,
+      "scratch": 4560640
+    },
+    "launches": 11,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 8
+  },
+  {
+    "layer": 14,
+    "formats": [
+      "Q5_K",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 36045568,
+      "state": 4390912,
+      "scratch": 4560640
+    },
+    "launches": 11,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 8
+  },
+  {
+    "layer": 16,
+    "formats": [
+      "Q5_K",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 36045568,
+      "state": 4390912,
+      "scratch": 4560640
+    },
+    "launches": 11,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 8
+  },
+  {
+    "layer": 17,
+    "formats": [
+      "Q5_K",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 36045568,
+      "state": 4390912,
+      "scratch": 4560640
+    },
+    "launches": 11,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 8
+  },
+  {
+    "layer": 18,
+    "formats": [
+      "Q5_K",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 36045568,
+      "state": 4390912,
+      "scratch": 4560640
+    },
+    "launches": 11,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 8
+  },
+  {
+    "layer": 20,
+    "formats": [
+      "Q5_K",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 36045568,
+      "state": 4390912,
+      "scratch": 4560640
+    },
+    "launches": 11,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 8
+  },
+  {
+    "layer": 21,
+    "formats": [
+      "Q5_K",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 36045568,
+      "state": 4390912,
+      "scratch": 4560640
+    },
+    "launches": 11,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 8
+  },
+  {
+    "layer": 22,
+    "formats": [
+      "Q5_K",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 36045568,
+      "state": 4390912,
+      "scratch": 4560640
+    },
+    "launches": 11,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 8
+  },
+  {
+    "layer": 24,
+    "formats": [
+      "Q5_K",
+      "Q6_K"
+    ],
+    "arenas": {
+      "weights": 37618432,
+      "state": 4390912,
+      "scratch": 3643392
+    },
+    "launches": 10,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 10
+  },
+  {
+    "layer": 25,
+    "formats": [
+      "Q5_K",
+      "Q6_K"
+    ],
+    "arenas": {
+      "weights": 37618432,
+      "state": 4390912,
+      "scratch": 3643392
+    },
+    "launches": 10,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 10
+  },
+  {
+    "layer": 26,
+    "formats": [
+      "Q4_K",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 25428736,
+      "state": 4390912,
+      "scratch": 1366528
+    },
+    "launches": 10,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 10
+  },
+  {
+    "layer": 28,
+    "formats": [
+      "Q5_K",
+      "IQ4_XS"
+    ],
+    "arenas": {
+      "weights": 35914496,
+      "state": 4390912,
+      "scratch": 4566272
+    },
+    "launches": 12,
+    "waits": 1,
+    "status": [
+      "status",
+      "code_status1"
+    ],
+    "images": 12
+  },
+  {
+    "layer": 29,
+    "formats": [
+      "IQ4_XS",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 35652352,
+      "state": 4390912,
+      "scratch": 4563456
+    },
+    "launches": 12,
+    "waits": 1,
+    "status": [
+      "status",
+      "code_status0"
+    ],
+    "images": 12
+  },
+  {
+    "layer": 30,
+    "formats": [
+      "IQ4_XS",
+      "IQ4_XS"
+    ],
+    "arenas": {
+      "weights": 35521280,
+      "state": 4390912,
+      "scratch": 4569088
+    },
+    "launches": 13,
+    "waits": 1,
+    "status": [
+      "status",
+      "code_status0",
+      "code_status1"
+    ],
+    "images": 9
+  },
+  {
+    "layer": 32,
+    "formats": [
+      "IQ4_XS",
+      "IQ4_XS"
+    ],
+    "arenas": {
+      "weights": 35521280,
+      "state": 4390912,
+      "scratch": 4569088
+    },
+    "launches": 13,
+    "waits": 1,
+    "status": [
+      "status",
+      "code_status0",
+      "code_status1"
+    ],
+    "images": 9
+  },
+  {
+    "layer": 33,
+    "formats": [
+      "IQ4_XS",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 35652352,
+      "state": 4390912,
+      "scratch": 4563456
+    },
+    "launches": 12,
+    "waits": 1,
+    "status": [
+      "status",
+      "code_status0"
+    ],
+    "images": 12
+  },
+  {
+    "layer": 34,
+    "formats": [
+      "IQ4_XS",
+      "Q4_K"
+    ],
+    "arenas": {
+      "weights": 35652352,
+      "state": 4390912,
+      "scratch": 4563456
+    },
+    "launches": 12,
+    "waits": 1,
+    "status": [
+      "status",
+      "code_status0"
+    ],
+    "images": 12
+  },
+  {
+    "layer": 36,
+    "formats": [
+      "IQ4_XS",
+      "Q6_K"
+    ],
+    "arenas": {
+      "weights": 37225216,
+      "state": 4390912,
+      "scratch": 3646208
+    },
+    "launches": 11,
+    "waits": 1,
+    "status": [
+      "status",
+      "code_status0"
+    ],
+    "images": 11
+  },
+  {
+    "layer": 37,
+    "formats": [
+      "IQ4_XS",
+      "Q5_K"
+    ],
+    "arenas": {
+      "weights": 35652352,
+      "state": 4390912,
+      "scratch": 4563456
+    },
+    "launches": 12,
+    "waits": 1,
+    "status": [
+      "status",
+      "code_status0"
+    ],
+    "images": 12
+  },
+  {
+    "layer": 38,
+    "formats": [
+      "Q4_K",
+      "Q4_K"
+    ],
+    "arenas": {
+      "weights": 25428736,
+      "state": 4390912,
+      "scratch": 1366528
+    },
+    "launches": 10,
+    "waits": 1,
+    "status": [
+      "status"
+    ],
+    "images": 10
+  }
+]

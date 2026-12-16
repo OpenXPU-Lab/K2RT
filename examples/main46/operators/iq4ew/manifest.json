@@ -1,0 +1,23 @@
+{
+  "LICENSE.upstream": "fac2c686d8fd5733278fd435f31e5b6ab77cd492544502ab603cc753b60f117a",
+  "README.md": "32f43f5516290dac7e452ad8e864ba512b0bfa8119ba57616625f4e569ae4ba3",
+  "check_manifest.py": "ecec99ef2261f59d6ac3aa2c5be7460aac44591ff64df94d1d3e5cfa10ae0e1f",
+  "device-result.json": "650d25ca52202ffd71135b4c7b85af951256954655c0ca493c5c9cb22ddd30cd",
+  "image-proof.json": "69d959881135ef98c9ca8f82bd9534cc9e7707318ff0ccba28c02d88048ab376",
+  "kernels/build.sh": "7ccabb0c0e3f2064130dac84572a92cfb39ed6ae06cd8cb9dc6919efbbe146fa",
+  "kernels/check.cpp": "268cd3ded559020f293d6bfae981c069a8f7171ed614b3d8d616169a53568520",
+  "kernels/ew.xpu": "a2b3427abd33ce6f5de0d35ceea5d0caf2a0b730cf38ba041d5ca02367343eb0",
+  "kernels/tools/kl1/build_kernel.sh": "8dea3596be93807ee602223855546ee34a1bfe00d40cdff83319fa20d74e0984",
+  "kernels/tools/kl1/extract_image.py": "262102fde912886d7d21dd5a44d4eca5a44ace5b41e29e72af4c46b98f6a94f1",
+  "metadata.py": "c50ced76cc72d8616f7649cd24b98511a55af6070fb127dac628353d65de95f5",
+  "native/check.cpp": "0d33ed2aec407bf03ea4ecdbed42daf68dcffce1daaabfc29aea14fc60f19e7f",
+  "native/owner.cpp": "f450547babf84d020e6c90c02d967a8a39c99ba4e75dcc04ade6f7af5a26713f",
+  "native/owner.h": "627c8a007f251c72deee63044f712307f6e824cbecb6c48018166f06957bca2e",
+  "native/test.sh": "2bdd8eac5daf8e73424e11cdb01b7d2da7cb48fd94b1f26369735a5216292ac6",
+  "portfolio-evidence.json": "3b39b23df449512987ef311a7456aed471226216cd67a056bf80ce9a9c2ecfc4",
+  "portfolio-replay.json": "f6777a71e73fa5175f31da6e916a4938a1bcd082c7baa2268017df028ed9b520",
+  "replay_portfolio.py": "f4b42707436a2a251274d4020ba361ff65da4727e9bed0f3d37086bbc3d9dfb9",
+  "routes.py": "8bbe848790e45de2d08763cd8d9e68ae8cdd494197b66aa0bfeaecdfd578302c",
+  "schedule.py": "9145ec9a214785e63457279cffd0c20d605d743e1d6bd3fd2647f34cec141bbc",
+  "test_routes.py": "d6ae6811ce879fc59508035d65969203638974abc236769514b5cc33e6cdc810"
+}

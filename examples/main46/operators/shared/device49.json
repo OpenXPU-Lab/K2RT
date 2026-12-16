@@ -1,0 +1,180 @@
+{
+  "M": 1,
+  "device_call_transfers_bytes": 0,
+  "diagnostic_and_setup": {
+    "code_d2h_bytes": 14656,
+    "code_h2d_bytes": 14656,
+    "d2h_bytes": 20852736,
+    "download_ns": 15565579,
+    "h2d_bytes": 3725312,
+    "upload_ns": 4699853
+  },
+  "guarded_payload_bytes": 3475456,
+  "hbm_snapshots_bytes": {
+    "after-allocation": [
+      5111808,
+      0
+    ],
+    "after-binding": [
+      5505024,
+      0
+    ],
+    "before-open": [
+      0,
+      0
+    ]
+  },
+  "intermediates_bytes": 101376,
+  "layer": 1,
+  "price_eligible": false,
+  "reads": 84,
+  "samples": [
+    {
+      "abi_elapsed_ns": 314965,
+      "ggml_max_abs": 6.332993507385254e-08,
+      "ggml_rel_l2": 1.1866943405371915e-06,
+      "launches": 6,
+      "output_sha256": {
+        "asdown": "4d740b137e8bdf1888868b33d14e280bc7e4a7c58f546d9f81ff86b54ec94a07",
+        "asgu": "528774f2ef796d4e8d7b002ad6c202b69ad4b899393eb73372348a0381004118",
+        "down": "2fe8d672d49e07e8910d90b36507fc91184abbd0905da03c546f077a4d482b16",
+        "gu": "fae0efc3112d0fdd620a7fc2b393657da0acef86f0d418c90e04949a24199ed6",
+        "h": "9b6d699bf10cdfc1a94cb24908b33fee8107b1cd32c95c198e20d21aa899bb05",
+        "qdown": "bd231debdcb5ae2daab36d459f283ed1577ba69b9b1ed914d6c3630c037231d3",
+        "qgu": "9930f416a5ebd59654b99180f06bd44c2d8908d294014014f644f17aa4efd97c",
+        "y": "64e042f49b7e223fe838533a621812f9f0f3264ebe7d14141b757b98bebbf529"
+      },
+      "physical_delta": [
+        [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "same_order_mismatches": 0,
+      "step": 1,
+      "submit_ns": 19889,
+      "submit_wait_ns": 299153,
+      "wait_ns": 279264,
+      "waits": 1
+    },
+    {
+      "abi_elapsed_ns": 310504,
+      "ggml_max_abs": 8.940696716308594e-08,
+      "ggml_rel_l2": 1.643617930783044e-06,
+      "launches": 6,
+      "output_sha256": {
+        "asdown": "5b63112f640fcdbcd3586c5dc4659ebb74a6e344c6f75f4b5f16d2c8296803c8",
+        "asgu": "1fd991d943369e2d70adeb9c5e6d8feacdf1e4a5dac908755a5b89f9e43684f1",
+        "down": "d5e778c08e6b3b4c465fdad31276e1267943afd182639854bdb6d3026fe673af",
+        "gu": "4ec500d22649cbc7e56def78d6c9b0f71714492ad7cfbfed53cc1315496a49e7",
+        "h": "0cde091a230ec19ab0414046ae9c42913e3c54eafa9c73136206d4c21a804cc3",
+        "qdown": "9e78f741b7ce97e6cc8eb9b7d11aab2caff377013666fa4741f2662407e296d7",
+        "qgu": "bd079d2f383600dc35348e6ae08eceec116a54eb858ec8600d219d217f20c5d1",
+        "y": "8ce8162930ffcad746c329d194eb9395f46c8f97db509df4d6a310c42d949a2a"
+      },
+      "physical_delta": [
+        [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "same_order_mismatches": 0,
+      "step": 2,
+      "submit_ns": 20016,
+      "submit_wait_ns": 298822,
+      "wait_ns": 278806,
+      "waits": 1
+    },
+    {
+      "abi_elapsed_ns": 310495,
+      "ggml_max_abs": 4.470348358154297e-08,
+      "ggml_rel_l2": 4.1807386368446776e-07,
+      "launches": 6,
+      "output_sha256": {
+        "asdown": "45d7c4e5566db2afe91383d08ba4ff845ae18fb8564e243ee73d2e3ac46dec88",
+        "asgu": "8d984e2e0e6bd0fa47d572da8f5e20961ed912b8b7e375bb9698ca6308d0f470",
+        "down": "cbc191a0d1bf0f1c5a24a1ecbb3b3f2b7f1d956d777d6a85533bb2ed880810ca",
+        "gu": "92f33d28a70299fef69649e0c71c9045cc944cc583671633dff0436f3658d1f3",
+        "h": "48834587e66d0b682aa37e3ebabbe57fc6eb842ef56c44fcde071c7b9d198a84",
+        "qdown": "95445f0a1ddc51b8c44ef2525df7c2b6b707d510912ae1731499cc90e5fa5206",
+        "qgu": "d965b232fccc61b4cad9688b02fd4f7de6e37079eac3acfc4eb8dc46e2500070",
+        "y": "05580bc0f91a1408dcd347f22fd09ab3045400e0d59484779c2e5a30c63faf6b"
+      },
+      "physical_delta": [
+        [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "same_order_mismatches": 0,
+      "step": 3,
+      "submit_ns": 20091,
+      "submit_wait_ns": 298196,
+      "wait_ns": 278105,
+      "waits": 1
+    }
+  ],
+  "sha256": {
+    "closed": "967d53d3bb11e9d6935251d1d989ac7b35522784c29cdd194cddc678fb2fde00",
+    "exit": "3066c32e3734e3a1215c177315f657d5079876142f7c7c1938a8fd42ce052db9",
+    "gold": "6d3e4c960ba95cc58be85cd705a55e47201bcfd02413d77c69350295412fbb1b",
+    "host": "b62a7245003a5b89b754d1da2396a8d83f50573ab640e8994818eca69a6112da",
+    "images": "83003705193afa9d031ff6cb2aae8019c6fe0a5b845394b976c52a730d83d6e4",
+    "plan": "ea5433e9bcb7defa1c9ed23e4edcdc508a17b3a65d53101ec73153daa40ec13f",
+    "receipt": "e1d1c14ecfd94f6241f9485fd98163dd91a770cdba1250817356ff075650eb16",
+    "replay": "3d8850110f9d805c6c6e2976c8585bef1fa187a89affcfbff0e518b4f9f4858a",
+    "report": "805c47744973df80e7258c91b2f9aff92593732c6ce2879fd78e7e365f39c5df"
+  },
+  "stage": "DEVICE",
+  "trace": "t02",
+  "weights_logical_bytes": 3350528,
+  "window": "MOE49"
+}

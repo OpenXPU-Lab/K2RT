@@ -1,0 +1,31 @@
+{
+  "request": {
+    "model": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Almanac FIELD ARCHIVE\nOpening codes: A=cedar, B=alder.\nThe operations guide lists the backup routes for deliveries at site 61. Later inspections compared paved trails with older roads at site 27. Field sketches tracked erosion and seasonal changes near the water at site 13. The operations guide lists the backup routes for deliveries\nClosing codes: A=coral, B=pearl.\nReport only the opening and closing codes for entry B, in that order."
+      }
+    ],
+    "max_tokens": 32,
+    "temperature": 0,
+    "stream": true,
+    "stream_options": {
+      "include_usage": true
+    },
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "goal": {
+    "prompt_target": 128,
+    "role": "reuse",
+    "answer_words": [
+      "alder",
+      "pearl"
+    ],
+    "prefix_reuse_enabled": true,
+    "shared_prefix_tokens": 115,
+    "previous_prefix_tokens": 115
+  }
+}

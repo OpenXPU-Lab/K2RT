@@ -1,0 +1,16 @@
+{
+  "scope": "offline C++ host arithmetic and pack; no device execution",
+  "shape_counts": {
+    "qkvz": 14,
+    "out": 16
+  },
+  "round_trip_bytes": 334495744,
+  "p_words": 45613056,
+  "y_words": 614400,
+  "raw_bytes": 334495744,
+  "w_plus_header_bytes": 516947968,
+  "smoke": "PASS",
+  "cases": 90,
+  "expanded_minus_raw_bytes": 182452224,
+  "private_receipt_sha256": "66ac13fcb72b7ac3a2ad34dd919c5554ebcfaba8864755db3b1a04eb5af2f98c"
+}

@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+// Q8_K pad320. One worker expands one K256 block to eight W8 panels.
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *x, _global_ptr_ unsigned *q,
+        _global_ptr_ unsigned *gain, unsigned k) {
+    const unsigned id = rows12::worker(), blocks = k / 256;
+    if ((k != 2048 && k != 4096) || id >= blocks) return;
+    if (!rows12::aperture(x,blocks*320) || !rows12::aperture(q,k*32) ||
+        !rows12::aperture(gain,64)) return;
+    ROWS_LOCAL unsigned raw[128], panel[256], gains[16];
+    GM2LM(x + 80*id,raw,320);
+    for (unsigned g=0; g<8; ++g) {
+        for (unsigned j=0; j<256; ++j) panel[j] = raw[1+8*g+(j&7)];
+        LM2GM(panel,q+(id*8+g)*256,1024);
+    }
+    if (id == 0) {
+        for (unsigned b=0; b<16; ++b) {
+            if (b == 0) gains[b] = raw[0];
+            else if (b < blocks) {
+                GM2LM(x+80*b,raw,64);
+                gains[b] = raw[0];
+            } else gains[b] = 0;
+        }
+        LM2GM(gains,gain,64);
+    }
+}

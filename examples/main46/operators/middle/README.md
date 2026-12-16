@@ -1,0 +1,11 @@
+# Native GDN middle for one FP32 token
+
+The four fixed-shape CL entry points implement a four-tap 8192-channel convolution, packet preparation, FP32 D128/HQ16/HV32 recurrence, and RMS plus sigmoid gating. The K2RT front and back projections are caller-supplied. No raw checkpoint, SDK, runtime identity, prompt, or machine path is included.
+
+Use [gdn_middle.py](gdn_middle.py) to build typed commands for one resident owner. The L0 experiment assembled 4 CL stages between 3 front launches and 2 back launches, with a single wait on the ordered stream. The boolean status for each of 64 convolution workers is one 64-byte record, successful iff the first word is 1 and the rest are zero. Supply an independent valid destination for the next history and state, then publish only after successful execution and verification. The QKV and Z views can share the QKVZ allocation at disjoint offsets. Dimension values and rank differ from physical scratch extents; use the provided byte table.
+
+The control tensor has 32 BF16-projected beta logits followed by 32 alpha logits, already in FP32. The constants view is 32 FP32 dt followed by 32 nonpositive FP32 A. Packet storage is 2048 Q words, 2048 K words, 4096 V words, 32 decay factors, and 32 beta factors. Packet and post use bounded FP32 approximations to exponentiation, reciprocals and square root. Recurrence preserves the specified ordered, non-fused FP32 dot-tree and signed FTZ.
+
+Compile in an existing K2RT source tree with `tools/kl1/build_kernel.sh` and an independently admitted toolchain. Use each symbol in the adapter as the `ENTRY` definition. Compile `mid.xpu` once with `GDN_POST=0` and again with `GDN_POST=1`. Each symbol uses CL 4×16, linked entry offset 4 and loader PC zero. Compare raw images with the pins in the adapter. K2RT owner admission, bounds and current write-ID checks remain required before submission.
+
+[q5_w8.py](q5_w8.py) connects the same middle to the sibling `../w5/w5.py` frontend and backend. It lowers 11 launches and a single tail wait. Construct the next step with swapped current/destination R and S after successful validation. `python -B test_q5_w8.py` checks both domains, both R/S assignments and ten bad-span cases. `--w5-dir` selects the sibling code directory explicitly when testing outside the assembled source tree.

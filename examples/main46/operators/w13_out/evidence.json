@@ -1,0 +1,58 @@
+{
+  "cases": 9,
+  "design_sha256": "6f0330e8395b5df6de9d4846d88e554b26c7ace27d8b9379f42376c00b2dad60",
+  "device_wins": 0,
+  "fixture_crosscheck_sha256": "fe4ab3f0f13945fc6676843788945dccc2b2b3d7fc4815b6c211b5ced93c2856",
+  "hot_median": {
+    "cpu_ns": 268636.5,
+    "device_ns": 694971.0,
+    "download_ns": 19791.0,
+    "graph_ns": 648326.0,
+    "upload_ns": 26076.0
+  },
+  "hot_pairs": 36,
+  "images": {
+    "encode": {
+      "clusters": 4,
+      "cores": 16,
+      "elf_sha256": "5cccadf2f45469381222966cb6c1e9f1a6805d2429c48e370c7d615b5d39a49b",
+      "engine": "cl",
+      "loader_bytes": 8000,
+      "loader_sha256": "65773ccd4d8d463afc1753c9a8f0f50928bab3583d5396abbbe04b7d2dab538b",
+      "pc": 0,
+      "raw_bytes": 7996,
+      "raw_sha256": "ce750751a16615353154281d11f59ab4f96a76dab4377281451a8a18b2957dd8",
+      "symbol": "k2rt46_encode_f32_w13_k4096"
+    },
+    "ordered": {
+      "clusters": 4,
+      "cores": 8,
+      "elf_sha256": "93429584a90f3b3d58d3c64fffc79ef72fc78d7c6494423c1acdf81e3873722b",
+      "engine": "sdnn",
+      "loader_bytes": 6976,
+      "loader_sha256": "5a5cddef64a3833e2113d44309c3394b37492e9aa15bef7873dd9824b3c40b52",
+      "pc": 0,
+      "raw_bytes": 6916,
+      "raw_sha256": "e530169726d28cfcbf48f6e774257b61f416dc2eb942f15660393603a47677c1",
+      "symbol": "k2rt46_w13ew_out_m1"
+    }
+  },
+  "launches": 108,
+  "layers": [
+    2,
+    34,
+    38
+  ],
+  "output_mismatches_vs_respective_oracles": 0,
+  "owner_sha256": "251de20177f6c0d58211ca77d20146980b61aeac62f54e9fb819b44b3238fbe9",
+  "provider_sha256": "00cfce300bd1516ed831749ffe5c3499633acb1cd772b0ad7b67611fcb2ded02",
+  "reads": 552,
+  "scope": "MAIN46 E3 captured standalone PD0 component. Combined resident graph tested by mock only.",
+  "shape": [
+    1,
+    4096,
+    2048
+  ],
+  "threads": 4,
+  "waits": 54
+}

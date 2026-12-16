@@ -1,0 +1,6 @@
+# Preserve the exact byte inputs recorded in the independent image manifests.
+operators/iq4ew/** -text whitespace=cr-at-eol,-blank-at-eof
+operators/iq4/** -text whitespace=cr-at-eol,-blank-at-eof
+operators/w13ew/LICENSE.upstream -text whitespace=cr-at-eol
+operators/w13_out/** text eol=lf
+operators/qsa/kernels/LICENSE.upstream -text whitespace=cr-at-eol

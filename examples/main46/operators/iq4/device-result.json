@@ -1,0 +1,15 @@
+{
+  "guarded_readbacks": 504,
+  "healthy_exit_sha256": "6ae01f01fdf2fbac97dad0b182664e7c502adef08880849bb60310d3151da335",
+  "launches": 126,
+  "other_domain_launches": 0,
+  "p_words": 26738688,
+  "peak_hbm_bytes": 31064064,
+  "receipt_sha256": "714c53e222bfed75862a317545a3887609f24f219e9245e290e927563493e903",
+  "replay_sha256": "09747345a66c9ad3d64c85f37b6c1ac9871ab1dcb6ba3f375d064fd82bc6d75a",
+  "report_sha256": "5569bad7d3750c94b4221a05efed80ede4ad12e7d26749818a82f96cdd07fa06",
+  "tensors": 14,
+  "true_positions": 42,
+  "waits": 42,
+  "y_words": 393216
+}

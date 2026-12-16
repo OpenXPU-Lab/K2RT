@@ -1,0 +1,26 @@
+{
+  "matmul": {
+    "clusters": 4,
+    "cores": 16,
+    "elf_sha256": "7baaba26499c1db2d0691d74d5b654d3deefd3a9845e13fb42fcddad2371cf21",
+    "engine": "cl",
+    "loader_bytes": 2624,
+    "loader_sha256": "90e315a998c3b4addd3af1af0449a796b03370fb6268e03255547c2d209769d9",
+    "pc": 0,
+    "raw_bytes": 2576,
+    "raw_sha256": "981c06c55cce96b7cdc1a1242fb4f671f5827d30b8bf4f0db7a6d5f82005f339",
+    "symbol": "_Z23kunlun_attention_matmulPhPKhS1_PK21KunlunAttentionConfig"
+  },
+  "softmax": {
+    "clusters": 4,
+    "cores": 16,
+    "elf_sha256": "e2918b6637fab8f4887e30cf4e460600655c576e61f9aa663fef38c73e00c967",
+    "engine": "cl",
+    "loader_bytes": 4160,
+    "loader_sha256": "c25a79a9644f10a51ea768b7fc200d4b9cbbf25e146716e9a80f10814c604176",
+    "pc": 0,
+    "raw_bytes": 4132,
+    "raw_sha256": "ebb3f819a3223dc1f0c7402c93672b29c31991e4cc595975100dab65c3e3d79b",
+    "symbol": "_Z29kunlun_attention_softmax_fastPhPKhS1_PK21KunlunAttentionConfig"
+  }
+}

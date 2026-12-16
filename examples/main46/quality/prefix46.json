@@ -1,0 +1,102 @@
+{
+  "checkpoints": {
+    "ctx128-cold": {
+      "text": "Entry A: cedar, coral",
+      "expected": [
+        "cedar",
+        "coral"
+      ],
+      "exact": false,
+      "codes_ordered": true,
+      "reused": 0,
+      "tokens": 7,
+      "ids_sha256": "02a9fd8a9257dd772bb825d447791422d821121dd801153a56fa541210841688"
+    },
+    "ctx128-reuse": {
+      "text": "B: alder, pearl",
+      "expected": [
+        "alder",
+        "pearl"
+      ],
+      "exact": false,
+      "codes_ordered": true,
+      "reused": 96,
+      "tokens": 7,
+      "ids_sha256": "65669b480477f8fba5469c0c2d163948460b2b98800e062c0900535f694e453f"
+    },
+    "ctx512-cold": {
+      "text": "Based on the bulletin archive, entry A's opening code is **oak** and closing code is **topaz**.\n\n**A, A**",
+      "expected": [
+        "oak",
+        "topaz"
+      ],
+      "exact": false,
+      "codes_ordered": true,
+      "reused": 0,
+      "tokens": 31,
+      "ids_sha256": "744557265291635ce9a0c880a39dcffe6116b581d76288b5252fdbbb17615c37"
+    },
+    "ctx512-reuse": {
+      "text": "Based on the bulletin, entry B has:\n\n- **Opening code: B = birch**\n- **Closing code: B = garnet**",
+      "expected": [
+        "birch",
+        "garnet"
+      ],
+      "exact": false,
+      "codes_ordered": true,
+      "reused": 480,
+      "tokens": 32,
+      "ids_sha256": "4022579ebd04ab4e1cdfd43440cb3b6a7cd0dcce6f1f2121ca5db67dc8f66d91"
+    }
+  },
+  "disabled": {
+    "ctx128-cold": {
+      "text": "Entry A: cedar, coral",
+      "expected": [
+        "cedar",
+        "coral"
+      ],
+      "exact": false,
+      "codes_ordered": true,
+      "reused": 0,
+      "tokens": 7,
+      "ids_sha256": "02a9fd8a9257dd772bb825d447791422d821121dd801153a56fa541210841688"
+    },
+    "ctx128-reuse": {
+      "text": "B: alder, pearl",
+      "expected": [
+        "alder",
+        "pearl"
+      ],
+      "exact": false,
+      "codes_ordered": true,
+      "reused": 0,
+      "tokens": 7,
+      "ids_sha256": "65669b480477f8fba5469c0c2d163948460b2b98800e062c0900535f694e453f"
+    },
+    "ctx512-cold": {
+      "text": "Based on the bulletin archive, entry A's opening code is **oak** and closing code is **topaz**.\n\n**A, A**",
+      "expected": [
+        "oak",
+        "topaz"
+      ],
+      "exact": false,
+      "codes_ordered": true,
+      "reused": 0,
+      "tokens": 31,
+      "ids_sha256": "744557265291635ce9a0c880a39dcffe6116b581d76288b5252fdbbb17615c37"
+    },
+    "ctx512-reuse": {
+      "text": "Based on the bulletin, entry B has:\n\n- **Opening code: B = birch**\n- **Closing code: B = garnet**",
+      "expected": [
+        "birch",
+        "garnet"
+      ],
+      "exact": false,
+      "codes_ordered": true,
+      "reused": 0,
+      "tokens": 32,
+      "ids_sha256": "4022579ebd04ab4e1cdfd43440cb3b6a7cd0dcce6f1f2121ca5db67dc8f66d91"
+    }
+  }
+}

@@ -1,0 +1,104 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+
+// Validated bounded inputs make both quotient results normal and finite.
+ROWS_INLINE unsigned divide_rn(unsigned numerator, unsigned denominator) {
+    unsigned remainder=(numerator&0x7fffffU)|0x800000U;
+    const unsigned divisor=(denominator&0x7fffffU)|0x800000U;
+    unsigned exponent=((numerator>>23)&255U)+127U-((denominator>>23)&255U);
+    if (remainder<divisor) {
+        remainder<<=1;
+        --exponent;
+    }
+    remainder-=divisor;
+    unsigned quotient=1U;
+    for (unsigned bit=0;bit<23U;++bit) {
+        remainder<<=1;
+        quotient<<=1;
+        if (remainder>=divisor) {
+            remainder-=divisor;
+            quotient|=1U;
+        }
+    }
+    const unsigned doubled=remainder<<1;
+    quotient+=static_cast<unsigned>(doubled>divisor || (doubled==divisor && (quotient&1U)));
+    return ((numerator^denominator)&0x80000000U)|(((exponent-1U)<<23)+quotient);
+}
+
+ROWS_INLINE int round_q(float value) {
+    const unsigned biased = rows12::word(value + 12582912.0f);
+    const int q = static_cast<int>(biased & 0x7fffffU) - 0x400000;
+    return q > 127 ? 127 : q;
+}
+
+ROWS_INLINE bool peak_of(const unsigned *in, unsigned &peak) {
+    unsigned maximum = 0U;
+    peak = 0U;
+    for (unsigned j = 0; j < 256U; ++j) {
+        const unsigned bits = in[j], mag = bits & 0x7fffffffU;
+        if (mag != 0U && (mag < 0x2b800000U || mag > 0x5f800000U)) return false;
+        if (mag > maximum) {
+            maximum = mag;
+            peak = bits;
+        }
+    }
+    return true;
+}
+
+ROWS_INLINE bool separate(unsigned long long a,unsigned na,unsigned long long b,unsigned nb) {
+    if ((a>>32)!=(b>>32)) return true;
+    const unsigned x=static_cast<unsigned>(a),y=static_cast<unsigned>(b);
+    return x<y ? y-x>=na : x-y>=nb;
+}
+}
+
+
+// One worker takes one 256-element block and emits exact pad320 plus
+// a private status sector. The owner admits normal apertures and private spans.
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *x, _global_ptr_ unsigned *out,
+        _global_ptr_ unsigned *status, unsigned k) {
+    const unsigned id=rows12::worker(), blocks=k/256;
+    if ((k!=2048U && k!=4096U) || id>=blocks) return;
+    const unsigned nx=k*4U, nq=blocks*320U, ns=blocks*64U;
+    const auto a=reinterpret_cast<unsigned long long>(x);
+    const auto b=reinterpret_cast<unsigned long long>(out);
+    const auto c=reinterpret_cast<unsigned long long>(status);
+    if (!rows12::aperture(x,nx) || !rows12::aperture(out,nq) || !rows12::aperture(status,ns) ||
+        !separate(a,nx,b,nq) || !separate(a,nx,c,ns) || !separate(b,nq,c,ns)) return;
+    ROWS_LOCAL unsigned input[256], row[80], flags[16];
+    GM2LM(x+256U*id,input,1024U);
+    for (unsigned j=0; j<80U; ++j) row[j]=0;
+    for (unsigned j=0; j<16U; ++j) flags[j]=0;
+    unsigned peak=0;
+    bool valid=peak_of(input,peak);
+    unsigned inv=0, gain=0;
+    if (valid && peak) {
+        inv=divide_rn(0xc2fe0000U,peak);
+        gain=divide_rn(0x3f800000U,inv);
+        const unsigned mag=gain&0x7fffffffU;
+        valid=mag>=0x33800000U && mag<=0x47800000U;
+    }
+    if (valid && peak) {
+        row[0]=gain;
+        const float scale=rows12::value(inv);
+        for (unsigned g=0; g<16U; ++g) {
+            int sum=0;
+            for (unsigned quad=0; quad<4U; ++quad) {
+                unsigned packed=0;
+                for (unsigned j=0; j<4U; ++j) {
+                    const int q=round_q(rows12::value(input[16U*g+4U*quad+j])*scale);
+                    sum+=q;
+                    packed|=(static_cast<unsigned>(q)&255U)<<(8U*j);
+                }
+                row[1+4U*g+quad]=packed;
+            }
+            row[65U+g/2U]|=(static_cast<unsigned>(sum)&65535U)<<(16U*(g&1U));
+        }
+    }
+    flags[0]=valid;
+    LM2GM(row,out+80U*id,320U);
+    LM2GM(flags,status+16U*id,64U);
+}

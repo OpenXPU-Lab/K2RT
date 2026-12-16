@@ -1,0 +1,149 @@
+/* SPDX-License-Identifier: MIT */
+// Adapted from the community KunlunK200 Q6 on-chip eight-controller schedule.
+#include <xpu/kernel/sdcdnn_header.h>
+#include <xpu/kernel/cluster_header.h>
+
+// Preserve the Dense07 RAW_PARTIAL schedule. One output per K32 dot,
+// [N/32][K/32][32]. Q5 digits stay unsigned (0..31) in signed bytes.
+// Inputs and partials must be distinct, owner-validated allocations.
+namespace {
+constexpr int panel = 8, tile_n = 32, block_k = 32;
+constexpr int packed_weight_group = tile_n * block_k;
+constexpr int packed_activation_group = 32 * block_k;
+
+template<class T>
+static __device__ inline bool aperture(_global_ptr_ T* ptr, unsigned bytes) {
+    const auto address = reinterpret_cast<unsigned long long>(ptr);
+    const unsigned low = static_cast<unsigned>(address);
+    return address && !(address >> 36) && !(low & 63U) && bytes && low <= 0xffffffffU - (bytes - 1);
+}
+
+static __device__ inline void ds_config(int datatype) {
+    ds_shuffle_cfg_datatype(datatype);
+    ds_shuffle_cfg_blkx(32);
+    ds_cfg_output_bank(16);
+}
+
+static __device__ void activate(_global_ptr_ const int8_t* x, int groups) {
+    // As in native Q6, each K group occupies 32 physical rows in L1D.
+    for (int base = 0; base < groups; base += panel) {
+        const auto* src = x + base * packed_activation_group;
+        xfence_lock(DMAIN_1);
+        dma_cfg(DMA_L2_1 | DMA_INT8, DMA_GM | DMA_INT8 | highptr(src), 0.f);
+        dma_i((int8_t*)0, lowptr(src), panel * packed_activation_group);
+        xfence_unlock(DMAIN_1);
+        xfence_lock(DS_1);
+        ds_config(DS_INT8);
+        for (int j = 0; j < panel; ++j) {
+            auto* dst = ((v32i8*)0) + (base + j) * 32;
+            auto* stage = (int8_t*)(j * packed_activation_group);
+            ds_shuffle_batch(&dst[0][0], stage, 32, DS_L1D);
+            ds_shuffle_batch(&dst[0][1], stage + 512, 32, DS_L1D);
+        }
+        xfence_unlock(DS_1);
+    }
+}
+
+static __device__ inline void ew_config() {
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0, 0);
+    ew_cfg_col_size(16);
+}
+
+
+template<int Core>
+static __device__ __attribute__((noinline)) void owner(
+        _global_ptr_ float* y, _global_ptr_ const int8_t* w,
+        int groups, int n_tiles) {
+    constexpr int engine = Core == 0 ? DMAIN_0 : Core == 1 ? DMAIN_1 : Core == 2 ? MAC :
+                           Core == 3 ? DS_0 : Core == 4 ? DS_1 : Core == 5 ? EW : Core == 6 ? RS : DMAOUT;
+    constexpr int delay = Core == 3 || Core == 4 ? 1 : Core == 2 ? 2 : Core == 5 ? 3 :
+                          Core == 6 ? 4 : Core == 7 ? 5 : 0;
+    constexpr int weight_slot = panel * packed_weight_group;
+    const int chunks = groups / panel;
+    const int tasks = ((n_tiles + 3 - cluster_id()) / 4) * chunks;
+    bool held = false;
+    for (int step = 0; step < tasks + 5; ++step) {
+        if (held) {
+            xfence_unlock(engine);
+            held = false;
+        }
+        sync();
+        const int task = step - delay;
+        if (task < 0 || task >= tasks) continue;
+        const int tile = cluster_id() + (task / chunks) * 4;
+        const int base = (task % chunks) * panel;
+        const int slot = task & 1;
+        auto* weights = ((v32i8*)0) + slot * panel * 32;
+        auto* dot = ((v16f32*)0) + slot * panel * 2;
+        if (Core == 1 || Core == 4) continue;
+        xfence_lock(engine);
+        if (Core == 0) {
+            const auto* src = w + (tile * groups + base) * packed_weight_group;
+            dma_cfg(DMA_L2_0 | DMA_INT8, DMA_GM | DMA_INT8 | highptr(src), 0.f);
+            dma_i((int8_t*)(slot * weight_slot), lowptr(src), weight_slot);
+        }
+        if (Core == 3) {
+            auto* stage = (int8_t*)(slot * weight_slot);
+            ds_config(DS_INT8);
+            // The two N16 halves occupy paired banks of each W8 MAC issue.
+            ds_shuffle_coa(panel * 32, &weights[0][0], stage, DS_L1W);
+            ds_shuffle_coa(panel * 32, &weights[0][1], stage + 16, DS_L1W);
+        }
+        if (Core == 2) {
+            mm_cfg_stride(1);
+            mm_cfg_dequant_scale(1.f);
+            mm_cfg_basic_int8(32, 1, panel);
+            for (int j = 0; j < panel; ++j) {
+                mm_int8(dot + j, ((v32i8*)0) + (base + j) * 32, weights + j * 32);
+            }
+        }
+        if (Core == 5) {
+            ew_config();
+            ew_cfg_stream_size(panel * 2);
+            ew_cfg_coeff_scalar(1.f, 0.f, 0.f);
+            ew_dsmadd(dot, dot, dot, EW_L2E);
+        }
+        if (Core == 6) {
+            rs_row_cfg_stride(1, 2);
+            rs_row_cfg_loop(panel);
+            rs_row_batch(&dot[0][0], &dot[0][0], 16);
+            rs_row_batch(&dot[1][0], &dot[panel][0], 16);
+        }
+        if (Core == 7) {
+            auto* dst = y + (tile * groups + base) * tile_n;
+            dma_cfg(DMA_GM | DMA_FP32 | highptr(dst), DMA_L2R | DMA_FP32, 0.f);
+            dma_o(lowptr(dst), dot, panel * tile_n * sizeof(float));
+        }
+        held = true;
+    }
+    if (held) {
+        xfence_unlock(engine);
+    }
+}
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ float* y, _global_ptr_ const int8_t* w, _global_ptr_ const int8_t* x,
+        int k, int n) {
+    if (cluster_num() != 4 || core_num() != 8) return;
+    if (!((k == 2048 && n == 12288) || (k == 4096 && n == 2048))) return;
+    const int groups = k / block_k;
+    const unsigned output_bytes = n * sizeof(float) * groups;
+    if (!aperture(y, output_bytes) || !aperture(w, n * k) || !aperture(x, groups * packed_activation_group)) return;
+    const int core = core_id();
+    if (core == 0) activate(x, groups);
+    sync();
+    const int n_tiles = n / tile_n;
+    switch (core) {
+        case 0: owner<0>(y, w, groups, n_tiles); break;
+        case 1: owner<1>(y, w, groups, n_tiles); break;
+        case 2: owner<2>(y, w, groups, n_tiles); break;
+        case 3: owner<3>(y, w, groups, n_tiles); break;
+        case 4: owner<4>(y, w, groups, n_tiles); break;
+        case 5: owner<5>(y, w, groups, n_tiles); break;
+        case 6: owner<6>(y, w, groups, n_tiles); break;
+        case 7: owner<7>(y, w, groups, n_tiles); break;
+    }
+    sync();
+}

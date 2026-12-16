@@ -1,0 +1,150 @@
+{
+  "out": {
+    "counts": [
+      2,
+      1
+    ],
+    "fallback": {
+      "decision_sha256": "0d37500dc55c2ebb0072fc34f612390c2ffd74d789d9d6d582ebd779ad82ef0e",
+      "key": "4e872e22bd4d978b8d35afc1487d102e0c637811d50dcfdf6986b7809b9dc736",
+      "proofs": [
+        "1d93f13c30a1d172f3fce574cdc6550d4c645ba4ddcabf49d1a8ded924855996"
+      ],
+      "recipe": "iq46.probe-fold.m1",
+      "recipes": [
+        "iq46.probe-fold.m1"
+      ],
+      "score_ns": 877305,
+      "selections": [
+        "9f8b0508b25845e60f53b5ebb5b6727a880c838d54e78b317a085088428367d5"
+      ]
+    },
+    "samples_ns": {
+      "A": [
+        875558,
+        877265,
+        886640,
+        880665,
+        874972,
+        878623,
+        873186,
+        876490,
+        880881,
+        877305,
+        879316,
+        876097
+      ],
+      "B": [
+        486804,
+        486478,
+        489981,
+        487916,
+        486712,
+        487325,
+        486500,
+        487251,
+        487377,
+        486977,
+        486870,
+        486364
+      ]
+    },
+    "selected": {
+      "decision_sha256": "4f834945ebada843a914d5803aa559b39643b70c9f38cf3c5234ca62c18bfe5c",
+      "key": "21c0ceaaae221b5c3633191b92fc4df82702c971c11959b021bfe1c0fe31b57f",
+      "proofs": [
+        "94ec5eb82c3161891b3f256252ed6047c91b7b0e000214e1c4fe2635dd29efe5"
+      ],
+      "recipe": "iq46.ew.m1",
+      "recipes": [
+        "iq46.ew.m1"
+      ],
+      "score_ns": 486977,
+      "selections": [
+        "29925d5338140a5bf9d909beac24cddf3c5b31e910c388d11be42d6a815572a9"
+      ]
+    },
+    "shape": [
+      4096,
+      2048
+    ],
+    "symbols": [
+      "k2rt45_iq4_activation",
+      "k2rt46_iq4_w8_ew_m1"
+    ]
+  },
+  "qkvz": {
+    "counts": [
+      2,
+      1
+    ],
+    "fallback": {
+      "decision_sha256": "187328c46c0f14764193e7ba78a03abb191d609570d6644f681a8c2a789d440e",
+      "key": "c92fbd7d6bf2689393d00de8aaa555d1a80a2f1fd8198aa49f7b47362d7f1a6c",
+      "proofs": [
+        "1b16214bf881a6827c2b2cf9157e5b3972103bc73272cf344ec0715e477a6362"
+      ],
+      "recipe": "iq46.probe-fold.m1",
+      "recipes": [
+        "iq46.probe-fold.m1"
+      ],
+      "score_ns": 2300057,
+      "selections": [
+        "c578cc663bbad63399b96c91482cca2fc5520607b386cf1e2f78256604c89819"
+      ]
+    },
+    "samples_ns": {
+      "A": [
+        2315178,
+        2272556,
+        2296213,
+        2300057,
+        2271509,
+        2296824,
+        2300595,
+        2298993,
+        2302882,
+        2300689,
+        2294828,
+        2302104
+      ],
+      "B": [
+        1158571,
+        1159948,
+        1164134,
+        1159159,
+        1159487,
+        1159698,
+        1163240,
+        1159147,
+        1164175,
+        1159497,
+        1160261,
+        1159281
+      ]
+    },
+    "selected": {
+      "decision_sha256": "ab94005a0c57620b3ab464576eef24a6e0d63511318a59f90ab34e582dbc80b2",
+      "key": "8036737c8888adcd2c1e0a0eb4a78438d56f92bde8c6663d6bb38a20174eb1c4",
+      "proofs": [
+        "958489e2915de3037e9e21bfebc55fe631ac15bac572e6f5be2b948be4f60b9d"
+      ],
+      "recipe": "iq46.ew.m1",
+      "recipes": [
+        "iq46.ew.m1"
+      ],
+      "score_ns": 1159698,
+      "selections": [
+        "b4c640b73762f8dd33154cf875eb26aa16647117bff457a63e5779710a6d1aec"
+      ]
+    },
+    "shape": [
+      2048,
+      12288
+    ],
+    "symbols": [
+      "k2rt45_iq4_activation",
+      "k2rt46_iq4_w8_ew_m1"
+    ]
+  }
+}

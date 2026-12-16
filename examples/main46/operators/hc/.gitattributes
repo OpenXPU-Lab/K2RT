@@ -1,0 +1,5 @@
+* text eol=lf
+
+# Patch context and measured CL source have fixed byte identities.
+epi.xpu whitespace=-blank-at-eof
+p16.patch whitespace=-blank-at-eol

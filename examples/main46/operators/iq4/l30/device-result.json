@@ -1,0 +1,101 @@
+{
+  "actual_hbm_bytes": 46530560,
+  "consecutive_m1_positions": 3,
+  "diagnostic_graph_ns": [
+    10137450,
+    10141953,
+    10144972
+  ],
+  "exit_sha256": "f5b5ad4911fccf23112950985282c20c49a418991d75ee7118174de72306a9bf",
+  "guarded_readbacks": 198,
+  "initial_prompt_positions": 5,
+  "initial_state_method": "reconstructed from original PP capture and ordered CPU proof",
+  "layer": 30,
+  "native_launches": 39,
+  "native_waits": 3,
+  "original_ggml": [
+    {
+      "core_original": {
+        "different_words": 3272,
+        "max_abs": 3.725290298461914e-09,
+        "rel_l2": 1.2494920658645038e-07,
+        "words": 4096
+      },
+      "mid_original": {
+        "different_words": 3536,
+        "max_abs": 1.7881393432617188e-07,
+        "rel_l2": 2.0634413493166906e-07,
+        "words": 4096
+      },
+      "state_original": {
+        "different_words": 312481,
+        "max_abs": 5.960464477539063e-08,
+        "rel_l2": 6.086093169706584e-08,
+        "words": 524288
+      },
+      "y_original": {
+        "different_words": 1836,
+        "max_abs": 1.2665987014770508e-07,
+        "rel_l2": 2.527840690288493e-07,
+        "words": 2048
+      }
+    },
+    {
+      "core_original": {
+        "different_words": 3396,
+        "max_abs": 3.725290298461914e-09,
+        "rel_l2": 1.3720797110604074e-07,
+        "words": 4096
+      },
+      "mid_original": {
+        "different_words": 3592,
+        "max_abs": 2.682209014892578e-07,
+        "rel_l2": 2.4056691800983615e-07,
+        "words": 4096
+      },
+      "state_original": {
+        "different_words": 385973,
+        "max_abs": 5.960464477539063e-08,
+        "rel_l2": 8.227155661972754e-08,
+        "words": 524288
+      },
+      "y_original": {
+        "different_words": 1891,
+        "max_abs": 1.341104507446289e-07,
+        "rel_l2": 3.078463012296511e-07,
+        "words": 2048
+      }
+    },
+    {
+      "core_original": {
+        "different_words": 3314,
+        "max_abs": 7.450580596923828e-09,
+        "rel_l2": 1.4914538596005443e-07,
+        "words": 4096
+      },
+      "mid_original": {
+        "different_words": 3587,
+        "max_abs": 4.470348358154297e-07,
+        "rel_l2": 2.7940892679152895e-07,
+        "words": 4096
+      },
+      "state_original": {
+        "different_words": 408539,
+        "max_abs": 1.1920928955078125e-07,
+        "rel_l2": 9.972559355005215e-08,
+        "words": 524288
+      },
+      "y_original": {
+        "different_words": 1918,
+        "max_abs": 4.172325134277344e-07,
+        "rel_l2": 3.668203601708183e-07,
+        "words": 2048
+      }
+    }
+  ],
+  "other_domain_launches": 0,
+  "physical_pools": 7,
+  "receipt_sha256": "7a56431df9294f406021f8bf1588ddbc32f94bd84423a8c43362290893fca829",
+  "replay_sha256": "56ab5329c48ec983ea7b1ff1948e48f3924907d2a7795b19ab1e25bf93faf494",
+  "report_sha256": "42577d384682aff937c6d04b067d71e5af3f8958638e6fe9fcba089102bba88b"
+}

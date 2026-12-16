@@ -1,0 +1,58 @@
+{
+  "exit_sha256": "efdcc904677d9b1ffafd4ce913d071c64e3e9b5961d66ea29b058690b3bedae0",
+  "guarded_readbacks": 616,
+  "launches": 150,
+  "other_domain_launches": 0,
+  "peak_hbm_bytes": 45350912,
+  "receipt_sha256": "86c4b1cd42108ac26ecef2b5b651484e3b2a8cbfd3416c918d34312aaebaed6d",
+  "replay_sha256": "5738e3a40951c002868752d872344f6ea8f5596d0efc6454e0eddcfe9a775262",
+  "report_sha256": "4c0c4d7a429b0f35c4fd06e7977f21122567418b2cf1021e7dc6cc82cf25ef5c",
+  "two_shapes": {
+    "out": {
+      "a_core_median_ns": 877285.0,
+      "a_median_ns": 930774.0,
+      "b_core_median_ns": 486923.5,
+      "b_median_ns": 538929.0,
+      "b_wins": 12,
+      "by_order": {
+        "AB": {
+          "b_wins": 6,
+          "complete_speedup": 1.7256663018191656,
+          "dispatch_speedup": 1.8024155616205588,
+          "pairs": 6
+        },
+        "BA": {
+          "b_wins": 6,
+          "complete_speedup": 1.7457134010839028,
+          "dispatch_speedup": 1.8021351953253726,
+          "pairs": 6
+        }
+      },
+      "paired_speedup": 1.7288483750447226
+    },
+    "qkvz": {
+      "a_core_median_ns": 2299525.0,
+      "a_median_ns": 2368487.0,
+      "b_core_median_ns": 1159597.5,
+      "b_median_ns": 1230522.5,
+      "b_wins": 12,
+      "by_order": {
+        "AB": {
+          "b_wins": 6,
+          "complete_speedup": 1.9214174908225825,
+          "dispatch_speedup": 1.9823913246275147,
+          "pairs": 6
+        },
+        "BA": {
+          "b_wins": 6,
+          "complete_speedup": 1.916968618717751,
+          "dispatch_speedup": 1.9751597463641306,
+          "pairs": 6
+        }
+      },
+      "paired_speedup": 1.9204582766890064
+    }
+  },
+  "untouched_p_calls": 30,
+  "waits": 60
+}

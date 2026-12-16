@@ -1,0 +1,758 @@
+{
+  "main43": {
+    "cases": {
+      "ctx128-cold": {
+        "request_sha256": "d55022adf85e633dc867dd27c218103dacc6ba694564a3a6cb0b7b27d848b525",
+        "sse_sha256": "005f526639e771d730d909ba6b26009833161876cf04a8cecc69d0c4f872c39d",
+        "goal": {
+          "prompt_target": 128,
+          "role": "cold",
+          "answer_words": [
+            "cedar",
+            "coral"
+          ],
+          "prefix_reuse_enabled": true,
+          "shared_prefix_tokens": 115,
+          "previous_prefix_tokens": 0
+        },
+        "checkpoint": {
+          "prompt": 128,
+          "checked": [
+            [
+              56,
+              56,
+              16
+            ],
+            [
+              35,
+              35,
+              16
+            ],
+            [
+              26,
+              26,
+              16
+            ],
+            [
+              6,
+              6,
+              16
+            ]
+          ],
+          "restored": [
+            7,
+            7
+          ]
+        },
+        "sampled_ids": [
+          332,
+          32,
+          25,
+          72730,
+          11,
+          50255,
+          332,
+          248046
+        ],
+        "answer": "**A: cedar, coral**",
+        "finish": "stop",
+        "prompt_tokens": 128,
+        "completion_tokens": 8,
+        "cached_tokens": 7,
+        "timings": {
+          "cache_n": 7,
+          "prompt_n": 121,
+          "prompt_ms": 11234.0,
+          "prompt_per_token_ms": 92.843,
+          "prompt_per_second": 10.8,
+          "predicted_n": 8,
+          "predicted_ms": 1645.0,
+          "predicted_per_token_ms": 205.621,
+          "predicted_per_second": 4.9,
+          "draft_n": 0,
+          "draft_n_accepted": 0
+        }
+      },
+      "ctx128-reuse": {
+        "request_sha256": "d45fd6366ebfbb2e675b1958cf69ab4a91f438e641689d8d675391ad69ba24ed",
+        "sse_sha256": "ec953a12b1bceeab310cbb408651817a671bb512229b344c912dbe3c13b33623",
+        "goal": {
+          "prompt_target": 128,
+          "role": "reuse",
+          "answer_words": [
+            "alder",
+            "pearl"
+          ],
+          "prefix_reuse_enabled": true,
+          "shared_prefix_tokens": 115,
+          "previous_prefix_tokens": 115
+        },
+        "checkpoint": {
+          "prompt": 128,
+          "checked": [
+            [
+              123,
+              123,
+              115
+            ],
+            [
+              95,
+              95,
+              115
+            ]
+          ],
+          "restored": [
+            96,
+            96
+          ]
+        },
+        "sampled_ids": [
+          332,
+          5692,
+          417,
+          25,
+          444,
+          1071,
+          11069,
+          67264,
+          332,
+          248046
+        ],
+        "answer": "**Entry B: alder → pearl**",
+        "finish": "stop",
+        "prompt_tokens": 128,
+        "completion_tokens": 10,
+        "cached_tokens": 96,
+        "timings": {
+          "cache_n": 96,
+          "prompt_n": 32,
+          "prompt_ms": 2747.8,
+          "prompt_per_token_ms": 85.868,
+          "prompt_per_second": 11.6,
+          "predicted_n": 10,
+          "predicted_ms": 2348.8,
+          "predicted_per_token_ms": 234.882,
+          "predicted_per_second": 4.3,
+          "draft_n": 0,
+          "draft_n_accepted": 0
+        }
+      },
+      "ctx512-cold": {
+        "request_sha256": "4a634a56706632238077d6573614a647a61965832761c716f0ecdde5883a64aa",
+        "sse_sha256": "625bebd23a80af25802e5d162c4940c35ea89aaa97b29ad91a832427ddf80dd1",
+        "goal": {
+          "prompt_target": 512,
+          "role": "cold",
+          "answer_words": [
+            "oak",
+            "topaz"
+          ],
+          "prefix_reuse_enabled": true,
+          "shared_prefix_tokens": 498,
+          "previous_prefix_tokens": 16
+        },
+        "checkpoint": {
+          "prompt": 512,
+          "checked": [
+            [
+              123,
+              123,
+              16
+            ],
+            [
+              95,
+              95,
+              16
+            ],
+            [
+              6,
+              6,
+              16
+            ]
+          ],
+          "restored": [
+            7,
+            7
+          ]
+        },
+        "sampled_ids": [
+          27775,
+          383,
+          279,
+          3766,
+          1414,
+          11,
+          279,
+          8306,
+          1970,
+          364,
+          4202,
+          357,
+          369,
+          2972,
+          78,
+          570,
+          332,
+          321,
+          279,
+          14870,
+          1970,
+          364,
+          4202,
+          357,
+          369,
+          2972,
+          3369,
+          1322,
+          159034,
+          271,
+          332,
+          32
+        ],
+        "answer": "Based on the provided text, the opening code for entry A is **oak** and the closing code for entry A is **topaz**.\n\n**A",
+        "finish": "length",
+        "prompt_tokens": 512,
+        "completion_tokens": 32,
+        "cached_tokens": 7,
+        "timings": {
+          "cache_n": 7,
+          "prompt_n": 505,
+          "prompt_ms": 41306.9,
+          "prompt_per_token_ms": 81.796,
+          "prompt_per_second": 12.2,
+          "predicted_n": 32,
+          "predicted_ms": 7131.0,
+          "predicted_per_token_ms": 222.844,
+          "predicted_per_second": 4.5,
+          "draft_n": 0,
+          "draft_n_accepted": 0
+        }
+      },
+      "ctx512-reuse": {
+        "request_sha256": "f8c3d117d9b02058d63c4011eaad542815831dbfb7a825cc5f8e2377028ba4f0",
+        "sse_sha256": "588bc0d35cc05fa19aa20e83a5ea8a341c5d2a69d2899bd0bc00a27605bd9a0c",
+        "goal": {
+          "prompt_target": 512,
+          "role": "reuse",
+          "answer_words": [
+            "birch",
+            "garnet"
+          ],
+          "prefix_reuse_enabled": true,
+          "shared_prefix_tokens": 498,
+          "previous_prefix_tokens": 498
+        },
+        "checkpoint": {
+          "prompt": 512,
+          "checked": [
+            [
+              507,
+              507,
+              498
+            ],
+            [
+              479,
+              479,
+              498
+            ]
+          ],
+          "restored": [
+            480,
+            480
+          ]
+        },
+        "sampled_ids": [
+          9764,
+          728,
+          944,
+          1472,
+          411,
+          2923,
+          539,
+          2923,
+          13,
+          271,
+          332,
+          27382,
+          7520,
+          279,
+          5215,
+          364,
+          4202,
+          417,
+          64700,
+          271,
+          760,
+          8306,
+          13513,
+          513,
+          25,
+          357,
+          82911,
+          570,
+          11,
+          417,
+          21402,
+          396
+        ],
+        "answer": "Let me work through this step by step.\n\n**Identifying the pattern for entry B:**\n\nThe opening codes are: A=oak, B=bir",
+        "finish": "length",
+        "prompt_tokens": 512,
+        "completion_tokens": 32,
+        "cached_tokens": 480,
+        "timings": {
+          "cache_n": 480,
+          "prompt_n": 32,
+          "prompt_ms": 2768.9,
+          "prompt_per_token_ms": 86.527,
+          "prompt_per_second": 11.6,
+          "predicted_n": 32,
+          "predicted_ms": 6735.4,
+          "predicted_per_token_ms": 210.482,
+          "predicted_per_second": 4.8,
+          "draft_n": 0,
+          "draft_n_accepted": 0
+        }
+      }
+    },
+    "plan_sha256": "5e97618a970a3ad97abb0ef25d1a4e14b3d2a1e89df0b627987218341de0fda0",
+    "server_log_sha256": "dca65aa14f7e983baf6b83822a227aa170b3f08cabe17487a6f427b1f1c55a89"
+  },
+  "main45": {
+    "cases": {
+      "ctx128-cold": {
+        "request_sha256": "d55022adf85e633dc867dd27c218103dacc6ba694564a3a6cb0b7b27d848b525",
+        "sse_sha256": "fbb41e16c1216b43eaedc4c3e8d4a13cd5c6761aeee217bf32c0e8b1e1f9ee71",
+        "goal": {
+          "prompt_target": 128,
+          "role": "cold",
+          "answer_words": [
+            "cedar",
+            "coral"
+          ],
+          "prefix_reuse_enabled": true,
+          "shared_prefix_tokens": 115,
+          "previous_prefix_tokens": 0
+        },
+        "checkpoint": {
+          "prompt": 128,
+          "checked": [
+            [
+              56,
+              56,
+              16
+            ],
+            [
+              35,
+              35,
+              16
+            ],
+            [
+              26,
+              26,
+              16
+            ],
+            [
+              6,
+              6,
+              16
+            ]
+          ],
+          "restored": [
+            7,
+            7
+          ]
+        },
+        "sampled_ids": [
+          332,
+          32,
+          25,
+          72730,
+          11,
+          50255,
+          332,
+          248046
+        ],
+        "answer": "**A: cedar, coral**",
+        "finish": "stop",
+        "prompt_tokens": 128,
+        "completion_tokens": 8,
+        "cached_tokens": 7,
+        "timings": {
+          "cache_n": 7,
+          "prompt_n": 121,
+          "prompt_ms": 9845.8,
+          "prompt_per_token_ms": 81.37,
+          "prompt_per_second": 12.3,
+          "predicted_n": 8,
+          "predicted_ms": 1451.6,
+          "predicted_per_token_ms": 181.447,
+          "predicted_per_second": 5.5,
+          "draft_n": 0,
+          "draft_n_accepted": 0
+        }
+      },
+      "ctx128-reuse": {
+        "request_sha256": "d45fd6366ebfbb2e675b1958cf69ab4a91f438e641689d8d675391ad69ba24ed",
+        "sse_sha256": "ed79b6336b0f67293d02fdb9fc6e54e3c97167b4923785d8d08ec6d71bb6b2a5",
+        "goal": {
+          "prompt_target": 128,
+          "role": "reuse",
+          "answer_words": [
+            "alder",
+            "pearl"
+          ],
+          "prefix_reuse_enabled": true,
+          "shared_prefix_tokens": 115,
+          "previous_prefix_tokens": 115
+        },
+        "checkpoint": {
+          "prompt": 128,
+          "checked": [
+            [
+              123,
+              123,
+              115
+            ],
+            [
+              95,
+              95,
+              115
+            ]
+          ],
+          "restored": [
+            96,
+            96
+          ]
+        },
+        "sampled_ids": [
+          332,
+          5692,
+          417,
+          25,
+          444,
+          1071,
+          11069,
+          67264,
+          332,
+          248046
+        ],
+        "answer": "**Entry B: alder → pearl**",
+        "finish": "stop",
+        "prompt_tokens": 128,
+        "completion_tokens": 10,
+        "cached_tokens": 96,
+        "timings": {
+          "cache_n": 96,
+          "prompt_n": 32,
+          "prompt_ms": 2645.1,
+          "prompt_per_token_ms": 82.658,
+          "prompt_per_second": 12.1,
+          "predicted_n": 10,
+          "predicted_ms": 1663.8,
+          "predicted_per_token_ms": 166.377,
+          "predicted_per_second": 6.0,
+          "draft_n": 0,
+          "draft_n_accepted": 0
+        }
+      },
+      "ctx512-cold": {
+        "request_sha256": "4a634a56706632238077d6573614a647a61965832761c716f0ecdde5883a64aa",
+        "sse_sha256": "34c50356c5f93395c498f59eefc0a4dc75098d50a868744b353acce442886e0b",
+        "goal": {
+          "prompt_target": 512,
+          "role": "cold",
+          "answer_words": [
+            "oak",
+            "topaz"
+          ],
+          "prefix_reuse_enabled": true,
+          "shared_prefix_tokens": 498,
+          "previous_prefix_tokens": 16
+        },
+        "checkpoint": {
+          "prompt": 512,
+          "checked": [
+            [
+              123,
+              123,
+              16
+            ],
+            [
+              95,
+              95,
+              16
+            ],
+            [
+              6,
+              6,
+              16
+            ]
+          ],
+          "restored": [
+            7,
+            7
+          ]
+        },
+        "sampled_ids": [
+          27775,
+          383,
+          279,
+          3766,
+          1414,
+          11,
+          279,
+          8306,
+          1970,
+          364,
+          4202,
+          357,
+          369,
+          2972,
+          78,
+          570,
+          332,
+          321,
+          279,
+          14870,
+          1970,
+          364,
+          4202,
+          357,
+          369,
+          2972,
+          3369,
+          1322,
+          159034,
+          271,
+          332,
+          32
+        ],
+        "answer": "Based on the provided text, the opening code for entry A is **oak** and the closing code for entry A is **topaz**.\n\n**A",
+        "finish": "length",
+        "prompt_tokens": 512,
+        "completion_tokens": 32,
+        "cached_tokens": 7,
+        "timings": {
+          "cache_n": 7,
+          "prompt_n": 505,
+          "prompt_ms": 38243.8,
+          "prompt_per_token_ms": 75.73,
+          "prompt_per_second": 13.2,
+          "predicted_n": 32,
+          "predicted_ms": 5849.3,
+          "predicted_per_token_ms": 182.792,
+          "predicted_per_second": 5.5,
+          "draft_n": 0,
+          "draft_n_accepted": 0
+        }
+      },
+      "ctx512-reuse": {
+        "request_sha256": "f8c3d117d9b02058d63c4011eaad542815831dbfb7a825cc5f8e2377028ba4f0",
+        "sse_sha256": "e7132d002be54b74d2eb0ff4da2d419de0ca8aea38fd8866d99c4fb02b1d8734",
+        "goal": {
+          "prompt_target": 512,
+          "role": "reuse",
+          "answer_words": [
+            "birch",
+            "garnet"
+          ],
+          "prefix_reuse_enabled": true,
+          "shared_prefix_tokens": 498,
+          "previous_prefix_tokens": 498
+        },
+        "checkpoint": {
+          "prompt": 512,
+          "checked": [
+            [
+              507,
+              507,
+              498
+            ],
+            [
+              479,
+              479,
+              498
+            ]
+          ],
+          "restored": [
+            480,
+            480
+          ]
+        },
+        "sampled_ids": [
+          9764,
+          728,
+          944,
+          1472,
+          411,
+          2923,
+          539,
+          2923,
+          13,
+          271,
+          332,
+          27382,
+          7520,
+          279,
+          5215,
+          364,
+          4202,
+          417,
+          64700,
+          271,
+          760,
+          8306,
+          13513,
+          513,
+          25,
+          357,
+          82911,
+          570,
+          11,
+          417,
+          21402,
+          396
+        ],
+        "answer": "Let me work through this step by step.\n\n**Identifying the pattern for entry B:**\n\nThe opening codes are: A=oak, B=bir",
+        "finish": "length",
+        "prompt_tokens": 512,
+        "completion_tokens": 32,
+        "cached_tokens": 480,
+        "timings": {
+          "cache_n": 480,
+          "prompt_n": 32,
+          "prompt_ms": 2701.6,
+          "prompt_per_token_ms": 84.424,
+          "prompt_per_second": 11.8,
+          "predicted_n": 32,
+          "predicted_ms": 5846.4,
+          "predicted_per_token_ms": 182.7,
+          "predicted_per_second": 5.5,
+          "draft_n": 0,
+          "draft_n_accepted": 0
+        }
+      }
+    },
+    "plan_sha256": "5e97618a970a3ad97abb0ef25d1a4e14b3d2a1e89df0b627987218341de0fda0",
+    "server_log_sha256": "8a933c9a4318c4872824f21be8a1f285f60a6d190e22eadb757be135e0aa4c14"
+  },
+  "service": {
+    "ctx512-exact": {
+      "request_sha256": "f07480502d67af495c59bd32c282ab07c25935b913e8b6881457436ace8f8e2e",
+      "sse_sha256": "0dac646647bfb8df3d7d4600acbde8b71e2932903455eb4f065b500afb6054d6",
+      "bridge_sha256": "6fe7cfe5fc9fe5dcff40fa39dc4f75cf06a36fadec301ee997da99e3c03acb40",
+      "max_tokens": 32,
+      "sampled_ids": [
+        27775,
+        383,
+        279,
+        72187,
+        11,
+        4202,
+        417,
+        682,
+        25,
+        271,
+        12,
+        2972,
+        49573,
+        1970,
+        25,
+        417,
+        283,
+        14804,
+        329,
+        332,
+        198,
+        12,
+        2972,
+        35095,
+        1970,
+        25,
+        417,
+        283,
+        57894,
+        294,
+        332,
+        248046
+      ],
+      "answer": "Based on the bulletin, entry B has:\n\n- **Opening code: B = birch**\n- **Closing code: B = garnet**",
+      "finish": "stop",
+      "prompt_tokens": 512,
+      "completion_tokens": 32,
+      "cached_tokens": 0,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 512,
+        "prompt_ms": 37598.4,
+        "prompt_per_token_ms": 73.434,
+        "prompt_per_second": 13.6,
+        "predicted_n": 32,
+        "predicted_ms": 5725.6,
+        "predicted_per_token_ms": 178.927,
+        "predicted_per_second": 5.6,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      }
+    },
+    "ctx512-diagnostic": {
+      "request_sha256": "f610ee7c69b6d1c10ef5f7e828ff04c77b886d5e8dd87e6b5fb2aed83d738503",
+      "sse_sha256": "e7fc244bc7023f4ec65fd7bdd2f4f753baf1f329373fc5e5dbb5d886af64d9d5",
+      "bridge_sha256": "480019a9220bb7f4c71af05b3f751a021cb608c3e6d31d6dad1f12a0ad4eb04f",
+      "max_tokens": 128,
+      "sampled_ids": [
+        27775,
+        383,
+        279,
+        72187,
+        11,
+        4202,
+        417,
+        682,
+        25,
+        271,
+        12,
+        2972,
+        49573,
+        1970,
+        25,
+        417,
+        283,
+        14804,
+        329,
+        332,
+        198,
+        12,
+        2972,
+        35095,
+        1970,
+        25,
+        417,
+        283,
+        57894,
+        294,
+        332,
+        248046
+      ],
+      "answer": "Based on the bulletin, entry B has:\n\n- **Opening code: B = birch**\n- **Closing code: B = garnet**",
+      "finish": "stop",
+      "prompt_tokens": 512,
+      "completion_tokens": 32,
+      "cached_tokens": 0,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 512,
+        "prompt_ms": 38854.2,
+        "prompt_per_token_ms": 75.887,
+        "prompt_per_second": 13.2,
+        "predicted_n": 32,
+        "predicted_ms": 6130.4,
+        "predicted_per_token_ms": 191.575,
+        "predicted_per_second": 5.2,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      }
+    }
+  }
+}

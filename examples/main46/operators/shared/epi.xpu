@@ -1,0 +1,110 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+// Scalar SiLU polynomial reused from stream16_silu_peak.xpu.
+#include "xpu/kernel/cluster_header.h"
+
+
+namespace {
+constexpr unsigned lanes = 8;
+constexpr float magic = 12582912.0f, log2e = 1.4426950408889634f;
+constexpr float ln2_hi = 0.693145751953125f, ln2_lo = 1.428606765330187e-6f;
+
+#define EP_INLINE static __device__ __attribute__((always_inline)) inline
+#define EP_LOCAL __local__ __attribute__((aligned(64)))
+
+EP_INLINE unsigned bits(float value) {
+    unsigned word;
+    __builtin_memcpy(&word, &value, sizeof(word));
+    return word;
+}
+
+EP_INLINE float from_bits(unsigned word) {
+    float value;
+    __builtin_memcpy(&value, &word, sizeof(value));
+    return value;
+}
+
+// Match the order and constants of the archived v0.3 epilogue.
+EP_INLINE float scalar_decay(float distance) {
+    if (distance >= 87.0f) return 0.0f;
+    const float rounded = magic + distance * log2e;
+    const float n = rounded - magic;
+    const float x = (n * ln2_hi - distance) + n * ln2_lo;
+    float t = 1.f / 40320;
+    t = t * x + 1.f / 5040;
+    t = t * x + 1.f / 720;
+    t = t * x + 1.f / 120;
+    t = t * x + 1.f / 24;
+    t = t * x + 1.f / 6;
+    t = t * x + 0.5f;
+    t = t * x + 1.f;
+    t = t * x + 1.f;
+    return t * from_bits(0x3f800000U - ((bits(rounded) & 255U) << 23));
+}
+
+EP_INLINE float product(float gate, float up) {
+    const float d = scalar_decay(gate < 0.0f ? gate * -1.0f : gate);
+    const float normal = 1.0f + d;
+    float estimate = from_bits(0x7ef311c3U - bits(normal));
+    estimate *= 2.0f - normal * estimate;
+    estimate *= 2.0f - normal * estimate;
+    estimate *= 2.0f - normal * estimate;
+    estimate *= 2.0f - normal * estimate;
+    const float numerator = gate < 0.0f ? gate * d : gate;
+    return (numerator * estimate) * up;
+}
+
+
+}
+
+#include "../kl1_rows12/common.h"
+namespace {
+ROWS_INLINE bool disjoint(unsigned long long a,unsigned an,unsigned long long b,unsigned bn) {
+    if ((a>>32)!=(b>>32)) return true;
+    const unsigned x=static_cast<unsigned>(a), y=static_cast<unsigned>(b);
+    return x<y ? y-x>=an : x-y>=bn;
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+    _global_ptr_ const float *input, _global_ptr_ const float *x,
+    _global_ptr_ const float *gate, _global_ptr_ float *out, unsigned mode) {
+    const unsigned worker=rows12::worker();
+    if (worker>=64 || mode>1 || (!mode && worker>=32)) return;
+    const unsigned in_bytes=mode ? 8192 : 4096, out_bytes=mode ? 8192 : 2048;
+    if (!rows12::aperture(input,in_bytes) || !rows12::aperture(x,8192) ||
+        !rows12::aperture(gate,8192) || !rows12::aperture(out,out_bytes)) return;
+    const auto a=reinterpret_cast<unsigned long long>(input);
+    const auto b=reinterpret_cast<unsigned long long>(x);
+    const auto c=reinterpret_cast<unsigned long long>(gate);
+    const auto d=reinterpret_cast<unsigned long long>(out);
+    if (!disjoint(d,out_bytes,a,in_bytes) || !disjoint(d,out_bytes,b,8192) ||
+        !disjoint(d,out_bytes,c,8192)) return;
+    ROWS_LOCAL float left[256], right[256], result[32];
+    if (!mode) {
+        GM2LM(input+worker*16,left,64);
+        GM2LM(input+512+worker*16,right,64);
+        for (unsigned i=0;i<16;++i) {
+            const float y=product(left[i],right[i]);
+            result[i]=(bits(y)&0x7fffffffU) ? y : 0.0f;
+        }
+        LM2GM(result,out+worker*16,64);
+        return;
+    }
+    float sum=0.0f;
+    for (unsigned k=0;k<2048;k+=256) {
+        GM2LM(x+k,left,1024);
+        GM2LM(gate+k,right,1024);
+        for (unsigned i=0;i<256;++i) sum=sum+left[i]*right[i];
+    }
+    const float decay=scalar_decay(sum<0.0f ? -sum : sum);
+    const float normal=1.0f+decay;
+    float estimate=from_bits(0x7ef311c3U-bits(normal));
+    for (unsigned i=0;i<4;++i) estimate*=2.0f-normal*estimate;
+    const float sigmoid=sum<0.0f ? decay*estimate : estimate;
+    GM2LM(input+worker*32,left,128);
+    for (unsigned i=0;i<32;++i) {
+        const float y=left[i]*sigmoid;
+        result[i]=(bits(y)&0x7fffffffU) ? y : 0.0f;
+    }
+    LM2GM(result,out+worker*32,128);
+}

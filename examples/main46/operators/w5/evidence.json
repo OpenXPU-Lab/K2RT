@@ -1,0 +1,60 @@
+{
+  "device": "K200 PD0",
+  "diagnostic_only": true,
+  "graph_ns": [
+    9619397,
+    9621352,
+    9620889
+  ],
+  "hbm_bytes": {
+    "after-allocation": [
+      48103424,
+      0
+    ],
+    "after-binding": [
+      49152000,
+      0
+    ],
+    "before-open": [
+      0,
+      0
+    ]
+  },
+  "images_csv_sha256": "3e1820fa87ccfcb2fd705d6a33a05f9ab0292741d90525f3ad7cbe8b0dcc0612",
+  "independent_reference_sha256": "2b01c420a52bccd525b3753e91120838f1cb7e3ac08653a56e3d007b665bb86a",
+  "launches": 33,
+  "original_ggml_output": [
+    {
+      "different_words": 2010,
+      "max_abs": 1.430511474609375e-06,
+      "rel_l2": 1.5848889609237744e-06,
+      "words": 2048
+    },
+    {
+      "different_words": 1990,
+      "max_abs": 8.642673492431641e-07,
+      "rel_l2": 1.1610483142781128e-06,
+      "words": 2048
+    },
+    {
+      "different_words": 1991,
+      "max_abs": 1.4156103134155273e-06,
+      "rel_l2": 1.2103409791637926e-06,
+      "words": 2048
+    }
+  ],
+  "projection_exact_bytes": {
+    "ba": 768,
+    "baux": 1728,
+    "bp": 3145728,
+    "bq": 393216,
+    "faux": 960,
+    "fp": 9437184,
+    "fq": 196608,
+    "qkvz": 147456,
+    "y": 24576
+  },
+  "replay_sha256": "7a76cb9255480f37fb227322d1e78fbe2ac029d0e074e2c96b5088b5e2cd02e2",
+  "scope": "L10 fixed t02 x with continuous state and history",
+  "waits": 3
+}

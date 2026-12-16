@@ -18,7 +18,8 @@ from types import MappingProxyType
 from compiler.v04.commands import BUFFER, U32, Kernel, Launch, Signature, View, Wait, check_launch
 from tensor.kl1_hpc_mlp32 import lower
 
-from .native import Arg, GraphCommand, GraphCycle, Handle, I32, Image, Native, U8, U32 as CU32, U64
+from .native17 import Native17, Image17 as _Image17, GraphCommand17 as _GraphCommand17, _check_layout
+from .native import GraphCycle, Handle, I32, U32 as CU32, U64
 
 
 H, I = lower.H, lower.I
@@ -118,28 +119,7 @@ def _short_launch(pd, role, image, fields, data):
     return Launch(pd, kernel, values)
 
 
-class _Image17(c.Structure):
-    _fields_ = [*Image._fields_[:-1], ("kinds", U8 * 17)]
-
-
-class _GraphCommand17(c.Structure):
-    _fields_ = [*GraphCommand._fields_[:-1], ("args", Arg * 17)]
-
-
-def _check_layout():
-    if (c.sizeof(Arg), c.sizeof(_Image17), c.sizeof(_GraphCommand17), _GraphCommand17.args.offset) != (32, 56, 600, 56):
-        raise RuntimeError("incompatible SD17 native layout")
-
-
-class _SD17Native(Native):
-    image_type = _Image17
-    graph_command_type = _GraphCommand17
-    arg_slots = 17
-
-    def __init__(self, library):
-        _check_layout()
-        super().__init__(library, replay=True, sdnn=True, mixed=True)
-
+class _SD17Native(Native17):
     def verify_abi(self, digest):
         if digest != MEASURED_NATIVE_SHA:
             attestation = getattr(self.lib, "k2rt_v04_mlp35_abi", None)

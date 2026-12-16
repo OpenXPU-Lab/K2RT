@@ -1,0 +1,143 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned block_size = 256, group_size = 32, panel_words = 256;
+constexpr unsigned sign=0x80000000U, mag=0x7fffffffU, inf=0x7f800000U, hidden=0x800000U;
+
+ROWS_INLINE bool apart(unsigned long long a, unsigned an, unsigned long long b, unsigned bn) {
+    return a < b ? b-a >= an : a-b >= bn;
+}
+
+ROWS_INLINE unsigned normalize(unsigned bits, int &exponent) {
+    const unsigned field = bits >> 23;
+    unsigned significand = bits & (hidden-1);
+    exponent = field ? static_cast<int>(field)-127 : -126;
+    if (field) return significand | hidden;
+    while (significand < hidden) {
+        significand <<= 1;
+        --exponent;
+    }
+    return significand;
+}
+
+// Exact binary32 division of two finite nonzero words, with RNE at the
+// normal/subnormal boundary. Remainder always fits 25 bits.
+ROWS_INLINE unsigned divide(unsigned numerator, unsigned denominator) {
+    int left, right;
+    unsigned a = normalize(numerator & mag, left), b = normalize(denominator & mag, right);
+    int exponent = left - right;
+    if (a < b) { a <<= 1; --exponent; }
+    const unsigned polarity = (numerator ^ denominator) & sign;
+    if (exponent > 127) return polarity | inf;
+    if (exponent < -150) return polarity;
+    unsigned remainder = a - b;
+    if (exponent == -150) return polarity | (remainder != 0);
+    const bool normal = exponent >= -126;
+    const int fraction_bits = normal ? 23 : exponent + 149;
+    unsigned quotient = 1;
+    for (int j=0; j<fraction_bits; ++j) {
+        remainder <<= 1;
+        const unsigned bit = remainder >= b;
+        quotient = (quotient << 1) | bit;
+        remainder -= bit ? b : 0;
+    }
+    const unsigned twice = remainder << 1;
+    quotient += twice > b || (twice == b && (quotient & 1U));
+    if (!normal) return polarity | quotient;
+    return polarity | ((static_cast<unsigned>(exponent+126) << 23) + quotient);
+}
+
+ROWS_INLINE unsigned peak(const unsigned *block) {
+    unsigned largest = 0;
+    for (unsigned j=0; j<256; ++j) {
+        const unsigned value = block[j];
+        if ((value & mag) > (largest & mag)) largest = value;
+    }
+    return largest;
+}
+
+ROWS_INLINE unsigned inverse_scale(unsigned maximum) {
+    if (!(maximum & mag)) return 0;
+    if ((maximum & mag) >= inf) return inf;
+    return divide(0xc2fe0000U, maximum);  // -127.f / signed peak
+}
+
+ROWS_INLINE int digit(unsigned raw, unsigned inverse) {
+    if (!inverse || (inverse & mag) >= inf || !(raw & mag)) return 0;
+    if ((raw & mag) < hidden) {
+        // Rescale both operands so a finite subnormal input survives KL1
+        // FTZ. With a smaller inverse its digit would be exactly zero.
+        if (((inverse & mag) >> 23) <= 24U) return 0;
+        int exp;
+        const unsigned sig = normalize(raw & mag, exp);
+        raw = (raw & sign) | (static_cast<unsigned>(exp+151) << 23) | (sig & (hidden-1));
+        inverse -= 24U << 23;
+    }
+    const float product = rows12::value(raw) * rows12::value(inverse);
+    const unsigned rounded = rows12::word(product + 12582912.0f);
+    const int value = static_cast<int>(rounded & 0x7fffffU) - 0x400000;
+    return value > 127 ? 127 : value;
+}
+
+
+ROWS_INLINE unsigned gain(unsigned inverse) {
+    return !inverse ? 0 : (inverse & mag) >= inf ? 0x7fc00000U : divide(0x3f800000U,inverse);
+}
+} // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *x, _global_ptr_ unsigned *q,
+        _global_ptr_ unsigned *aux, unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker();
+    if (worker >= 64 || !((k == 2048 && n == 12288) || (k == 4096 && n == 2048))) return;
+    const unsigned blocks = k / block_size, groups = k / group_size;
+    const unsigned xb = k * sizeof(unsigned), qb = groups * panel_words * sizeof(unsigned);
+    const unsigned aux_words = blocks * 9, ab = ((aux_words + 15) & ~15U) * sizeof(unsigned);
+    const auto a = reinterpret_cast<unsigned long long>(x);
+    const auto b = reinterpret_cast<unsigned long long>(q);
+    const auto c = reinterpret_cast<unsigned long long>(aux);
+    if (!rows12::aperture(x,xb) || !rows12::aperture(q,qb) || !rows12::aperture(aux,ab) ||
+        !apart(a,xb,b,qb) || !apart(a,xb,c,ab) || !apart(b,qb,c,ab)) return;
+
+    ROWS_LOCAL unsigned block[block_size], panel[panel_words], sector[16];
+    for (unsigned gid = worker; gid < groups; gid += 64) {
+        const unsigned bid = gid >> 3, first = (gid & 7U) * group_size;
+        GM2LM(x + bid * block_size, block, sizeof block);
+        const unsigned inverse = inverse_scale(peak(block));
+        for (unsigned word = 0; word < 8; ++word) {
+            unsigned packed = 0;
+            for (unsigned j = 0; j < 4; ++j)
+                packed |= (static_cast<unsigned>(digit(block[first + word*4 + j],inverse)) & 255U) << (j*8);
+            for (unsigned row = 0; row < 32; ++row) panel[row*8 + word] = packed;
+        }
+        LM2GM(panel, q + gid * panel_words, sizeof panel);
+    }
+
+    // Each aux writer owns one complete DMA sector. Reuse the input block
+    // between neighboring sums. Mixed gain/sum and zero tail share no writes.
+    if (worker >= ab / 64) return;
+    unsigned last_bid = blocks, inverse = 0;
+    for (unsigned j = 0; j < 16; ++j) {
+        const unsigned lane = worker*16 + j;
+        sector[j] = 0;
+        if (lane >= aux_words) continue;
+        const bool is_gain = lane < blocks;
+        const unsigned gid = is_gain ? 0 : lane - blocks;
+        const unsigned bid = is_gain ? lane : gid >> 3;
+        if (last_bid != bid) {
+            GM2LM(x + bid*block_size, block, sizeof block);
+            inverse = inverse_scale(peak(block));
+            last_bid = bid;
+        }
+        if (is_gain) {
+            sector[j] = gain(inverse);
+        } else {
+            int sum = 0;
+            const unsigned first = (gid & 7U)*group_size;
+            for (unsigned i = 0; i < group_size; ++i) sum += digit(block[first+i],inverse);
+            sector[j] = static_cast<unsigned>(sum);
+        }
+    }
+    LM2GM(sector, aux + worker*16, sizeof sector);
+}

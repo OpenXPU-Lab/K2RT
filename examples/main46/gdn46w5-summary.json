@@ -1,0 +1,149 @@
+{
+  "diagnostic_only": true,
+  "exit_sha256": "3b52ebb6214e388f0ab006ee3bed3e4a874aa9c5346dc595e872682bfbbb2d1a",
+  "graph_ns": [
+    9619397,
+    9621352,
+    9620889
+  ],
+  "hbm": {
+    "after-allocation": [
+      48103424,
+      0
+    ],
+    "after-binding": [
+      49152000,
+      0
+    ],
+    "before-open": [
+      0,
+      0
+    ]
+  },
+  "launches": 33,
+  "logical_reads": 162,
+  "physical_reads": 168,
+  "precision": [
+    {
+      "ba": {
+        "different_words": 0,
+        "max_abs": 0.0,
+        "rel_l2": 0.0,
+        "words": 64
+      },
+      "mid": {
+        "different_words": 2182,
+        "max_abs": 1.1920928955078125e-07,
+        "rel_l2": 7.96797100612226e-08,
+        "words": 4096
+      },
+      "original": {
+        "different_words": 2010,
+        "max_abs": 1.430511474609375e-06,
+        "rel_l2": 1.5848889609237744e-06,
+        "words": 2048
+      },
+      "out": {
+        "different_words": 0,
+        "max_abs": 0.0,
+        "rel_l2": 0.0,
+        "words": 2048
+      },
+      "qkvz": {
+        "different_words": 0,
+        "max_abs": 0.0,
+        "rel_l2": 0.0,
+        "words": 12288
+      },
+      "state_original": {
+        "different_words": 324437,
+        "max_abs": 4.470348358154297e-08,
+        "rel_l2": 5.758410492995367e-08,
+        "words": 524288
+      }
+    },
+    {
+      "ba": {
+        "different_words": 0,
+        "max_abs": 0.0,
+        "rel_l2": 0.0,
+        "words": 64
+      },
+      "mid": {
+        "different_words": 2143,
+        "max_abs": 1.1920928955078125e-07,
+        "rel_l2": 7.908009060247388e-08,
+        "words": 4096
+      },
+      "original": {
+        "different_words": 1990,
+        "max_abs": 8.642673492431641e-07,
+        "rel_l2": 1.1610483142781128e-06,
+        "words": 2048
+      },
+      "out": {
+        "different_words": 0,
+        "max_abs": 0.0,
+        "rel_l2": 0.0,
+        "words": 2048
+      },
+      "qkvz": {
+        "different_words": 0,
+        "max_abs": 0.0,
+        "rel_l2": 0.0,
+        "words": 12288
+      },
+      "state_original": {
+        "different_words": 401022,
+        "max_abs": 7.450580596923828e-08,
+        "rel_l2": 8.266234331253658e-08,
+        "words": 524288
+      }
+    },
+    {
+      "ba": {
+        "different_words": 0,
+        "max_abs": 0.0,
+        "rel_l2": 0.0,
+        "words": 64
+      },
+      "mid": {
+        "different_words": 2434,
+        "max_abs": 1.1920928955078125e-07,
+        "rel_l2": 9.910355947144589e-08,
+        "words": 4096
+      },
+      "original": {
+        "different_words": 1991,
+        "max_abs": 1.4156103134155273e-06,
+        "rel_l2": 1.2103409791637926e-06,
+        "words": 2048
+      },
+      "out": {
+        "different_words": 0,
+        "max_abs": 0.0,
+        "rel_l2": 0.0,
+        "words": 2048
+      },
+      "qkvz": {
+        "different_words": 0,
+        "max_abs": 0.0,
+        "rel_l2": 0.0,
+        "words": 12288
+      },
+      "state_original": {
+        "different_words": 433167,
+        "max_abs": 8.940696716308594e-08,
+        "rel_l2": 1.0180349624894211e-07,
+        "words": 524288
+      }
+    }
+  ],
+  "projection_partial_words": 3145728,
+  "receipt_sha256": "129fe22f205c9517b656cd226709fefc6b2525404c5fb170f0b81d39bade2eab",
+  "replay_sha256": "7a76cb9255480f37fb227322d1e78fbe2ac029d0e074e2c96b5088b5e2cd02e2",
+  "report_sha256": "40d2048839e69bddf62eb10138d84c35d4ec0482e1a75874b29467f46eaba27f",
+  "same_order_state_words": 1572864,
+  "scope": "L10 original Q5_K codes W8 expanded, full three-step GDN same owner, fixed real attention inputs",
+  "waits": 3
+}

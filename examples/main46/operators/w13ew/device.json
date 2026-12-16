@@ -1,0 +1,81 @@
+{
+  "exit_sha256": "ce8edfff5a964d8c74d3125830f978e08aee7629c45351ffdf055d5205cf03ea",
+  "hbm": {
+    "after-allocation": [
+      6291456,
+      0
+    ],
+    "after-binding": [
+      6553600,
+      0
+    ],
+    "before-open": [
+      0,
+      0
+    ]
+  },
+  "host": {
+    "ab_ratio_median": 2.7264937706596895,
+    "ba_ratio_median": 2.467511876302338,
+    "k200_win": 0,
+    "median": {
+      "cpu_ns": 268636.5,
+      "device_ns": 694971.0,
+      "download_ns": 19791.0,
+      "graph_ns": 648326.0,
+      "upload_ns": 26076.0
+    },
+    "paired_ratio_median": 2.582101477642305,
+    "samples": 36
+  },
+  "launches": 108,
+  "layers": {
+    "2": {
+      "ab_ratio_median": 2.7149721180837605,
+      "ba_ratio_median": 2.471925453025902,
+      "k200_win": 0,
+      "median": {
+        "cpu_ns": 273372.0,
+        "device_ns": 695744.0,
+        "download_ns": 19791.0,
+        "graph_ns": 648548.5,
+        "upload_ns": 26156.5
+      },
+      "paired_ratio_median": 2.562037976616841,
+      "samples": 12
+    },
+    "34": {
+      "ab_ratio_median": 2.7264937706596895,
+      "ba_ratio_median": 2.4937841544644446,
+      "k200_win": 0,
+      "median": {
+        "cpu_ns": 272960.5,
+        "device_ns": 696045.0,
+        "download_ns": 20064.0,
+        "graph_ns": 648231.5,
+        "upload_ns": 26126.5
+      },
+      "paired_ratio_median": 2.56587847384245,
+      "samples": 12
+    },
+    "38": {
+      "ab_ratio_median": 2.7051415160486822,
+      "ba_ratio_median": 2.418929520166697,
+      "k200_win": 0,
+      "median": {
+        "cpu_ns": 265013.0,
+        "device_ns": 693243.0,
+        "download_ns": 19597.0,
+        "graph_ns": 647613.5,
+        "upload_ns": 25889.5
+      },
+      "paired_ratio_median": 2.6179531185025424,
+      "samples": 12
+    }
+  },
+  "precision": "all CPU and device outputs exactly compare to their frozen respective oracles",
+  "reads": 552,
+  "receipt_sha256": "5cf1e7ebb2bb3777c0ab205f91467e676a7e4867c596bde8fe65c4ba569a1db7",
+  "scenario": "L2/34/38 t02 nine cases, Q4_K affine W13/EW on original signed Q8_K, CPU4 versus F32 H2D + two device launches + single wait + Y D2H",
+  "waits": 54
+}

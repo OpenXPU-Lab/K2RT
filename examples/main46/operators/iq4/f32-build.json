@@ -1,0 +1,9 @@
+{
+  "encode": {
+    "decoded_words": 902,
+    "elf_sha256": "96e2000c96450d2f2463edcbe62b46e2b6ea06a4a94f35079a36f3a40f543164",
+    "image_bytes": 3608,
+    "image_sha256": "899b091cbc03d0fda534fe7c3314ca955b6490302a229e12d604ca8878089ad4",
+    "symbol": "k2rt46_f32_q8k_pad320"
+  }
+}

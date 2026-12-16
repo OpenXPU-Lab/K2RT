@@ -1,0 +1,38 @@
+{
+  "encode": {
+    "clusters": 4,
+    "cores": 16,
+    "elf_sha256": "2de64c0cddf5514f0c853188ee9f8b23882a599cb1c5155fda415738182e45c7",
+    "engine": "cl",
+    "loader_bytes": 4480,
+    "loader_sha256": "4e9c56fe1eb9a69b616963154307b9757c75513045bc0efe4fc327635ba6f39e",
+    "pc": 0,
+    "raw_bytes": 4424,
+    "raw_sha256": "abee73fa53a4ee4d691f140ac20abbac86b3ce58ce602a34198a47274f642b41",
+    "symbol": "k2rt46_q8_stream_encode"
+  },
+  "ordered": {
+    "clusters": 4,
+    "cores": 8,
+    "elf_sha256": "5b076595374fea94f34f59bded5295d2c89394b6b8ba22ed23889ecafa103c3c",
+    "engine": "sdnn",
+    "loader_bytes": 6592,
+    "loader_sha256": "fe8cd87b9c21ea3c65bae052d69b831e16b086406aa75fead5c7b1f3a0a70258",
+    "pc": 0,
+    "raw_bytes": 6572,
+    "raw_sha256": "972a65ccbf7cc914927a314be2b305f24ac075259dd2e9e3abcda23c7d930e03",
+    "symbol": "k2rt44_q8_0_w8_stream_m1"
+  },
+  "epi": {
+    "clusters": 4,
+    "cores": 16,
+    "elf_sha256": "a827a415dd871d7a39f0a30bc875c3e7ecad0ec3272ee9ef465a162b7bdc9778",
+    "engine": "cl",
+    "loader_bytes": 3584,
+    "loader_sha256": "7511147d3c31ed57a1cae28e9fc75a95613a56aae45d6a6d28cbf794a83294d2",
+    "pc": 0,
+    "raw_bytes": 3544,
+    "raw_sha256": "f41f1150907040a3bc224e57a8bbb733900fcf34548d282ce79217e16a49abdf",
+    "symbol": "k2rt46_shared_epi"
+  }
+}

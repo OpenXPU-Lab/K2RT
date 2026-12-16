@@ -1,0 +1,307 @@
+{
+  "contract": "iq4xs.q8k.w8.k32-partial.k256-left-fold.m1.v1",
+  "design_sha256": "a7e3a7cc6704112d9b56b647c8f3c17d8a491fc6ec52a455423313c27fdd4608",
+  "exit_sha256": "efdcc904677d9b1ffafd4ce913d071c64e3e9b5961d66ea29b058690b3bedae0",
+  "guarded_reads": 616,
+  "hardware": {
+    "native": "c9ba3811e6b3291143d6a2f835883aab22db8b3281142ba901548bfe0a80c304",
+    "owner": "0de64c1a01716e52fd7aad35e34c413812c40d646e4dd60a0a91f86950440e8f",
+    "xre": "9eb81f80bf6be8c9d003afe27c4ecefa6aa50db4c92b0d3f9f2973dd721c09a0"
+  },
+  "images": {
+    "activation": {
+      "arg_kinds": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "cluster_count": 4,
+      "core_count": 16,
+      "engine": "cl",
+      "image_sha256": "737b7d9b9dad6f3b6dc0346d9e4daf5f554cf2615a9e943d71d6626d90aeee0a",
+      "pc": 0,
+      "symbol": "k2rt45_iq4_activation"
+    },
+    "ew": {
+      "arg_kinds": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "cluster_count": 4,
+      "core_count": 8,
+      "engine": "sdnn",
+      "image_sha256": "45a6da83af3e4825cfbee149764aacb35c09b600fb7ef4cbc8fa97a983334e7c",
+      "pc": 0,
+      "symbol": "k2rt46_iq4_w8_ew_m1"
+    },
+    "fold": {
+      "arg_kinds": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "cluster_count": 4,
+      "core_count": 16,
+      "engine": "cl",
+      "image_sha256": "fabf23dd35c37f38c11d176d22d4838fda73046c61f965944065f37f40e2e769",
+      "pc": 0,
+      "symbol": "k2rt45_iq4_fold"
+    },
+    "probe": {
+      "arg_kinds": [
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "cluster_count": 4,
+      "core_count": 8,
+      "engine": "sdnn",
+      "image_sha256": "25581d4d6f8a3127e8ea75d40846ea0a929e0894d4f501bdd5999df45dc1b768",
+      "pc": 0,
+      "symbol": "k2rt45_iq4_probe"
+    }
+  },
+  "interval": "resident-submit-to-tail-wait",
+  "peak_bytes": [
+    45350912,
+    0
+  ],
+  "receipt_sha256": "86c4b1cd42108ac26ecef2b5b651484e3b2a8cbfd3416c918d34312aaebaed6d",
+  "replay_sha256": "5738e3a40951c002868752d872344f6ea8f5596d0efc6454e0eddcfe9a775262",
+  "report_sha256": "4c0c4d7a429b0f35c4fd06e7977f21122567418b2cf1021e7dc6cc82cf25ef5c",
+  "schema": "k2rt.iq46ew.component-portfolio.v1",
+  "scope": "pd0-component-only",
+  "shapes": {
+    "out": {
+      "k": 4096,
+      "n": 2048,
+      "pairs": [
+        {
+          "a": 930064,
+          "a_core": 875558,
+          "b": 567663,
+          "b_core": 486804,
+          "order": "BA",
+          "step": 1
+        },
+        {
+          "a": 931712,
+          "a_core": 877265,
+          "b": 525813,
+          "b_core": 486478,
+          "order": "AB",
+          "step": 1
+        },
+        {
+          "a": 970828,
+          "a_core": 886640,
+          "b": 530878,
+          "b_core": 489981,
+          "order": "AB",
+          "step": 1
+        },
+        {
+          "a": 934214,
+          "a_core": 880665,
+          "b": 540472,
+          "b_core": 487916,
+          "order": "BA",
+          "step": 1
+        },
+        {
+          "a": 928663,
+          "a_core": 874972,
+          "b": 539246,
+          "b_core": 486712,
+          "order": "AB",
+          "step": 2
+        },
+        {
+          "a": 931992,
+          "a_core": 878623,
+          "b": 539398,
+          "b_core": 487325,
+          "order": "BA",
+          "step": 2
+        },
+        {
+          "a": 927214,
+          "a_core": 873186,
+          "b": 525956,
+          "b_core": 486500,
+          "order": "BA",
+          "step": 2
+        },
+        {
+          "a": 920187,
+          "a_core": 876490,
+          "b": 539982,
+          "b_core": 487251,
+          "order": "AB",
+          "step": 2
+        },
+        {
+          "a": 935155,
+          "a_core": 880881,
+          "b": 526915,
+          "b_core": 487377,
+          "order": "BA",
+          "step": 3
+        },
+        {
+          "a": 931358,
+          "a_core": 877305,
+          "b": 538612,
+          "b_core": 486977,
+          "order": "AB",
+          "step": 3
+        },
+        {
+          "a": 921474,
+          "a_core": 879316,
+          "b": 540885,
+          "b_core": 486870,
+          "order": "AB",
+          "step": 3
+        },
+        {
+          "a": 930190,
+          "a_core": 876097,
+          "b": 526895,
+          "b_core": 486364,
+          "order": "BA",
+          "step": 3
+        }
+      ],
+      "planes": {
+        "d": "8bed03e61b40d50638fd8a6fbb83ab38d8734c29016a3da871f92e87b030d31b",
+        "m": "6b54c0d2ec3a3a27527fd653aba7ace76080bc489a5ca297cb49773405ec6f52",
+        "s": "9884cde586811e45e6d5f8a5216555ba4f7dcd5c8816cc065a17f278865d413c",
+        "w": "fa73452d06f39f06168bf78fa0a9c42e4d87de7fa55b893ccc2235af275805b2"
+      },
+      "weight_sha256": "601e07d1d954ecd545e936787dfb93cb912abc1c3e9b190f346d7cde11897edc"
+    },
+    "qkvz": {
+      "k": 2048,
+      "n": 12288,
+      "pairs": [
+        {
+          "a": 2387710,
+          "a_core": 2315178,
+          "b": 1248775,
+          "b_core": 1158571,
+          "order": "AB",
+          "step": 1
+        },
+        {
+          "a": 2335043,
+          "a_core": 2272556,
+          "b": 1228384,
+          "b_core": 1159948,
+          "order": "BA",
+          "step": 1
+        },
+        {
+          "a": 2366677,
+          "a_core": 2296213,
+          "b": 1235016,
+          "b_core": 1164134,
+          "order": "BA",
+          "step": 1
+        },
+        {
+          "a": 2368801,
+          "a_core": 2300057,
+          "b": 1230157,
+          "b_core": 1159159,
+          "order": "AB",
+          "step": 1
+        },
+        {
+          "a": 2334784,
+          "a_core": 2271509,
+          "b": 1229924,
+          "b_core": 1159487,
+          "order": "BA",
+          "step": 2
+        },
+        {
+          "a": 2365466,
+          "a_core": 2296824,
+          "b": 1230888,
+          "b_core": 1159698,
+          "order": "AB",
+          "step": 2
+        },
+        {
+          "a": 2368173,
+          "a_core": 2300595,
+          "b": 1233528,
+          "b_core": 1163240,
+          "order": "AB",
+          "step": 2
+        },
+        {
+          "a": 2369583,
+          "a_core": 2298993,
+          "b": 1229877,
+          "b_core": 1159147,
+          "order": "BA",
+          "step": 2
+        },
+        {
+          "a": 2372848,
+          "a_core": 2302882,
+          "b": 1235164,
+          "b_core": 1164175,
+          "order": "AB",
+          "step": 3
+        },
+        {
+          "a": 2373151,
+          "a_core": 2300689,
+          "b": 1227713,
+          "b_core": 1159497,
+          "order": "BA",
+          "step": 3
+        },
+        {
+          "a": 2364964,
+          "a_core": 2294828,
+          "b": 1233278,
+          "b_core": 1160261,
+          "order": "BA",
+          "step": 3
+        },
+        {
+          "a": 2372721,
+          "a_core": 2302104,
+          "b": 1228372,
+          "b_core": 1159281,
+          "order": "AB",
+          "step": 3
+        }
+      ],
+      "planes": {
+        "d": "ec89c36cf71778d0a83d3fe2a531b6a1a6746a98785d4f8d2587842cb644b6ff",
+        "m": "57591748ae4113a7843c42cec554eae6c90ca635a07fba986b0f0a7883a54c38",
+        "s": "a07ca35f5cec221b7bf1142f6bd02bf1f891e7e9fba43a7df441ce5793550db0",
+        "w": "a195bf039214644ac318e1485429ed56045a71c40b66a9e9be5fa69ed9be202e"
+      },
+      "weight_sha256": "a758fee9a6c133a629a55f9986cf89c5c8a1e58d003fbacbf5135850cbfd31d0"
+    }
+  },
+  "untouched_b_p_calls": 30
+}

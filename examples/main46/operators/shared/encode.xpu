@@ -1,0 +1,99 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "xpu/kernel/cluster_header.h"
+#include "../kl1_rows12/common.h"
+
+namespace {
+// Binary32 RNE division for positive normal input and result.
+ROWS_INLINE unsigned divide_rn(unsigned numerator, unsigned denominator) {
+    unsigned remainder=(numerator&0x7fffffU)|0x800000U;
+    const unsigned divisor=(denominator&0x7fffffU)|0x800000U;
+    unsigned exponent=((numerator>>23)&255U)+127U-((denominator>>23)&255U);
+    if (remainder<divisor) {
+        remainder<<=1;
+        --exponent;
+    }
+    remainder-=divisor;
+    unsigned quotient=1;
+    for (unsigned bit=0;bit<23;++bit) {
+        remainder<<=1;
+        quotient<<=1;
+        if (remainder>=divisor) {
+            remainder-=divisor;
+            quotient|=1U;
+        }
+    }
+    const unsigned doubled=remainder<<1;
+    quotient+=static_cast<unsigned>(doubled>divisor || (doubled==divisor && (quotient&1U)));
+    return ((exponent-1U)<<23)+quotient;
+}
+
+ROWS_INLINE unsigned shift_rne(unsigned word,unsigned shift) {
+    const unsigned base=word>>shift;
+    const unsigned half=1U<<(shift-1U);
+    const unsigned remainder=word&((half<<1)-1U);
+    return base+static_cast<unsigned>(remainder>half || (remainder==half && (base&1U)));
+}
+
+ROWS_INLINE unsigned half_scale(unsigned word) {
+    const unsigned exp=word>>23;
+    const unsigned frac=word&0x7fffffU;
+    if (exp<102) return 0;
+    if (exp<113) return shift_rne(frac|0x800000U,126U-exp);
+    if (exp>142) return 0x7c00;
+    return ((exp-112U)<<10)+shift_rne(frac,13);
+}
+
+ROWS_INLINE unsigned code(float value) {
+    const unsigned word=rows12::word(value);
+    const unsigned exp=(word>>23)&255U;
+    if (exp<126) return 0;
+    const unsigned mag=shift_rne((word&0x7fffffU)|0x800000U,150U-exp);
+    return ((word>>31)?0U-mag:mag)&255U;
+}
+
+ROWS_INLINE bool apart(unsigned long long a,unsigned na,unsigned long long b,unsigned nb) {
+    if ((a>>32)!=(b>>32)) return true;
+    const unsigned x=static_cast<unsigned>(a),y=static_cast<unsigned>(b);
+    return x<y ? y-x>=na : x-y>=nb;
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *x, _global_ptr_ unsigned *q,
+        _global_ptr_ unsigned *as, unsigned k) {
+    const unsigned worker=rows12::worker();
+    if ((k!=512 && k!=2048) || worker>=k/32) return;
+    const auto a=reinterpret_cast<unsigned long long>(x);
+    const auto b=reinterpret_cast<unsigned long long>(q);
+    const auto c=reinterpret_cast<unsigned long long>(as);
+    if (!rows12::aperture(x,4*k)||!rows12::aperture(q,32*k)||!rows12::aperture(as,2*k)
+            ||!apart(a,4*k,b,32*k)||!apart(a,4*k,c,2*k)||!apart(b,32*k,c,2*k)) return;
+
+    ROWS_LOCAL float input[32];
+    ROWS_LOCAL unsigned panel[256],scale[16];
+    GM2LM(x+32*worker,input,128);
+    unsigned maximum=0;
+    for (unsigned j=0;j<32;++j) {
+        const unsigned word=rows12::word(input[j])&0x7fffffffU;
+        if (word>maximum) maximum=word;
+    }
+    // Represent invalid blocks as a non-finite scale. The last stage must
+    // reject non-finite results before publishing them.
+    unsigned d=0;
+    unsigned gain=0;
+    if (maximum>0x4b000000U) d=0x7c00;
+    else if (maximum>=0x10000000U) {
+        d=half_scale(divide_rn(maximum,0x42fe0000U));
+        gain=divide_rn(0x42fe0000U,maximum);
+    }
+    for (unsigned j=0;j<8;++j) {
+        unsigned word=0;
+        if (gain) for (unsigned lane=0;lane<4;++lane)
+            word|=code(input[4*j+lane]*rows12::value(gain))<<(8*lane);
+        panel[j]=word;
+    }
+    for (unsigned j=8;j<256;++j) panel[j]=panel[j&7U];
+    for (unsigned j=0;j<16;++j) scale[j]=d|(d<<16);
+    LM2GM(panel,q+256*worker,1024);
+    LM2GM(scale,as+16*worker,64);
+}

@@ -1,0 +1,9 @@
+# Q4_K native W13 and ordered EW
+
+This package supplies the fixed K4096 N2048 Out and K2048 N6144 QKVZ-half command descriptions. A single owner registers the actual K200 images and holds the caller-provided HBM views. Out uses two launches and one caller wait. The CL encoder reads F32 activations, then SDNN MAC/EW writes final Y. There is no HBM P buffer or CL fold. Four independent FP16 metadata planes carry original scales, minimums and factors with no remapping of the original Q4_K quantization digits. This package reuses the Dense08 W13/EW integer-preserving reduction and the F32-to-Q8_K L0 encoder.
+
+For QKVZ, split the low plane and each of its four metadata planes by original rows. Register independent buffers on PD0 and PD1. Duplicate the F32 activation into both domains, enqueue both pairs of launches, then wait on both domains. Concatenate output offset 0 and offset 6144 in row order. A downstream single-PD GDN graph must receive 24,576 B from its peer for each full result. The package supplies no implicit peer route.
+
+[Public adapter](w13ew.py) · [Metadata and sharding](wire.py) · [Synthetic tests](test_w13ew.py). Run the latter with K2RT compiler.v04 on PYTHONPATH. The included source templates build with the existing licensed KL1 toolchain and compact Dense08 headers. MAC helper provenance and original attribution are preserved. No SDK, original tensor, captured activation, or machine identity is supplied.
+
+Device entry symbols use linked offset 4 and loader PC zero. Build the SDNN Out with INPUT_P=0/W13_K=4096/W13_N=2048 and the SDNN split with INPUT_P=0/W13_K=2048/W13_N=6144. The split encoder is the existing K2048 F32 L0 symbol. Shape counts, placement and image pins require owner validation. Offline split support does not set performance or integration routing.

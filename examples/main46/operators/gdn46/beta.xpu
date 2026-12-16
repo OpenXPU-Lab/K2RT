@@ -1,0 +1,84 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned width = 2048, tile = 16, row_bytes = width * sizeof(unsigned short);
+constexpr unsigned min_mag = 0x2780U, max_mag = 0x4780U, qnan = 0x7fc00000U;
+static_assert(sizeof(unsigned short) == 2 && row_bytes % 64 == 0 && tile*sizeof(float) == 64, "BF16 rows");
+
+ROWS_INLINE bool apart(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    return a + na <= b || b + nb <= a;
+}
+
+ROWS_INLINE bool finite_domain(unsigned u) {
+    const unsigned v = u & 0x7fffU;
+    return v == 0 || (v >= min_mag && v <= max_mag);
+}
+
+ROWS_INLINE float widen(unsigned v) {
+    return rows12::value(v << 16);
+}
+
+// Preserve the decoded x86 GGML BF16 reduction tree. Multiplication is
+// exact in F32 throughout the admitted BF16 magnitude interval.
+ROWS_INLINE float dot(const unsigned short *w, const unsigned *x) {
+    float a[32];
+    for (unsigned i = 0; i < 32; ++i) a[i] = 0.0f;
+    bool valid = true;
+    for (unsigned base = 0; base < width; base += 32) {
+        for (unsigned i = 0; i < 32; ++i) {
+            const auto code = w[base+i];
+            const bool ok = finite_domain(code);
+            valid &= ok;
+            a[i] += widen(ok ? code : 0U) * rows12::value(x[base+i]);
+        }
+    }
+    if (!valid) return rows12::value(qnan);
+    float v[4];
+    for (unsigned i = 0; i < 4; ++i) {
+        const float lo = (a[i]+a[i+16]) + (a[i+8]+a[i+24]);
+        const float hi = (a[i+4]+a[i+20]) + (a[i+12]+a[i+28]);
+        v[i] = lo + hi;
+    }
+    return (v[0]+v[2]) + (v[1]+v[3]);
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned short *w, _global_ptr_ const float *x,
+        _global_ptr_ float *y, unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker();
+    if (k != width || n != 64 || worker >= 64 || worker*tile >= n) return;
+    const unsigned wb = row_bytes*n, xb = width*sizeof(float), yb = sizeof(float)*n;
+    const auto wa = reinterpret_cast<unsigned long long>(w);
+    const auto xa = reinterpret_cast<unsigned long long>(x);
+    const auto ya = reinterpret_cast<unsigned long long>(y);
+    if (!rows12::aperture(w,wb) || !rows12::aperture(x,xb) || !rows12::aperture(y,yb) ||
+        !apart(wa,wb,xa,xb) || !apart(wa,wb,ya,yb) || !apart(xa,xb,ya,yb)) return;
+
+    ROWS_LOCAL unsigned short wrow[width];
+    ROWS_LOCAL unsigned activation[width];
+    ROWS_LOCAL float result[tile];
+    GM2LM(x,activation,xb);
+    bool valid = true;
+    // GGML rounds F32 to BF16 to nearest, ties to even. Check the rounded
+    // BF16 domain before the dot, including NaNs that rounding cannot admit.
+    for (unsigned i = 0; i < width; ++i) {
+        const unsigned bits = activation[i];
+        const unsigned code = (bits & 0x7fffffffU) > 0x7f800000U
+            ? (bits >> 16) | 64U
+            : (bits + 0x7fffU + ((bits >> 16) & 1U)) >> 16;
+        valid &= finite_domain(code);
+        activation[i] = code << 16;
+    }
+    const unsigned first = worker*tile;
+    for (unsigned row = 0; row < tile; ++row) {
+        if (!valid) {
+            result[row] = rows12::value(qnan);
+        } else {
+            GM2LM(w+(first+row)*width,wrow,row_bytes);
+            result[row] = dot(wrow,activation);
+        }
+    }
+    LM2GM(result,y+first,sizeof result);
+}

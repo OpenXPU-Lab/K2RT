@@ -1,0 +1,31 @@
+{
+  "request": {
+    "model": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Bulletin FIELD ARCHIVE\nOpening codes: A=oak, B=birch.\nEach survey crew logged wind, temperature, and visibility at site 66. The operations guide lists the backup routes for deliveries at site 52. Field sketches tracked erosion and seasonal changes near the water at site 56. Field sketches tracked erosion and seasonal changes near the water at site 31. The operations guide lists the backup routes for deliveries at site 40. The operations guide lists the backup routes for deliveries at site 10. Each survey crew logged wind, temperature, and visibility at site 73. Field sketches tracked erosion and seasonal changes near the water at site 25. Later inspections compared paved trails with older roads at site 12. Later inspections compared paved trails with older roads at site 22. Later inspections compared paved trails with older roads at site 12. The operations guide lists the backup routes for deliveries at site 18. The operations guide lists the backup routes for deliveries at site 56. The operations guide lists the backup routes for deliveries at site 67. Field sketches tracked erosion and seasonal changes near the water at site 86. Each survey crew logged wind, temperature, and visibility at site 32. Each survey crew logged wind, temperature, and visibility at site 28. Field sketches tracked erosion and seasonal changes near the water at site 49. The operations guide lists the backup routes for deliveries at site 76. Field sketches tracked erosion and seasonal changes near the water at site 27. The operations guide lists the backup routes for deliveries at site 87. The operations guide lists the backup routes for deliveries at site 98. Field sketches tracked erosion and seasonal changes near the water at site 19. Each survey crew logged wind, temperature, and visibility at site 33. Later inspections compared paved trails with older roads at site 91. The operations guide lists the backup routes for deliveries at site 58. Each survey crew logged wind, temperature, and visibility at site 96. Each survey crew logged wind, temperature, and visibility at site 79. The operations guide lists the backup routes for deliveries at site\nClosing codes: A=topaz, B=garnet.\nReport only the opening and closing codes for entry B, in that order. Now"
+      }
+    ],
+    "max_tokens": 32,
+    "temperature": 0,
+    "stream": true,
+    "stream_options": {
+      "include_usage": true
+    },
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "goal": {
+    "prompt_target": 512,
+    "role": "reuse",
+    "answer_words": [
+      "birch",
+      "garnet"
+    ],
+    "prefix_reuse_enabled": true,
+    "shared_prefix_tokens": 498,
+    "previous_prefix_tokens": 498
+  }
+}

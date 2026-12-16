@@ -1,0 +1,200 @@
+{
+  "all_offline_matrices": {
+    "concurrent_duplicate_extra_bytes": 298582016,
+    "exact_replacement_extra_bytes": 147062784,
+    "packed_bytes": 298582016,
+    "per_tensor": {
+      "out08": {
+        "packed_bytes": 8781824,
+        "planes": {
+          "d": 131072,
+          "s": 262144,
+          "w": 8388608
+        },
+        "raw_bytes": 4456448,
+        "replacement_extra_bytes": 4325376,
+        "unique_allocation_alignment": 256
+      },
+      "out28": {
+        "packed_bytes": 8781824,
+        "planes": {
+          "d": 131072,
+          "s": 262144,
+          "w": 8388608
+        },
+        "raw_bytes": 4456448,
+        "replacement_extra_bytes": 4325376,
+        "unique_allocation_alignment": 256
+      },
+      "out30": {
+        "packed_bytes": 8781824,
+        "planes": {
+          "d": 131072,
+          "s": 262144,
+          "w": 8388608
+        },
+        "raw_bytes": 4456448,
+        "replacement_extra_bytes": 4325376,
+        "unique_allocation_alignment": 256
+      },
+      "out32": {
+        "packed_bytes": 8781824,
+        "planes": {
+          "d": 131072,
+          "s": 262144,
+          "w": 8388608
+        },
+        "raw_bytes": 4456448,
+        "replacement_extra_bytes": 4325376,
+        "unique_allocation_alignment": 256
+      },
+      "qkvz01": {
+        "packed_bytes": 26345472,
+        "planes": {
+          "d": 393216,
+          "s": 786432,
+          "w": 25165824
+        },
+        "raw_bytes": 13369344,
+        "replacement_extra_bytes": 12976128,
+        "unique_allocation_alignment": 256
+      },
+      "qkvz04": {
+        "packed_bytes": 26345472,
+        "planes": {
+          "d": 393216,
+          "s": 786432,
+          "w": 25165824
+        },
+        "raw_bytes": 13369344,
+        "replacement_extra_bytes": 12976128,
+        "unique_allocation_alignment": 256
+      },
+      "qkvz09": {
+        "packed_bytes": 26345472,
+        "planes": {
+          "d": 393216,
+          "s": 786432,
+          "w": 25165824
+        },
+        "raw_bytes": 13369344,
+        "replacement_extra_bytes": 12976128,
+        "unique_allocation_alignment": 256
+      },
+      "qkvz29": {
+        "packed_bytes": 26345472,
+        "planes": {
+          "d": 393216,
+          "s": 786432,
+          "w": 25165824
+        },
+        "raw_bytes": 13369344,
+        "replacement_extra_bytes": 12976128,
+        "unique_allocation_alignment": 256
+      },
+      "qkvz30": {
+        "packed_bytes": 26345472,
+        "planes": {
+          "d": 393216,
+          "s": 786432,
+          "w": 25165824
+        },
+        "raw_bytes": 13369344,
+        "replacement_extra_bytes": 12976128,
+        "unique_allocation_alignment": 256
+      },
+      "qkvz32": {
+        "packed_bytes": 26345472,
+        "planes": {
+          "d": 393216,
+          "s": 786432,
+          "w": 25165824
+        },
+        "raw_bytes": 13369344,
+        "replacement_extra_bytes": 12976128,
+        "unique_allocation_alignment": 256
+      },
+      "qkvz33": {
+        "packed_bytes": 26345472,
+        "planes": {
+          "d": 393216,
+          "s": 786432,
+          "w": 25165824
+        },
+        "raw_bytes": 13369344,
+        "replacement_extra_bytes": 12976128,
+        "unique_allocation_alignment": 256
+      },
+      "qkvz34": {
+        "packed_bytes": 26345472,
+        "planes": {
+          "d": 393216,
+          "s": 786432,
+          "w": 25165824
+        },
+        "raw_bytes": 13369344,
+        "replacement_extra_bytes": 12976128,
+        "unique_allocation_alignment": 256
+      },
+      "qkvz36": {
+        "packed_bytes": 26345472,
+        "planes": {
+          "d": 393216,
+          "s": 786432,
+          "w": 25165824
+        },
+        "raw_bytes": 13369344,
+        "replacement_extra_bytes": 12976128,
+        "unique_allocation_alignment": 256
+      },
+      "qkvz37": {
+        "packed_bytes": 26345472,
+        "planes": {
+          "d": 393216,
+          "s": 786432,
+          "w": 25165824
+        },
+        "raw_bytes": 13369344,
+        "replacement_extra_bytes": 12976128,
+        "unique_allocation_alignment": 256
+      }
+    },
+    "raw_bytes": 151519232
+  },
+  "integration": {
+    "f32_staging_candidate": {
+      "q8k": 5120,
+      "status": 1024
+    },
+    "prerequisites": [
+      "verified same owner",
+      "whole span in one low-32 aperture",
+      "actual pool and per-PD placement ledger"
+    ],
+    "shared_projection_workspace": {
+      "gain": 64,
+      "p": 3145728,
+      "q": 131072
+    }
+  },
+  "window": {
+    "code_bytes": 10560,
+    "full_readbacks": 504,
+    "guarded_total_bytes": 29680704,
+    "guarded_views": {
+      "d": 393728,
+      "gain": 576,
+      "p": 3146240,
+      "q": 131584,
+      "s": 786944,
+      "w": 25166336,
+      "x": 5632,
+      "y": 49664
+    },
+    "launches": 126,
+    "steady_d2h_bytes": 1017746688,
+    "steady_h2d_bytes": 509011584,
+    "waits": 42,
+    "weight_copies": 14
+  }
+}

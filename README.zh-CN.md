@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+[MAIN46 分组前填、KL1 原生权重布局与 GDN 设备组件](examples/main46/README.zh-CN.md)
+
 [MAIN45 Linux 推理、双域 Q6_K 输出头、Fold43E 与 HC_POST](examples/main45/README.zh-CN.md)
 
 [MAIN43 专家常驻与 Linux 部署实测](examples/main43/README.zh-CN.md)
