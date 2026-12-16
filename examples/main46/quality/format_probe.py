@@ -12,7 +12,7 @@ api = runpy.run_path(str(ROOT / "client.py"))
 SUFFIX = "\nUse exactly two lowercase words separated by a single space. No other characters."
 
 
-def run(port, output):
+def run(port, output, reverse=False):
     output.mkdir()
     rows = {}
     for role in ("cold", "reuse"):
@@ -22,6 +22,13 @@ def run(port, output):
         order = ("original", "explicit") if role == "cold" else ("explicit", "original")
         for style in order:
             request = deepcopy(item["request"])
+            if reverse:
+                # Change only the presentation order of the two closing entries.
+                msg = request["messages"][-1]
+                before = "Closing codes: A=coral, B=pearl."
+                if msg["content"].count(before) != 1:
+                    raise ValueError("unexpected archive")
+                msg["content"] = msg["content"].replace(before, "Closing codes: B=pearl, A=coral.")
             if style == "explicit":
                 request["messages"][-1]["content"] += SUFFIX
             key = f"{name}-{style}"
@@ -47,5 +54,6 @@ if __name__ == "__main__":
     opts = argparse.ArgumentParser(description=__doc__)
     opts.add_argument("--port", type=int, default=23063)
     opts.add_argument("--output", type=Path, required=True)
+    opts.add_argument("--reverse", action="store_true")
     args = opts.parse_args()
-    run(args.port, args.output)
+    run(args.port, args.output, args.reverse)

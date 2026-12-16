@@ -68,3 +68,5 @@ three have successful worker receipts and corrected independent replay,
 with the original A2 host-verifier HOLD retained. A rejected earlier
 attempt is excluded. See [serial placement](operators/txn/README.md#serial-arena-placement)
 for the separate 30-layer host integration check.
+
+[Service quality probes](quality/README.md#main46-live-service-probes) cover the 4032-token request, exact response failures and the record-order ablation.

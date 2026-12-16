@@ -34,3 +34,38 @@ Start with a single 2048 A after the short run. Use the 4032 case in a separate 
     python3 -IB test.py
 
 To reduce the original files independently, run audit.py --capture MAIN43 MAIN45 SERVICE --ledger NEW_LEDGER.json with the two combined run directories and the service evidence directory. The reducer reads the frozen ladder plans, SSE, sampled IDs, checkpoint log rows and the two cache-off bridge records. The reduced historical ledger keeps original SHA-256 digests and omits paths, host identity, and credentials.
+
+
+## MAIN46 live service probes
+
+[Long request](long46.json) used the frozen ctx4032-cold fixture in a 4096
+context on the resident hybrid service. No prefix was restored. The 4032
+prompt tokens took 314.9081 s. The reported generation interval covered 32
+tokens in 7.9641 s. End-to-end wall time was 322.900 s. Both codes occurred
+in order, with unwanted Markdown and explanation. The response reached
+its length cap. Group counts cover multirow callbacks on 16 layers. Layer
+39 processes only the output row. The grouped path covered 85,476 out of
+516,096 expert slots (16.56%). The 108.444 s sum of callback intervals
+includes transfers and waits. These counters come from service logs and
+do not claim physical queue retirement of a still-running service.
+
+[Instruction and record order](format46.json) used two fixed targets and
+both presentations of the closing entries, with zero cached tokens and
+the same greedy settings and cap. The original 128-token instruction
+returned both codes in order in 4/4 cases and matched the exact two-word
+string in 0/4. The explicit instruction used 144 tokens and matched
+exactly in 2/4. Both failures were on entry A. With the standard order the
+model returned cedar pearl instead of cedar coral. With reversed closing
+entries it reached the cap before returning the second word. The suffix
+changes both text and length. This small ablation cannot isolate a model,
+quantization or backend cause. Prefix reuse is unnecessary to reproduce
+the failure. No answer rewriting or trimming is applied.
+
+On an authorized, idle example service run the following separately.
+The prompt ladder checks text with the original normalized-word metric.
+The format probe additionally checks literal string equality.
+
+    python3 -IB client.py --cache off --total-seconds 750 --cases ctx4032-cold --output long
+    python3 -IB format_probe.py --output standard
+    python3 -IB format_probe.py --reverse --output reversed
+    python3 -IB verify_live.py

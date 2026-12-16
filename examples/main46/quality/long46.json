@@ -1,0 +1,174 @@
+{
+  "sse_summary": {
+    "answer": "## Result for Entry A\n\n**Opening code: spruce**\n**Closing code: opal**\n\n### Reasoning\n\nThe archive header defines the code",
+    "finish": "length",
+    "prompt_tokens": 4032,
+    "completion_tokens": 32,
+    "cached_tokens": 0,
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 4032,
+      "prompt_ms": 314908.1,
+      "prompt_per_token_ms": 78.102,
+      "prompt_per_second": 12.8,
+      "predicted_n": 32,
+      "predicted_ms": 7964.1,
+      "predicted_per_token_ms": 248.878,
+      "predicted_per_second": 4.0,
+      "draft_n": 0,
+      "draft_n_accepted": 0
+    },
+    "exact": false,
+    "codes_ordered": true,
+    "cache_gate": true,
+    "case": "ctx4032-cold",
+    "expected": [
+      "spruce",
+      "opal"
+    ],
+    "elapsed_seconds": 322.8995175,
+    "sse_sha256": "b0093cc7a86a748855991b78c8a1dc69f714323133d81b9982a91a20d5ff529a"
+  },
+  "grouped_callbacks": {
+    "total": {
+      "rows": 64512,
+      "groups": 21369,
+      "launches": 2151480,
+      "waits": 32320,
+      "batches": 8080,
+      "ns": 108443852055
+    },
+    "layers": {
+      "7": {
+        "rows": 4032,
+        "groups": 1883,
+        "launches": 130088,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6690228083
+      },
+      "15": {
+        "rows": 4032,
+        "groups": 2063,
+        "launches": 128648,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6658612054
+      },
+      "16": {
+        "rows": 4032,
+        "groups": 1984,
+        "launches": 129280,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6681946378
+      },
+      "19": {
+        "rows": 4032,
+        "groups": 1123,
+        "launches": 136168,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6857030824
+      },
+      "20": {
+        "rows": 4032,
+        "groups": 1412,
+        "launches": 133856,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6778892642
+      },
+      "21": {
+        "rows": 4032,
+        "groups": 1658,
+        "launches": 131888,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6742338154
+      },
+      "23": {
+        "rows": 4032,
+        "groups": 1303,
+        "launches": 134728,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6751095747
+      },
+      "24": {
+        "rows": 4032,
+        "groups": 1385,
+        "launches": 134072,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6784396679
+      },
+      "25": {
+        "rows": 4032,
+        "groups": 1101,
+        "launches": 136344,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6858023734
+      },
+      "27": {
+        "rows": 4032,
+        "groups": 1289,
+        "launches": 134840,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6760397287
+      },
+      "29": {
+        "rows": 4032,
+        "groups": 1332,
+        "launches": 134496,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6747696762
+      },
+      "30": {
+        "rows": 4032,
+        "groups": 939,
+        "launches": 137640,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6819248960
+      },
+      "31": {
+        "rows": 4032,
+        "groups": 924,
+        "launches": 137760,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6822267429
+      },
+      "32": {
+        "rows": 4032,
+        "groups": 976,
+        "launches": 137344,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6815778241
+      },
+      "36": {
+        "rows": 4032,
+        "groups": 916,
+        "launches": 137824,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6831735166
+      },
+      "38": {
+        "rows": 4032,
+        "groups": 1081,
+        "launches": 136504,
+        "waits": 2020,
+        "batches": 505,
+        "ns": 6844163915
+      }
+    },
+    "heads": 32,
+    "single": 528
+  }
+}

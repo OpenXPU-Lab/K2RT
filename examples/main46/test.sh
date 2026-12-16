@@ -33,3 +33,5 @@ python3 -B "$op/iq4ew/test_routes.py"
 python3 -IB "$here/quality/test.py"
 python3 -B "$here/verify.py"
 python3 -B "$here/quality/prefix_test.py"
+
+python3 -IB "$here/quality/verify_live.py"
