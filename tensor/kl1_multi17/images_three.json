@@ -1,0 +1,18 @@
+{
+  "pack": {
+    "source": "0e9a54d02cf312cc802e16a7abc6c146a632c458952c6aafb8b3b8dba55b9acd",
+    "bin": "aa18ca9dd79da3501429d3ba62dd44055b6fe599b4da398cd47a89c5ad22481c",
+    "elf": "79c3bda4b53adc142f73dd3b20e85b1366fd86513c897cc8749e827e2ee7881a",
+    "ll": "05e0b23dedad65bc622b5d53fee06d0caef79c89677472a235f7a77728031774",
+    "asm": "4d12dc136864306d1fb867b331faf98b836f345511c3fcc0679fbdd1fe6624f4",
+    "frame": 4352
+  },
+  "product": {
+    "source": "85f9d33faf8d875a37d5ea1919ce682389c28253225977e0dcd5fb935b075430",
+    "bin": "7fdc3a5f299ac8b815750cdeaebffef8519fe6ee0ac205990dea2781f2fe8ca0",
+    "elf": "cfff75eefd3cf211fbe6d17a6c8d4c13ec73d32a983c98326efca382ee3c1d99",
+    "ll": "cf8dae974a1e1709db3305f3fdacf25850c70cf91749f5be4d1667044d9cfe08",
+    "asm": "0392347edff32a073fb242f087792787cfc7a9e591e1bde96d0659602839a667",
+    "frame": 1792
+  }
+}

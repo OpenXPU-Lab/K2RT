@@ -1,0 +1,90 @@
+name: Verify and publish K2RT
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: 1.85.1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify public paths and history
+        run: |
+          set -euo pipefail
+          python3 -IB tools/check_public.py
+          tip=$(git rev-parse HEAD)
+          printf 'refs/heads/main %s refs/heads/main %040d\n' "$tip" 0 |
+            python3 -IB tools/check_public.py --pre-push
+      - name: Prepare host toolchain
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          python3 -m venv "$RUNNER_TEMP/host-venv"
+          py="$RUNNER_TEMP/host-venv/bin/python3"
+          "$py" -m pip download --only-binary=:all: --dest "$RUNNER_TEMP/wheels" -r requirements-host.txt
+          "$py" -m pip install --no-index --find-links="$RUNNER_TEMP/wheels" -r requirements-host.txt
+          "$py" -m pip check
+          echo "$RUNNER_TEMP/host-venv/bin" >> "$GITHUB_PATH"
+      - name: Verify the source distribution
+        run: bash tools/kl1/test_source_kit.sh
+      - name: Check runtime, model and provider contracts
+        run: |
+          set -euo pipefail
+          cargo test --locked --offline
+          cargo test --locked --offline --all-features
+          cargo build --release --locked --offline
+          python3 -BS -m unittest runtime.reservations.test_model_binding
+          PYTHONPATH="$PWD" python3 -BS runtime/reservations/test_reservations.py Tests.test_ggml_reserves_full_cap_and_requires_retirement Tests.test_ggml_catalog_is_bound_before_reservation_and_to_retirement
+          python3 -B -m unittest runtime.transport.test_fabric9 compiler.v04.test_placement9
+          python3 -IB runtime/dense_q4/test_build_stack.py
+          python3 -IB runtime/dense_q4/test_images.py
+          bash frameworks/ggml/model/test-host.sh "$RUNNER_TEMP/model-host"
+          bash runtime/dense_q4/provider/test.sh "$RUNNER_TEMP/q4-provider"
+
+  publish:
+    needs: verify
+    if: github.repository == 'OpenXPU-Lab/K2RT' && github.event_name == 'push' && github.ref_type == 'tag' && github.event.created
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare source and reference assets
+        run: |
+          set -euo pipefail
+          tag=$GITHUB_REF_NAME
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+          test "v$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')" = "$tag"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor HEAD origin/main
+          mkdir dist
+          bash tools/kl1/source-kit.sh > "dist/K2RT-$tag.tar.gz"
+          python3 -IB tools/kl1/controller.py manifest . "$GITHUB_SHA" --out dist/controller-sources.json
+          cp quality/k2rt_quality/{mini-cpu,mini-stack,wide-prefix,wiki-triad}.json runtime/kl1/evidence/{stack-wide,stack-long}.json dist/
+          (cd dist && sha256sum *.tar.gz *.json > SHA256SUMS && sha256sum -c SHA256SUMS)
+          awk '/^## Earlier changes$|^# K2RT v/ && NR > 1 {exit} {print}' CHANGELOG.md > "$RUNNER_TEMP/current.md"
+          test -s "$RUNNER_TEMP/current.md"
+          sed -E "s@\\]\\(((docs|compiler|quality|frameworks|native)/[^)]+)\\)@](https://github.com/OpenXPU-Lab/K2RT/blob/$tag/\\1)@g" "$RUNNER_TEMP/current.md" > "$RUNNER_TEMP/notes.md"
+      - name: Publish the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-rc.* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "K2RT $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}" dist/*

@@ -1,0 +1,175 @@
+--- a/ggml/src/ggml-kunlun/ggml-kunlun.cpp
++++ b/ggml/src/ggml-kunlun/ggml-kunlun.cpp
+@@ -11,6 +11,7 @@
+ #include <kunlun/k200.h>
+ #include <new>
+ #include "k2rt_dense_q4.h"
++#include "k2rt_model_q4.h"
+ #include <algorithm>
+ #include <array>
+ #include <atomic>
+@@ -88,13 +89,18 @@
+ struct device_context { int id; std::string name; };
+ struct K2Bridge;
+ struct type_context { int id; bool split; double fraction; std::string name; K2Bridge * scratch = nullptr; };
++#include "k2rt-model-weight.inc"
++
++struct buffer_context;
+ struct tensor_parts {
+     void * ptr[2] = {};
+     size_t bytes[2] = {}, physical[2] = {};
+     int rows[2] = {}, k = 0;
+     bool packed = false, native = false, common = false, q6 = false, neox_rope_perm = false;
+     std::unique_ptr<kunlun::Q6KWeight> q6_weight[2];
+-    std::unique_ptr<kunlun::CommonQ4Weight> common_weight[2];
++    Q4ModelSlot common_weight[2];
++    buffer_context * model_owner = nullptr;
++    const char * model_name = nullptr;
+     std::vector<char> original;
+ };
+ struct buffer_context {
+@@ -104,6 +110,9 @@
+     std::vector<std::unique_ptr<tensor_parts>> tensors;
+     std::vector<std::unique_ptr<kunlun::KVMaxCache>> kv_maxima;
+     k2rt_dense_root_v1 scratch_root{};
++    bool model_weights = false;
++    uint64_t model_adopted = 0, model_uploads = 0, model_packed = 0, model_written = 0;
++    uint64_t model_first_gen = 0, model_last_gen = 0, model_upload_ns = 0;
+ };
+ struct ActivationShare {
+     bool enabled=false,use=false;
+@@ -203,6 +212,27 @@
+ float * scales(tensor_parts * p, int id) { return kunlun::packed_i8_scales(p->ptr[id],p->k,p->rows[id]); }
+ float * maxima(tensor_parts * p, int id) { return kunlun::packed_i8_maxima(p->ptr[id],p->k,p->rows[id]); }
+ 
++static void adopt_model_weight(tensor_parts * p, int pd) {
++    auto * owner = p->model_owner;
++    auto & slot = p->common_weight[pd];
++    if (pd || !owner || !owner->model_weights || slot.model.id || !p->model_name ||
++            !q4_model_projection(p->model_name) || slot->statistics().uploads) return;
++    const auto base = reinterpret_cast<uintptr_t>(owner->base);
++    const auto address = reinterpret_cast<uintptr_t>(p->ptr[pd]);
++    GGML_ASSERT(address >= base && address-base <= owner->size);
++    const k2rt_dense_span_v1 packed{base,owner->size,address-base,0,0};
++    const k2rt_dense_shape_v1 shape{uint32_t(p->k),uint32_t(p->rows[pd]),p->model_name};
++    const auto config = q4_model_config(p->neox_rope_perm);
++    select(0);
++    const int status = q4_model_api().attach(&shape,&config,&packed,p->physical[pd],slot.get(),&slot.model);
++    if (status == K2RT_UNSUPPORTED) return;
++    q4_model_require(status,"attach");
++    GGML_ASSERT(slot.model.id);
++    slot.alias = slot.original.release();
++    ++owner->model_adopted;
++    owner->model_packed += p->physical[pd];
++}
++
+ void repack(tensor_parts * p, size_t first, size_t last) {
+     size_t row_bytes=ggml_row_size(p->q6?GGML_TYPE_Q6_K:GGML_TYPE_Q4_0,p->k), start=0;
+     for (int id=0;id<2;++id) {
+@@ -213,8 +243,29 @@
+         }
+         if (p->common) {
+             if (hi > lo) {
+-                auto & w=*p->common_weight[id];auto before=w.statistics();
+-                w.upload(p->original.data()+start*row_bytes,p->bytes[id],p->neox_rope_perm); if (w.pp_w8_neox()) pp_w8_neox_active[id] = true;auto after=w.statistics();
++                adopt_model_weight(p,id);
++                auto & slot = p->common_weight[id];
++                auto & w = *slot;
++                const auto before = w.statistics();
++                const auto * raw = p->original.data()+start*row_bytes;
++                if (slot.model.id) {
++                    select(0);
++                    const auto clock = std::chrono::steady_clock::now();
++                    q4_model_require(q4_model_api().upload(&slot.model,raw,p->bytes[id]),"upload");
++                    auto & owner = *p->model_owner;
++                    owner.model_upload_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
++                        std::chrono::steady_clock::now()-clock).count();
++                    const uint64_t generation = w.generation();
++                    GGML_ASSERT(generation > owner.model_last_gen);
++                    if (!owner.model_first_gen) owner.model_first_gen = generation;
++                    owner.model_last_gen = generation;
++                    ++owner.model_uploads;
++                } else {
++                    w.upload(raw,p->bytes[id],p->neox_rope_perm);
++                }
++                if (w.pp_w8_neox()) pp_w8_neox_active[id] = true;
++                const auto after = w.statistics();
++                if (slot.model.id) p->model_owner->model_written += after.upload_bytes - before.upload_bytes;
+                 common_uploads[id]+=after.uploads-before.uploads;common_upload_bytes[id]+=after.upload_bytes-before.upload_bytes;
+                 common_pack_ns[id]+=(size_t)((after.pack_ms-before.pack_ms)*1e6);
+                 common_h2d_ns[id]+=(size_t)((after.upload_ms-before.upload_ms)*1e6);
+@@ -1141,6 +1192,8 @@
+             if (!c->type->split && !use_i8(t) && !use_native(t) && !use_common(t) && !use_q6(t)) return GGML_STATUS_SUCCESS;
+             std::lock_guard<std::recursive_mutex> lock(runtime_mutex);
+             auto p = std::unique_ptr<tensor_parts>(new tensor_parts{});
++            p->model_owner = c;
++            p->model_name = t->name;
+             GGML_ASSERT(ggml_is_matrix(t));
+             p->packed=use_i8(t); p->native=use_native(t);p->common=use_common(t);p->q6=use_q6(t); p->k=t->ne[0];
+             p->neox_rope_perm = (!c->type->split && p->common && p->k == 4096 && t->ne[1] == 4096 && (std::strstr(t->name, "attn_q.weight") || std::strstr(t->name, "attn_k.weight")));
+@@ -1175,7 +1228,22 @@
+             } else if (c->type->split) {
+                 for (auto & p : c->tensors) for (int d=0;d<2;++d) { p->q6_weight[d].reset();p->common_weight[d].reset();release(d,p->ptr[d],p->physical[d]); }
+                 munmap(c->base,std::max<size_t>(c->size,1));
+-            } else { c->tensors.clear();release(c->type->id,c->base,c->size); }
++            } else {
++                uint64_t detached = 0;
++                for (auto & p : c->tensors) if (p->common_weight[0].model.id) {
++                    p->common_weight[0].reset();
++                    ++detached;
++                }
++                GGML_ASSERT(detached == c->model_adopted);
++                c->tensors.clear();
++                release(c->type->id,c->base,c->size);
++                if (c->model_weights) std::fprintf(stderr,"K2RT_MODEL56 close weights=%llu uploads=%llu packed=%llu "
++                    "written=%llu detached=%llu root_bytes=%zu first_gen=%llu last_gen=%llu upload_ns=%llu live=0 close=0\n",
++                    (unsigned long long)c->model_adopted,(unsigned long long)c->model_uploads,
++                    (unsigned long long)c->model_packed,(unsigned long long)c->model_written,
++                    (unsigned long long)detached,c->size,(unsigned long long)c->model_first_gen,
++                    (unsigned long long)c->model_last_gen,(unsigned long long)c->model_upload_ns);
++            }
+             delete c;
+         };
+         buffer_iface.set_tensor = [](ggml_backend_buffer_t b, ggml_tensor * t, const void * p, size_t o, size_t s) { transfer(b,t,const_cast<void *>(p),o,s,true); };
+@@ -1254,6 +1322,15 @@
+                 };
+                 return (void *)scratch_type;
+             }
++            if (!std::strcmp(name,"ggml_backend_kunlun_mark_model_q4")) {
++                static auto mark = +[](ggml_backend_buffer_t buffer) {
++                    if (!buffer || buffer->buft != &normal_types[0] || buffer->iface.free_buffer != buffer_iface.free_buffer ||
++                            buffer->usage != GGML_BACKEND_BUFFER_USAGE_WEIGHTS) return;
++                    auto * context = static_cast<buffer_context *>(buffer->context);
++                    if (context && !context->type->split && !context->type->scratch) context->model_weights = true;
++                };
++                return (void *)mark;
++            }
+             if (!std::strcmp(name,"ggml_backend_split_buffer_type")) return (void *)split_type;
+             if (!std::strcmp(name,"ggml_backend_comm_init")) return (void *)tp_comm_init;
+             if (!std::strcmp(name,"ggml_backend_comm_free")) return (void *)tp_comm_free;
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -2040,6 +2040,23 @@
+ 
+         pimpl->ctxs_bufs.emplace_back(std::move(ctx_ptr), std::move(bufs));
+ 
++        const char * native_model = std::getenv("K2RT_KL1_MODEL_WEIGHTS");
++        if (native_model && strcmp(native_model,"0") != 0) {
++            if (strcmp(native_model,"1") != 0) throw std::runtime_error("invalid K2RT_KL1_MODEL_WEIGHTS");
++            if (!ml.no_alloc && devices.size() == 1 &&
++                    (params.split_mode == LLAMA_SPLIT_MODE_NONE || params.split_mode == LLAMA_SPLIT_MODE_LAYER)) {
++                using mark_model = void (*)(ggml_backend_buffer_t);
++                for (auto * t = ggml_get_first_tensor(ctx); t; t = ggml_get_next_tensor(ctx,t)) {
++                    if (!t->buffer || t->view_src) continue;
++                    const auto device = ggml_backend_buft_get_device(ggml_backend_buffer_get_type(t->buffer));
++                    const auto registry = device ? ggml_backend_dev_backend_reg(device) : nullptr;
++                    if (!registry) continue;
++                    const auto mark = reinterpret_cast<mark_model>(ggml_backend_reg_get_proc_address(
++                            registry,"ggml_backend_kunlun_mark_model_q4"));
++                    if (mark) mark(t->buffer);
++                }
++            }
++        }
+         ctx_bufs.emplace_back(ctx, std::move(buf_ptrs));
+     }
+ 

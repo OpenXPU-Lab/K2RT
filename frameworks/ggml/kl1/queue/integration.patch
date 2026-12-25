@@ -1,0 +1,51 @@
+--- a/ggml/src/ggml-kunlun/ggml-kunlun.cpp
++++ b/ggml/src/ggml-kunlun/ggml-kunlun.cpp
+@@ -145,6 +145,8 @@
+     std::map<int,size_t> glu_rows;
+     kunlun::Q6KWorkspace q6[2];
+     size_t q6_calls[2]={};
++    size_t rms_mul_calls = 0;
++    size_t rms_mul_queued = 0;
+     kunlun::M1DecodeWorkspace m1;
+     kunlun::PPPrefillWorkspace pp;
+     ggml_cgraph * m1_plan_graph = nullptr;
+@@ -893,6 +895,7 @@
+     return false;
+ }
+ 
++#include "single-rms-mul.inc"
+ #include "tp-executor.inc"
+ 
+ ggml_backend_t init_backend(ggml_backend_dev_t dev, const char *) {
+@@ -962,6 +965,12 @@
+             for(size_t i=0;i<6;++i)if(c->pair_skips[i])std::fprintf(stderr,"KUNLUN GateUp skip PD%d: reason=%s count=%zu\n",c->id,skips[i],c->pair_skips[i]);
+             for(size_t i=0;i<9;++i)if(c->pair_reasons[i])std::fprintf(stderr,"KUNLUN GateUp decline PD%d: reason=%s count=%zu\n",c->id,reasons[i],c->pair_reasons[i]);
+         }
++        if (c->rms_mul_calls) {
++            std::fprintf(stderr, "KUNLUN RMSNorm-Mul PD%d: calls=%zu\n", c->id, c->rms_mul_calls);
++        }
++        if (c->rms_mul_queued) {
++            std::fprintf(stderr, "KUNLUN RMSNorm-Mul queue PD%d: calls=%zu\n", c->id, c->rms_mul_queued);
++        }
+         single_m1_destroy(c); delete c; delete b;
+     };
+     iface.graph_compute = [](ggml_backend_t b, ggml_cgraph * graph) {
+@@ -975,11 +984,18 @@
+         }
+         ActivationGraphScope activation_scope(c,graph);
+         GateUpGraphScope pair_scope(c,graph);
++        const bool fuse_rms_mul = single_rms_mul_enabled();
++        const bool queue_rms_mul = single_rms_mul_queue_enabled();
+         for (int i = pp_start_node; i < ggml_graph_n_nodes(graph); ++i) {
+             auto * t = ggml_graph_node(graph,i);
+             if(t->op==GGML_OP_GET_ROWS && !(t->flags & GGML_TENSOR_FLAG_COMPUTE))continue;
+             if (ggml_is_empty(t)) continue;
+             if(pair_scope.execute(t)){i+=pair_scope.extra_skip;continue;}
++            if (t->op == GGML_OP_RMS_NORM && ((fuse_rms_mul && single_rms_mul_execute(c, graph, i)) ||
++                    (queue_rms_mul && single_rms_mul_execute(c, graph, i, true)))) {
++                ++i;
++                continue;
++            }
+             if(c->activation.enabled)activation_write(c,t);
+             K200_DIAG_SCOPE(node_diag,"xpu.node",ggml_op_name(t->op),t->name,0,c->id);
+             kunlun::diagnostic_tensor(t->name,t->ne);

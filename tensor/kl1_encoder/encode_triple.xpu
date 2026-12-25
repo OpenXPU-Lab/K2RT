@@ -1,0 +1,101 @@
+#define K2RT_MATRIX_MODE 0
+#include "encode.xpu"
+
+namespace {
+struct alignas(64) TripleMetadata {
+    float high[line_words], low[line_words], third[line_words];
+    unsigned status, reserved[line_words - 1];
+};
+static_assert(sizeof(TripleMetadata) == 256, "triple metadata ABI");
+constexpr unsigned triple_min_bits = 0x0c000000U;  // 2^-103
+constexpr unsigned zero_bytes = 2048;
+
+static __device__ __attribute__((always_inline)) inline void quantize_tile(
+        const float *values, unsigned count, float high_step, float low_step,
+        float high_inv, float low_inv, float third_inv, unsigned *hi, unsigned *lo, unsigned *tail) {
+    for (unsigned i = 0; i < count; i += 4) {
+        unsigned packed_hi = 0, packed_lo = 0, packed_tail = 0;
+        for (unsigned lane = 0; lane < 4; ++lane) {
+            const float x = values[i + lane];
+            const int h = quantize(x, high_inv);
+            const float r1 = x - static_cast<float>(h) * high_step;
+            const int l = quantize(r1, low_inv);
+            const float r2 = r1 - static_cast<float>(l) * low_step;
+            const int t = quantize(r2, third_inv);
+            const unsigned shift = lane * 8;
+            packed_hi |= (static_cast<unsigned>(h) & 255U) << shift;
+            packed_lo |= (static_cast<unsigned>(l) & 255U) << shift;
+            packed_tail |= (static_cast<unsigned>(t) & 255U) << shift;
+        }
+        hi[i / 4] = packed_hi;
+        lo[i / 4] = packed_lo;
+        tail[i / 4] = packed_tail;
+    }
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *input, _global_ptr_ const unsigned *partials,
+        _global_ptr_ unsigned char *high, _global_ptr_ unsigned char *low, _global_ptr_ unsigned char *third,
+        _global_ptr_ TripleMetadata *metadata, unsigned k, unsigned m, unsigned physical_m) {
+    const unsigned worker = worker_id();
+    if (worker >= workers || !valid_encode(k, m, physical_m, 2)) return;
+    const unsigned logical = m * k, padded = physical_m * k;
+    const unsigned chunk = m <= 2 ? 128 : tile;
+    unsigned base = worker * chunk;
+    if (base < logical) {
+        __local__ __attribute__((aligned(64))) float values[tile];
+        __local__ __attribute__((aligned(64))) unsigned stats[workers * line_words];
+        __local__ __attribute__((aligned(64))) unsigned hi[tile / 4], lo[tile / 4], tail[tile / 4];
+        const unsigned stats_size = smallest(workers, (logical + tile - 1) / tile);
+        GM2LM(partials, stats, stats_size * line_words * sizeof(unsigned));
+        int maximum = 0;
+        for (unsigned i = 0; i < stats_size; ++i) {
+            const int difference = maximum - static_cast<int>(stats[i * line_words]);
+            maximum -= difference & (difference >> 31);
+        }
+        const unsigned bits = static_cast<unsigned>(maximum);
+        const unsigned status = bits > max_magnitude_bits ? activation_out_of_range : activation_ok;
+        const bool zeros = !bits || status != activation_ok;
+        const float high_max = zeros ? 1.0f : as_float(largest(bits, triple_min_bits));
+        const float low_max = zeros ? 1.0f : high_max * residual_bound_factor;
+        const float third_max = zeros ? 1.0f : low_max * residual_bound_factor;
+        if (worker == 0) {
+            __local__ __attribute__((aligned(64))) TripleMetadata fields;
+            for (unsigned i = 0; i < line_words; ++i) {
+                fields.high[i] = high_max;
+                fields.low[i] = low_max;
+                fields.third[i] = third_max;
+            }
+            fields.status = status;
+            for (unsigned i = 0; i < line_words - 1; ++i) fields.reserved[i] = 0;
+            LM2GM(&fields, metadata, sizeof(fields));
+        }
+        const float high_step = high_max / 127.0f, low_step = low_max / 127.0f;
+        const float high_inv = 1.0f / high_step, low_inv = 1.0f / low_step;
+        const float third_inv = 1.0f / (third_max / 127.0f);
+        for (; base < logical; base += workers * chunk) {
+            const unsigned count = smallest(chunk, logical - base);
+            if (status == activation_ok) {
+                GM2LM(input + base, values, count * sizeof(float));
+                quantize_tile(values, count, high_step, low_step, high_inv, low_inv, third_inv, hi, lo, tail);
+            } else {
+                for (unsigned i = 0; i < count / 4; ++i) hi[i] = lo[i] = tail[i] = 0;
+            }
+            LM2GM(hi, high + base, count);
+            LM2GM(lo, low + base, count);
+            LM2GM(tail, third + base, count);
+        }
+    }
+    base = logical + worker * zero_bytes;
+    if (base >= padded) return;
+    __local__ __attribute__((aligned(64))) unsigned zero_codes[zero_bytes / 4];
+    const unsigned clear = smallest(zero_bytes, padded - base);
+    for (unsigned word = 0; word < clear / 4; ++word) zero_codes[word] = 0;
+    for (; base < padded; base += workers * zero_bytes) {
+        const unsigned count = smallest(zero_bytes, padded - base);
+        LM2GM(zero_codes, high + base, count);
+        LM2GM(zero_codes, low + base, count);
+        LM2GM(zero_codes, third + base, count);
+    }
+}

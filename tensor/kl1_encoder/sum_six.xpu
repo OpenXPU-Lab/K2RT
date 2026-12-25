@@ -1,0 +1,42 @@
+#ifdef K2RT_MATRIX_HOST
+#include "host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+#include "contract.h"
+
+namespace {
+using namespace k2rt_matrix;
+static __device__ __attribute__((always_inline)) inline void add(
+        const float *x, const float *y, float *out, unsigned count) {
+    for (unsigned i = 0; i < count; i += 8) _x256_vvadd_ls(x + i, y + i, out + i);
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *a, _global_ptr_ const float *b, _global_ptr_ const float *c,
+        _global_ptr_ const float *d, _global_ptr_ const float *e, _global_ptr_ const float *f,
+        _global_ptr_ float *output, unsigned elements) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != clusters || core_num() != cores || cluster >= clusters || core >= cores ||
+        !elements || elements > max_m * max_n || elements % f32_alignment) return;
+    const unsigned worker = cluster * cores + core;
+    __local__ __attribute__((aligned(64))) float x[tile], y[tile], z[tile];
+    for (unsigned offset = worker * tile; offset < elements; offset += workers * tile) {
+        const unsigned count = elements - offset < tile ? elements - offset : tile;
+        const unsigned bytes = count * sizeof(float);
+        GM2LM(a + offset, x, bytes);
+        GM2LM(b + offset, y, bytes);
+        add(x, y, z, count);
+        GM2LM(c + offset, x, bytes);
+        add(z, x, y, count);
+        GM2LM(d + offset, x, bytes);
+        add(y, x, z, count);
+        GM2LM(e + offset, x, bytes);
+        add(z, x, y, count);
+        GM2LM(f + offset, x, bytes);
+        add(y, x, z, count);
+        LM2GM(z, output + offset, bytes);
+    }
+}

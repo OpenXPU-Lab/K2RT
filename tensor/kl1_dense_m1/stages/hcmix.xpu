@@ -1,0 +1,179 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+#ifndef HC_OP
+#define HC_OP 0
+#endif
+
+namespace hcmix42 {
+constexpr unsigned width = 2048, streams = 4, tile = 32, lo_width = 256;
+constexpr unsigned stream_bytes = width*4U, image_bytes = streams*stream_bytes;
+constexpr unsigned down_bytes = 272*4U, q8_bytes = 320, inject_bytes = 64;
+constexpr unsigned invalid_word = 0x7fc00000U, max_input = 0x47800000U;
+
+ROWS_INLINE bool apart(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    return a+na <= b || b+nb <= a;
+}
+
+ROWS_INLINE bool bounded(float x) {
+    return (rows12::word(x) & 0x7fffffffU) <= max_input;
+}
+
+ROWS_INLINE float absolute(float x) {
+    return rows12::value(rows12::word(x) & 0x7fffffffU);
+}
+
+// The historical KL1 scalar softmax decay and reciprocal, with the same
+// split ln(2) range reduction and four Newton reciprocal iterations.
+ROWS_INLINE float decay(float distance) {
+    if (distance >= 87.0f) return 0.0f;
+    const float rounded = 12582912.0f + distance * 1.4426950408889634f;
+    const float n = rounded - 12582912.0f;
+    const float x = (n * 0.693145751953125f - distance) + n * 1.428606765330187e-6f;
+    float p = 1.0f/40320.0f;
+    p = p*x + 1.0f/5040.0f;
+    p = p*x + 1.0f/720.0f;
+    p = p*x + 1.0f/120.0f;
+    p = p*x + 1.0f/24.0f;
+    p = p*x + 1.0f/6.0f;
+    p = p*x + 0.5f;
+    p = p*x + 1.0f;
+    p = p*x + 1.0f;
+    return p * rows12::value(0x3f800000U - ((rows12::word(rounded)&255U)<<23));
+}
+
+ROWS_INLINE float reciprocal(float x) {
+    float r = rows12::value(0x7ef311c3U-rows12::word(x));
+    for (unsigned i = 0; i < 4; ++i) r *= 2.0f-x*r;
+    return r;
+}
+
+ROWS_INLINE float sigmoid(float x) {
+    const float z = decay(absolute(x));
+    const float inv = reciprocal(1.0f+z);
+    return x < 0.0f ? z*inv : inv;
+}
+
+ROWS_INLINE float divide_normal(float num, float den) {
+    const unsigned a = rows12::word(num), b = rows12::word(den);
+    unsigned ma = (a&0x7fffffU)|0x800000U;
+    const unsigned mb = (b&0x7fffffU)|0x800000U;
+    unsigned exp = (a>>23)+127U-(b>>23);
+    if (ma < mb) { ma <<= 1; --exp; }
+    unsigned rem = ma-mb, q = 1;
+    for (unsigned i = 0; i < 23; ++i) {
+        rem <<= 1;
+        q <<= 1;
+        if (rem >= mb) { rem -= mb; q |= 1U; }
+    }
+    const unsigned twice = rem<<1;
+    q += twice > mb || (twice == mb && (q&1U));
+    return rows12::value((exp<<23)+q-0x800000U);
+}
+
+ROWS_INLINE unsigned half_positive(float value) {
+    const unsigned u = rows12::word(value), e = u>>23;
+    if (e < 102) return 0;
+    const unsigned sig = e < 113 ? (u&0x7fffffU)|0x800000U : u-0x38000000U;
+    const unsigned shift = e < 113 ? 126U-e : 13U;
+    const unsigned mid = 1U<<(shift-1);
+    const unsigned rem = sig&((mid<<1)-1U);
+    const unsigned h = sig>>shift;
+    return h+(rem > mid || (rem == mid && (h&1U)));
+}
+
+ROWS_INLINE unsigned char q8_rne(float x) {
+    const unsigned r = rows12::word(absolute(x)+12582912.0f)-0x4b400000U;
+    const unsigned clamped = r > 127 ? 127 : r;
+    return static_cast<unsigned char>(x < 0.0f ? 0U-clamped : clamped);
+}
+}
+
+#if HC_OP == 1 || defined(K2RT_ROWS12_HOST)
+#ifndef MIX_NAME
+#define MIX_NAME ENTRY
+#endif
+extern "C" __global__ __attribute__((aligned(4))) void MIX_NAME(
+        _global_ptr_ const float *xn, _global_ptr_ const float *gate,
+        _global_ptr_ float *out, unsigned d, unsigned hc) {
+    using namespace hcmix42;
+    const unsigned worker = rows12::worker();
+    if (d != width || hc != streams || worker >= 64) return;
+    const auto a = reinterpret_cast<unsigned long long>(xn);
+    const auto b = reinterpret_cast<unsigned long long>(gate);
+    const auto o = reinterpret_cast<unsigned long long>(out);
+    if (!rows12::aperture(xn,image_bytes) || !rows12::aperture(gate,image_bytes) ||
+        !rows12::aperture(out,stream_bytes) || !apart(a,image_bytes,b,image_bytes) ||
+        !apart(a,image_bytes,o,stream_bytes) || !apart(b,image_bytes,o,stream_bytes)) return;
+    ROWS_LOCAL float x[tile], g[tile], y[tile];
+    const unsigned first = worker*tile;
+    for (unsigned i = 0; i < tile; ++i) y[i] = 0.0f;
+    unsigned invalid = 0;
+    for (unsigned h = 0; h < streams; ++h) {
+        const unsigned off = first+h*width;
+        GM2LM(xn+off,x,sizeof x);
+        GM2LM(gate+off,g,sizeof g);
+        for (unsigned i = 0; i < tile; ++i) {
+            if (bounded(x[i]) && bounded(g[i])) y[i] += x[i]*sigmoid(g[i]);
+            else invalid |= 1U<<i;
+        }
+    }
+    for (unsigned i = 0; i < tile; ++i) y[i] = invalid&(1U<<i) ? rows12::value(invalid_word) : y[i]*0.25f;
+    LM2GM(y,out+first,sizeof y);
+}
+#endif
+
+#if HC_OP == 2 || defined(K2RT_ROWS12_HOST)
+#ifndef BRIDGE_NAME
+#define BRIDGE_NAME ENTRY
+#endif
+extern "C" __global__ __attribute__((aligned(4))) void BRIDGE_NAME(
+        _global_ptr_ const float *down, _global_ptr_ unsigned char *q8,
+        _global_ptr_ float *inject, unsigned k, unsigned hc) {
+    using namespace hcmix42;
+    if (rows12::worker() != 0 || k != lo_width || hc != streams) return;
+    const auto a = reinterpret_cast<unsigned long long>(down);
+    const auto b = reinterpret_cast<unsigned long long>(q8);
+    const auto o = reinterpret_cast<unsigned long long>(inject);
+    if (!rows12::aperture(down,down_bytes) || !rows12::aperture(q8,q8_bytes) ||
+        !rows12::aperture(inject,inject_bytes) || !apart(a,down_bytes,b,q8_bytes) ||
+        !apart(a,down_bytes,o,inject_bytes) || !apart(b,q8_bytes,o,inject_bytes)) return;
+
+    ROWS_LOCAL float x[272], inj[16];
+    ROWS_LOCAL unsigned char packet[q8_bytes];
+    GM2LM(down,x,sizeof x);
+    bool valid = true;
+    for (unsigned i = 0; i < 260; ++i) valid &= bounded(x[i]);
+    for (unsigned i = 260; i < 272; ++i) valid &= rows12::word(x[i]) == 0;
+    // Use volatile writes to avoid a device memset call.
+    volatile unsigned char *const bytes = packet;
+    for (unsigned i = 0; i < q8_bytes; ++i) bytes[i] = 0;
+    if (valid) {
+        for (unsigned b0 = 0; b0 < lo_width/32; ++b0) {
+            float peak = 0.0f;
+            for (unsigned j = 0; j < 32; ++j) {
+                const unsigned i = b0*32+j;
+                const float lo = x[i]*0.25f;
+                x[i] = lo*sigmoid(lo);
+                const float m = absolute(x[i]);
+                if (m > peak) peak = m;
+            }
+            if (peak == 0.0f) continue;
+            if (rows12::word(peak) < 0x2f800000U) { valid = false; break; }
+            const float gain = divide_normal(peak,127.0f);
+            const float scale = divide_normal(127.0f,peak);
+            const unsigned d = half_positive(gain), offset = b0*34;
+            bytes[offset] = static_cast<unsigned char>(d);
+            bytes[offset+1] = static_cast<unsigned char>(d>>8);
+            for (unsigned j = 0; j < 32; ++j) bytes[offset+2+j] = q8_rne(x[b0*32+j]*scale);
+        }
+    }
+    if (!valid) {
+        for (unsigned i = 0; i < q8_bytes; ++i) bytes[i] = 0;
+        for (unsigned i = 0; i < lo_width/32; ++i) bytes[34*i+1] = 0x7e;
+    }
+    for (unsigned i = 0; i < 16; ++i) inj[i] = i < streams ? (valid ? x[256+i]*0.25f : rows12::value(invalid_word)) : 0.0f;
+    LM2GM(packet,q8,sizeof packet);
+    LM2GM(inj,inject,sizeof inj);
+}
+#endif

@@ -1,0 +1,114 @@
+// FP32-only experimental activation encoding. Each stage is a separate stream launch.
+#ifdef K2RT_AQ_HOST
+#include "activation_host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#endif
+
+namespace {
+constexpr unsigned grid = 64, tile = 256, slot = 16;
+
+static __device__ __attribute__((always_inline)) inline unsigned magnitude(float value) {
+    unsigned bits;
+    __builtin_memcpy(&bits, &value, 4);
+    return bits & 0x7fffffffU;
+}
+
+static __device__ __attribute__((always_inline)) inline float as_float(unsigned bits) {
+    float value;
+    __builtin_memcpy(&value, &bits, 4);
+    return value;
+}
+
+static __device__ __attribute__((always_inline)) inline unsigned maximum(unsigned a, unsigned b) {
+    return a > b ? a : b;
+}
+
+static __device__ __attribute__((always_inline)) inline unsigned reduce(const unsigned *stats) {
+    unsigned result = 0;
+    for (unsigned i = 0; i < grid; ++i) result = maximum(result, stats[i * slot]);
+    return result;
+}
+
+static __device__ __attribute__((always_inline)) inline int encode(float value, float scale) {
+    const float q = value / scale;
+    const float mag = q < 0.0f ? -q : q;
+    const int base = static_cast<int>(mag);
+    const int result = base + (mag - static_cast<float>(base) >= 0.5f);
+    return q < 0.0f ? -result : result;
+}
+}
+
+#if K2RT_AQ_MODE == 1
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *x, _global_ptr_ unsigned *partials, unsigned logical) {
+    const unsigned c = cluster_id(), lane = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || c >= 4 || lane >= 16 ||
+        !logical || logical > (1U << 24) || logical % 64) return;
+    const unsigned worker = c * 16 + lane;
+    __local__ __attribute__((aligned(64))) float values[tile];
+    __local__ __attribute__((aligned(64))) unsigned stats[slot];
+    unsigned peak = 0;
+    for (unsigned base = worker * tile; base < logical; base += grid * tile) {
+        const unsigned count = logical - base < tile ? logical - base : tile;
+        GM2LM(x + base, values, count * sizeof(float));
+        for (unsigned i = 0; i < count; ++i) peak = maximum(peak, magnitude(values[i]));
+    }
+    stats[0] = peak;
+    for (unsigned i = 1; i < slot; ++i) stats[i] = 0;
+    LM2GM(stats, partials + worker * slot, sizeof(stats));
+}
+#elif K2RT_AQ_MODE == 2 || K2RT_AQ_MODE == 3
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *x, _global_ptr_ const unsigned *partials,
+        _global_ptr_ unsigned char *codes,
+#if K2RT_AQ_MODE == 2
+        _global_ptr_ float *residual, _global_ptr_ unsigned *next_partials,
+#endif
+        _global_ptr_ float *maxptr, unsigned logical, unsigned padded) {
+    const unsigned c = cluster_id(), lane = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || c >= 4 || lane >= 16 ||
+        !logical || logical > padded || padded > (1U << 24) || logical % 64 || padded % 64) return;
+    const unsigned worker = c * 16 + lane;
+    __local__ __attribute__((aligned(64))) float values[tile];
+    __local__ __attribute__((aligned(64))) unsigned stats[grid * slot];
+    __local__ __attribute__((aligned(64))) float scales[slot];
+    __local__ __attribute__((aligned(64))) unsigned char packed[tile];
+    GM2LM(partials, stats, sizeof(stats));
+    const unsigned bits = reduce(stats);
+    // The diagnostic contract requires a normal divisor and finite maxima.
+    if (bits != 0 && (bits < 0x04000000U || bits >= 0x7f800000U)) return;
+    const float xmax = bits ? as_float(bits) : 1.0f;
+    const float scale = xmax / 127.0f;
+    if (worker == 0) {
+        for (unsigned i = 0; i < slot; ++i) scales[i] = xmax;
+        LM2GM(scales, maxptr, sizeof(scales));
+    }
+#if K2RT_AQ_MODE == 2
+    unsigned peak = 0;
+#endif
+    for (unsigned base = worker * tile; base < padded; base += grid * tile) {
+        const unsigned available = padded - base < tile ? padded - base : tile;
+        const unsigned active = base < logical ? (logical - base < tile ? logical - base : tile) : 0;
+        if (active) GM2LM(x + base, values, active * sizeof(float));
+        for (unsigned i = 0; i < active; ++i) {
+            const int code = encode(values[i], scale);
+            packed[i] = static_cast<unsigned char>(code);
+#if K2RT_AQ_MODE == 2
+            values[i] = values[i] - static_cast<float>(code) * scale;
+            peak = maximum(peak, magnitude(values[i]));
+#endif
+        }
+        for (unsigned i = active; i < available; ++i) packed[i] = 0;
+        LM2GM(packed, codes + base, available);
+#if K2RT_AQ_MODE == 2
+        if (active) LM2GM(values, residual + base, active * sizeof(float));
+#endif
+    }
+#if K2RT_AQ_MODE == 2
+    stats[0] = peak;
+    for (unsigned i = 1; i < slot; ++i) stats[i] = 0;
+    LM2GM(stats, next_partials + worker * slot, slot * sizeof(stats[0]));
+#endif
+}
+#endif

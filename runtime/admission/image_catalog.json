@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "toolchain": {
+    "path": "toolchain/vendor-source.tar.gz",
+    "sha256": "ac883d6be8c1ecccb18a26a5ee2d62fac90b4b9556642ce65c147ca800f1ca7a",
+    "tools": {
+      "clang-10": "fe2fa82e0cde40432908f01dc3ed61c00bbafd719813c714572c19a0c5d83670",
+      "xpu-crt.xpu": "ddb9cd0aece220ab409fa431c0db3d5c4b07e1dd4f3477b3d959939eccfa40a3",
+      "xpu-kernel.t": "68d36de836c48c671e28709dcef6c282c2455af7628277cece4b89dfdfd4c58e",
+      "lld": "ac4d96e5b1ebcac1a5c0f6f8ee8f0b0047d2653907aa6b776d3dc81057b15680",
+      "llvm-objcopy": "0f5073d3326cdb552d2b9e6e1fc665144499305d5bd77fb39ee819edf9ce6f16"
+    }
+  },
+  "profiles": {
+    "iq2-external": {
+      "route": {
+        "origin": "external",
+        "entry": "k2rt_iq2_down",
+        "phase": "decode",
+        "stage": 0,
+        "pd": 0,
+        "pci": 256,
+        "rows": 1,
+        "k": 512,
+        "m": 32,
+        "experts": 8,
+        "clusters": 4,
+        "cores": 16,
+        "words": 6,
+        "pc": 0
+      },
+      "uses": [
+        "bind_only",
+        "dispatch"
+      ],
+      "payload": 3192,
+      "extent": 3200,
+      "extent_sha256": "3bd92b33f37d854a6b3aa02e425ffc155069b822ca2505ec80d41be37535c946",
+      "abi_source": "Fixed single.c IQ2 request, one 32-row tile for each of eight 512-wide experts",
+      "files": {
+        "source": {
+          "path": "iq2-external/project.xpu",
+          "sha256": "78244e5168f414d7c56bab17536931914924b132268dd249ca9c38ce81aeba64"
+        },
+        "recipe": {
+          "path": "iq2-external/kernel.sh",
+          "sha256": "51a50fdbc8b93fed443a9d96c7b7f5c9d24958af1bde0ec3cd123ef3177069a8"
+        },
+        "ir": {
+          "path": "iq2-external/iq2.ll",
+          "sha256": "d51d8df3baac096d4975209aac6c82fd359758f58644c909acdf365fb131d77e"
+        },
+        "elf": {
+          "path": "iq2-external/iq2.elf",
+          "sha256": "df393c4b61a161310bf3e2a6819c405abe79a46679208bccb76b00a64be5ec74"
+        },
+        "payload": {
+          "path": "iq2-external/iq2.bin",
+          "sha256": "e983b3aef5cf660977927dedfd8f6dc80481d0f92a7a11d04ff8591f54525d73"
+        },
+        "asm": {
+          "path": "iq2-external/iq2.asm",
+          "sha256": "17d87d246900905b531ea9b372fb6aa3ec1fa47e3c969bb70301951562785c05"
+        },
+        "receipt": {
+          "path": "iq2-external/build.log",
+          "sha256": "03249486f3175b38d657eedbb210133a9f01b99a9b94e6b9cbb4981f41923821"
+        }
+      }
+    },
+    "q1-embedded": {
+      "route": {
+        "origin": "embedded",
+        "entry": "k2rt_q1",
+        "phase": "projection",
+        "stage": 0,
+        "pd": 1,
+        "pci": 256,
+        "rows": 1,
+        "k": 64,
+        "m": 64,
+        "experts": 1,
+        "clusters": 4,
+        "cores": 16,
+        "words": 6,
+        "pc": 0
+      },
+      "uses": [
+        "bind_only",
+        "dispatch"
+      ],
+      "payload": 500,
+      "extent": 512,
+      "extent_sha256": "69c629975ab7fe2c8c3cab998b09a3979406a7f3287369e1e74e06cc2128851d",
+      "abi_source": "Frozen KL1 default q1/q2 native projection, run.c and xre.c",
+      "files": {
+        "source": {
+          "path": "q1-embedded/transport.xpu",
+          "sha256": "bc2328e386f2c273e51b672af5d8cb0a185ab5fc48004785d54e06c69818713f"
+        },
+        "lower": {
+          "path": "q1-embedded/lower.py",
+          "sha256": "c3db549d6b36865d803ee68eef345ab1d5675b5dd2ad2225d4e63faa84bcdccc"
+        },
+        "ir": {
+          "path": "q1-embedded/q1.target.ll",
+          "sha256": "bd8f4c2a37043cf6e7cd9f608e1408510bf0d5e750bf3e8ae8f44dfff2392a58"
+        },
+        "arithmetic": {
+          "path": "q1-embedded/q1.ll",
+          "sha256": "eb52bedf8c56c4af2b6e2db52d1a8ca7049211497f18e7c454cfa5d0faa7768b"
+        },
+        "elf": {
+          "path": "q1-embedded/q1.elf",
+          "sha256": "8b1104298b5e55f1efd0285f6e34cd67b081a2f9273bcf68a45b1d2baade1087"
+        },
+        "payload": {
+          "path": "q1-embedded/q1.bin",
+          "sha256": "d1c276182a73dab8836caf8e874a06bfaa8f2fa46e33c875591158e4f19d803a"
+        },
+        "asm": {
+          "path": "q1-embedded/q1.asm",
+          "sha256": "f1f03161746ff3abb9fe182b0990cd5f78f600386bb8b6ea7c2d46b903e9115b"
+        },
+        "entry": {
+          "path": "q1-embedded/q1.entry",
+          "sha256": "e160451dcb8ba5ad21c21690678cec1755b9ceb85cd1f2894264c08d2802a92f"
+        },
+        "receipt": {
+          "path": "q1-embedded/images.log",
+          "sha256": "7b8dc23869ed87b7e2ad5212b7047c32170f6c894bbd4b466da48d623b5ae61a"
+        },
+        "carrier": {
+          "path": "q1-embedded/libk2rt-kl1.so",
+          "sha256": "f9854a7da7069777e189e876326fb501311317f5c2a5aa1bea0de9315a74851e"
+        },
+        "array": {
+          "path": "q1-embedded/qimages.h",
+          "sha256": "d6c0b431bd7b8e7efb2733608880189571fef2bd4a078363a2c90a2cb604088b"
+        }
+      }
+    },
+    "q2-generated": {
+      "route": {
+        "origin": "generated",
+        "entry": "k2rt_q2",
+        "phase": "projection",
+        "stage": 1,
+        "pd": 1,
+        "pci": 256,
+        "rows": 1,
+        "k": 64,
+        "m": 32,
+        "experts": 1,
+        "clusters": 4,
+        "cores": 16,
+        "words": 6,
+        "pc": 0
+      },
+      "uses": [
+        "bind_only",
+        "dispatch"
+      ],
+      "payload": 340,
+      "extent": 384,
+      "extent_sha256": "9d9156213550a99ac9593e134d9b701f655a76f064ae85928c8078bda7696b80",
+      "abi_source": "Frozen KL1 default q1/q2 native projection, run.c and xre.c",
+      "files": {
+        "source": {
+          "path": "q2-generated/transport.xpu",
+          "sha256": "bc2328e386f2c273e51b672af5d8cb0a185ab5fc48004785d54e06c69818713f"
+        },
+        "lower": {
+          "path": "q2-generated/lower.py",
+          "sha256": "c3db549d6b36865d803ee68eef345ab1d5675b5dd2ad2225d4e63faa84bcdccc"
+        },
+        "ir": {
+          "path": "q2-generated/q2.target.ll",
+          "sha256": "0c09bec48519c5501b59f24eabb2a0f5ae71b616171fa13e5937dd5528a9c379"
+        },
+        "arithmetic": {
+          "path": "q2-generated/q2.ll",
+          "sha256": "a302a436e69eb3cd9c7ebd1ff8388d2f8c634adc2d950a5dd3eafaf9e2d4da72"
+        },
+        "elf": {
+          "path": "q2-generated/q2.elf",
+          "sha256": "386383b3dd746e380d7b5c03750e7d7c9264f5ef7d3a0f48163588f9f159dfa2"
+        },
+        "payload": {
+          "path": "q2-generated/q2.bin",
+          "sha256": "5e5c947e36ee181febecdc16031a83a9342e9910cd5d011d1aac1b5fecec129e"
+        },
+        "asm": {
+          "path": "q2-generated/q2.asm",
+          "sha256": "3655a6cfb4c5adf1d426158dc86a579f82e5a08970ba2a4111f5fa676969c152"
+        },
+        "entry": {
+          "path": "q2-generated/q2.entry",
+          "sha256": "1ab8f743991ad4768a046a91372694a9c08a165ea0ab4ba3b446faba8fd5411a"
+        },
+        "receipt": {
+          "path": "q2-generated/images.log",
+          "sha256": "7b8dc23869ed87b7e2ad5212b7047c32170f6c894bbd4b466da48d623b5ae61a"
+        }
+      }
+    }
+  }
+}

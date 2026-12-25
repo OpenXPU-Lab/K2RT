@@ -1,0 +1,156 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+// Fixed M1 K2048 N128, raw GGML Q6_K x raw GGML Q8_K.
+#ifdef DENSE_Q6K_HOST
+#include "host_mock.h"
+#else
+#include <xpu/kernel/cluster_header.h>
+#endif
+
+namespace {
+
+#define INLINE static __device__ __attribute__((always_inline)) inline
+#define LOCAL __local__ __attribute__((aligned(64)))
+
+constexpr unsigned rows = 128, blocks = 8;
+constexpr unsigned q6_block = 210, q8_block = 292;
+constexpr unsigned row_bytes = blocks * q6_block;
+constexpr unsigned rows_per_worker = 16, panel_rows = 4;
+constexpr unsigned panel_bytes = panel_rows * row_bytes;
+constexpr unsigned q8_bytes = blocks * q8_block;
+// Keep the earlier blocks' bsums in the DMA span. The last block's bsums
+// are outside the span because neither integer dot nor FP32 scaling uses them.
+constexpr unsigned q8_read_bytes = q8_bytes - 32;
+constexpr unsigned sum_bytes = rows * blocks * 4, y_bytes = rows * 4;
+constexpr unsigned nan_word = 0x7fc00000U;
+
+static_assert(sizeof(int) == 4 && sizeof(unsigned) == 4 && sizeof(float) == 4, "32-bit words");
+static_assert(q8_read_bytes % 64 == 0 && panel_bytes % 64 == 0, "64-byte transfer geometry");
+static_assert(rows_per_worker * 4 == 64 && rows_per_worker * blocks * 4 == 512, "output transfer geometry");
+
+INLINE float float_at(unsigned bits) {
+    float out;
+    __builtin_memcpy(&out, &bits, 4);
+    return out;
+}
+
+INLINE unsigned float_word(float value) {
+    unsigned out;
+    __builtin_memcpy(&out, &value, 4);
+    return out;
+}
+
+INLINE unsigned window(const unsigned *words, unsigned byte) {
+    return words[byte >> 2] >> (8U * (byte & 3U));
+}
+
+INLINE int signed_byte(unsigned word) {
+    return static_cast<int>((word & 255U) ^ 128U) - 128;
+}
+
+INLINE int dot_block(const unsigned *raw, unsigned offset, const unsigned *q8) {
+    int total = 0;
+    // In each 128-column half, QL holds four 32-column planes in two
+    // 32-byte spans. QH holds the four upper two-bit planes in one span.
+    for (unsigned half = 0; half < 2; ++half) {
+        for (unsigned plane = 0; plane < 4; ++plane) {
+            const unsigned low = offset + half * 64 + (plane & 1U) * 32;
+            const unsigned high = offset + 128 + half * 32;
+            const unsigned col = half * 128 + plane * 32;
+            for (unsigned group = 0; group < 2; ++group) {
+                const unsigned start = group * 16;
+                int group_dot = 0;
+                for (unsigned j = start; j < start + 16; ++j) {
+                    const unsigned ql = (window(raw, low + j) >> (4U * (plane >> 1))) & 15U;
+                    const unsigned qh = (window(raw, high + j) >> (2U * plane)) & 3U;
+                    const int q6 = static_cast<int>(ql | (qh << 4)) - 32;
+                    const int a = signed_byte(window(q8, col + j));
+                    group_dot += q6 * a;
+                }
+                const unsigned scale = offset + 192 + (col >> 4) + group;
+                total += group_dot * signed_byte(window(raw, scale));
+            }
+        }
+    }
+    return total;
+}
+
+INLINE float decode_half(unsigned bits) {
+    const unsigned abs = bits & 0x7fffU;
+    const unsigned sign = (bits & 0x8000U) << 16;
+    // FP16 subnormals expand to ordinary, exact FP32 numbers.
+    const unsigned expanded = abs >= 1024U
+        ? 0x38000000U + (abs << 13)
+        : float_word(float_at(0x3f000000U | abs) - 0.5f);
+    return float_at(sign | expanded);
+}
+
+INLINE bool valid_scale8(unsigned word) {
+    const unsigned abs = word & 0x7fffffffU;
+    // The scale interval keeps every nonzero contribution and block-sum
+    // difference in the normal FP32 range, even when d6 is subnormal in FP16.
+    return !abs || (abs >= 0x21800000U && abs <= 0x5d800000U);
+}
+
+INLINE bool aperture(unsigned long long address, unsigned bytes) {
+    if (!address || (address & 255U)) return false;
+#ifdef DENSE_Q6K_HOST
+    return address <= ~0ULL - (bytes - 1U);
+#else
+    const unsigned low = static_cast<unsigned>(address);
+    return !(address >> 36) && low <= 0xffffffffU - (bytes - 1U);
+#endif
+}
+
+INLINE bool disjoint(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    return a < b ? b - a >= na : a - b >= nb;
+}
+
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *weight, _global_ptr_ const unsigned *activation,
+        _global_ptr_ int *sums, _global_ptr_ float *logits) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 2) return;
+    const unsigned first = (core * 4 + cluster) * rows_per_worker;
+    const auto w = reinterpret_cast<unsigned long long>(weight);
+    const auto x = reinterpret_cast<unsigned long long>(activation);
+    const auto s = reinterpret_cast<unsigned long long>(sums);
+    const auto y = reinterpret_cast<unsigned long long>(logits);
+    constexpr unsigned weight_bytes = rows * row_bytes;
+    if (!aperture(w, weight_bytes) || !aperture(x, q8_bytes) || !aperture(s, sum_bytes) || !aperture(y, y_bytes)
+            || !disjoint(w, weight_bytes, x, q8_bytes) || !disjoint(w, weight_bytes, s, sum_bytes)
+            || !disjoint(w, weight_bytes, y, y_bytes) || !disjoint(x, q8_bytes, s, sum_bytes)
+            || !disjoint(x, q8_bytes, y, y_bytes) || !disjoint(s, sum_bytes, y, y_bytes)) return;
+
+    LOCAL unsigned q8[q8_read_bytes / 4], panel[panel_bytes / 4];
+    LOCAL int result_sums[rows_per_worker * blocks];
+    LOCAL float result_y[rows_per_worker];
+    GM2LM(activation, q8, q8_read_bytes);
+    bool valid_x = true;
+    for (unsigned block = 0; block < blocks; ++block)
+        valid_x &= valid_scale8(q8[block * (q8_block / 4)]);
+
+    for (unsigned group = 0; group < rows_per_worker; group += panel_rows) {
+        GM2LM(weight + (first + group) * (row_bytes / 4), panel, panel_bytes);
+        for (unsigned row = 0; row < panel_rows; ++row) {
+            bool valid = valid_x;
+            float acc = 0.0f;
+            for (unsigned block = 0; block < blocks; ++block) {
+                const unsigned offset = row * row_bytes + block * q6_block;
+                const unsigned *const xblock = q8 + block * (q8_block / 4);
+                const int dot = dot_block(panel, offset, xblock + 1);
+                result_sums[(group + row) * blocks + block] = dot;
+                const unsigned d6 = window(panel, offset + 208) & 0xffffU;
+                valid &= (d6 & 0x7fffU) < 0x7c00U;
+                if (valid) {
+                    const float scale = decode_half(d6) * float_at(xblock[0]);
+                    acc += scale * static_cast<float>(dot);
+                }
+            }
+            result_y[group + row] = valid ? acc : float_at(nan_word);
+        }
+    }
+    LM2GM(result_sums, sums + first * blocks, sizeof(result_sums));
+    LM2GM(result_y, logits + first, sizeof(result_y));
+}

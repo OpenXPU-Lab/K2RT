@@ -1,0 +1,153 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+
+constexpr unsigned tile_rows = 32, workers = 64, blocks = 8, group_count = 8;
+constexpr unsigned p_block_words = 16 * tile_rows, blocks_per_dma = 2;
+constexpr unsigned meta_block = 16, meta_row = blocks * meta_block;
+constexpr unsigned x_block = 320, x_bytes = blocks * x_block;
+constexpr unsigned nan_word = 0x7fc00000U;
+constexpr unsigned k16_bound = 16U * 31U * 127U;
+constexpr unsigned k16_bound_f32 = 0x47761000U;
+static_assert(k16_bound == 62992U, "K16 bound");
+static_assert(blocks % blocks_per_dma == 0 && tile_rows * sizeof(float) == 128, "complete DMA chunks");
+static_assert(16U * k16_bound * 63U == 63495936U && 256U * 127U * 63U == 2048256U, "i32 affine bounds");
+
+ROWS_INLINE unsigned u16(const unsigned char *p) {
+    return p[0] | (static_cast<unsigned>(p[1]) << 8);
+}
+
+ROWS_INLINE int s8(unsigned code) { return static_cast<int>(code ^ 128U) - 128; }
+ROWS_INLINE int s16(unsigned code) { return static_cast<int>(code ^ 32768U) - 32768; }
+
+ROWS_INLINE bool apart(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    return a < b ? b - a >= na : a - b >= nb;
+}
+
+ROWS_INLINE float half_finite(unsigned bits) {
+    const unsigned abs = bits & 0x7fffU;
+    const unsigned sign = (bits & 0x8000U) << 16;
+    const unsigned wide = abs < 1024U ? rows12::word(rows12::value(0x3f000000U | abs) - 0.5f)
+                                     : 0x38000000U + (abs << 13);
+    return rows12::value(sign | wide);
+}
+
+// Integer decode adapted from the existing MOE17 fold. Require the exact
+// signed K16 lattice for unsigned Q5 codes [0,31] and signed Q8 [-127,127].
+ROWS_INLINE bool read_k16(unsigned bits, int &dot) {
+    const unsigned abs = bits & 0x7fffffffU;
+    dot = 0;
+    if (!abs) return true;
+    if (abs < 0x3f800000U || abs > k16_bound_f32) return false;
+    const unsigned shift = 150U - (abs >> 23);
+    const unsigned sig = (abs & 0x7fffffU) | 0x800000U;
+    if (sig & ((1U << shift) - 1U)) return false;
+    const int magnitude = static_cast<int>(sig >> shift);
+    dot = (bits >> 31) ? -magnitude : magnitude;
+    return true;
+}
+
+ROWS_INLINE bool activation_valid(const unsigned char *x, float *gains, int *sum32) {
+    bool valid = true;
+    for (unsigned block = 0; block < blocks; ++block) {
+        const auto *p = x + block * x_block;
+        unsigned bits;
+        __builtin_memcpy(&bits, p, 4);
+        const unsigned abs = bits & 0x7fffffffU;
+        valid &= !abs || (abs >= 0x33800000U && abs <= 0x47800000U);
+        gains[block] = rows12::value(bits);
+        for (unsigned g = 0; g < group_count; ++g) {
+            int group_sum = 0;
+            for (unsigned h = 0; h < 2; ++h) {
+                const unsigned start = 32 * g + h * 16;
+                int sum = 0;
+                for (unsigned j = 0; j < 16; ++j) {
+                    const unsigned code = p[4 + start + j];
+                    valid &= code != 128U && (abs || !code);
+                    sum += s8(code);
+                }
+                valid &= sum == s16(u16(p + 260 + g * 4 + h * 2));
+                group_sum += sum;
+            }
+            sum32[block * group_count + g] = group_sum;
+        }
+        for (unsigned j = 292; j < x_block; ++j) valid &= p[j] == 0;
+    }
+    return valid;
+}
+
+ROWS_INLINE float accumulate(float acc, const unsigned *p, const unsigned char *meta,
+                             float gain, const int *sum32) {
+    const unsigned dw = u16(meta), dm = u16(meta + 2);
+    if ((dw & 0x7fffU) >= 0x7c00U || (dm & 0x7fffU) >= 0x7c00U) return rows12::value(nan_word);
+    int s = 0, t = 0;
+    for (unsigned g = 0; g < group_count; ++g) {
+        int even, odd;
+        if (!read_k16(p[2 * tile_rows * g], even) || !read_k16(p[2 * tile_rows * g + tile_rows], odd))
+            return rows12::value(nan_word);
+        const unsigned i = g & 3U;
+        const unsigned sw = meta[4 + i], mw = meta[8 + i], tail = meta[12 + i];
+        const unsigned scale = g < 4 ? sw & 63U : (tail & 15U) | ((sw >> 6) << 4);
+        const unsigned minimum = g < 4 ? mw & 63U : (tail >> 4) | ((mw >> 6) << 4);
+        s += (even + odd) * static_cast<int>(scale);
+        t += sum32[g] * static_cast<int>(minimum);
+    }
+    const float d = half_finite(dw) * gain;
+    const float dmin = half_finite(dm) * gain;
+    const float product = d * static_cast<float>(s);
+    const float correction = dmin * static_cast<float>(t);
+    return acc + (product - correction);
+}
+
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *p, _global_ptr_ const unsigned char *meta,
+        _global_ptr_ const unsigned char *x, _global_ptr_ float *y, unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker();
+    if (worker >= workers || k != 2048 || (n != 512 && n != 12288)) return;
+    const unsigned tiles = n / tile_rows;
+    if (worker >= tiles) return;
+    const unsigned p_bytes = n * blocks * 16 * 4, meta_bytes = n * meta_row, y_bytes = n * 4;
+    const auto pa = reinterpret_cast<unsigned long long>(p);
+    const auto ma = reinterpret_cast<unsigned long long>(meta);
+    const auto xa = reinterpret_cast<unsigned long long>(x);
+    const auto ya = reinterpret_cast<unsigned long long>(y);
+    if (((pa | ma | xa | ya) & 255U) || !rows12::aperture(p, p_bytes) || !rows12::aperture(meta, meta_bytes) ||
+            !rows12::aperture(x, x_bytes) || !rows12::aperture(y, y_bytes) ||
+            !apart(pa, p_bytes, ma, meta_bytes) || !apart(pa, p_bytes, xa, x_bytes) || !apart(pa, p_bytes, ya, y_bytes) ||
+            !apart(ma, meta_bytes, xa, x_bytes) || !apart(ma, meta_bytes, ya, y_bytes) || !apart(xa, x_bytes, ya, y_bytes)) return;
+
+    ROWS_LOCAL unsigned char local_x[x_bytes], local_meta[tile_rows * meta_row];
+    ROWS_LOCAL unsigned local_p[blocks_per_dma * p_block_words];
+    ROWS_LOCAL float result[tile_rows];
+    float gains[blocks];
+    int sum32[blocks * group_count];
+    GM2LM(x, local_x, x_bytes);
+    const bool valid = activation_valid(local_x, gains, sum32);
+    for (unsigned tile = worker; tile < tiles; tile += workers) {
+        if (valid) {
+            for (unsigned c = 0; c < tile_rows; ++c) result[c] = 0.0f;
+            GM2LM(meta + tile * sizeof(local_meta), local_meta, sizeof(local_meta));
+            const auto *source = p + tile * blocks * p_block_words;
+            for (unsigned begin = 0; begin < blocks; begin += blocks_per_dma) {
+                GM2LM(source + begin * p_block_words, local_p, sizeof(local_p));
+                for (unsigned b = 0; b < blocks_per_dma; ++b) {
+                    const unsigned block = begin + b;
+                    for (unsigned c = 0; c < tile_rows; ++c) {
+                        if (!rows12::finite(rows12::word(result[c]))) continue;
+                        result[c] = accumulate(result[c], local_p + b * p_block_words + c,
+                                               local_meta + c * meta_row + block * meta_block,
+                                               gains[block], sum32 + block * group_count);
+                    }
+                }
+            }
+            for (unsigned c = 0; c < tile_rows; ++c)
+                if (!(rows12::word(result[c]) & 0x7fffffffU)) result[c] = 0.0f;
+        } else {
+            for (unsigned c = 0; c < tile_rows; ++c) result[c] = rows12::value(nan_word);
+        }
+        LM2GM(result, y + tile * tile_rows, sizeof(result));
+    }
+}

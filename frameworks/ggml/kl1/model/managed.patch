@@ -1,0 +1,71 @@
+--- a/ggml/src/ggml-kunlun/ggml-kunlun.cpp
++++ b/ggml/src/ggml-kunlun/ggml-kunlun.cpp
+@@ -13,6 +13,7 @@
+ #include "k2rt_dense_q4.h"
+ #include "k2rt_dense_group56.h"
+ #include "k2rt_model_q4.h"
++#include "provider/managed.hpp"
+ #include <algorithm>
+ #include <array>
+ #include <atomic>
+--- a/ggml/src/ggml-kunlun/k2rt-dispatch.inc
++++ b/ggml/src/ggml-kunlun/k2rt-dispatch.inc
+@@ -27,7 +27,10 @@
+         return false;
+     }
+     const ggml_tensor * w = node->src[0];
+-    auto & native = *parts->common_weight[pd];
++    const auto & slot = parts->common_weight[pd];
++    GGML_ASSERT(slot && bridge.thread == std::this_thread::get_id());
++    auto & native = *slot;
++    GGML_ASSERT(native.info().k == k && native.info().n == n && native.info().device == pd);
+     GGML_ASSERT(w && w->type == GGML_TYPE_Q4_0 && w->data == native.data() &&
+                 parts->ptr[pd] == w->data && w->ne[0] == k && w->ne[1] == n &&
+                 w->ne[2] == 1 && w->ne[3] == 1 && native.info().payload_bytes <= parts->physical[pd]);
+@@ -41,7 +44,22 @@
+     bridge.allocated_x = std::max(bridge.allocated_x,size_t(x.bytes));
+     bridge.allocated_y = std::max(bridge.allocated_y,size_t(y.bytes));
+     kunlun::select(pd);
+-    K2Bridge::require(bridge.api.run_device(bridge.handle,&ref,uint32_t(m),&x,&y),"mul-mat");
++    if (!ref.owned && slot.model.id) {
++        // Borrow only the live registered weight. A failure here is terminal.
++        const auto r = ::k2rt::q4::project(bridge.api, bridge.handle, q4_model_api(),
++            slot.model, ref, uint32_t(k), uint32_t(n), uint32_t(m), x, y);
++        if (!r.completed()) {
++            std::fprintf(stderr, "K2RT_PROJECT error reason=%u entered=%u\n",
++                         unsigned(r.reason), unsigned(r.entered));
++            K2Bridge::require(r.status, "model-projection");
++            GGML_ABORT("K2RT incomplete model projection");
++        }
++        ++bridge.attached[m > 1];
++        bridge.storage_flags |= r.route;
++    } else {
++        K2Bridge::require(bridge.api.run_device(bridge.handle,&ref,uint32_t(m),&x,&y),"mul-mat");
++        ++bridge.unattached[m > 1];
++    }
+     ++bridge.ordinary[m > 1];
+     return true;
+ }
+--- a/ggml/src/ggml-kunlun/k2rt-owner.inc
++++ b/ggml/src/ggml-kunlun/k2rt-owner.inc
+@@ -4,6 +4,8 @@
+ #include "k2rt-scratch.inc"
+ 
+ struct K2Bridge {
++    size_t attached[2] = {}, unattached[2] = {};
++    uint32_t storage_flags = 0;
+     K2Scratch scratch;
+     kunlun::CommonQ4Workspace original[2];
+     kunlun::CommonQ4Workspace * shared = nullptr;
+@@ -150,6 +152,11 @@
+         }
+         require(status,"retire");
+         GGML_ASSERT(!handle);
++        GGML_ASSERT(ordinary[0] == attached[0] + unattached[0] &&
++                    ordinary[1] == attached[1] + unattached[1]);
++        std::fprintf(stderr, "K2RT_PROJECT token_m1=%zu token_pp=%zu direct_m1=%zu "
++                     "direct_pp=%zu storage_union=%u\n", attached[0], attached[1],
++                     unattached[0], unattached[1], unsigned(storage_flags));
+         std::fprintf(stderr, "K2RT_GRAPH56 graphs=%zu ordinary_pp=%zu ordinary_m1=%zu "
+                 "prepared_pp=%zu prepared_m1=%zu bypass=%zu workspace_calls=%zu "
+                 "prepare=%zu hits=%zu declines=%zu x_root=%zu y_root=%zu "

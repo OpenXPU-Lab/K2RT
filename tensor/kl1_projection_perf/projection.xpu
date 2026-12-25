@@ -1,0 +1,321 @@
+#ifndef K2RT_PERF_Q4
+#define K2RT_PERF_Q4 0
+#endif
+#ifndef K2RT_PERF_OUTPUT_ROWS
+#define K2RT_PERF_OUTPUT_ROWS 32
+#endif
+#ifndef K2RT_PERF_INTERLEAVE
+#define K2RT_PERF_INTERLEAVE 0
+#endif
+#ifndef K2RT_PERF_BFCODE
+#define K2RT_PERF_BFCODE 0
+#endif
+#ifndef K2RT_PERF_SPLIT_STREAM
+#define K2RT_PERF_SPLIT_STREAM 0
+#endif
+#if K2RT_PERF_SPLIT_STREAM && (K2RT_PERF_Q4 || K2RT_PERF_BFCODE || K2RT_PERF_OUTPUT_ROWS != 32)
+#error Stream16 storage requires the original 32-column W8 arithmetic
+#endif
+#ifdef K2RT_SIMD_HOST
+#include "host_simd.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+#include "../kl1_quant/contract.h"
+
+namespace {
+using Index = unsigned long long;
+using k2rt_quant::unpack_scale;
+
+constexpr unsigned blocks = 4, block_cols = 32, input_cols = blocks * block_cols;
+constexpr unsigned lanes = 8, output_rows = K2RT_PERF_OUTPUT_ROWS, token_tile = 32, worker_count = 64;
+constexpr unsigned quants_per_word = K2RT_PERF_Q4 ? 8 : K2RT_PERF_BFCODE ? 2 : 4;
+constexpr unsigned weight_block_width = K2RT_PERF_Q4 ? 18 : K2RT_PERF_BFCODE ? 66 : 34;
+constexpr unsigned panel_blocks = K2RT_PERF_BFCODE ? 2 : blocks;
+#if K2RT_PERF_INTERLEAVE
+constexpr unsigned chain_count = 2;
+#else
+constexpr unsigned chain_count = 1;
+#endif
+
+struct WeightBlock {
+#if !K2RT_PERF_SPLIT_STREAM
+    unsigned scale_words[output_rows / 2];
+#endif
+    unsigned quants[block_cols][output_rows / quants_per_word];
+};
+
+static_assert(output_rows == 16 || output_rows == 32, "supported output tile geometry");
+static_assert(sizeof(WeightBlock) == output_rows * (weight_block_width - 2 * K2RT_PERF_SPLIT_STREAM),
+              "Q8_0 transposed block stride");
+static_assert(sizeof(WeightBlock) * panel_blocks % 64 == 0, "Q8_0 panel transfer alignment");
+static_assert(static_cast<int>(0x80000000U) >> 24 == -128, "signed byte extension");
+
+#if K2RT_PERF_SPLIT_STREAM
+static __device__ __attribute__((always_inline)) inline bool contained(_global_ptr_ const void *ptr, Index bytes) {
+    const Index address = reinterpret_cast<Index>(ptr);
+#ifdef K2RT_SIMD_HOST
+    return address && !(address & 63U) && bytes;
+#else
+    const unsigned low = static_cast<unsigned>(address);
+    return address && !(address >> 36) && !(low & 63U) && bytes && bytes <= 0x100000000ULL - low;
+#endif
+}
+#endif
+
+static __device__ __attribute__((always_inline)) inline bool admitted(float value, unsigned upper) {
+    unsigned word;
+    __builtin_memcpy(&word, &value, sizeof(word));
+    const unsigned absolute = word & 0x7fffffffU;
+    const unsigned exponent = absolute >> 23;
+    return absolute == 0 || (exponent >= 48 && exponent <= upper);
+}
+
+static __device__ __attribute__((always_inline)) inline float positive_zero(float value) {
+    unsigned word;
+    __builtin_memcpy(&word, &value, sizeof(word));
+    return word == 0x80000000U ? 0.0f : value;
+}
+
+static __device__ __attribute__((always_inline)) inline unsigned upper_exponent(unsigned columns) {
+    // The same bounded normal-FP32 domain used by the existing SIMD operator.
+    const unsigned terms = columns < (1U << 24) ? columns : (1U << 24);
+    unsigned rounded = terms - 1, bits = 0;
+    while (rounded) { rounded >>= 1; ++bits; }
+    return 229 - bits;
+}
+
+static __device__ __attribute__((always_inline)) inline int hi_byte(unsigned word) {
+    return static_cast<int>(word) >> 24;
+}
+
+#if K2RT_PERF_BFCODE
+static __device__ __attribute__((always_inline)) inline float float_word(unsigned word) {
+    float value;
+    __builtin_memcpy(&value, &word, sizeof(value));
+    return value;
+}
+
+static __device__ __attribute__((always_inline)) inline void expand2(unsigned word, float *lanes_out) {
+    lanes_out[0] = float_word(word << 16);
+    lanes_out[1] = float_word(word & 0xffff0000U);
+}
+#else
+static __device__ __attribute__((always_inline)) inline void expand4(unsigned word, float *lanes_out) {
+    lanes_out[0] = static_cast<float>(hi_byte(word << 24));
+    lanes_out[1] = static_cast<float>(hi_byte(word << 16));
+    lanes_out[2] = static_cast<float>(hi_byte(word << 8));
+    lanes_out[3] = static_cast<float>(hi_byte(word));
+}
+#endif
+
+static __device__ __attribute__((always_inline)) inline void unpack8(
+        const unsigned *words, const float *scales, float *quant, float *weight) {
+#if K2RT_PERF_Q4
+    // One word carries eight signed nibbles from adjacent output columns.
+    const unsigned w = words[0];
+    quant[0] = static_cast<float>(static_cast<int>(w << 28) >> 28);
+    quant[1] = static_cast<float>(static_cast<int>(w << 24) >> 28);
+    quant[2] = static_cast<float>(static_cast<int>(w << 20) >> 28);
+    quant[3] = static_cast<float>(static_cast<int>(w << 16) >> 28);
+    quant[4] = static_cast<float>(static_cast<int>(w << 12) >> 28);
+    quant[5] = static_cast<float>(static_cast<int>(w << 8) >> 28);
+    quant[6] = static_cast<float>(static_cast<int>(w << 4) >> 28);
+    quant[7] = static_cast<float>(static_cast<int>(w << 0) >> 28);
+#elif K2RT_PERF_BFCODE
+    expand2(words[0], quant);
+    expand2(words[1], quant + 2);
+    expand2(words[2], quant + 4);
+    expand2(words[3], quant + 6);
+#else
+    expand4(words[0], quant);
+    expand4(words[1], quant + 4);
+#endif
+    _x256_vvmul_ls(scales, quant, weight);
+}
+
+static __device__ __attribute__((always_inline)) inline void accumulate_pair(
+        float x0, float x1, const float weights[][lanes], float *sum,
+        float products[][lanes], float scratch[][lanes]) {
+#if K2RT_PERF_INTERLEAVE
+    _x256_svmul_ls(x0, weights[0], products[0]);
+    _x256_svmul_ls(x0, weights[2], products[2]);
+    _x256_svmul_ls(x1, weights[1], products[1]);
+    _x256_svmul_ls(x1, weights[3], products[3]);
+    _x256_vvadd_ls(sum, products[0], scratch[0]);
+    _x256_vvadd_ls(sum + lanes, products[2], scratch[1]);
+    _x256_vvadd_ls(scratch[0], products[1], sum);
+    _x256_vvadd_ls(scratch[1], products[3], sum + lanes);
+#else
+    _x256_svmul_ls(x0, weights[0], products[0]);
+    _x256_vvadd_ls(sum, products[0], scratch[0]);
+    _x256_svmul_ls(x1, weights[1], products[0]);
+    _x256_vvadd_ls(scratch[0], products[0], sum);
+#endif
+}
+
+static __device__ __attribute__((always_inline)) inline float scalar_weight(
+        const WeightBlock &block, unsigned row, unsigned col, float scale) {
+    const unsigned word = block.quants[col][row / quants_per_word];
+#if K2RT_PERF_Q4
+    return scale * static_cast<float>(static_cast<int>(word << ((7 - row % 8) * 4)) >> 28);
+#elif K2RT_PERF_BFCODE
+    return scale * float_word(row % 2 == 0 ? word << 16 : word & 0xffff0000U);
+#else
+    const unsigned shift = (3U - row % 4) * 8;
+    return scale * static_cast<float>(hi_byte(word << shift));
+#endif
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned char *weights,
+#if K2RT_PERF_SPLIT_STREAM
+        _global_ptr_ const unsigned char *weight_scales,
+#endif
+        _global_ptr_ const float *x,
+        _global_ptr_ float *out, unsigned rows, unsigned columns, unsigned tokens, unsigned output_pitch) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 16 ||
+        !rows || rows % output_rows || !columns || columns % input_cols ||
+        output_pitch < rows || output_pitch % output_rows) return;
+#if SIMD_DECODE
+    if (tokens != 1) return;
+#else
+    if (tokens < 2 || tokens > token_tile) return;
+#endif
+#if K2RT_PERF_SPLIT_STREAM
+    if (rows > 65536U || columns > 6144U || output_pitch > 262144U ||
+        !contained(weights, Index(rows) * columns) || !contained(weight_scales, Index(rows) * columns / 16) ||
+        !contained(x, Index(columns) * tokens * 4) || !contained(out, (Index(tokens - 1) * output_pitch + rows) * 4))
+        return;
+#endif
+    const unsigned worker = cluster * 16 + core;
+    const unsigned groups = rows / output_rows, tiles = columns / input_cols;
+    if (worker >= groups) return;
+    const unsigned upper = upper_exponent(columns);
+    __local__ __attribute__((aligned(64))) WeightBlock panel[panel_blocks];
+#if K2RT_PERF_SPLIT_STREAM
+    __local__ __attribute__((aligned(64))) unsigned panel_scales[panel_blocks][output_rows / 2];
+#endif
+    __local__ __attribute__((aligned(64))) float scales[output_rows];
+    __local__ __attribute__((aligned(64))) float quant[lanes], vectors[2 * chain_count][lanes];
+    __local__ __attribute__((aligned(64))) float product[K2RT_PERF_INTERLEAVE ? 4 : 1][lanes];
+    __local__ __attribute__((aligned(64))) float scratch[chain_count][lanes];
+#if SIMD_DECODE
+    __local__ __attribute__((aligned(64))) float sums[1][output_rows], cached[2048];
+    const bool cached_all = columns <= 2048;
+    if (cached_all) GM2LM(x, cached, columns * sizeof(float));
+#else
+    __local__ __attribute__((aligned(64))) float sums[token_tile][output_rows];
+    __local__ __attribute__((aligned(64))) float activation[token_tile][block_cols];
+#endif
+    for (unsigned group = worker; group < groups; group += worker_count) {
+        bool scalar = false;
+        for (unsigned token = 0; token < tokens; ++token)
+            for (unsigned row = 0; row < output_rows; ++row) sums[token][row] = 0.0f;
+
+        for (unsigned tile = 0; tile < tiles; ++tile) {
+#if !K2RT_PERF_BFCODE
+            const Index panel_index = Index(group) * tiles + tile;
+            GM2LM(weights + panel_index * sizeof(panel), panel, sizeof(panel));
+#if K2RT_PERF_SPLIT_STREAM
+            GM2LM(weight_scales + panel_index * sizeof(panel_scales), panel_scales, sizeof(panel_scales));
+#endif
+#endif
+#if SIMD_DECODE
+            if (!cached_all) GM2LM(x + Index(tile) * input_cols, cached, input_cols * sizeof(float));
+            const float *tile_x = cached + (cached_all ? tile * input_cols : 0);
+            if (!scalar) {
+                for (unsigned col = 0; col < input_cols; ++col) scalar |= !admitted(tile_x[col], upper);
+                if (scalar)
+                    for (unsigned row = 0; row < output_rows; ++row) sums[0][row] = positive_zero(sums[0][row]);
+            }
+#endif
+#if K2RT_PERF_BFCODE
+            constexpr unsigned panel_parts = blocks / panel_blocks;
+            for (unsigned part_index = 0; part_index < panel_parts; ++part_index) {
+                const Index panel_index = (Index(group) * tiles + tile) * panel_parts + part_index;
+                GM2LM(weights + panel_index * sizeof(panel), panel, sizeof(panel));
+#endif
+            for (unsigned local_block = 0; local_block < panel_blocks; ++local_block) {
+#if K2RT_PERF_BFCODE
+                const unsigned block = part_index * panel_blocks + local_block;
+#else
+                const unsigned block = local_block;
+#endif
+                const WeightBlock &data = panel[local_block];
+#if K2RT_PERF_SPLIT_STREAM
+                const unsigned char *raw_scales = reinterpret_cast<const unsigned char *>(panel_scales[local_block]);
+#else
+                const unsigned char *raw_scales = reinterpret_cast<const unsigned char *>(data.scale_words);
+#endif
+                for (unsigned row = 0; row < output_rows; ++row) scales[row] = unpack_scale(raw_scales + 2 * row);
+#if SIMD_DECODE
+                const float *part = tile_x + block * block_cols;
+#else
+                bool bad_block = false;
+                for (unsigned token = 0; token < tokens; ++token) {
+                    GM2LM(x + Index(token) * columns + tile * input_cols + block * block_cols,
+                          activation[token], sizeof(activation[token]));
+                    if (!scalar)
+                        for (unsigned col = 0; col < block_cols; ++col)
+                            bad_block |= !admitted(activation[token][col], upper);
+                }
+                if (!scalar && bad_block) {
+                    scalar = true;
+                    for (unsigned token = 0; token < tokens; ++token)
+                        for (unsigned row = 0; row < output_rows; ++row)
+                            sums[token][row] = positive_zero(sums[token][row]);
+                }
+#endif
+                if (scalar) {
+                    // Continue the unchanged ordered FP32 calculation on the same KL1 core.
+                    for (unsigned token = 0; token < tokens; ++token) {
+#if !SIMD_DECODE
+                        const float *part = activation[token];
+#endif
+                        for (unsigned row = 0; row < output_rows; ++row) {
+                            float acc = sums[token][row];
+                            const float scale = scales[row];
+                            for (unsigned col = 0; col < block_cols; ++col)
+                                acc += scalar_weight(data, row, col, scale) * part[col];
+                            sums[token][row] = acc;
+                        }
+                    }
+                    continue;
+                }
+
+                for (unsigned base = 0; base < output_rows; base += lanes * chain_count) {
+                    for (unsigned col = 0; col < block_cols; col += 2) {
+                        unpack8(data.quants[col] + base / quants_per_word, scales + base, quant, vectors[0]);
+                        unpack8(data.quants[col + 1] + base / quants_per_word, scales + base, quant, vectors[1]);
+#if K2RT_PERF_INTERLEAVE
+                        const unsigned next = base + lanes;
+                        unpack8(data.quants[col] + next / quants_per_word, scales + next, quant, vectors[2]);
+                        unpack8(data.quants[col + 1] + next / quants_per_word, scales + next, quant, vectors[3]);
+#endif
+#if SIMD_DECODE
+                        accumulate_pair(part[col], part[col + 1], vectors, sums[0] + base, product, scratch);
+#else
+                        for (unsigned token = 0; token < tokens; ++token) {
+                            const float *part = activation[token];
+                            accumulate_pair(part[col], part[col + 1], vectors, sums[token] + base, product, scratch);
+                        }
+#endif
+                    }
+                }
+            }
+#if K2RT_PERF_BFCODE
+            }
+#endif
+        }
+        for (unsigned token = 0; token < tokens; ++token) {
+            if (!scalar)
+                for (unsigned row = 0; row < output_rows; ++row)
+                    sums[token][row] = positive_zero(sums[token][row]);
+            LM2GM(sums[token], out + Index(token) * output_pitch + group * output_rows, sizeof(sums[token]));
+        }
+    }
+}

@@ -1,0 +1,49 @@
+// Compile-time-only controls. Input and output are separate owned, 64 B
+// aligned 64 MiB/16 KiB views. This kernel has no external size or stride.
+#ifndef K2RT_HOST_TRANSPORT
+#include "xpu/kernel/cluster_header.h"
+#endif
+#ifndef READBAND_CORES
+#define READBAND_CORES 4
+#endif
+#ifndef READBAND_TILE_BYTES
+#define READBAND_TILE_BYTES 8192
+#endif
+#ifndef READBAND_SAMPLE_CONTROL
+#define READBAND_SAMPLE_CONTROL 0
+#endif
+static_assert(READBAND_CORES==2 || READBAND_CORES==4 || READBAND_CORES==8,"active cores");
+static_assert(READBAND_TILE_BYTES==1024 || READBAND_TILE_BYTES==2048 ||
+              READBAND_TILE_BYTES==4096 || READBAND_TILE_BYTES==8192,"local tile size");
+static_assert(READBAND_SAMPLE_CONTROL==0 ||
+              (READBAND_SAMPLE_CONTROL==1 && READBAND_CORES==4 && READBAND_TILE_BYTES==8192),
+              "sample control is paired only with the 4-core, 8 KiB row sum");
+
+extern "C" __global__ __attribute__((aligned(4))) void k2rt_readband_row_sum(
+        _global_ptr_ const float *input, _global_ptr_ float *output) {
+    const unsigned cl=cluster_id(),core=core_id();
+    if(cl>=4 || core>=READBAND_CORES || core_num()!=16) return;
+    constexpr unsigned rows=4096,cols=4096,group=16,tile=READBAND_TILE_BYTES/4;
+    const unsigned worker=cl*READBAND_CORES+core;
+    __local__ __attribute__((aligned(64))) float x[tile],y[group];
+    for(unsigned base=worker*group;base<rows;base+=group*4*READBAND_CORES) {
+        for(unsigned row=0;row<group;++row) {
+            float sum[4]={0.f};
+            for(unsigned col=0;col<cols;col+=tile) {
+                GM2LM(input+(base+row)*cols+col,x,sizeof(x));
+#if READBAND_SAMPLE_CONTROL
+                sum[0]+=x[0];
+#else
+                for(unsigned j=0;j<tile;j+=4) {
+                    sum[0]+=x[j];
+                    sum[1]+=x[j+1];
+                    sum[2]+=x[j+2];
+                    sum[3]+=x[j+3];
+                }
+#endif
+            }
+            y[row]=(sum[0]+sum[1])+(sum[2]+sum[3]);
+        }
+        LM2GM(y,output+base,sizeof(y));
+    }
+}

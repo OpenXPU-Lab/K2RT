@@ -1,0 +1,35 @@
+{
+  "vllm": {
+    "version": "0.30.0",
+    "sdist_sha256": "5f8f4e890c042ffa1c3e103f81c35e2d96f60a0a175ac43a4adbae7006bef62b"
+  },
+  "models": {
+    "q3": {
+      "repo": "ishita-codes-ai/Qwen3-1.7B-W8A8-INT8",
+      "revision": "d05640e680ca0f0f0acdc3564cf998e8c15cc466",
+      "files": {
+        "chat_template.jinja": "01be9b307daa2d425f7c168c9fb145a286e0afb4",
+        "config.json": "f152a318fd3241800cb2f0e7b42605f955902b4e",
+        "generation_config.json": "9ae30ac1da20b72964d73f74aef1806b404fe338",
+        "model.safetensors": "2e8e1f964946dd3a918a285723dbebef19a25114b92a186d77458b51e07a21a5",
+        "tokenizer.json": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+        "tokenizer_config.json": "5668a4a01433b0648bb972458de616f22f3e728e"
+      }
+    },
+    "q25": {
+      "repo": "RedHatAI/Qwen2.5-7B-Instruct-quantized.w8a8",
+      "revision": "ef9e1cca359fbad39c343f337023317444a5fe8a",
+      "files": {
+        "config.json": "07ef6006fab47ce65d1cf09bd31f5c11d75138c2",
+        "generation_config.json": "8ab8c29bbdc67c4f04aead53882b6b04dd8cfee3",
+        "merges.txt": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+        "model-00001-of-00002.safetensors": "c75a04f4e867253bd2340d1f0968c90dc388d463383baea97f2a8a0c71fb5155",
+        "model-00002-of-00002.safetensors": "159e10054aed8340a387b82fed0f2ce7891c2d53a2e9f23c2a9d13b8da17a945",
+        "model.safetensors.index.json": "64b104af1cf14d889f4af3bea08d14b33a3b4ab7",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "07bfe0640cb5a0037f9322287fbfc682806cf672",
+        "vocab.json": "4783fe10ac3adce15ac8f358ef5462739852c569"
+      }
+    }
+  }
+}

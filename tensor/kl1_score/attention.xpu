@@ -1,0 +1,127 @@
+#ifdef K2RT_SCORE_HOST
+#include "host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+
+namespace {
+constexpr unsigned clusters = 4, cores = 16, workers = clusters * cores;
+constexpr unsigned rows_per_job = 4, line = 16, lanes = 8, channels = 64;
+constexpr unsigned max_dim = 256, max_rows = 32, max_context = 131072, max_heads = 64;
+using Index = unsigned long long;
+#define SCORE_INLINE static __device__ __attribute__((always_inline)) inline
+#define SCORE_LOCAL __local__ __attribute__((aligned(64)))
+
+SCORE_INLINE unsigned minimum(unsigned a, unsigned b) { return a < b ? a : b; }
+
+SCORE_INLINE unsigned worker_id() {
+    const unsigned cluster = cluster_id(), core = core_id();
+    return cluster_num() == clusters && core_num() == cores && cluster < clusters && core < cores
+           ? cluster * cores + core : workers;
+}
+
+SCORE_INLINE bool valid(unsigned tokens, unsigned past, unsigned heads, unsigned kv_heads, unsigned dim) {
+    return tokens && tokens <= max_rows && past <= max_context - tokens && heads && heads <= max_heads &&
+           kv_heads && kv_heads <= heads && heads % kv_heads == 0 && dim && dim <= max_dim && dim % line == 0 &&
+           Index(tokens + past) * kv_heads * dim <= 0x3fffffffu;
+}
+
+#if SCORE_MODE == 1
+SCORE_INLINE float ordered_dot(const float *q, const float *k, unsigned dim, float scale) {
+    float x0 = 0.0f, x1 = 0.0f, x2 = 0.0f, x3 = 0.0f;
+    for (unsigned i = 0; i < dim; i += 4) {
+        x0 += q[i] * k[i];
+        x1 += q[i + 1] * k[i + 1];
+        x2 += q[i + 2] * k[i + 2];
+        x3 += q[i + 3] * k[i + 3];
+    }
+    return ((x0 + x1) + (x2 + x3)) * scale;
+}
+#endif
+}
+
+#if SCORE_MODE == 1
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *query, _global_ptr_ const float *keys, _global_ptr_ float *scores,
+        unsigned tokens, unsigned past, unsigned heads, unsigned kv_heads, unsigned dim, unsigned scale_bits) {
+    const unsigned worker = worker_id();
+    if (worker == workers || !valid(tokens, past, heads, kv_heads, dim) || !scale_bits || scale_bits >= 0x7f800000u)
+        return;
+    float scale;
+    __builtin_memcpy(&scale, &scale_bits, sizeof(scale));
+    const unsigned cols = tokens + past, row_tiles = (tokens + rows_per_job - 1) / rows_per_job;
+    const unsigned line_tiles = (cols + line - 1) / line, stride = line_tiles * line;
+    const unsigned head_tiles = row_tiles * line_tiles;
+    SCORE_LOCAL float q[rows_per_job][max_dim], key[max_dim], result[rows_per_job][line];
+    for (unsigned task = worker; task < heads * head_tiles; task += workers) {
+        const unsigned head = task / head_tiles, within_head = task % head_tiles;
+        const unsigned row = within_head / line_tiles * rows_per_job, col = within_head % line_tiles * line;
+        const unsigned group = head / (heads / kv_heads), count = minimum(rows_per_job, tokens - row);
+        for (unsigned r = 0; r < count; ++r)
+            GM2LM(query + ((row + r) * heads + head) * dim, q[r], dim * sizeof(float));
+        for (unsigned j = 0; j < line; ++j) {
+            const bool active = col + j < cols;
+            if (active) GM2LM(keys + ((col + j) * kv_heads + group) * dim, key, dim * sizeof(float));
+            for (unsigned r = 0; r < count; ++r)
+                result[r][j] = active ? ordered_dot(q[r], key, dim, scale) : 0.0f;
+        }
+        for (unsigned r = 0; r < count; ++r)
+            LM2GM(result[r], scores + (head * tokens + row + r) * stride + col, line * sizeof(float));
+    }
+}
+#endif
+
+#if SCORE_MODE == 2
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *probability, _global_ptr_ const float *values, _global_ptr_ float *output,
+        unsigned tokens, unsigned past, unsigned heads, unsigned kv_heads, unsigned dim) {
+    const unsigned worker = worker_id();
+    if (worker == workers || !valid(tokens, past, heads, kv_heads, dim)) return;
+    const unsigned stride = (tokens + past + line - 1) / line * line;
+    const unsigned row_tiles = (tokens + rows_per_job - 1) / rows_per_job;
+    const unsigned channel_tiles = (dim + channels - 1) / channels, head_tiles = row_tiles * channel_tiles;
+    SCORE_LOCAL float p[rows_per_job][line], v[channels], product[lanes];
+    SCORE_LOCAL float y[2][rows_per_job][channels], part[2][rows_per_job][channels];
+    unsigned turns[rows_per_job], active[rows_per_job];
+    for (unsigned task = worker; task < heads * head_tiles; task += workers) {
+        const unsigned head = task / head_tiles, within_head = task % head_tiles;
+        const unsigned row = within_head / channel_tiles * rows_per_job, channel = within_head % channel_tiles * channels;
+        const unsigned group = head / (heads / kv_heads), count = minimum(rows_per_job, tokens - row);
+        const unsigned width = minimum(channels, dim - channel), bytes = width * sizeof(float);
+        for (unsigned r = 0; r < count; ++r) {
+            turns[r] = 0;
+            for (unsigned c = 0; c < width; ++c) y[0][r][c] = 0.0f;
+        }
+        const unsigned max_live = past + row + count;
+        for (unsigned col = 0; col < max_live; col += line) {
+            for (unsigned r = 0; r < count; ++r) {
+                const unsigned live = past + row + r + 1;
+                active[r] = col < live ? minimum(line, live - col) : 0;
+                if (!active[r]) continue;
+                GM2LM(probability + (head * tokens + row + r) * stride + col, p[r], sizeof(p[r]));
+                for (unsigned c = 0; c < width; ++c) part[0][r][c] = 0.0f;
+            }
+            for (unsigned j = 0; j < active[count - 1]; ++j) {
+                GM2LM(values + ((col + j) * kv_heads + group) * dim + channel, v, bytes);
+                for (unsigned r = 0; r < count; ++r) {
+                    if (j >= active[r]) continue;
+                    for (unsigned c = 0; c < width; c += lanes) {
+                        _x256_svmul_ls(p[r][j], v + c, product);
+                        _x256_vvadd_ls(part[j & 1][r] + c, product, part[(j + 1) & 1][r] + c);
+                    }
+                }
+            }
+            for (unsigned r = 0; r < count; ++r) {
+                if (!active[r]) continue;
+                const unsigned from = turns[r], to = from ^ 1;
+                for (unsigned c = 0; c < width; c += lanes)
+                    _x256_vvadd_ls(y[from][r] + c, part[active[r] & 1][r] + c, y[to][r] + c);
+                turns[r] = to;
+            }
+        }
+        for (unsigned r = 0; r < count; ++r)
+            LM2GM(y[turns[r]][r], output + ((row + r) * heads + head) * dim + channel, bytes);
+    }
+}
+#endif

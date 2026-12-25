@@ -1,0 +1,74 @@
+#ifdef K2RT_MERGE_HOST
+#include "../kl1_stacked/host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+#define K2RT_STACKED_DEVICE_SOURCE
+#include "../kl1_stacked/contract.h"
+
+namespace {
+using namespace k2rt_stacked;
+constexpr unsigned max_tile = 256;
+#define MERGE_LOCAL __local__ __attribute__((aligned(64)))
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *products, _global_ptr_ const float *amax,
+        _global_ptr_ const float *qmax, _global_ptr_ const float *kmax, _global_ptr_ const float *vmax,
+        _global_ptr_ float *qout, _global_ptr_ float *kout, _global_ptr_ float *vout,
+        unsigned rows, unsigned weight_planes, unsigned terms, unsigned n0, unsigned n1, unsigned n2) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != clusters || core_num() != cores || cluster >= clusters || core >= cores ||
+        !rows || rows > physical_m || (weight_planes != 2 && weight_planes != 3) ||
+        (terms != 6 && (weight_planes != 3 || terms != 9))) return;
+    const unsigned limit_n = output_limit / weight_planes;
+    if (!n0 || !n1 || !n2 || (n0 | n1 | n2) % 32 ||
+        n0 > limit_n || n1 > limit_n || n2 > limit_n || n0 + n1 + n2 > limit_n) return;
+    const unsigned worker = cluster * cores + core;
+    const unsigned pitch = weight_planes * (n0 + n1 + n2);
+    const unsigned plane_rows = rows == 1 ? 1 : physical_m;
+    const unsigned limit = rows == 1 ? 128 : max_tile;
+    MERGE_LOCAL float as[planes * scale_words], ws[planes * scale_words];
+    MERGE_LOCAL float raw[max_tile], partial[2][max_tile], scaled[vector_words];
+    GM2LM(amax, as, sizeof(as));
+    for (unsigned a = 0; a < planes; ++a) as[a * scale_words] /= 127.0f;
+    for (unsigned group = 0; group < 3; ++group) {
+        const unsigned n = group == 0 ? n0 : group == 1 ? n1 : n2;
+        const unsigned start = weight_planes * (group == 0 ? 0 : group == 1 ? n0 : n0 + n1);
+        const unsigned rounded = (rows * n + workers * cache_words - 1) / (workers * cache_words) * cache_words;
+        const unsigned tile = rounded < limit ? rounded : limit;
+        const unsigned tiles_per_row = (n + tile - 1) / tile;
+        if (worker >= rows * tiles_per_row) continue;
+        const auto *source = group == 0 ? qmax : group == 1 ? kmax : vmax;
+        auto *out = group == 0 ? qout : group == 1 ? kout : vout;
+        GM2LM(source, ws, weight_planes * scale_words * sizeof(float));
+        for (unsigned w = 0; w < weight_planes; ++w) ws[w * scale_words] /= 127.0f;
+        unsigned base[9];
+        float coefficient[9];
+        for (unsigned term = 0; term < terms; ++term) {
+            const unsigned a = weight_planes == 2 ? term / 2 : activation_plane(term);
+            const unsigned w = weight_planes == 2 ? term % 2 : weight_plane(term);
+            base[term] = a * plane_rows * pitch + start + w * n;
+            coefficient[term] = as[a * scale_words] * ws[w * scale_words];
+        }
+        for (unsigned task = worker; task < rows * tiles_per_row; task += workers) {
+            const unsigned row = task / tiles_per_row, offset = task % tiles_per_row * tile;
+            const unsigned count = n - offset < tile ? n - offset : tile;
+            const unsigned bytes = count * sizeof(float);
+            const auto *row_products = products + row * pitch + offset;
+            GM2LM(row_products + base[0], raw, bytes);
+            for (unsigned i = 0; i < count; i += vector_words)
+                _x256_svmul_ls(coefficient[0], raw + i, partial[0] + i);
+            for (unsigned term = 1; term < terms; ++term) {
+                GM2LM(row_products + base[term], raw, bytes);
+                const unsigned from = (term - 1) & 1, to = term & 1;
+                for (unsigned i = 0; i < count; i += vector_words) {
+                    _x256_svmul_ls(coefficient[term], raw + i, scaled);
+                    _x256_vvadd_ls(partial[from] + i, scaled, partial[to] + i);
+                }
+            }
+            LM2GM(partial[(terms - 1) & 1], out + row * n + offset, bytes);
+        }
+    }
+}

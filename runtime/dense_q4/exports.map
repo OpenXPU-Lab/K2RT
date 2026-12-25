@@ -1,0 +1,4 @@
+K2RT_DENSE_Q4_1.0 {
+    global: k2rt_dense_q4_get_api; k2rt_dense_model_q4_get_api;
+    local: *;
+};

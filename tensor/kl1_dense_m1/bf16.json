@@ -1,0 +1,105 @@
+{
+  "stage": "offline-candidate",
+  "symbol": "k2rt41_bf16_m1",
+  "elf_symbol_pc": 4,
+  "engine": "cl",
+  "pc": 0,
+  "clusters": 4,
+  "cores": 16,
+  "m": 1,
+  "argument_kinds": [
+    "BUFFER",
+    "BUFFER",
+    "BUFFER",
+    "U32",
+    "U32"
+  ],
+  "argument_bytes": [
+    "4096*N",
+    4096,
+    "4*N",
+    4,
+    4
+  ],
+  "argument_access": [
+    "READ",
+    "READ",
+    "WRITE",
+    "VALUE",
+    "VALUE"
+  ],
+  "argument_alignment_bytes": 256,
+  "maximum_address_bits": 36,
+  "single_4gib_aperture_per_argument": true,
+  "shapes_in_storage_units": [
+    [
+      "N",
+      2048
+    ],
+    [
+      1,
+      2048
+    ],
+    [
+      1,
+      "N"
+    ]
+  ],
+  "strides_bytes": [
+    [
+      4096,
+      2
+    ],
+    [
+      4096,
+      2
+    ],
+    [
+      "4*N",
+      4
+    ]
+  ],
+  "argument_layouts": [
+    "row_major.v1",
+    "row_major.v1",
+    "row_major.v1"
+  ],
+  "scratch_global_bytes": 0,
+  "rom_bytes": 0,
+  "lm_frame_bytes": 12544,
+  "source_sha256": "eaefb4f465122b60c7d8db33bb3405c31cd045a33b6c56f5d37038cd0b9f3515",
+  "header_sha256": "a899493d0cc14b04b38a2f41eb0f55f28b56b6d107003512006bedfa028c864d",
+  "elf_sha256": "f8f9261f15901c96c3f51fd161c8e56a438f0c8dbd7ddfca2255246314076c7a",
+  "image_bytes": 3608,
+  "sha256": "9f8169ceea72851bb542f0c47ea4592b87a6e2d14e818d081ecfb4066fe38f52",
+  "upload_bytes": 3648,
+  "upload_sha256": "9941d265d5aa7d35877c941f8d78da7216db5e24bd66b57cdc073628d1bb95ab",
+  "operation": "dense.m1",
+  "numeric_contract": "ggml-bf16-bf16-f32-avx2-tree32-v1",
+  "argument_names": [
+    "weight",
+    "x",
+    "y",
+    "K",
+    "N"
+  ],
+  "shapes_kn": [
+    [
+      2048,
+      64
+    ],
+    [
+      2048,
+      128
+    ],
+    [
+      2048,
+      512
+    ]
+  ],
+  "argument_dtypes": [
+    "BF16",
+    "BF16",
+    "F32"
+  ]
+}

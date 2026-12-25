@@ -1,0 +1,143 @@
+--- a/src/q4-common.inc
++++ b/src/q4-common.inc
+@@ -171,13 +171,9 @@
+ static bool w8_quant_sdnn_enabled();
+ static size_t w8_scratch_target_bytes();
+ static bool w8_scratch_force_hbm();
++#include "evo55.inc"
+ static size_t hpc54_tail(int k, int n) {
+-    if (k!=2048 || n!=6144) return 0;
+-    const char * mode = std::getenv("KUNLUN_HPC54_AUTO");
+-    if (!mode || std::strcmp(mode,"1") || !v7_weight_eligible(k,n) || !w8_pp_enabled() ||
+-        !w8_pt_enabled() || !w8_needs_perrow(k) || !w8_quant_sdnn_enabled() ||
+-        w8_scratch_force_hbm() || w8_scratch_target_bytes()!=(8u<<20)) return 0;
+-    return size_t(k)*n;
++    return Evo55::plan(k,n).extra(k,n);
+ }
+ 
+ size_t common_q4_size(int k, int n) {
+@@ -298,7 +294,7 @@
+ namespace {
+ struct Hpc54Loader {
+     Buffer eye;
+-    Kernel::Impl simple{};
++    Kernel::Impl simple{}, wave{};
+     explicit Hpc54Loader(int id) : eye(id,17408) {
+         std::vector<int8_t> v(17408,0);
+         for (int i=0;i<32;++i) {
+@@ -310,26 +306,30 @@
+     }
+     ~Hpc54Loader() {
+         if (simple.code) check(xpu_free(simple.code));
++        if (wave.code) check(xpu_free(wave.code));
+     }
+ };
+ std::weak_ptr<Hpc54Loader> hpc54_loaders[2];
+ void hpc54_expand(std::shared_ptr<Hpc54Loader>& loader, int id, void * dst,
+-                  const void * src, int k, int n) {
++                  const void * src, int k, int n, const Evo55& plan) {
+     if (!loader) {
+         loader=hpc54_loaders[id].lock();
+         if (!loader) hpc54_loaders[id]=loader=std::make_shared<Hpc54Loader>(id);
+     }
+-    auto& fn=loader->simple;
+-    load_kernel(fn,"kunlun-v7-dequant-w8",id,true);
++    auto& fn=k==2048?loader->simple:loader->wave;
++    load_kernel(fn,k==2048?"kunlun-v7-dequant-w8":"kunlun-v7-wave102-dequant-w8",id,true);
+     const void * eye=loader->eye.data();
+     const int nt=n/64, nk=(nt<<16)|((k/32)<<1);
+-    // Same 4096 + 2048 local output rows as the measured 8 MiB online path.
+-    const int tiles=64;
+-    require(k==2048 && n==6144);
++    const int tiles=Evo55::tiles(k,n);
++    require(Evo55::dim(k,n) && plan.mask && tiles>0 && nt<=2*tiles);
+     m1_note_sdnn_clobber(id);
+     for (int t=0;t<nt;t+=tiles) {
+         const int span=(t<<16)|std::min(tiles,nt-t);
+-        void * out=static_cast<char *>(dst)+size_t(t)*64*k;
++        const int block=t/tiles;
++        if (!(plan.mask&(1<<block))) continue;
++        const size_t off=plan.offset(k,n,block);
++        require(off+size_t(span&65535)*64*k<=plan.extra(k,n));
++        void * out=static_cast<char *>(dst)+off;
+         native_launch(fn,{native_arg(out),native_arg(src),native_arg(eye),
+                           native_arg(nk),native_arg(span)},8);
+     }
+@@ -351,6 +351,7 @@
+     bool v7_wave102 = false;
+     bool v7_wave60 = false;
+     bool v7_wave60_contig_cl = false;
++    Evo55 evo{};
+     size_t hpc54_offset = 0;
+     const void * hpc54_ready = nullptr;
+     std::shared_ptr<Hpc54Loader> hpc54_loader;
+@@ -379,7 +380,8 @@
+         else if(impl_->wave102_selected)pay=std::max(pay,v7_wave102_bytes(k,n));
+         if(pp_w8_eligible(k,n))pay=std::max(pay,pp_w8_bytes(k,n));
+     }
+-    const size_t extra=hpc54_tail(k,n);
++    impl_->evo=Evo55::plan(k,n);
++    const size_t extra=impl_->evo.extra(k,n);
+     if (extra) {
+         require(!impl_->pp_w4_selected && !impl_->wave60_selected && !pp_w8_eligible(k,n) && pay%256==0);
+         impl_->hpc54_offset=pay;
+@@ -535,7 +537,7 @@
+     auto & s=*impl_; auto a=s.info;
+     require(raw && bytes == (size_t)a.n*((a.k+31)/32)*18);
+     auto begin=std::chrono::steady_clock::now();
+-    if (s.hpc54_offset) require(hpc54_tail(a.k,a.n)==size_t(a.k)*a.n);
++    if (s.hpc54_offset) require(s.evo.extra(a.k,a.n)==a.payload_bytes-s.hpc54_offset);
+     s.generation=++common_q4_generation_counter;
+     s.hpc54_ready=nullptr;
+     s.v7_ready = false; s.v7_super96 = false; s.v7_wave102 = false; s.v7_wave60 = false; s.v7_wave60_contig_cl = false; s.v7_ws_cl.reset(); s.v7_scales_prescaled = false;
+@@ -1021,10 +1023,10 @@
+         }
+         check(xpu_wait());
+         if (s.hpc54_offset) {
+-            require(use_w8 && !use_wave60 && !use_wave102 && !super96 && upload_sz<=s.hpc54_offset &&
+-                    s.hpc54_offset+size_t(a.k)*a.n==a.payload_bytes);
++            require(use_w8 && !use_wave60 && use_wave102==(a.k!=2048) && !super96 && upload_sz<=s.hpc54_offset &&
++                    s.hpc54_offset+s.evo.extra(a.k,a.n)==a.payload_bytes);
+             void * tail=static_cast<char *>(s.storage)+s.hpc54_offset;
+-            hpc54_expand(s.hpc54_loader,a.device,tail,s.storage,a.k,a.n);
++            hpc54_expand(s.hpc54_loader,a.device,tail,s.storage,a.k,a.n,s.evo);
+             s.hpc54_ready=tail;
+         }
+         s.stats.upload_ms+=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-begin).count();
+@@ -1596,21 +1598,29 @@
+             }
+             // A miss uses the original DQ/FC path with the original scratch geometry.
+             // Do not extrapolate to arbitrary row tails, shared scratch sizes or TP.
+-            const bool qualified = w.hpc54_ready && a.k==2048 && a.n==6144 &&
+-                !w.v7_wave60 && !w.v7_wave102 && !w.v7_super96 &&
++            const int slot=Evo55::slot(m);
++            const bool qualified = w.hpc54_ready && slot>=0 && w.evo.route[slot][0] &&
++                !w.v7_wave60 && w.v7_wave102==(a.k!=2048) && !w.v7_super96 &&
+                 !s.tp_mode && !s.tp_padded_output && !s.submit_only &&
+-                quant_mode==2 && max_tiles==64 && scratch_bytes==(8u<<20) &&
++                quant_mode==2 && max_tiles==Evo55::tiles(a.k,a.n) && scratch_bytes==(8u<<20) &&
+                 !s.l3_unavailable && s.l3 && s.l3->pointer==w8_buf;
+-            const bool stage = qualified && (m==512 || m==1024);
+-            const bool cached = stage || (qualified && m==128);
++            if (w.evo.trace && qualified)
++                std::fprintf(stderr,"HPC55 hit pd=%d k=%d n=%d m=%d tiles=%d path=%c%c bytes=%zu\n",
++                    id,a.k,a.n,m,max_tiles,w.evo.route[slot][0],w.evo.route[slot][1]?w.evo.route[slot][1]:'-',
++                    w.evo.extra(a.k,a.n));
+             for (int t0 = 0; t0 < nt; t0 += max_tiles) {
+                 int n_t = std::min(max_tiles, nt - t0);
+                 int n_chunk = n_t * 64;
+                 int n_off = t0 * 64;
+                 int pack_t = (t0 << 16) | n_t;
+                 const void * w8_chunk = full_contig_dq ? (const char *)w8_buf + (size_t)n_off * a.k : w8_buf;
+-                if (cached) {
+-                    const void * panel=static_cast<const char *>(w.hpc54_ready)+size_t(n_off)*a.k;
++                const int block=t0/max_tiles;
++                const char route=qualified?w.evo.route[slot][block]:'o';
++                if (route=='d' || route=='s') {
++                    const bool stage=route=='s';
++                    const size_t off=w.evo.offset(a.k,a.n,block);
++                    require((w.evo.mask&(1<<block)) && off+size_t(n_chunk)*a.k<=w.evo.extra(a.k,a.n));
++                    const void * panel=static_cast<const char *>(w.hpc54_ready)+off;
+                     w8_chunk=panel;
+                     if (stage) {
+                         // Copy bytes, never cast or requantize the packed signed codes.

@@ -1,0 +1,102 @@
+#ifndef K2RT_OFFLINE_MOCK
+#include "xpu/kernel/cluster_header.h"
+#endif
+#include "contract.h"
+
+#ifndef K2RT_ACTIVE_CORES
+#define K2RT_ACTIVE_CORES 4
+#endif
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned char *weights, _global_ptr_ const float *activation,
+        _global_ptr_ float *output, unsigned rows, unsigned cols, unsigned tokens) {
+    using namespace k2rt_quant;
+    using Packed = Format<QUANT>;
+    unsigned worker;
+    if (!worker_index<K2RT_ACTIVE_CORES>(worker) || !valid_projection(rows, cols)) return;
+
+    const unsigned groups = rows / group_rows;
+    const unsigned tiles = cols / weight_tile_cols;
+    const unsigned stride = clusters * K2RT_ACTIVE_CORES;
+    __local__ __attribute__((aligned(64))) float writeback[group_rows];
+#if BATCHED
+    if (tokens < 2 || tokens > max_tokens) return;
+
+    __local__ __attribute__((aligned(64))) unsigned char packed[gemm_weight_rows][Packed::tile_bytes];
+    __local__ __attribute__((aligned(64))) float line[token_panel_cols];
+    __local__ __attribute__((aligned(64))) float panel[token_panel_cols][max_tokens];
+    __local__ __attribute__((aligned(64))) float sums[group_rows][max_tokens];
+    for (unsigned group = worker; group < groups; group += stride) {
+        for (unsigned row = 0; row < group_rows; ++row) {
+            for (unsigned token = 0; token < tokens; ++token) sums[row][token] = 0.0f;
+        }
+        for (unsigned tile = 0; tile < tiles; ++tile) {
+            for (unsigned base = 0; base < group_rows; base += gemm_weight_rows) {
+                for (unsigned row = 0; row < gemm_weight_rows; ++row) {
+                    const unsigned w_tile = (group * group_rows + base + row) * tiles + tile;
+                    GM2LM(weights + w_tile * Packed::tile_bytes, packed[row], Packed::tile_bytes);
+                }
+                // Keep this packed weight tile in LM as all input tokens consume it.
+                for (unsigned col = 0; col < weight_tile_cols; col += token_panel_cols) {
+                    for (unsigned token = 0; token < tokens; ++token) {
+                        const unsigned x_offset = token * cols + tile * weight_tile_cols + col;
+                        GM2LM(activation + x_offset, line, sizeof(line));
+                        for (unsigned i = 0; i < token_panel_cols; ++i) panel[i][token] = line[i];
+                    }
+                    for (unsigned row = 0; row < gemm_weight_rows; ++row) {
+                        const unsigned char *block = packed[row] + col / block_cols * Packed::block_bytes;
+                        const float scale = unpack_scale(block);
+                        for (unsigned i = 0; i < block_cols; ++i) {
+                            const float weight = scale * static_cast<float>(Packed::quant(block + 2, i));
+                            for (unsigned token = 0; token < tokens; ++token) {
+                                sums[base + row][token] += weight * panel[i][token];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for (unsigned token = 0; token < tokens; ++token) {
+            for (unsigned row = 0; row < group_rows; ++row) writeback[row] = sums[row][token];
+            LM2GM(writeback, output + token * rows + group * group_rows, sizeof(writeback));
+        }
+    }
+#else
+    if (tokens != 1 || worker >= groups) return;
+
+    __local__ __attribute__((aligned(64))) unsigned char packed[Packed::tile_bytes];
+    __local__ __attribute__((aligned(64))) float x[gemv_cache_tiles * weight_tile_cols];
+    const bool cache_all_x = tiles <= gemv_cache_tiles;
+    if (cache_all_x) {
+        for (unsigned tile = 0; tile < tiles; ++tile) {
+            GM2LM(activation + tile * weight_tile_cols, x + tile * weight_tile_cols,
+                  weight_tile_cols * sizeof(float));
+        }
+    }
+    for (unsigned group = worker; group < groups; group += stride) {
+        for (unsigned row = 0; row < group_rows; ++row) writeback[row] = 0.0f;
+        for (unsigned tile = 0; tile < tiles; ++tile) {
+            float *x_tile = cache_all_x ? x + tile * weight_tile_cols : x;
+            if (!cache_all_x) {
+                GM2LM(activation + tile * weight_tile_cols, x_tile,
+                      weight_tile_cols * sizeof(float));
+            }
+            for (unsigned row = 0; row < group_rows; ++row) {
+                float sum = writeback[row];
+                const unsigned w_tile = (group * group_rows + row) * tiles + tile;
+                GM2LM(weights + w_tile * Packed::tile_bytes, packed, sizeof(packed));
+                for (unsigned col = 0; col < weight_tile_cols; col += block_cols) {
+                    const unsigned char *block = packed + col / block_cols * Packed::block_bytes;
+                    const float scale = unpack_scale(block);
+                    for (unsigned i = 0; i < block_cols; ++i) {
+                        const float weight = scale * static_cast<float>(Packed::quant(block + 2, i));
+                        sum += weight * x_tile[col + i];
+                    }
+                }
+                writeback[row] = sum;
+            }
+        }
+        LM2GM(writeback, output + group * group_rows, sizeof(writeback));
+    }
+#endif
+}

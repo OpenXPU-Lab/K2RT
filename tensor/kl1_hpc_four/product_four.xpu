@@ -1,0 +1,228 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+// Eight ordered SDNN roles. K512 work units share four tokens and retain K1024 addition order.
+#include <xpu/kernel/sdcdnn_header.h>
+
+namespace {
+constexpr int slice_groups = 32, chunk_groups = 16, load_groups = 64;
+constexpr int max_groups = 192, max_width = 6144, max_pitch = 65536;
+constexpr int cols = 32, channel_tile = 4 * cols, activation_stride = 32 * 32;
+constexpr int weight_slot = 32768, scale_dma_slot = 8192, product_slot = 32768;
+constexpr int scale_base = 2 * product_slot, temporary = scale_base + 3 * product_slot;
+constexpr int digits_address = temporary + product_slot, sum_address = digits_address + 2048;
+constexpr int piece_address = sum_address + 512;
+constexpr int result_slot = 4096, min_power = -80, max_power = 64, residual_bits = 7;
+
+template<typename T>
+static __device__ inline bool aperture(_global_ptr_ T *ptr, unsigned bytes) {
+    const unsigned long long address = reinterpret_cast<unsigned long long>(ptr);
+    const unsigned low = static_cast<unsigned>(address);
+    return address && !(address >> 36) && !(low & 63u) && bytes && low <= 0xffffffffu - (bytes - 1);
+}
+
+static __device__ inline float power2(int exponent) {
+    const unsigned bits = static_cast<unsigned>(exponent + 127) << 23;
+    float result;
+    __builtin_memcpy(&result, &bits, sizeof(bits));
+    return result;
+}
+
+static __device__ inline void configure_ds(int dtype) {
+    ds_shuffle_cfg_datatype(dtype);
+    ds_shuffle_cfg_blkx(32);
+    ds_cfg_output_bank(16);
+}
+
+static __device__ inline void activate(_global_ptr_ const int8_t *x, int groups, int rows) {
+    for (int first = 0; first < groups; first += load_groups) {
+        const int count = groups - first < load_groups ? groups - first : load_groups;
+        const int8_t _global_ptr_ *p = x + first * rows * 32;
+        xfence_lock(DMAIN_0);
+        dma_cfg(DMA_L2_0 | DMA_INT8, DMA_GM | DMA_INT8 | highptr(p), 0.f);
+        dma_i((int8_t*)0, lowptr(p), ((count - 1) * rows + 32) * 32);
+        xfence_unlock(DMAIN_0);
+        xfence_lock(DS_0);
+        configure_ds(DS_INT8);
+        for (int group = 0; group < count; ++group) {
+            const int in = group * rows * 32, out = (first + group) * activation_stride;
+            ds_shuffle_batch((int8_t*)out, (int8_t*)in, 32, DS_L1D);
+            ds_shuffle_batch((int8_t*)(out + 1), (int8_t*)(in + 16 * 32), 32, DS_L1D);
+        }
+        xfence_unlock(DS_0);
+    }
+}
+
+static __device__ inline void multiply(int slot, int chunk, int rows) {
+    mm_cfg_stride(1);
+    mm_cfg_dequant_scale(1.f);
+    mm_cfg_basic_int8(32, rows, rows);
+    const int a = chunk * chunk_groups * activation_stride;
+    for (int g = 0; g < chunk_groups; ++g) {
+        mm_int4((v16f32*)(slot * product_slot + g * 128 * rows),
+                (v32i8*)(a + g * activation_stride), (v32i8*)(slot * weight_slot + g * cols * 32), 16);
+    }
+}
+
+static __device__ inline void reduce(int slot, int scale, int chunk, int slices, bool final,
+                                    int tokens, const int *records, const int *valid) {
+    const int rows = tokens * 4;
+    auto *temp = (v16f32*)temporary;
+    auto *digits = (v16f32*)digits_address;
+    auto *sum = (v16f32*)sum_address;
+    auto *piece = (v16f32*)piece_address;
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0, 0.f);
+    ew_cfg_col_size(16);
+    ew_cfg_coeff_scalar(0.f, 0.f, 1.f);
+    // K256 windows keep EW stream size within the reviewed 128-vector range.
+    const bool second_half = chunk & 1;
+    const int window = 2 * rows * 4;
+    ew_cfg_stream_size(window);
+    auto *products = (v16f32*)(slot * product_slot);
+    auto *scales = (v16f32*)scale;
+    if (!second_half) {
+        ew_cfg_stream_size(2 * rows);
+        ew_dsmul(digits, products, scales, EW_L1E);
+        xfence();
+        ew_cfg_stream_size(window);
+    }
+    for (int offset = 0; offset < 4 * window; offset += window) {
+        ew_dsmul(temp + offset, products + offset, scales + offset, EW_L1E);
+        xfence();
+    }
+    ew_cfg_coeff_scalar(1.f, 1.f, 0.f);
+    ew_cfg_stream_size(2 * rows);
+    for (int g = second_half ? 0 : 1; g < chunk_groups; ++g) {
+        ew_dsmadd(digits, digits, temp + g * 2 * rows, EW_L1E);
+        xfence();
+    }
+    if (!second_half) return;
+    const int slice = chunk >> 1;
+    auto *merged = slice == 0 ? sum : piece;
+    ew_cfg_stream_size(1);
+    for (int token = 0; token < tokens; ++token) {
+        const int exponent = valid[token] ? records[(token * slices + slice) * 16] : 0;
+        ew_cfg_coeff_scalar(valid[token] ? power2(exponent) : 0.f,
+                            valid[token] ? power2(exponent - residual_bits) : 0.f, 0.f);
+        const int first = 4 * token;
+        ew_dsmadd(merged + token, digits + first, digits + first + 1, EW_L1E);
+        xfence();
+        ew_dsmadd(merged + tokens + token, digits + rows + first, digits + rows + first + 1, EW_L1E);
+        xfence();
+        ew_cfg_coeff_scalar(1.f, valid[token] ? power2(exponent - 2 * residual_bits) : 0.f, 0.f);
+        ew_dsmadd(merged + token, merged + token, digits + first + 2, EW_L1E);
+        xfence();
+        ew_dsmadd(merged + tokens + token, merged + tokens + token, digits + rows + first + 2, EW_L1E);
+        xfence();
+    }
+    ew_cfg_stream_size(2 * tokens);
+    if (slice) {
+        ew_cfg_coeff_scalar(1.f, 1.f, 0.f);
+        ew_dsmadd(sum, sum, piece, EW_L1E);
+        xfence();
+    }
+    if (final) {
+        ew_cfg_coeff_scalar(1.f, 0.f, 0.f);
+        ew_dsmadd((v16f32*)(slot * result_slot), sum, sum, EW_L2E);
+    }
+}
+}
+
+extern "C" __global__ void ENTRY(
+        _global_ptr_ const int8_t *x, _global_ptr_ const int8_t *w,
+        _global_ptr_ const unsigned short *scales, _global_ptr_ const int *meta,
+        _global_ptr_ float *y, int tokens, int n, int groups, int pitch) {
+    if (core_num() != 8 || cluster_num() != 4 || tokens != 4 ||
+        n < channel_tile || n > max_width || (n & (channel_tile - 1)) || pitch < n ||
+        pitch > max_pitch || (pitch & (channel_tile - 1)) || groups < slice_groups ||
+        groups > max_groups || (groups & (slice_groups - 1))) return;
+    const int slices = groups / slice_groups, rows = tokens * 4;
+    if (!aperture(x, ((groups - 1) * rows + 32) * 32) || !aperture(w, n * groups * 32) ||
+        !aperture(scales, n * groups * 2) || !aperture(meta, tokens * slices * 64) ||
+        !aperture(y, ((tokens - 1) * pitch + n) * 4)) return;
+
+    const int lane = core_id();
+    if (lane == 0) activate(x, groups, rows);
+    __local__ __attribute__((aligned(64))) int records[4 * (max_groups / slice_groups) * 16];
+    int valid[4];
+    if (lane == 5) {
+        GM2LM(meta, records, tokens * slices * 64);
+        for (int token = 0; token < tokens; ++token) {
+            valid[token] = 1;
+            for (int slice = 0; slice < slices; ++slice) {
+                const int i = (token * slices + slice) * 16;
+                const int exponent = records[i];
+                valid[token] = valid[token] && !records[i + 1] && exponent >= min_power && exponent <= max_power;
+            }
+        }
+    }
+    int phase = 0, engine = DMAIN_0;
+    if (lane == 1) engine = DMAIN_1;
+    if (lane == 2) { phase = 1; engine = DS_0; }
+    if (lane == 3) { phase = 1; engine = DS_1; }
+    if (lane == 4) { phase = 2; engine = MAC; }
+    if (lane == 5) { phase = 3; engine = EW; }
+    if (lane == 6) { phase = 4; engine = RS; }
+    if (lane == 7) { phase = 5; engine = DMAOUT; }
+
+    int tile = 0, chunk = 0, scale_slot = 0;
+    const int chunks = groups / chunk_groups;
+    const int steps = (n / channel_tile) * chunks;
+    for (int step = 0; step < steps + 5; ++step) {
+        sync();
+        const int unit = step - phase;
+        if (unit < 0 || unit >= steps) continue;
+        const int column = cluster_id() * cols + channel_tile * tile;
+        const int slot = unit & 1, scale = scale_base + product_slot * scale_slot, out = slot * result_slot;
+        const bool last = chunk == chunks - 1;
+        if (++scale_slot == 3) scale_slot = 0;
+        if (lane < 6 || last) {
+            xfence_lock(engine);
+            if (lane == 0) {
+                const auto *p = w + (column * groups + chunk * chunk_groups * cols) * 32;
+                dma_cfg(DMA_L2_0 | DMA_INT8, DMA_GM | DMA_INT8 | highptr(p), 0.f);
+                dma_i((int8_t*)(slot * weight_slot), lowptr(p), chunk_groups * cols * 32);
+            }
+            if (lane == 1) {
+                const auto *p = scales + column * groups + chunk * chunk_groups * cols;
+                dma_cfg(DMA_L2_1 | DMA_FP32, DMA_GM | DMA_FP16 | highptr(p), 0.f);
+                dma_i((float*)(slot * scale_dma_slot), lowptr(p), chunk_groups * cols * 2);
+            }
+            if (lane == 2) {
+                configure_ds(DS_INT8);
+                const int offset = slot * weight_slot;
+                ds_shuffle_coa(chunk_groups * 32, (int8_t*)offset, (int8_t*)offset, DS_L1W);
+                ds_shuffle_coa(chunk_groups * 32, (int8_t*)(offset + 1), (int8_t*)(offset + 16), DS_L1W);
+            }
+            if (lane == 3) {
+                configure_ds(DS_FP32);
+                for (int g = 0; g < chunk_groups; ++g) {
+                    const int src = slot * scale_dma_slot + g * 128, dst = scale + 2 * rows * g * 64;
+                    for (int row = 0; row < rows; ++row) {
+                        ds_shuffle_coa(1, (float*)(dst + row * 64), (float*)src, DS_L1E);
+                        ds_shuffle_coa(1, (float*)(dst + (rows + row) * 64), (float*)(src + 64), DS_L1E);
+                    }
+                }
+            }
+            if (lane == 4) multiply(slot, chunk, rows);
+            if (lane == 5) reduce(slot, scale, chunk, slices, last, tokens, records, valid);
+            if (lane == 6) {
+                rs_row_cfg_stride(1, 2);
+                rs_row_cfg_loop(tokens);
+                rs_row_batch((float*)out, (float*)out, 16);
+                rs_row_batch((float*)(out + 64), (float*)(out + tokens * 64), 16);
+            }
+            if (lane == 7) {
+                auto *p = y + column;
+                dma_cfg(DMA_GM | DMA_FP32 | highptr(p), DMA_L2R | DMA_FP32, 0.f);
+                dma_cfg_2d(tokens, pitch * 4, 128);
+                dma_o_2d(lowptr(p), (float*)out, 128);
+            }
+            xfence_unlock(engine);
+        }
+        if (++chunk == chunks) {
+            chunk = 0;
+            ++tile;
+        }
+    }
+    sync();
+}

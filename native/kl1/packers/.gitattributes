@@ -1,0 +1,3 @@
+# Preserve the two original mixed-ending header blobs.
+out46/pack.h -text whitespace=cr-at-eol
+w13ew/pack.h -text whitespace=cr-at-eol

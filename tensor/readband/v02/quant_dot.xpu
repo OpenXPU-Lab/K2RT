@@ -1,0 +1,104 @@
+#ifndef K2RT_OFFLINE_MOCK
+#include "xpu/kernel/cluster_header.h"
+#endif
+#include "contract.h"
+
+#if QUANT != 0 && QUANT != 4 && QUANT != 8
+#error Select predecoded FP32, Q4_0, or Q8_0.
+#endif
+
+#if QUANT != 0
+static __device__ __attribute__((always_inline)) inline float read_scale(const unsigned char *block) {
+    const unsigned word = block[0] | (static_cast<unsigned>(block[1]) << 8);
+    const unsigned exponent = (word >> 10) & 31;
+    unsigned fraction = word & 1023;
+    unsigned exp32 = exponent == 31 ? 255 : exponent + 112;
+    if (exponent == 0) {
+        exp32 = 0;
+        if (fraction) {
+            exp32 = 113;
+            do {
+                fraction <<= 1;
+                --exp32;
+            } while ((fraction & 1024) == 0);
+            fraction &= 1023;
+        }
+    }
+    const unsigned bits = ((word & 32768) << 16) | (exp32 << 23) | (fraction << 13);
+    float value;
+    __builtin_memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+static __device__ __attribute__((always_inline)) inline int read_quant(
+        const unsigned char *data, unsigned column) {
+#if QUANT == 4
+    const unsigned word = data[column & 15];
+    const unsigned nibble = column < 16 ? word & 15 : word >> 4;
+    return static_cast<int>(nibble) - 8;
+#else
+    const unsigned byte = data[column];
+    return static_cast<int>(byte) - static_cast<int>((byte & 128) << 1);
+#endif
+}
+#endif
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+#if QUANT == 0
+        _global_ptr_ const float *weights,
+#else
+        _global_ptr_ const unsigned char *weights,
+#endif
+        _global_ptr_ const float *activation, _global_ptr_ float *output,
+        unsigned rows, unsigned cols, unsigned batch) {
+    static_assert(sizeof(float) == 4, "FP32 ABI");
+    static_assert(weight_tile_bytes(QUANT) % 64 == 0, "aligned weight packets");
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster >= 4 || core >= 4 || core_num() != worker_count ||
+        !valid_quant_shape(rows, cols, batch)) return;
+
+    const unsigned worker = 4 * cluster + core;
+    const unsigned groups = ceil_div(rows, row_group);
+    const unsigned tiles = ceil_div(cols, tile_cols);
+    __local__ __attribute__((aligned(64))) float x[tile_cols], sums[row_group];
+#if QUANT == 0
+    __local__ __attribute__((aligned(64))) float w[tile_cols];
+#else
+    __local__ __attribute__((aligned(64))) unsigned char w[weight_tile_bytes(QUANT)];
+    constexpr unsigned block_bytes = QUANT == 4 ? 18 : 34;
+#endif
+    for (unsigned token = 0; token < batch; ++token) {
+        for (unsigned group = worker; group < groups; group += worker_count) {
+            const unsigned base = group * row_group;
+            const unsigned live_rows = rows - base < row_group ? rows - base : row_group;
+            for (unsigned row = 0; row < row_group; ++row) sums[row] = 0.0f;
+            for (unsigned tile = 0; tile < tiles; ++tile) {
+                const unsigned left = cols - tile * tile_cols;
+                const unsigned live_cols = left < tile_cols ? left : tile_cols;
+                GM2LM(activation + (token * tiles + tile) * tile_cols, x, sizeof(x));
+                for (unsigned row = 0; row < live_rows; ++row) {
+                    const unsigned slot = (base + row) * tiles + tile;
+                    float sum = sums[row];
+#if QUANT == 0
+                    GM2LM(weights + slot * tile_cols, w, sizeof(w));
+                    for (unsigned i = 0; i < live_cols; ++i) sum += w[i] * x[i];
+#else
+                    GM2LM(weights + slot * weight_tile_bytes(QUANT), w, sizeof(w));
+                    for (unsigned col = 0; col < live_cols; col += block_cols) {
+                        const unsigned char *block = w + (col / block_cols) * block_bytes;
+                        const float scale = read_scale(block);
+                        const unsigned remaining = live_cols - col;
+                        const unsigned count = remaining < block_cols ? remaining : block_cols;
+                        for (unsigned i = 0; i < count; ++i) {
+                            const float value = scale * static_cast<float>(read_quant(block + 2, i));
+                            sum += value * x[col + i];
+                        }
+                    }
+#endif
+                    sums[row] = sum;
+                }
+            }
+            LM2GM(sums, output + (token * groups + group) * row_group, sizeof(sums));
+        }
+    }
+}

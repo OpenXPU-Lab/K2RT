@@ -1,0 +1,4 @@
+c901e07e613f3bc4fb47c1a0ed0736e07847617cffda95ace458a85e837d0f69  llama/ggml/src/ggml-kunlun/ggml-kunlun.cpp
+a1a9a7efb4527d3fd06a7a03ddbe6c356953133b2bc67b0f31e228fb42378bc9  llama/ggml/src/ggml-kunlun/k2rt-dispatch.inc
+d307a9968f923576b0fb29befb3119d0db2c734ecae305a4e4050499d0cda13c  llama/ggml/src/ggml-kunlun/k2rt-owner.inc
+9a6136ffc885693163dd32a881d36613bfa5fc22e8585cc6279d6c5ce123eaca  kit/runtime/dense_q4/provider/managed.hpp

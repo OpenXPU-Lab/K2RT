@@ -1,0 +1,5 @@
+# D128 column-stripe merge
+
+Each active split writes a 64-byte header and either four 128-byte or eight 64-byte sections of its weighted vector. The header array comes first. The body is arranged as `[active_head][stripe][split][column]`. A merge worker reads one full header block and one contiguous stripe, determines the maximum and applies the previous reduction order to its independent columns. Every emitted output word must match the prior exact D128 graph. The replay also reconstitutes the full original segment records, including reserved words.
+
+Run the controller's dry staging with `python -B machine/attn_shards.py TAG diag poison bad-page bad-length`. True `one hold-one` or `four hold-four` select the exact-device baseline and the two stripe layouts. `--pairs 4` yields 30 tasks per true case. `--run` is reserved for the owner controller. Per-interval source, scratch and output checks stay outside the measured time. On the initial PD0 pilot, both layouts passed byte checks and lengthened the complete interval relative to the same-image exact baseline.

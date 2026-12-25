@@ -1,0 +1,24 @@
+#ifndef K2RT_KL1_V03_IMAGES_H
+#define K2RT_KL1_V03_IMAGES_H
+
+/* Candidate-only XtDK KERNEL bytes, matched against both independent builds.
+ * An application-provided digest can never widen this compiled profile. */
+static const struct {
+    size_t bytes;
+    const char *sha;
+} v03_images[K2RT_V03_ENTRIES]={
+    [K2RT_V03_RMS]={1648,"c4ef30559dbf3698790737e9a4ee092e5e6fed966500d623719b2a273fec37cf"},
+    [K2RT_V03_ADD]={784,"f77e083f2b3946091d0d45addce3cc62f40b98e8cfa5345c948419478f695026"},
+    [K2RT_V03_SILU_MUL]={1368,"28df2de7bd81384cfb6d10897f969ae87cc544a09c1d8724c2c280d8d6eb5862"},
+    [K2RT_V03_ROPE_Q]={716,"d8b05504902d7d3b0e8188862845a20be33b1f3fdcd0c20fc55523d0ba7416c1"},
+    [K2RT_V03_ROPE_K_APPEND]={1512,"730a9485f99f8510ef2f638dc3532e9c5b670121c943f44f118550bd9ea63738"},
+    [K2RT_V03_CACHE_APPEND]={1168,"aee30aeb2efd8956100ddeb6cbf627c8195fbbd2da46546aad350fd27549b416"},
+    [K2RT_V03_ATTENTION_SCORES]={1528,"283f9c3eaea2f2adf75d012f882b140df4c2cd604ddcf0c02cbdcf74a58415a3"},
+    [K2RT_V03_CAUSAL_SOFTMAX]={3032,"1cc08fc4e331d8734b23b0d49f2a9944335b6e735673e94d98287f5ede66b0d1"},
+    [K2RT_V03_ATTENTION_VALUES]={1256,"fbb7f5af669504e813d8d325d92968fd465f921b81cadfd0bc8308f9798fd297"},
+    [K2RT_V03_EMBED_Q8]={1712,"e026575afff0e9002d8089e5d0d32dd72bd3fee473eb6c12c74d9a2847b6722c"},
+    [K2RT_V03_GEMV_Q8]={1992,"f6f94b5ab4c6a7a04d26ed840059b2067e64ad67ba03f2d183d11bb7c93aa296"},
+    [K2RT_V03_GEMM_Q8]={3256,"1a98199a4f5535cd4ee9daefdfa389e7dd4bfcb9dc28ed08ab5f3a0e0e2e97f4"},
+};
+
+#endif

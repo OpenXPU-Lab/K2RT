@@ -1,0 +1,170 @@
+#ifdef K2RT_MATRIX_HOST
+#include "host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#endif
+#include "contract.h"
+
+namespace {
+using namespace k2rt_matrix;
+
+struct Encoding {
+    float maximum_high, maximum_low;
+    float step_high, inverse_high, inverse_low;
+    unsigned status;
+};
+
+static __device__ __attribute__((always_inline)) inline unsigned magnitude(float value) {
+    unsigned bits;
+    __builtin_memcpy(&bits, &value, sizeof(bits));
+    return bits & 0x7fffffffU;
+}
+
+static __device__ __attribute__((always_inline)) inline float as_float(unsigned bits) {
+    float value;
+    __builtin_memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+static __device__ __attribute__((always_inline)) inline unsigned largest(unsigned a, unsigned b) {
+    return a > b ? a : b;
+}
+
+static __device__ __attribute__((always_inline)) inline unsigned smallest(unsigned a, unsigned b) {
+    return a < b ? a : b;
+}
+
+static __device__ __attribute__((always_inline)) inline unsigned worker_id() {
+    const unsigned cluster = cluster_id(), core = core_id();
+    return cluster_num() == clusters && core_num() == cores && cluster < clusters && core < cores
+        ? cluster * cores + core : workers;
+}
+
+static __device__ __attribute__((always_inline)) inline bool valid_encode(
+        unsigned k, unsigned m, unsigned physical_m, unsigned levels) {
+    return k && k <= max_k && k % code_alignment == 0 && m && m <= physical_m && physical_m <= max_m &&
+        (levels == 1 || levels == 2);
+}
+
+static __device__ __attribute__((always_inline)) inline unsigned peak(const float *values, unsigned count) {
+    unsigned bits = 0;
+    for (unsigned i = 0; i < count; ++i) bits = largest(bits, magnitude(values[i]));
+    return bits;
+}
+
+static __device__ __attribute__((always_inline)) inline Encoding encoding(unsigned bits, unsigned levels) {
+    const unsigned status = bits > max_magnitude_bits ? activation_out_of_range : activation_ok;
+    const bool zeros = !bits || status != activation_ok;
+    const float high = zeros ? 1.0f : as_float(largest(bits, min_magnitude_bits));
+    // The slight margin covers FP32 quantization and reconstruction rounding around step_high / 2.
+    const float low = zeros || levels == 1 ? 1.0f : high * residual_bound_factor;
+    const float step_high = high / 127.0f;
+    const float step_low = low / 127.0f;
+    return {high, low, step_high, 1.0f / step_high, 1.0f / step_low, status};
+}
+
+static __device__ __attribute__((always_inline)) inline void write_metadata(
+        _global_ptr_ ActivationMetadata *metadata, const Encoding &parameters) {
+    __local__ __attribute__((aligned(64))) ActivationMetadata fields;
+    for (unsigned i = 0; i < line_words; ++i) {
+        fields.maximum_high[i] = parameters.maximum_high;
+        fields.maximum_low[i] = parameters.maximum_low;
+    }
+    fields.status = parameters.status;
+    for (unsigned i = 0; i < line_words - 1; ++i) fields.reserved[i] = 0;
+    LM2GM(&fields, metadata, sizeof(fields));
+}
+
+static __device__ __attribute__((always_inline)) inline int quantize(float value, float reciprocal) {
+    const float ratio = value * reciprocal;
+    const float magnitude = ratio < 0.0f ? -ratio : ratio;
+    const int integer = static_cast<int>(magnitude);
+    const unsigned rounded = integer + (magnitude - static_cast<float>(integer) >= 0.5f);
+    const int bounded = static_cast<int>(smallest(rounded, 127));
+    return ratio < 0.0f ? -bounded : bounded;
+}
+
+static __device__ __attribute__((always_inline)) inline void write_tile(
+        const float *values, _global_ptr_ unsigned char *high, _global_ptr_ unsigned char *low,
+        unsigned count, unsigned active, unsigned levels, const Encoding &parameters) {
+    __local__ __attribute__((aligned(64))) unsigned char codes_high[tile], codes_low[tile];
+    for (unsigned i = 0; i < active; ++i) {
+        const int code = quantize(values[i], parameters.inverse_high);
+        codes_high[i] = static_cast<unsigned char>(code);
+        if (levels == 2) {
+            const float residual = values[i] - static_cast<float>(code) * parameters.step_high;
+            codes_low[i] = static_cast<unsigned char>(quantize(residual, parameters.inverse_low));
+        }
+    }
+    for (unsigned i = active; i < count; ++i) codes_high[i] = 0;
+    LM2GM(codes_high, high, count);
+    if (levels == 2) {
+        for (unsigned i = active; i < count; ++i) codes_low[i] = 0;
+        LM2GM(codes_low, low, count);
+    }
+}
+}
+
+#if K2RT_MATRIX_MODE == 1
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *input, _global_ptr_ unsigned *partials, unsigned elements) {
+    const unsigned worker = worker_id();
+    if (worker >= workers || !elements || elements > max_m * max_k || elements % code_alignment) return;
+    __local__ __attribute__((aligned(64))) float values[tile];
+    __local__ __attribute__((aligned(64))) unsigned partial[line_words];
+    unsigned maximum = 0;
+    for (unsigned base = worker * tile; base < elements; base += workers * tile) {
+        const unsigned count = smallest(tile, elements - base);
+        GM2LM(input + base, values, count * sizeof(float));
+        maximum = largest(maximum, peak(values, count));
+    }
+    partial[0] = maximum;
+    for (unsigned i = 1; i < line_words; ++i) partial[i] = 0;
+    LM2GM(partial, partials + worker * line_words, sizeof(partial));
+}
+#elif K2RT_MATRIX_MODE == 2
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *input, _global_ptr_ const unsigned *partials,
+        _global_ptr_ unsigned char *high, _global_ptr_ unsigned char *low,
+        _global_ptr_ ActivationMetadata *metadata, unsigned k, unsigned m, unsigned physical_m, unsigned levels) {
+    const unsigned worker = worker_id();
+    if (worker >= workers || !valid_encode(k, m, physical_m, levels)) return;
+    __local__ __attribute__((aligned(64))) float values[tile];
+    __local__ __attribute__((aligned(64))) unsigned stats[workers * line_words];
+    GM2LM(partials, stats, sizeof(stats));
+    unsigned maximum = 0;
+    for (unsigned i = 0; i < workers; ++i) maximum = largest(maximum, stats[i * line_words]);
+    const auto parameters = encoding(maximum, levels);
+    if (worker == 0) write_metadata(metadata, parameters);
+    const unsigned logical = m * k, padded = physical_m * k;
+    for (unsigned base = worker * tile; base < padded; base += workers * tile) {
+        const unsigned count = smallest(tile, padded - base);
+        const unsigned active = base < logical && parameters.status == activation_ok ? smallest(tile, logical - base) : 0;
+        if (active) GM2LM(input + base, values, active * sizeof(float));
+        write_tile(values, high + base, levels == 2 ? low + base : low, count, active, levels, parameters);
+    }
+}
+#elif K2RT_MATRIX_MODE == 3
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *input, _global_ptr_ unsigned char *high, _global_ptr_ unsigned char *low,
+        _global_ptr_ ActivationMetadata *metadata, unsigned k, unsigned physical_m, unsigned levels) {
+    const unsigned worker = worker_id();
+    if (worker >= workers || k > short_k || !valid_encode(k, 1, physical_m, levels)) return;
+    __local__ __attribute__((aligned(64))) float values[short_k];
+    const unsigned first = worker * tile;
+    if (first < k) {
+        GM2LM(input, values, k * sizeof(float));
+        const auto parameters = encoding(peak(values, k), levels);
+        if (worker == 0) write_metadata(metadata, parameters);
+        const unsigned count = smallest(tile, k - first);
+        const unsigned active = parameters.status == activation_ok ? count : 0;
+        write_tile(values + first, high + first, levels == 2 ? low + first : low, count, active, levels, parameters);
+    }
+    const unsigned padded = physical_m * k;
+    const Encoding zeros{};
+    for (unsigned base = k + first; base < padded; base += workers * tile) {
+        const unsigned count = smallest(tile, padded - base);
+        write_tile(values, high + base, levels == 2 ? low + base : low, count, 0, levels, zeros);
+    }
+}
+#endif

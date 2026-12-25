@@ -1,0 +1,127 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "common.h"
+
+namespace {
+using namespace bridge11;
+
+BRIDGE_INLINE unsigned larger(unsigned a, unsigned b) {
+    return a > b ? a : b;
+}
+
+template<bool relu>
+BRIDGE_INLINE void update_peak(unsigned word, unsigned &all, unsigned &positive) {
+    const unsigned magnitude = word & 0x7fffffffU;
+    all = larger(all, magnitude);
+    if (relu) positive = larger(positive, magnitude & ((word >> 31) - 1U));
+}
+
+template<bool relu>
+BRIDGE_INLINE unsigned row_peak(const unsigned *values, unsigned k, bool &bad) {
+    unsigned a0 = 0, a1 = 0, a2 = 0, a3 = 0, p0 = 0, p1 = 0, p2 = 0, p3 = 0;
+    for (unsigned i = 0; i < k; i += 4) {
+        update_peak<relu>(values[i], a0, p0);
+        update_peak<relu>(values[i + 1], a1, p1);
+        update_peak<relu>(values[i + 2], a2, p2);
+        update_peak<relu>(values[i + 3], a3, p3);
+    }
+    const unsigned all = larger(larger(a0, a1), larger(a2, a3));
+    bad = all >= 0x7f800000U;
+    return relu ? larger(larger(p0, p1), larger(p2, p3)) : all;
+}
+
+template<unsigned bits>
+BRIDGE_INLINE int power(unsigned maximum) {
+    constexpr unsigned threshold = bits == 8 ? 0x007f0000U : 0x00700000U;
+    int exponent = static_cast<int>(maximum >> 23) - 127;
+    if (maximum < 0x00800000U) {
+        exponent = -126;
+        while (maximum < 0x00800000U) {
+            maximum <<= 1;
+            --exponent;
+        }
+    }
+    // At this significand the half-away result first exceeds the positive rail.
+    const int shift = exponent - static_cast<int>(bits - 2) + ((maximum & 0x007fffffU) >= threshold);
+    return shift < -149 ? -149 : shift;
+}
+
+template<unsigned bits, bool relu>
+BRIDGE_INLINE unsigned code(unsigned raw, int shift) {
+    constexpr unsigned positive = (1U << (bits - 1)) - 1U;
+    const unsigned sign = raw >> 31;
+    if (relu && sign) return 0;
+    const unsigned amount = rounded(raw & 0x7fffffffU, shift);
+    const unsigned bound = positive + sign;
+    const unsigned q = amount < bound ? amount : bound;
+    return ((q ^ (0U - sign)) + sign) & ((1U << bits) - 1U);
+}
+
+template<unsigned bits, bool relu>
+BRIDGE_INLINE void encode_part(const unsigned *input, unsigned *output, int shift) {
+    constexpr unsigned lanes = 32 / bits;
+    for (unsigned i = 0; i < bits; ++i) {
+        unsigned word = 0;
+        for (unsigned j = 0; j < lanes; ++j)
+            word |= code<bits, relu>(input[i * lanes + j], shift) << (j * bits);
+        output[i] = word;
+    }
+}
+
+template<unsigned bits, bool relu>
+BRIDGE_INLINE void job(_global_ptr_ const unsigned *x, _global_ptr_ unsigned *y,
+                       _global_ptr_ unsigned *meta, unsigned m, unsigned k, unsigned stride,
+                       unsigned index, unsigned pitch) {
+    constexpr unsigned words = 4 * bits;
+    const unsigned groups = k >> 5;
+    const unsigned width_shift = groups >= 16 ? 2 : groups >= 8 ? 1 : 0;
+    const unsigned width = 1U << width_shift;
+    const unsigned parts = (groups + width - 1) >> width_shift;
+    unsigned row = 0, part = index;
+    while (part >= parts) {
+        part -= parts;
+        row += 4;
+    }
+    if (row >= m) return;
+    const unsigned start = part << width_shift;
+    const unsigned count = groups - start < width ? groups - start : width;
+    BRIDGE_LOCAL unsigned values[1024], packed[4 * words], record[16];
+    for (unsigned i = 0; i < count * words; ++i) packed[i] = 0;
+    for (unsigned i = 0; i < 16; ++i) record[i] = 0;
+    for (unsigned lane = 0; lane < 4 && row + lane < m; ++lane) {
+        const unsigned r = row + lane;
+        bool bad;
+        GM2LM(x + r * stride, values, k * 4);
+        const unsigned peak = row_peak<relu>(values, k, bad);
+        record[0] = bad ? 0U : 0x3f800000U;
+        record[1] = bad;
+        if (!bad && peak) {
+            const int shift = power<bits>(peak);
+            record[0] = shift >= -126 ? static_cast<unsigned>(shift + 127) << 23 : 1U << (shift + 149);
+            for (unsigned g = 0; g < count; ++g)
+                encode_part<bits, relu>(values + (start + g) * 32, packed + g * words + lane * bits, shift);
+        }
+        if (!part) LM2GM(record, meta + r * 16, 64);
+    }
+    for (unsigned g = 0; g < count; ++g)
+        LM2GM(packed + g * words, y + ((start + g) * pitch + row) * bits, words * 4);
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *x, _global_ptr_ unsigned *y, _global_ptr_ unsigned *meta,
+        unsigned m, unsigned k, unsigned stride, unsigned flags) {
+    const unsigned linear = worker();
+    if (!geometry(m, k, stride, flags) || linear >= 64) return;
+    const unsigned index = ((linear & 15U) << 2) | (linear >> 4);
+    const unsigned groups = k >> 5, pitch = flags & compact_flag ? (m + 3U) & ~3U : 32;
+    const unsigned row_bytes = flags & a4_flag ? 16 : 32;
+    if (!aperture(x, ((m - 1) * stride + k) * 4) ||
+        !aperture(y, extent(groups, pitch, row_bytes)) || !aperture(meta, m * 64)) return;
+    if (flags & a4_flag) {
+        if (flags & relu_flag) job<4, true>(x, y, meta, m, k, stride, index, pitch);
+        else job<4, false>(x, y, meta, m, k, stride, index, pitch);
+    } else {
+        if (flags & relu_flag) job<8, true>(x, y, meta, m, k, stride, index, pitch);
+        else job<8, false>(x, y, meta, m, k, stride, index, pitch);
+    }
+}

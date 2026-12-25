@@ -1,0 +1,10 @@
+# Optional adapter for an admitted XRE owner
+
+Compile `archived_owner.c` against the admitted SDK's headers and link it into the separate window-owner program. The distributed native SDK excludes this file by default. `check_archived_owner.sh` compiles a relocatable object, checks its exact XRE imports against an archived ELF, and never loads the library or runs the object.
+
+1. The window owner independently admits each actual XRE ordinal and its already-created private stream. It supplies a `k2rt_v03_archived_grant` for each used logical PD with the SDK ordinal, expected PCI and model values, and a live nonzero generation. The owner supplies its own stream-to-device, lifecycle and hardware admission proof.
+2. On the controlling thread, initialize zeroed `k2rt_v03_archived_owner` storage using `k2rt_v03_archived_owner_init`. This produces the `k2rt_v03_domains` selector. Call `k2rt_v03_archived_owner_backend` to obtain a Rust-compatible copy-only backend for each granted PD. Both helpers construct tables without calling XRE.
+3. Build the launch table with `k2rt_v03_archived_xre_calls` and assemble the native session. A successful `k2rt_v03_take_domain` transfers the corresponding stream to Rust. Keep the grant storage and linked code live on the original thread.
+4. Runtime selection verifies the current XRE ordinal and switches only among granted ordinals. The Rust identity callback rechecks thread, generation, explicit stream and current SDK device against the grant's PCI and model values. Buffer callbacks use main-memory allocation, host-to-device and device-to-host copy, and named/default stream waits as in the legacy XRE bridge. A failed copy pins the Rust channel. A failed allocation accompanied by an unexpected pointer blocks ownership checks and release until independently resolved.
+
+The archived launch table has no proven function-retirement API. Closing a bound session remains blocked by the existing v0.3 quarantine. Closing an eligible owner consumes the transferred supplied stream and leaves the caller's storage intact.

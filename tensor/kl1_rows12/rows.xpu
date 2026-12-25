@@ -1,0 +1,80 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "common.h"
+
+using namespace rows12;
+
+ROWS_INLINE float inverse_rms(const float *row, unsigned width, unsigned &status) {
+    float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f, s3 = 0.0f;
+    for (unsigned i = 0; i < width; i += 4) {
+        s0 += row[i] * row[i];
+        s1 += row[i+1] * row[i+1];
+        s2 += row[i+2] * row[i+2];
+        s3 += row[i+3] * row[i+3];
+    }
+    const float gain = width == 32 ? 0.03125f : width == 64 ? 0.015625f : 0.0078125f;
+    const float a = ((s0+s1)+(s2+s3))*gain + 0.0009765625f;
+    if (!finite(word(a))) { status = norm_overflow; return 0.0f; }
+    float r = value(0x5f3759dfU - (word(a) >> 1));
+    r *= 1.5f - (0.5f*r)*(a*r);
+    r *= 1.5f - (0.5f*r)*(a*r);
+    r *= 1.5f - (0.5f*r)*(a*r);
+    return r;
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *x, _global_ptr_ const float *residual, _global_ptr_ float *y,
+        _global_ptr_ unsigned *packed, _global_ptr_ unsigned *status,
+        unsigned rows, unsigned width, unsigned biased_shift, unsigned flags) {
+    const unsigned slab = worker(), first = slab * 4U;
+    if (rows < 1 || rows > max_rows || first >= rows || (width != 32 && width != 64 && width != 128) ||
+        biased_shift > 63 || (flags & ~7U)) return;
+    const unsigned pitch = (rows + 3U) & ~3U, groups = width >> 5;
+    const unsigned fp32_size = rows * stride * 4U, packed_size = (32U+(groups-1U)*pitch)*32U;
+    if (!aperture(x,fp32_size) || !aperture(y,fp32_size) || !aperture(packed,packed_size) ||
+        !aperture(status,pitch*16U) || ((flags & add) && !aperture(residual,fp32_size))) return;
+    const int shift = static_cast<int>(biased_shift) - static_cast<int>(bias);
+    ROWS_LOCAL float row[stride], skip[stride];
+    ROWS_LOCAL unsigned codes[128], meta[16], tail[256];
+    for (unsigned i = 0; i < groups*32; ++i) codes[i] = 0;
+    for (unsigned i = 0; i < 16; ++i) meta[i] = 0;
+    for (unsigned lane = 0; lane < 4 && first+lane < rows; ++lane) {
+        const unsigned r = first+lane;
+        GM2LM(x + r*stride, row, width*4U);
+        if (flags & add) GM2LM(residual + r*stride, skip, width*4U);
+        unsigned bad = 0;
+        for (unsigned i = 0; i < width; ++i) {
+            const unsigned left = word(row[i]);
+            if (!finite(left)) bad = invalid_fp32;
+            if (flags & add) {
+                const unsigned right = word(skip[i]);
+                if (!finite(right)) bad = invalid_fp32;
+                if (!bad) {
+                    row[i] = add_rows(left,right);
+                    if (!finite(word(row[i]))) bad = invalid_fp32;
+                }
+            }
+        }
+        for (unsigned i = bad ? 0U : width; i < stride; ++i) row[i] = 0.0f;
+        LM2GM(row, y + r*stride, stride*4U);
+        const float inverse = !bad && (flags & rms) ? inverse_rms(row,width,bad) : 1.0f;
+        meta[lane] = bad;
+        if (bad) continue;
+        for (unsigned i = 0; i < width; i += 4) {
+            unsigned out = 0;
+            for (unsigned part = 0; part < 4; ++part) {
+                const float v = (flags & rms) ? row[i+part] * inverse : row[i+part];
+                const unsigned code = (flags & relu) && (word(v) >> 31) ? 0 : encode(v,shift);
+                out |= code << (8*part);
+            }
+            codes[(i>>5)*32U + lane*8U + ((i&31U)>>2)] = out;
+        }
+    }
+    for (unsigned g = 0; g < groups; ++g)
+        LM2GM(codes + g*32U,packed + (g*pitch+first)*8U,128);
+    LM2GM(meta,status + slab*16U,64);
+    if (slab == 0 && pitch != 32) {
+        const unsigned words = (32U-pitch)*8U;
+        for (unsigned i = 0; i < words; ++i) tail[i] = 0;
+        LM2GM(tail,packed + groups*pitch*8U,words*4U);
+    }
+}

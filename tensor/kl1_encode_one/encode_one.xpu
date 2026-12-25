@@ -1,0 +1,124 @@
+#define K2RT_MATRIX_MODE 0
+#include "../kl1_encoder/encode.xpu"
+
+namespace {
+struct alignas(64) Metadata {
+    float high[line_words], low[line_words], third[line_words];
+    unsigned status, reserved[line_words - 1];
+};
+static_assert(sizeof(Metadata) == 256, "three-plane metadata ABI");
+constexpr unsigned block = 2048;
+constexpr unsigned max_chunk = 512;
+constexpr unsigned triple_min_bits = 0x0c000000U;
+
+static __device__ __attribute__((always_inline)) inline int maximum(int a, int b) {
+    const int delta = a - b;
+    return a - (delta & (delta >> 31));
+}
+
+static __device__ __attribute__((always_inline)) inline int scan_block(const float *values, int prior) {
+    int a = prior, b = 0, c = 0, d = 0;
+    for (unsigned i = 0; i < block; i += 4) {
+        a = maximum(a, static_cast<int>(magnitude(values[i])));
+        b = maximum(b, static_cast<int>(magnitude(values[i + 1])));
+        c = maximum(c, static_cast<int>(magnitude(values[i + 2])));
+        d = maximum(d, static_cast<int>(magnitude(values[i + 3])));
+    }
+    return maximum(maximum(a, b), maximum(c, d));
+}
+
+static __device__ __attribute__((always_inline)) inline int code(float value, float inverse) {
+#if K2RT_ONE_ROUND_BITS
+    const float ratio = value * inverse;
+    unsigned bits;
+    __builtin_memcpy(&bits, &ratio, sizeof(bits));
+    const int magnitude_bits = static_cast<int>(bits & 0x7fffffffU);
+    if (magnitude_bits < 0x3f000000) return 0;
+    const int sign = -static_cast<int>(bits >> 31);
+    if (magnitude_bits >= 0x42fd0000) return (127 ^ sign) - sign;
+    // All remaining magnitudes are in [0.5, 126.5). Restore the hidden bit
+    // and add half an integer before truncating to implement ties away from zero.
+    const int shift = 150 - (magnitude_bits >> 23);
+    const int significand = (magnitude_bits & 0x007fffff) | 0x00800000;
+    const int rounded = (significand + (1 << (shift - 1))) >> shift;
+    return (rounded ^ sign) - sign;
+#else
+    return quantize(value, inverse);
+#endif
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *input, _global_ptr_ unsigned char *codes,
+        _global_ptr_ Metadata *metadata, unsigned k, unsigned chunk) {
+    const unsigned physical_worker = worker_id();
+    if (physical_worker >= workers || (k != block && k != 3 * block) ||
+        (chunk != 128 && chunk != 256 && chunk != 512)) return;
+    const unsigned worker = (physical_worker % cores) * clusters + physical_worker / cores;
+    const unsigned first = worker * chunk;
+    if (first >= k) return;
+
+    __local__ __attribute__((aligned(64))) float values[block];
+    const unsigned own = first & ~(block - 1);
+    int maximum_bits = 0;
+    for (unsigned base = 0; base < k; base += block) {
+        if (base != own) {
+            GM2LM(input + base, values, sizeof(values));
+            maximum_bits = scan_block(values, maximum_bits);
+        }
+    }
+    // Keep the worker's own input block in local memory for quantization.
+    GM2LM(input + own, values, sizeof(values));
+    maximum_bits = scan_block(values, maximum_bits);
+
+    const unsigned bits = static_cast<unsigned>(maximum_bits);
+    const unsigned status = bits > max_magnitude_bits ? activation_out_of_range : activation_ok;
+    const bool zeros = !bits || status != activation_ok;
+    const float high_max = zeros ? 1.0f : as_float(largest(bits, triple_min_bits));
+    const float low_max = zeros ? 1.0f : high_max * residual_bound_factor;
+    const float third_max = zeros ? 1.0f : low_max * residual_bound_factor;
+    if (worker == 0) {
+        __local__ __attribute__((aligned(64))) Metadata fields;
+        for (unsigned i = 0; i < line_words; ++i) {
+            fields.high[i] = high_max;
+            fields.low[i] = low_max;
+            fields.third[i] = third_max;
+        }
+        fields.status = status;
+        for (unsigned i = 0; i < line_words - 1; ++i) fields.reserved[i] = 0;
+        LM2GM(&fields, metadata, sizeof(fields));
+    }
+
+    __local__ __attribute__((aligned(64))) unsigned high[max_chunk / 4], low[max_chunk / 4], third[max_chunk / 4];
+    if (zeros) {
+        for (unsigned i = 0; i < chunk / 4; ++i) high[i] = low[i] = third[i] = 0;
+    } else {
+        const float high_step = high_max / 127.0f;
+        const float low_step = low_max / 127.0f;
+        const float high_inv = 1.0f / high_step;
+        const float low_inv = 1.0f / low_step;
+        const float third_inv = 1.0f / (third_max / 127.0f);
+        const unsigned offset = first - own;
+        for (unsigned i = 0; i < chunk; i += 4) {
+            unsigned packed_h = 0, packed_l = 0, packed_t = 0;
+            for (unsigned lane = 0; lane < 4; ++lane) {
+                const float x = values[offset + i + lane];
+                const int h = code(x, high_inv);
+                const float r1 = x - static_cast<float>(h) * high_step;
+                const int l = code(r1, low_inv);
+                const float r2 = r1 - static_cast<float>(l) * low_step;
+                const int t = code(r2, third_inv);
+                const unsigned shift = lane * 8;
+                packed_h |= (static_cast<unsigned>(h) & 255U) << shift;
+                packed_l |= (static_cast<unsigned>(l) & 255U) << shift;
+                packed_t |= (static_cast<unsigned>(t) & 255U) << shift;
+            }
+            high[i / 4] = packed_h;
+            low[i / 4] = packed_l;
+            third[i / 4] = packed_t;
+        }
+    }
+    LM2GM(high, codes + first, chunk);
+    LM2GM(low, codes + k + first, chunk);
+    LM2GM(third, codes + 2 * k + first, chunk);
+}

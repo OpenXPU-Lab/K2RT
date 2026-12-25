@@ -1,0 +1,116 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+// Exact M28 three-digit encoding and per-K1024 FP32 factor rows.
+#include "../kl1_rows12/common.h"
+
+using namespace rows12;
+
+namespace {
+constexpr unsigned tokens = 28, slots = 32, words_per_slot = 32;
+constexpr unsigned slice_groups = 32, slice_words = 1024;
+constexpr unsigned group_words = slots * words_per_slot;
+constexpr unsigned factor_words = 8192 / sizeof(unsigned);
+
+ROWS_INLINE float offset_for(int exponent) {
+    return value((static_cast<unsigned>(150 + exponent) << 23) | 0x400000U);
+}
+
+ROWS_INLINE unsigned bigger(unsigned a, unsigned b) {
+    return a > b ? a : b;
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *source, _global_ptr_ unsigned *codes,
+        _global_ptr_ unsigned *meta, unsigned groups) {
+    const unsigned id = worker(), slices = groups >> 5;
+    const unsigned codes_words = group_words * groups + factor_words;
+    if (id >= 64 || (groups != 64 && groups != 192) ||
+        !aperture(source, tokens * groups * 128) ||
+        !aperture(codes, (codes_words + slices * factor_words) * sizeof(unsigned)) ||
+        !aperture(meta, tokens * slices * 64)) return;
+
+    const unsigned token = id & (slots - 1), first_slice = id >> 5;
+    ROWS_LOCAL unsigned values[slice_words], packed[words_per_slot], record[16], factor[64];
+    for (unsigned i = 0; i < words_per_slot; ++i) packed[i] = 0;
+
+    if (!first_slice) {
+        // Each first-stripe worker owns eight physical rows in the zero tail.
+        auto *tail = codes + group_words * groups + token * 64;
+        LM2GM(packed, tail, 128);
+        LM2GM(packed, tail + words_per_slot, 128);
+    }
+
+    if (token >= tokens) {
+        for (unsigned i = 0; i < 64; ++i) factor[i] = 0;
+        for (unsigned slice = first_slice; slice < slices; slice += 2) {
+            LM2GM(factor, codes + codes_words + slice * factor_words + token * 64, 256);
+            auto *group = codes + slice * slice_groups * group_words + token * words_per_slot;
+            for (unsigned g = 0; g < slice_groups; ++g)
+                LM2GM(packed, group + g * group_words, 128);
+        }
+        return;
+    }
+
+    for (unsigned i = 0; i < 16; ++i) record[i] = 0;
+    for (unsigned slice = first_slice; slice < slices; slice += 2) {
+        const unsigned index = token * slices + slice;
+        GM2LM(source + index * slice_words, values, 4096);
+        unsigned a = 0, b = 0, c = 0, d = 0;
+        for (unsigned j = 0; j < slice_words; j += 4) {
+            a = bigger(a, values[j] & 0x7fffffffU);
+            b = bigger(b, values[j + 1] & 0x7fffffffU);
+            c = bigger(c, values[j + 2] & 0x7fffffffU);
+            d = bigger(d, values[j + 3] & 0x7fffffffU);
+        }
+        const unsigned peak = bigger(bigger(a, b), bigger(c, d));
+        int p = peak ? static_cast<int>(peak >> 23) - 133 : 0;
+        if ((peak & 0x7fffffU) >= 0x7f0000U) ++p;
+        const bool invalid = p < -80 || p > 64 || !finite(peak);
+        if (invalid) p = 0;
+        record[0] = static_cast<unsigned>(p);
+        record[1] = invalid;
+        LM2GM(record, meta + index * 16, 64);
+        const unsigned exp = static_cast<unsigned>(127 + p);
+        const unsigned high_factor = invalid ? 0 : exp << 23;
+        const unsigned low_factor = invalid ? 0 : (exp - 7) << 23;
+        const unsigned fine_factor = invalid ? 0 : (exp - 14) << 23;
+        for (unsigned i = 0; i < 16; ++i) {
+            factor[i] = high_factor;
+            factor[16 + i] = low_factor;
+            factor[32 + i] = fine_factor;
+            factor[48 + i] = 0;
+        }
+        LM2GM(factor, codes + codes_words + slice * factor_words + token * 64, 256);
+
+        auto *group = codes + slice * slice_groups * group_words + token * words_per_slot;
+        if (invalid) {
+            // A previous valid slice may have written the first three digits.
+            for (unsigned i = 0; i < 24; ++i) packed[i] = 0;
+            for (unsigned g = 0; g < slice_groups; ++g)
+                LM2GM(packed, group + g * group_words, 128);
+            continue;
+        }
+
+        // The exact01 bias stays in one binade even at the finest digit.
+        // Subtraction of successive low bytes yields the signed residuals.
+        const float coarse = offset_for(p), fine = offset_for(p - 7), last = offset_for(p - 14);
+        for (unsigned g = 0; g < slice_groups; ++g) {
+            for (unsigned w = 0; w < 8; ++w) {
+                unsigned hi = 0, lo = 0, tail = 0;
+                for (unsigned j = 0; j < 4; ++j) {
+                    const float x = value(values[g * slice_groups + w * 4 + j]);
+                    const unsigned top = word(x + coarse);
+                    const unsigned mid = word(x + fine);
+                    const unsigned bottom = word(x + last);
+                    hi |= (top & 255U) << (8 * j);
+                    lo |= ((mid - (top << 7)) & 255U) << (8 * j);
+                    tail |= ((bottom - (mid << 7)) & 255U) << (8 * j);
+                }
+                packed[w] = hi;
+                packed[8 + w] = lo;
+                packed[16 + w] = tail;
+            }
+            LM2GM(packed, group + g * group_words, 128);
+        }
+    }
+}

@@ -1,0 +1,96 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "common.h"
+
+namespace {
+using namespace bridge11;
+
+template<unsigned bits, bool relu>
+BRIDGE_INLINE unsigned fixed_code(unsigned raw, unsigned shift) {
+    const unsigned sign = raw >> 31;
+    const int exponent = static_cast<int>((raw >> 23) & 255U);
+    const int right = 150 + static_cast<int>(shift) - exponent;
+    if (right > 24 || exponent == 255 || (relu && sign)) return 0;
+    constexpr unsigned positive = (1U << (bits - 1)) - 1;
+    constexpr unsigned mask = (1U << bits) - 1;
+    const unsigned bound = positive + sign;
+    unsigned magnitude = bound;
+    if (right > 0) {
+        const unsigned digits = (raw & 0x007fffffU) | 0x00800000U;
+        magnitude = (digits + (1U << (right - 1))) >> right;
+        if (magnitude > bound) magnitude = bound;
+    }
+    return ((magnitude ^ (0U - sign)) + sign) & mask;
+}
+
+BRIDGE_INLINE bool row_nonfinite(const unsigned *row) {
+    unsigned bad = 0;
+    for (unsigned i = 0; i < 32; ++i) bad |= nonfinite(row[i]);
+    return bad != 0;
+}
+
+template<unsigned bits, bool relu>
+BRIDGE_INLINE void quantize(const unsigned *input, unsigned *output, unsigned shift) {
+    constexpr unsigned lanes = 32 / bits;
+    for (unsigned i = 0; i < bits; ++i) {
+        unsigned packed = 0;
+        for (unsigned j = 0; j < lanes; ++j)
+            packed |= fixed_code<bits, relu>(input[i * lanes + j], shift) << (j * bits);
+        output[i] = packed;
+    }
+}
+
+template<unsigned bits, bool relu>
+BRIDGE_INLINE void chunk(_global_ptr_ const unsigned *x, _global_ptr_ unsigned *y,
+                         _global_ptr_ unsigned *status, unsigned m, unsigned groups, unsigned stride,
+                         unsigned job, unsigned q, unsigned pitch, unsigned shift) {
+    constexpr unsigned grain = 16 / bits;
+    const unsigned pieces = (m + grain - 1) / grain;
+    if (job >= groups * pieces) return;
+    unsigned group = 0;
+    while (job >= pieces) {
+        job -= pieces;
+        ++group;
+    }
+    const unsigned first = job * grain;
+    const unsigned end = first + grain < m ? first + grain : m;
+    const unsigned write_rows = end == m ? q - first : grain;
+    BRIDGE_LOCAL unsigned values[32], packed[4 * bits], record[16];
+    unsigned bad_rows = 0;
+    for (unsigned i = 0; i < write_rows * bits; ++i) packed[i] = 0;
+    for (unsigned row = first; row < end; ++row) {
+        GM2LM(x + row * stride + group * 32, values, 128);
+        if (row_nonfinite(values)) bad_rows |= 1U << row;
+        else quantize<bits, relu>(values, packed + (row - first) * bits, shift);
+    }
+    LM2GM(packed, y + (group * pitch + first) * bits, write_rows * bits * 4);
+    if (job == 0) {
+        // The first chunk is the sole writer of the group's status cacheline.
+        for (unsigned row = end; row < m; ++row) {
+            GM2LM(x + row * stride + group * 32, values, 128);
+            if (row_nonfinite(values)) bad_rows |= 1U << row;
+        }
+        for (unsigned i = 0; i < 16; ++i) record[i] = 0;
+        record[0] = bad_rows;
+        LM2GM(record, status + group * 16, 64);
+    }
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *x, _global_ptr_ unsigned *y, _global_ptr_ unsigned *status,
+        unsigned m, unsigned k, unsigned stride, unsigned shift, unsigned flags) {
+    const unsigned index = worker(), groups = k >> 5;
+    if (!geometry(m, k, stride, flags) || shift > 30 || index >= 64) return;
+    const unsigned q = (m + 3U) & ~3U;
+    const unsigned pitch = flags & compact_flag ? q : 32;
+    const unsigned row_bytes = flags & a4_flag ? 16 : 32;
+    if (!aperture(x, ((m - 1) * stride + k) * 4) ||
+        !aperture(y, extent(groups, pitch, row_bytes)) || !aperture(status, groups * 64)) return;
+    if (flags & a4_flag) {
+        if (flags & relu_flag) chunk<4, true>(x, y, status, m, groups, stride, index, q, pitch, shift);
+        else chunk<4, false>(x, y, status, m, groups, stride, index, q, pitch, shift);
+    } else {
+        if (flags & relu_flag) chunk<8, true>(x, y, status, m, groups, stride, index, q, pitch, shift);
+        else chunk<8, false>(x, y, status, m, groups, stride, index, q, pitch, shift);
+    }
+}

@@ -1,0 +1,137 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned fixed_k = 2048, blocks = 8, tile = 16, packet_rows = 8;
+constexpr unsigned wblock = 136, row_bytes = blocks*wblock;
+constexpr unsigned xblock = 320, xbytes = blocks*xblock, packet_bytes = packet_rows*row_bytes;
+constexpr unsigned qnan = 0x7fc00000U;
+static_assert(row_bytes % 64 == 0 && packet_bytes % 64 == 0 && xbytes % 64 == 0,
+              "each DMA stays within whole sectors");
+
+ROWS_INLINE bool apart(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    return a + na <= b || b + nb <= a;
+}
+
+ROWS_INLINE unsigned u16(const unsigned char *p) {
+    return static_cast<unsigned>(p[0]) | (static_cast<unsigned>(p[1]) << 8);
+}
+
+ROWS_INLINE unsigned u32(const unsigned char *p) { return u16(p) | (u16(p+2) << 16); }
+
+ROWS_INLINE int s16(unsigned bits) { return static_cast<int>(bits ^ 32768U)-32768; }
+
+ROWS_INLINE float finite_half(unsigned bits) {
+    const unsigned mag = bits & 0x7fffU, sign = (bits & 0x8000U) << 16;
+    const unsigned expanded = mag < 1024U ? rows12::word(rows12::value(0x3f000000U | mag) - 0.5f)
+                                          : 0x38000000U + (mag << 13);
+    return rows12::value(expanded | sign);
+}
+
+// A legal signed sum takes at most 27 magnitude bits. Use a precise RNE
+// conversion above 2^24 without assuming a target fix-to-float rounding mode.
+ROWS_INLINE float int_to_float(int sum) {
+    const unsigned mag = static_cast<unsigned>(sum < 0 ? -sum : sum);
+    if (mag < (1U << 24)) return static_cast<float>(sum);
+    const unsigned shift = mag >= (1U << 26) ? 3U : (mag >= (1U << 25) ? 2U : 1U);
+    const unsigned midpoint = 1U << (shift - 1U), rem = mag & ((1U << shift) - 1U);
+    unsigned sig = mag >> shift;
+    sig += rem > midpoint || (rem == midpoint && (sig & 1U));
+    return rows12::value((sum < 0 ? 0x80000000U : 0) | (((149U+shift) << 23) + sig));
+}
+
+ROWS_INLINE int dot_block(const unsigned char *w, const signed char *x, const signed char *lut) {
+    const unsigned high = u16(w+2);
+    int acc = 0;
+    for (unsigned g = 0; g < 8; ++g) {
+        const unsigned low_scale = (w[4+g/2] >> (4U*(g&1U))) & 15U;
+        const int scale = static_cast<int>(low_scale | (((high >> (2U*g)) & 3U) << 4)) - 32;
+        const auto *code = w + 8 + g*16;
+        const auto *q = x + g*32;
+        int low = 0, upper = 0;
+        for (unsigned j = 0; j < 16; ++j) {
+            const unsigned pair = code[j];
+            low += lut[pair & 15U]*q[j];
+            upper += lut[pair >> 4]*q[j+16];
+        }
+        acc += scale*(low+upper);
+    }
+    return acc;
+}
+
+ROWS_INLINE float dot_row(const unsigned char *w, const unsigned char *x, const float *gain,
+                          const signed char *lut) {
+    float acc = 0.0f;
+    for (unsigned b = 0; b < blocks; ++b) {
+        const auto *wb = w + b*wblock;
+        const unsigned d = u16(wb);
+        if ((d & 0x7fffU) >= 0x7c00U) return rows12::value(qnan);
+        const auto *q = reinterpret_cast<const signed char *>(x + b*xblock + 4);
+        const float scale = finite_half(d)*gain[b];
+        const float product = scale*int_to_float(dot_block(wb,q,lut));
+        acc = acc + product;
+    }
+    return (rows12::word(acc) & 0x7fffffffU) ? acc : 0.0f;
+}
+
+ROWS_INLINE bool check_activation(const unsigned char *x, float *gain) {
+    bool valid = true;
+    for (unsigned b = 0; b < blocks; ++b) {
+        const auto *p = x + b*xblock;
+        const unsigned d = u32(p), mag = d & 0x7fffffffU;
+        valid &= mag == 0 || (mag >= 0x33800000U && mag <= 0x47800000U);
+        gain[b] = rows12::value(d);
+        const auto *codes = reinterpret_cast<const signed char *>(p+4);
+        for (unsigned g = 0; g < 16; ++g) {
+            int sum = 0;
+            for (unsigned i = 0; i < 16; ++i) {
+                const int q = codes[16*g+i];
+                valid &= q != -128 && (mag || q == 0);
+                sum += q;
+            }
+            valid &= sum == s16(u16(p+260+2*g));
+        }
+        for (unsigned i = 292; i < xblock; ++i) valid &= p[i] == 0;
+    }
+    return valid;
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned char *w, _global_ptr_ const unsigned char *x,
+        _global_ptr_ float *y, unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker();
+    if (k != fixed_k || (n != 512 && n != 12288) || worker >= 64 || worker*tile >= n) return;
+    const unsigned wb = n*row_bytes, yb = 4*n;
+    const auto wa = reinterpret_cast<unsigned long long>(w);
+    const auto xa = reinterpret_cast<unsigned long long>(x);
+    const auto ya = reinterpret_cast<unsigned long long>(y);
+    if (!rows12::aperture(w,wb) || !rows12::aperture(x,xbytes) || !rows12::aperture(y,yb) ||
+        !apart(wa,wb,xa,xbytes) || !apart(wa,wb,ya,yb) || !apart(xa,xbytes,ya,yb)) return;
+
+    ROWS_LOCAL unsigned char activation[xbytes], weights[packet_bytes];
+    ROWS_LOCAL float gain[blocks], result[tile];
+    ROWS_LOCAL unsigned lut_words[4];
+    volatile unsigned *const init = lut_words;
+    // GGML kvalues_iq4nl, packed as little-endian signed bytes.
+    init[0] = 0xbfad9881U;
+    init[1] = 0xf6eaddcfU;
+    init[2] = 0x26190d01U;
+    init[3] = 0x71594535U;
+    const auto *lut = reinterpret_cast<const signed char *>(lut_words);
+    GM2LM(x,activation,xbytes);
+    const bool valid = check_activation(activation,gain);
+
+    for (unsigned row = worker*tile; row < n; row += 64U*tile) {
+        if (valid) {
+            for (unsigned part = 0; part < tile; part += packet_rows) {
+                GM2LM(w + (row+part)*row_bytes,weights,packet_bytes);
+                for (unsigned i = 0; i < packet_rows; ++i)
+                    result[part+i] = dot_row(weights+i*row_bytes,activation,gain,lut);
+            }
+        } else {
+            for (unsigned i = 0; i < tile; ++i) result[i] = rows12::value(qnan);
+        }
+        LM2GM(result,y+row,tile*4U);
+    }
+}

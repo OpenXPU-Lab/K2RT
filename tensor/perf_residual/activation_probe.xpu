@@ -1,0 +1,15 @@
+// Offline compiler feasibility sample. This is not the activated residual operator.
+#include "xpu/kernel/cluster_header.h"
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *src, _global_ptr_ float *dst) {
+    __local__ __attribute__((aligned(64))) float words[16];
+    GM2LM(src, words, sizeof(words));
+    const double high_scale = static_cast<double>(words[0]) / 127.0;
+    const double x = static_cast<double>(words[1]);
+    const double q = x / high_scale;
+    const int code = static_cast<int>(q < 0.0 ? q - 0.5 : q + 0.5);
+    const double residual = x - code * high_scale;
+    words[0] = static_cast<float>(residual);
+    LM2GM(words, dst, sizeof(words));
+}

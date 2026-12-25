@@ -1,0 +1,71 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "tensor/kl1_rows12/common.h"
+#define GDN_INLINE ROWS_INLINE
+#include "q5k_dot.h"
+
+namespace {
+ROWS_INLINE bool apart(unsigned long long a, unsigned na, unsigned long long b, unsigned nb) {
+    return a + na <= b || b + nb <= a;
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned char *weight, _global_ptr_ const unsigned char *activation,
+        _global_ptr_ float *out, unsigned k, unsigned n) {
+    const unsigned worker = rows12::worker();
+    if (worker >= 64 || k != gdn::k || (n != 16 && n != 512 && n != 12288)) return;
+    const unsigned wbytes = n*gdn::blocks*gdn::wblock, ybytes = 4*n;
+    const auto wa = reinterpret_cast<unsigned long long>(weight);
+    const auto xa = reinterpret_cast<unsigned long long>(activation);
+    const auto ya = reinterpret_cast<unsigned long long>(out);
+    if (!rows12::aperture(weight,wbytes) || !rows12::aperture(activation,gdn::xbytes) ||
+        !rows12::aperture(out,ybytes) || !apart(wa,wbytes,xa,gdn::xbytes) ||
+        !apart(wa,wbytes,ya,ybytes) || !apart(xa,gdn::xbytes,ya,ybytes)) return;
+    if (worker >= n/gdn::tile) return;
+
+    ROWS_LOCAL unsigned char x[gdn::xbytes], w[gdn::wtbytes];
+    ROWS_LOCAL float y[gdn::tile];
+    GM2LM(activation,x,gdn::xbytes);
+    float gains[gdn::blocks];
+    bool valid = true;
+    for (unsigned b = 0; b < gdn::blocks; ++b) {
+        const auto *p = x + b*gdn::xblock;
+        unsigned bits;
+        __builtin_memcpy(&bits,p,4);
+        gains[b] = gdn::fp32(bits);
+        valid &= gdn::gain_valid(bits);
+        for (unsigned i = 0; i < 16; ++i) {
+            int sum = 0;
+            for (unsigned j = 0; j < 16; ++j) {
+                const unsigned code = p[4 + 16*i + j];
+                valid &= code != 128U && ((bits & 0x7fffffffU) || !code);
+                sum += gdn::s8(code);
+            }
+            valid &= sum == gdn::s16(gdn::u16(p + 260 + i*2));
+        }
+        for (unsigned j = gdn::raw_xblock; j < gdn::xblock; ++j) valid &= p[j] == 0;
+    }
+    for (unsigned t = worker; t < n/gdn::tile; t += 64) {
+        unsigned bad = valid ? 0 : 0xffffU;
+        for (unsigned c = 0; c < gdn::tile; ++c) y[c] = 0.0f;
+        if (valid) {
+            for (unsigned b = 0; b < gdn::blocks; ++b) {
+                GM2LM(weight + (t*gdn::blocks + b)*gdn::wtbytes,w,gdn::wtbytes);
+                for (unsigned c = 0; c < gdn::tile; ++c) {
+                    const auto *p = w + c*gdn::wblock;
+                    if ((gdn::u16(p) & 0x7fffU) >= 0x7c00U ||
+                        (gdn::u16(p+2) & 0x7fffU) >= 0x7c00U) {
+                        bad |= 1U << c;
+                    } else {
+                        y[c] = gdn::apply_block(y[c],p,gains[b],gdn::moments(p,x + b*gdn::xblock));
+                    }
+                }
+            }
+        }
+        for (unsigned c = 0; c < gdn::tile; ++c) {
+            if (bad & (1U << c)) y[c] = gdn::fp32(0x7fc00000U);
+            else if (!(gdn::word(y[c]) & 0x7fffffffU)) y[c] = 0.0f;
+        }
+        LM2GM(y,out + t*gdn::tile,4U*gdn::tile);
+    }
+}

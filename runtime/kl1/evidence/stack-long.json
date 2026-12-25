@@ -1,0 +1,241 @@
+{
+  "scope": "fixed prefix, ALL, cold prefill",
+  "device": "K200 PD0",
+  "approved_for_deployment": false,
+  "physical_kv_verified": false,
+  "per_kernel_dispatch_verified": false,
+  "bundle_sha256": "1c7e7552cf5c89daf0443887206f1a7fb2df3629892a747cfc06364be68012d0",
+  "build_sha256": "fbe934ae16e9dfcf5c973aaee7ef312eb4a9eea1097fd91bd40f2341bcdea7e7",
+  "cli_sha256": "87183f73cee9e180b38123366f0b2f305f1b59f1ba19c39efb439d08c115546a",
+  "launches": [
+    149976,
+    0,
+    0
+  ],
+  "cases": [
+    {
+      "model": "MiniCPM5-2B",
+      "length": 512,
+      "matched_digests": [
+        "hidden",
+        "scores"
+      ],
+      "runs": [
+        {
+          "width": 128,
+          "commits": 4,
+          "dense": 1176,
+          "flash": 168,
+          "launches": 10092,
+          "peak_sample_mib": 1339.125,
+          "arena_bytes": 1152843776
+        },
+        {
+          "width": 129,
+          "commits": 4,
+          "dense": 1176,
+          "flash": 168,
+          "launches": 11100,
+          "peak_sample_mib": 1339.5,
+          "arena_bytes": 1152962560
+        }
+      ]
+    },
+    {
+      "model": "MiniCPM5-2B",
+      "length": 768,
+      "matched_digests": [
+        "hidden",
+        "scores"
+      ],
+      "runs": [
+        {
+          "width": 128,
+          "commits": 6,
+          "dense": 1764,
+          "flash": 252,
+          "launches": 15390,
+          "peak_sample_mib": 1349.875,
+          "arena_bytes": 1164115968
+        },
+        {
+          "width": 129,
+          "commits": 6,
+          "dense": 1764,
+          "flash": 252,
+          "launches": 17448,
+          "peak_sample_mib": 1350.25,
+          "arena_bytes": 1164238848
+        }
+      ],
+      "cpu_to_stack": {
+        "targets": 767,
+        "nll": [
+          3531.9656175046252,
+          3534.290030933224
+        ],
+        "ppl": [
+          99.97393884002534,
+          100.27737200807583
+        ],
+        "mean_kl": 0.006594097033283056,
+        "top1_agree": 718,
+        "linf": 1.4759025573730469
+      }
+    },
+    {
+      "model": "MiniCPM5-2B",
+      "length": 1024,
+      "matched_digests": [
+        "hidden",
+        "scores"
+      ],
+      "runs": [
+        {
+          "width": 128,
+          "commits": 8,
+          "dense": 2352,
+          "flash": 336,
+          "launches": 20688,
+          "peak_sample_mib": 1360.625,
+          "arena_bytes": 1175392256
+        },
+        {
+          "width": 129,
+          "commits": 8,
+          "dense": 2352,
+          "flash": 336,
+          "launches": 23670,
+          "peak_sample_mib": 1361,
+          "arena_bytes": 1175515136
+        }
+      ],
+      "cpu_to_stack": {
+        "targets": 1023,
+        "nll": [
+          4779.838124987474,
+          4782.428207210715
+        ],
+        "ppl": [
+          106.9512939085716,
+          107.22242159032646
+        ],
+        "mean_kl": 0.006738339238239003,
+        "top1_agree": 957,
+        "linf": 1.4759025573730469
+      }
+    },
+    {
+      "model": "TinyLlama",
+      "length": 512,
+      "matched_digests": [
+        "hidden",
+        "scores"
+      ],
+      "runs": [
+        {
+          "width": 128,
+          "commits": 4,
+          "dense": 616,
+          "flash": 88,
+          "launches": 5292,
+          "peak_sample_mib": 768.25,
+          "arena_bytes": 571404288
+        },
+        {
+          "width": 129,
+          "commits": 4,
+          "dense": 616,
+          "flash": 88,
+          "launches": 5820,
+          "peak_sample_mib": 768.5,
+          "arena_bytes": 571514880
+        }
+      ]
+    },
+    {
+      "model": "TinyLlama",
+      "length": 768,
+      "matched_digests": [
+        "hidden",
+        "scores"
+      ],
+      "runs": [
+        {
+          "width": 128,
+          "commits": 6,
+          "dense": 924,
+          "flash": 132,
+          "launches": 8070,
+          "peak_sample_mib": 774,
+          "arena_bytes": 577433600
+        },
+        {
+          "width": 129,
+          "commits": 6,
+          "dense": 924,
+          "flash": 132,
+          "launches": 9148,
+          "peak_sample_mib": 774.25,
+          "arena_bytes": 577548288
+        }
+      ],
+      "cpu_to_stack": {
+        "targets": 767,
+        "nll": [
+          2103.774588632789,
+          2106.0515725765
+        ],
+        "ppl": [
+          15.531360887123364,
+          15.577537164403191
+        ],
+        "mean_kl": 0.0025661975273863803,
+        "top1_agree": 733,
+        "linf": 1.0214109420776367
+      }
+    },
+    {
+      "model": "TinyLlama",
+      "length": 1024,
+      "matched_digests": [
+        "hidden",
+        "scores"
+      ],
+      "runs": [
+        {
+          "width": 128,
+          "commits": 8,
+          "dense": 1232,
+          "flash": 176,
+          "launches": 10848,
+          "peak_sample_mib": 779.75,
+          "arena_bytes": 583462912
+        },
+        {
+          "width": 129,
+          "commits": 8,
+          "dense": 1232,
+          "flash": 176,
+          "launches": 12410,
+          "peak_sample_mib": 780,
+          "arena_bytes": 583581696
+        }
+      ],
+      "cpu_to_stack": {
+        "targets": 1023,
+        "nll": [
+          2775.5843697950763,
+          2778.7945451330443
+        ],
+        "ppl": [
+          15.077162807586042,
+          15.124549274708624
+        ],
+        "mean_kl": 0.002617536567673067,
+        "top1_agree": 977,
+        "linf": 1.0214109420776367
+      }
+    }
+  ]
+}

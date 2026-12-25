@@ -1,0 +1,64 @@
+#ifdef K2RT_WIDE_HOST
+#include "../kl1_stacked/host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+#define K2RT_STACKED_DEVICE_SOURCE
+#include "../kl1_stacked/contract.h"
+
+namespace {
+using namespace k2rt_stacked;
+constexpr unsigned max_tile = 256;
+#define WIDE_LOCAL __local__ __attribute__((aligned(64)))
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *products, _global_ptr_ const float *amax,
+        _global_ptr_ const float *wmax, _global_ptr_ float *output,
+        unsigned n, unsigned m, unsigned terms) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != clusters || core_num() != cores || cluster >= clusters || core >= cores ||
+        !m || m > physical_m || !valid(n, 1, terms)) return;
+    const unsigned worker = cluster * cores + core;
+    const unsigned rounded_tile = (m * n + workers * cache_words - 1) / (workers * cache_words) * cache_words;
+    const unsigned tile = rounded_tile < max_tile ? rounded_tile : max_tile;
+    const unsigned tiles_per_row = (n + tile - 1) / tile;
+    const unsigned tiles = m * tiles_per_row;
+    if (worker >= tiles) return;
+
+    WIDE_LOCAL float a_scales[planes * scale_words], w_scales[planes * scale_words];
+    GM2LM(amax, a_scales, sizeof(a_scales));
+    GM2LM(wmax, w_scales, sizeof(w_scales));
+    for (unsigned plane = 0; plane < planes; ++plane) {
+        a_scales[plane * scale_words] /= 127.0f;
+        w_scales[plane * scale_words] /= 127.0f;
+    }
+    const unsigned row_pitch = planes * n;
+    unsigned plane_offsets[9];
+    float coefficient[9];
+    for (unsigned term = 0; term < terms; ++term) {
+        const unsigned a = activation_plane(term), w = weight_plane(term);
+        plane_offsets[term] = a * physical_m * row_pitch + w * n;
+        coefficient[term] = a_scales[a * scale_words] * w_scales[w * scale_words];
+    }
+
+    WIDE_LOCAL float raw[max_tile], scaled[vector_words], part[2][max_tile];
+    for (unsigned task = worker; task < tiles; task += workers) {
+        const unsigned row = task / tiles_per_row, offset = (task % tiles_per_row) * tile;
+        const unsigned count = n - offset < tile ? n - offset : tile, bytes = count * sizeof(float);
+        const auto *row_products = products + row * row_pitch + offset;
+        GM2LM(row_products + plane_offsets[0], raw, bytes);
+        for (unsigned i = 0; i < count; i += vector_words)
+            _x256_svmul_ls(coefficient[0], raw + i, part[0] + i);
+        for (unsigned term = 1; term < terms; ++term) {
+            GM2LM(row_products + plane_offsets[term], raw, bytes);
+            const unsigned from = (term - 1) & 1, to = term & 1;
+            for (unsigned i = 0; i < count; i += vector_words) {
+                _x256_svmul_ls(coefficient[term], raw + i, scaled);
+                _x256_vvadd_ls(part[from] + i, scaled, part[to] + i);
+            }
+        }
+        LM2GM(part[(terms - 1) & 1], output + row * n + offset, bytes);
+    }
+}

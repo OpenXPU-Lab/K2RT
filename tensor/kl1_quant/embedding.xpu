@@ -1,0 +1,39 @@
+#ifndef K2RT_OFFLINE_MOCK
+#include "xpu/kernel/cluster_header.h"
+#endif
+#include "contract.h"
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned char *weights, _global_ptr_ const int *ids,
+        _global_ptr_ float *output, unsigned rows, unsigned cols, unsigned tokens) {
+    using namespace k2rt_quant;
+    using Q8 = Format<8>;
+    unsigned worker;
+    if (!worker_index(worker) || rows == 0 || rows > max_rows || !valid_width(cols) ||
+        tokens == 0 || tokens > max_tokens || worker >= tokens) return;
+
+    // All active workers validate every live ID before any weight read or output write.
+    __local__ __attribute__((aligned(64))) int local_ids[2 * group_rows];
+    GM2LM(ids, local_ids, tokens <= group_rows ? 64 : 128);
+    for (unsigned i = 0; i < tokens; ++i) {
+        if (static_cast<unsigned>(local_ids[i]) >= rows) return;
+    }
+
+    __local__ __attribute__((aligned(64))) unsigned char packed[Q8::tile_bytes];
+    __local__ __attribute__((aligned(64))) float decoded[weight_tile_cols];
+    const unsigned tiles = cols / weight_tile_cols;
+    for (unsigned token = worker; token < tokens; token += workers) {
+        const unsigned row = static_cast<unsigned>(local_ids[token]);
+        for (unsigned tile = 0; tile < tiles; ++tile) {
+            GM2LM(weights + (row * tiles + tile) * Q8::tile_bytes, packed, sizeof(packed));
+            for (unsigned col = 0; col < weight_tile_cols; col += block_cols) {
+                const unsigned char *block = packed + col / block_cols * Q8::block_bytes;
+                const float scale = unpack_scale(block);
+                for (unsigned i = 0; i < block_cols; ++i) {
+                    decoded[col + i] = scale * static_cast<float>(Q8::quant(block + 2, i));
+                }
+            }
+            LM2GM(decoded, output + token * cols + tile * weight_tile_cols, sizeof(decoded));
+        }
+    }
+}

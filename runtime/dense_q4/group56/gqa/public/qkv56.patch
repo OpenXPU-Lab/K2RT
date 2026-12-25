@@ -1,0 +1,207 @@
+--- a/bench.cpp
++++ b/bench.cpp
+@@ -5,37 +5,37 @@
+ #define main unused_dense55_entry
+ #include "native55.cpp"
+ #undef main
+-#include "ffn56.hpp"
+-namespace f=k2rt::ffn56;
++#include "qkv56.hpp"
++namespace f=k2rt::qkv56;
+ 
+ int main(int argc,char** argv) try {
+     if(argc==2 && !std::strcmp(argv[1],"--abi")) {
+         Session api;
+-        require(f::sizes(512,6144).temp==12582912,"shape ABI");
+-        std::cout<<"ffn56 ABI ok\n"; return 0;
++        require(f::sizes(512).kv==524288,"shape ABI");
++        std::cout<<"qkv56 ABI ok\n"; return 0;
+     }
+     require(argc==4 || argc==10,
+-            "--plan F M | check|timing PCI F M G.q4 U.q4 D.q4 X.f32 OUTPUT_PREFIX");
++            "--plan 256 M | check|timing PCI 256 M Q.q4 K.q4 V.q4 X.f32 OUTPUT_PREFIX");
+     const bool plan=argc==4, diag=!std::strcmp(argv[1],"check");
+     require(plan?!std::strcmp(argv[1],"--plan"):(diag||!std::strcmp(argv[1],"timing")),"mode");
+-    const auto ff=number(argv[plan?2:3],5632,6144);
++    const auto kv=number(argv[plan?2:3],256,256);
+     const auto m=number(argv[plan?3:4],1,512);
+-    const auto b=f::sizes(m,ff);
+-    require(b.io && f::detail::policy(),"V7 contract");
++    const auto b=f::sizes(m);
++    require(b.xq && k2rt::ffn56::detail::policy(),"V7 contract");
+     const uint64_t pci_id=plan?0:pci(argv[2]);
+-    const uint64_t output=b.io+3*guarded(b.temp);
+-    const k2rt_dense_shape_v1 shapes[]={{2048,ff,nullptr},{2048,ff,nullptr},{ff,2048,nullptr}};
++    const uint64_t output=b.xq+2*guarded(b.kv);
++    const k2rt_dense_shape_v1 shapes[]={{2048,2048,nullptr},{2048,kv,nullptr},{2048,kv,nullptr}};
+     Session s;
+     k2rt_dense_plan_v1 plans[3]{};
+-    uint64_t arena=guarded(b.io)+guarded(output);
++    uint64_t arena=guarded(b.xq)+guarded(output);
+     for(int i=0;i<3;++i){
+         check(s.api.plan(&shapes[i],m,&plans[i]),"plan");
+         arena+=guarded(plans[i].packed_weight_bytes);
+     }
+     if(plan){
+-        std::cout<<"{\"m\":"<<m<<",\"ff\":"<<ff<<",\"arena_bytes\":"<<arena
+-                 <<",\"io_bytes_each\":"<<b.io<<",\"temp_bytes_each\":"<<b.temp
+-                 <<",\"gate_bytes\":"<<plans[0].packed_weight_bytes<<",\"down_bytes\":"<<plans[2].packed_weight_bytes<<"}\n";
++        std::cout<<"{\"m\":"<<m<<",\"kv\":"<<kv<<",\"arena_bytes\":"<<arena
++                 <<",\"xq_bytes_each\":"<<b.xq<<",\"kv_bytes_each\":"<<b.kv
++                 <<",\"query_bytes\":"<<plans[0].packed_weight_bytes<<",\"value_bytes\":"<<plans[2].packed_weight_bytes<<"}\n";
+         return 0;
+     }
+     for(auto env:{"DENSE54_LIBRARY_REALPATH","DENSE54_XRE_REALPATH","DENSE54_XDNN_REALPATH","DENSE55_K2RT_REALPATH"})
+@@ -58,37 +58,37 @@
+         raw[i]=read_exact<unsigned char>(argv[5+i],plans[i].raw_q4_bytes);
+         for(size_t j=1;j<raw[i].size();j+=18) require((raw[i][j]&0x7c)!=0x7c,"nonfinite scale");
+     }
+-    auto input=read_exact<float>(argv[8],b.io);
++    auto input=read_exact<float>(argv[8],b.xq);
+     for(float x:input)require(std::isfinite(x),"nonfinite x");
+-    const char* labels[]={"gate","up","h","y"};
+-    for(auto label:labels) if(diag||!std::strcmp(label,"y"))
++    const char* labels[]={"q","k","v"};
++    for(auto label:labels)
+         require(access((prefix+"."+label+".f32").c_str(),F_OK)!=0,"output exists");
+     std::lock_guard<std::recursive_mutex> lock(kunlun::runtime_mutex());
+-    k2rt_dense_config_v1 cfg{0,K2RT_DENSE_Q4_GUARDS,pci_id,0,arena,b.io,output};
+-    phase("ffn56_open");
++    k2rt_dense_config_v1 cfg{0,K2RT_DENSE_Q4_GUARDS,pci_id,0,arena,b.xq,output};
++    phase("qkv56_open");
+     const auto setup=ns([&]{check(s.api.open(&cfg,&s.ctx),"open");});
+     auto ctx=s.ctx;
+     k2rt_dense_weight* w[3]{};
+-    phase("ffn56_load");
++    phase("qkv56_load");
+     const auto load=ns([&]{for(int i=0;i<3;++i)
+         check(s.api.load(ctx,&shapes[i],raw[i].data(),raw[i].size(),&w[i]),"load");});
+     const f::Weights weights{f::borrow(*w[0]->native),f::borrow(*w[1]->native),f::borrow(*w[2]->native)};
+-    // Partition the parent's y allocation into four separately guarded views.
+-    f::Output out[4]{};
++    // Partition the parent's y allocation into three separately guarded views.
++    f::Output out[3]{};
+     size_t cursor=0;
+-    for(int i=0;i<4;++i) {
+-        size_t used=i==3?b.io:b.temp;
++    for(int i=0;i<3;++i) {
++        size_t used=i==0?b.xq:b.kv;
+         out[i]={address(ctx->y,cursor+guard_bytes),used};
+         cursor+=guarded(used);
+     }
+     require(cursor==ctx->y.bytes,"partition");
+-    f::Call call{0,int(m),1,{address(ctx->x),b.io},out[3],out[0],out[1],out[2]};
+-    phase("ffn56_input");
++    f::Call call{0,int(m),1,{address(ctx->x),b.xq},out[0],out[1],out[2]};
++    phase("qkv56_input");
+     const auto upload=ns([&]{
+-        check(guard_write(ctx,ctx->x,b.io),"x guards");
+-        check(transfer(ctx,address(ctx->x),input.data(),b.io,kunlun::host_to_device),"input");
++        check(guard_write(ctx,ctx->x,b.xq),"x guards");
++        check(transfer(ctx,address(ctx->x),input.data(),b.xq,kunlun::host_to_device),"input");
+     });
+-    std::array<std::vector<float>,4> gold;
++    std::array<std::vector<float>,3> gold;
+     std::vector<uint32_t> scratch(cursor/4,guard_word);
+     std::vector<float> xread(input.size());
+     uint64_t read_ns=0,poison_ns=0;
+@@ -97,36 +97,35 @@
+     events.reserve(10);
+     k2rt_dense_stats_v1 stats{};
+     {
+-        kunlun::Kernel kernel;
+         const std::string order=diag?"AB":"ABABBABAAB";
+         for(char arm:order) {
+             check(live(ctx),"live");
+-            call.mode=arm=='A'?f::Mode::original:f::Mode::shared;
+-            phase("ffn56_poison");
++            call.mode=arm=='A'?k2rt::ffn56::Mode::original:k2rt::ffn56::Mode::shared;
++            phase("qkv56_poison");
+             poison_ns+=ns([&]{
+                 std::fill(scratch.begin(),scratch.end(),guard_word);
+                 check(transfer(ctx,address(ctx->y,0),scratch.data(),cursor,kunlun::host_to_device),"poison");
+             });
+             const auto pre=ctx->workspace->activation_statistics();
+             const auto prev=ctx->workspace->statistics().calls;
+-            phase(arm=='A'?"ffn56_A":"ffn56_B");
++            phase(arm=='A'?"qkv56_A":"qkv56_B");
+             f::Status status{};
+-            const auto elapsed=ns([&]{status=f::run(*ctx->workspace,kernel,weights,call);});
+-            require(status==f::Status::ok,"ffn run");
+-            phase("ffn56_read");
++            const auto elapsed=ns([&]{status=f::run(*ctx->workspace,weights,call);});
++            require(status==f::Status::ok,"qkv run");
++            phase("qkv56_read");
+             const auto post=ctx->workspace->activation_statistics();
+             require(ctx->workspace->statistics().calls==prev+3 && pre.rejected_calls==post.rejected_calls &&
+                 pre.prepare_calls+size_t(arm=='B')==post.prepare_calls &&
+-                pre.prepared_matmuls+2*size_t(arm=='B')==post.prepared_matmuls,"activation counts");
++                pre.prepared_matmuls+3*size_t(arm=='B')==post.prepared_matmuls,"activation counts");
+             read_ns+=ns([&]{
+                 check(transfer(ctx,scratch.data(),address(ctx->y,0),cursor,kunlun::device_to_host),"full outputs");
+-                check(guard_check(ctx,ctx->x,b.io),"x guards");
+-                check(transfer(ctx,xread.data(),address(ctx->x),b.io,kunlun::device_to_host),"x reread");
++                check(guard_check(ctx,ctx->x,b.xq),"x guards");
++                check(transfer(ctx,xread.data(),address(ctx->x),b.xq,kunlun::device_to_host),"x reread");
+                 for(auto v:w) check(guard_check(ctx,v->span,v->packed),"weight guards");
+             });
+-            require(!std::memcmp(input.data(),xread.data(),b.io),"x changed");
++            require(!std::memcmp(input.data(),xread.data(),b.xq),"x changed");
+             size_t pos=0;
+-            for(int j=0;j<4;++j) {
++            for(int j=0;j<3;++j) {
+                 const size_t bytes=out[j].bytes;
+                 const auto from=scratch.data()+pos;
+                 require(std::equal(guard.begin(),guard.end(),from) &&
+@@ -151,13 +150,12 @@
+         require(stats.weights==3 && stats.weight_uploads==3 && !stats.failed && stats.arena_peak<=arena,"owner stats");
+         if(memory)memory();
+     }
+-    phase("ffn56_close");
++    phase("qkv56_close");
+     const auto close_ns=ns([&]{s.close();});
+     if(emit)emit();
+-    for(int j=0;j<4;++j)if(diag||j==3)save((prefix+"."+labels[j]+".f32").c_str(),gold[j]);
+-    std::cout<<"{\"m\":"<<m<<",\"ff\":"<<ff<<",\"runs\":"<<runs<<",\"check\":"<<(diag?"true":"false")
+-        <<",\"xdnn_glu\":"<<(f::detail::on("KUNLUN_XDNN_SWIGLU",true)?"true":"false")
+-        <<",\"same_words_per_comparison\":"<<(3*b.temp+b.io)/4<<",\"arena_peak\":"<<stats.arena_peak
++    for(int j=0;j<3;++j)save((prefix+"."+labels[j]+".f32").c_str(),gold[j]);
++    std::cout<<"{\"m\":"<<m<<",\"kv\":"<<kv<<",\"runs\":"<<runs<<",\"check\":"<<(diag?"true":"false")
++        <<",\"same_words_per_comparison\":"<<(2*b.kv+b.xq)/4<<",\"arena_peak\":"<<stats.arena_peak
+         <<",\"workspace_hbm\":"<<stats.workspace_hbm<<",\"workspace_l3\":"<<stats.workspace_l3
+         <<",\"setup_ns\":"<<setup<<",\"load_ns\":"<<load<<",\"input_ns\":"<<upload
+         <<",\"read_ns\":"<<read_ns<<",\"poison_ns\":"<<poison_ns<<",\"close_ns\":"<<close_ns
+@@ -166,6 +164,6 @@
+     std::cout<<"]}\n";
+     return 0;
+ } catch(const std::exception& e) {
+-    std::cerr<<"ffn56 rejected: "<<e.what()<<'\n';
++    std::cerr<<"qkv56 rejected: "<<e.what()<<'\n';
+     return 1;
+ }
+--- a/build.sh
++++ b/build.sh
+@@ -17,15 +17,15 @@
+     "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -pthread -ffp-contract=off \
+        -Iinclude -Iruntime/admission -Iruntime/dense_q4 -isystem "$XRE/include" -isystem "$kl/include" \
+        "$d/bench.cpp" runtime/native_arena/arena.cpp -L"$rust" -lk2rt -L"$kl/lib" -lkunlunk200 \
+-       -L"$XRE/lib64" -l:libxpurt.so.1 -ldl -Wl,-z,defs,-z,now '-Wl,-rpath,$ORIGIN' -o "$out/$arm/ffn56"
++       -L"$XRE/lib64" -l:libxpurt.so.1 -ldl -Wl,-z,defs,-z,now '-Wl,-rpath,$ORIGIN' -o "$out/$arm/qkv56"
+ done
+ cd "$out"
+-cmp a/ffn56 b/ffn56
+-sha256sum a/ffn56 b/ffn56
+-ldd -r a/ffn56 > ldd.log
++cmp a/qkv56 b/qkv56
++sha256sum a/qkv56 b/qkv56
++ldd -r a/qkv56 > ldd.log
+ if grep -Eq 'not found|undefined symbol' ldd.log;then cat ldd.log; exit 1; fi
+-a/ffn56 --abi
+-for f in 5632 6144;do
+-  for m in 1 3 127 128 129 511 512;do a/ffn56 --plan "$f" "$m"; done
++a/qkv56 --abi
++for f in 256;do
++  for m in 1 3 127 128 129 511 512;do a/qkv56 --plan "$f" "$m"; done
+ done | tee plans.jsonl
+-if a/ffn56 --plan 5633 1 || a/ffn56 --plan 6144 513;then exit 1;fi
++if a/qkv56 --plan 255 1 || a/qkv56 --plan 256 513;then exit 1;fi

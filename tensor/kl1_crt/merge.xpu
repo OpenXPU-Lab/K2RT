@@ -1,0 +1,102 @@
+#ifdef K2RT_CRT_HOST
+#include "device_mock.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#endif
+#include "device_contract.h"
+
+namespace {
+using namespace k2rt_crt_device;
+constexpr unsigned chunk = 256, grid = 64;
+constexpr int fp32_integer_limit = 16777216;
+using Index = unsigned long long;
+
+// High half of the product using only 32-bit multiplies and shifts.
+static __device__ __attribute__((always_inline)) inline unsigned mul_high(unsigned a, unsigned b) {
+    const unsigned alo = a & 0xffff, ahi = a >> 16, blo = b & 0xffff, bhi = b >> 16;
+    const unsigned m0 = ahi * blo + ((alo * blo) >> 16);
+    const unsigned m1 = alo * bhi + (m0 & 0xffff);
+    return ahi * bhi + (m0 >> 16) + (m1 >> 16);
+}
+
+static __device__ __attribute__((always_inline)) inline unsigned rem(unsigned value, const Factor &f) {
+    // reciprocal = floor(2^32 / p), so the quotient is exact or one low.
+    const unsigned remainder = value - mul_high(value, f.reciprocal) * f.modulus;
+    return remainder >= f.modulus ? remainder - f.modulus : remainder;
+}
+
+static __device__ __attribute__((always_inline)) inline unsigned signed_rem(int value, const Factor &f) {
+    const unsigned remainder = rem(value < 0 ? -value : value, f);
+    return value < 0 && remainder ? f.modulus - remainder : remainder;
+}
+
+static __device__ __attribute__((always_inline)) inline int decode(float value) {
+    if (!(value >= -fp32_integer_limit && value <= fp32_integer_limit)) return invalid;
+    const int integer = static_cast<int>(value);
+    const float delta = value - static_cast<float>(integer);
+    if (delta == 0.5f || delta == -0.5f) return invalid;
+    return integer + (delta > 0.5f) - (delta < -0.5f);
+}
+
+static __device__ __attribute__((always_inline)) inline int extend(float source, int prior, const Factor &f) {
+    const int dot = decode(source), bound = static_cast<int>(f.dot_bound);
+    if (prior == invalid || dot < -bound || dot > bound) return invalid;
+    const int difference = static_cast<int>(signed_rem(dot, f)) - static_cast<int>(rem(prior, f));
+    const int digit = static_cast<int>(signed_rem(difference * static_cast<int>(f.inverse), f));
+    return prior + static_cast<int>(f.prefix) * digit;
+}
+
+static __device__ __attribute__((always_inline)) inline bool valid(const Plan &plan) {
+    if (!plan.count || plan.count > max_factors || !plan.k || plan.k > 8192 ||
+        plan.dot_bound != plan.k * 128 * 128 || plan.product <= 2 * plan.dot_bound ||
+        plan.product > 2147483647u) return false;
+    unsigned prefix = 1;
+    for (unsigned i = 0; i < plan.count; ++i) {
+        const auto &f = plan.factors[i];
+        if (f.modulus < 3 || f.modulus > 255 || !(f.modulus & 1) || f.prefix != prefix ||
+            f.inverse == 0 || f.inverse >= f.modulus || !f.reciprocal ||
+            mul_high(prefix, f.modulus) || prefix * f.modulus > 2147483647u ||
+            mul_high(f.reciprocal, f.modulus) || 0u - f.reciprocal * f.modulus >= f.modulus ||
+            f.dot_bound != plan.k * (f.modulus / 2) * (f.modulus / 2) ||
+            f.dot_bound > fp32_integer_limit) return false;
+        if (rem(rem(prefix, f) * f.inverse, f) != 1) return false;
+        prefix *= f.modulus;
+    }
+    return prefix == plan.product;
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *r0, _global_ptr_ const float *r1, _global_ptr_ const float *r2,
+        _global_ptr_ const float *r3, _global_ptr_ const float *r4, _global_ptr_ int *output,
+        _global_ptr_ const k2rt_crt_device::Plan *device_plan, unsigned elements) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 16 ||
+        !elements || elements % 16) return;
+    const unsigned worker = cluster * 16 + core;
+    const Index first = Index(worker) * chunk;
+    if (first >= elements) return;
+    __local__ __attribute__((aligned(64))) k2rt_crt_device::Plan plan;
+    GM2LM(device_plan, &plan, sizeof(plan));
+    if (!valid(plan)) return;
+    _global_ptr_ const float *inputs[max_factors] = {r0, r1, r2, r3, r4};
+    __local__ __attribute__((aligned(64))) float residue[chunk];
+    __local__ __attribute__((aligned(64))) int combined[chunk];
+    for (Index offset = first; offset < elements; offset += grid * chunk) {
+        const unsigned left = elements - static_cast<unsigned>(offset);
+        const unsigned count = left < chunk ? left : chunk;
+        const unsigned bytes = count * sizeof(float);
+        for (unsigned i = 0; i < count; ++i) combined[i] = 0;
+        for (unsigned i = 0; i < plan.count; ++i) {
+            GM2LM(inputs[i] + offset, residue, bytes);
+            for (unsigned j = 0; j < count; ++j) combined[j] = extend(residue[j], combined[j], plan.factors[i]);
+        }
+        const int half = static_cast<int>(plan.product / 2), bound = static_cast<int>(plan.dot_bound);
+        for (unsigned i = 0; i < count; ++i) {
+            int value = combined[i];
+            if (value > half) value -= static_cast<int>(plan.product);
+            combined[i] = value < -bound || value > bound ? invalid : value;
+        }
+        LM2GM(combined, output + offset, bytes);
+    }
+}

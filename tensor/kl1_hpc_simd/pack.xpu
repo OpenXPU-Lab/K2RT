@@ -1,0 +1,119 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "../kl1_rows12/common.h"
+#ifdef K2RT_SIMD_BIAS
+#include <xpu/kernel/simd.h>
+#endif
+
+using namespace rows12;
+
+namespace {
+constexpr unsigned width = 1024, group_width = 32, slice_groups = width / group_width;
+constexpr unsigned max_workers = 64, group_words = 32, vector_width = 8;
+constexpr unsigned tail_words = (32 - 4) * 8;
+
+ROWS_INLINE unsigned bigger(unsigned x, unsigned y) { return x > y ? x : y; }
+
+ROWS_INLINE bool validate(unsigned m, unsigned groups, unsigned shift) {
+    return (m == 1 || m == 4) && groups >= 32 && groups <= 192 && !(groups & 31U) &&
+           shift <= 5 && ((m * (groups >> 5)) << shift) <= max_workers;
+}
+
+ROWS_INLINE float bias_value(int p) {
+    return value((static_cast<unsigned>(150 + p) << 23) | 0x400000U);
+}
+
+ROWS_INLINE void bias_group(float x, const float *values, float *output) {
+#ifdef K2RT_SIMD_BIAS
+    _x256_svadd_ls(x, values, output);
+#else
+    for (unsigned lane = 0; lane < vector_width; ++lane) output[lane] = x + values[lane];
+#endif
+}
+}
+
+#ifdef K2RT_SIMD_PEAK
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *source, _global_ptr_ unsigned *partials, unsigned m, unsigned groups,
+        unsigned peak_shift) {
+    const unsigned id = worker();
+    if (!validate(m, groups, peak_shift)) return;
+    const unsigned count = (m * (groups >> 5)) << peak_shift;
+    if (id >= count || !aperture(source, m * groups * 128) || !aperture(partials, count * 64)) return;
+    const unsigned elements = width >> peak_shift;
+    ROWS_LOCAL unsigned data[width], record[16];
+    GM2LM(source + id * elements, data, elements * 4);
+    unsigned a = 0, b = 0, c = 0, d = 0;
+    for (unsigned i = 0; i < elements; i += 4) {
+        a = bigger(a, data[i] & 0x7fffffffU);
+        b = bigger(b, data[i + 1] & 0x7fffffffU);
+        c = bigger(c, data[i + 2] & 0x7fffffffU);
+        d = bigger(d, data[i + 3] & 0x7fffffffU);
+    }
+    record[0] = bigger(bigger(a, b), bigger(c, d));
+    for (unsigned i = 1; i < 16; ++i) record[i] = 0;
+    LM2GM(record, partials + id * 16, sizeof(record));
+}
+#else
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *source, _global_ptr_ const unsigned *partials,
+        _global_ptr_ unsigned *codes, _global_ptr_ unsigned *meta, unsigned m, unsigned groups,
+        unsigned peak_shift, unsigned pack_shift) {
+    const unsigned id = worker();
+    if (!validate(m, groups, peak_shift) || !validate(m, groups, pack_shift)) return;
+    const unsigned slices = groups >> 5, count = (m * slices) << pack_shift;
+    const unsigned rows = m * 4, peak_parts = 1U << peak_shift;
+    if (id >= count || !aperture(source, m * groups * 128) || !aperture(partials, (m * slices * 64) << peak_shift) ||
+        !aperture(codes, ((groups - 1) * rows + 32) * 32) || !aperture(meta, m * slices * 64)) return;
+    const unsigned part = id & ((1U << pack_shift) - 1), pair = id >> pack_shift;
+    const unsigned token = pair & (m - 1), stripe = m == 4 ? pair >> 2 : pair;
+    const unsigned index = token * slices + stripe;
+    const unsigned group_count = slice_groups >> pack_shift;
+    const unsigned first = part * group_count, first_group = stripe * slice_groups + first;
+
+    ROWS_LOCAL unsigned maxima[32 * 16], packed[32 * group_words], record[16], zero_tail[tail_words];
+    ROWS_LOCAL float values[width], high_bias[vector_width], low_bias[vector_width], third_bias[vector_width];
+    GM2LM(partials + ((index * 16) << peak_shift), maxima, peak_parts * 64);
+    unsigned maximum = 0;
+    for (unsigned i = 0; i < peak_parts; ++i) maximum = bigger(maximum, maxima[i * 16]);
+    int p = maximum ? static_cast<int>(maximum >> 23) - 133 : 0;
+    if ((maximum & 0x7fffffU) >= 0x7f0000U) ++p;
+    const bool good = finite(maximum) && p >= -80 && p <= 64;
+    if (!good) p = 0;
+    if (!part) {
+        record[0] = static_cast<unsigned>(p);
+        record[1] = !good;
+        for (unsigned i = 2; i < 16; ++i) record[i] = 0;
+        LM2GM(record, meta + index * 16, sizeof(record));
+    }
+    if (good) GM2LM(source + index * width + first * group_width, values, group_count * 128);
+
+    const float coarse = bias_value(p), fine = bias_value(p - 7), last = bias_value(p - 14);
+    for (unsigned group = 0; group < group_count; ++group) {
+        unsigned *out = packed + (m == 1 ? group * group_words : 0);
+        for (unsigned i = 0; i < group_words; ++i) out[i] = 0;
+        if (good) {
+            for (unsigned block = 0; block < group_width; block += vector_width) {
+                const float *x = values + group * group_width + block;
+                bias_group(coarse, x, high_bias);
+                bias_group(fine, x, low_bias);
+                if (m == 4) bias_group(last, x, third_bias);
+                for (unsigned lane = 0; lane < vector_width; ++lane) {
+                    const unsigned top = word(high_bias[lane]), middle = word(low_bias[lane]);
+                    const unsigned field = ((block + lane) & 3U) * 8;
+                    const unsigned target = (block + lane) >> 2;
+                    out[target] |= (top & 255U) << field;
+                    out[8 + target] |= ((middle - (top << 7)) & 255U) << field;
+                    if (m == 4) out[16 + target] |= ((word(third_bias[lane]) - (middle << 7)) & 255U) << field;
+                }
+            }
+        }
+        if (m == 4) LM2GM(packed, codes + (first_group + group) * rows * 8 + token * group_words, 128);
+    }
+    if (m == 1) LM2GM(packed, codes + first_group * group_words, group_count * 128);
+    if (!token && first_group + group_count == groups) {
+        const unsigned bytes = (32 - rows) * 32;
+        for (unsigned i = 0; i < bytes / 4; ++i) zero_tail[i] = 0;
+        LM2GM(zero_tail, codes + groups * rows * 8, bytes);
+    }
+}
+#endif

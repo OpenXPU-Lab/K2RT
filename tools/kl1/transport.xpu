@@ -1,0 +1,23 @@
+#include "xpu/kernel/cluster_header.h"
+extern "C" __device__ void qproject(unsigned *, unsigned *, unsigned *);
+#if STAGE == 1
+#define ENTRY k2rt_q1
+constexpr unsigned W = 1040, Y = 16;
+#elif STAGE == 2
+#define ENTRY k2rt_q2
+constexpr unsigned W = 512, Y = 32;
+#else
+#error "Only two fixed projection signatures are supported"
+#endif
+
+extern "C" __global__ void ENTRY(_global_ptr_ const unsigned *input,
+                                 _global_ptr_ const unsigned *weights,
+                                 _global_ptr_ unsigned *output) {
+    static_assert(sizeof(unsigned) == 4, "KL1 word size");
+    if (cluster_id() != 0 || core_id() != 0 || core_num() != 16) return;
+    __local__ __attribute__((aligned(64))) unsigned x[16], w[W], y[Y];
+    GM2LM(input, x, sizeof(x));
+    GM2LM(weights, w, sizeof(w));
+    qproject(x, w, y);
+    LM2GM(y, output, sizeof(y));
+}

@@ -1,0 +1,76 @@
+#ifdef K2RT_MATRIX_HOST
+#include "host.h"
+#else
+#include "xpu/kernel/cluster_header.h"
+#include "xpu/kernel/simd.h"
+#endif
+#include "contract.h"
+
+namespace {
+using namespace k2rt_matrix;
+constexpr unsigned fold_max = 8, max_columns = 128;
+
+static __device__ __attribute__((always_inline)) inline void load_diagonal(
+        _global_ptr_ const float *source, float *staging, float *out, unsigned count, unsigned fold, unsigned lane) {
+    GM2LM(source, staging, count * fold * sizeof(float));
+    for (unsigned i = 0, slot = lane; i < count; ++i, slot += fold) out[i] = staging[slot];
+}
+
+static __device__ __attribute__((always_inline)) inline void add(
+        const float *a, const float *b, float *out, unsigned count) {
+    for (unsigned i = 0; i < count; i += 8) _x256_vvadd_ls(a + i, b + i, out + i);
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *a, _global_ptr_ const float *b, _global_ptr_ const float *c,
+        _global_ptr_ const float *d, _global_ptr_ const float *e, _global_ptr_ const float *f,
+        _global_ptr_ float *output, unsigned geometry) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    const unsigned n = (geometry & 0xffffU) * 32;
+    const unsigned m = (geometry >> 16) & 0xffU;
+    const unsigned fold = geometry >> 24;
+    const unsigned physical_n = n * fold;
+    if (cluster_num() != clusters || core_num() != cores || cluster >= clusters || core >= cores ||
+        !m || !n || fold < 2 || fold > fold_max || m * fold > max_m || physical_n > max_n) return;
+    const unsigned worker = cluster * cores + core;
+    const unsigned columns = m * n <= 8192 ? 32 : max_columns;
+    const unsigned tiles_per_row = columns == 32 ? n / 32 : (n + max_columns - 1) / max_columns;
+    __local__ __attribute__((aligned(64))) float staging[fold_max * max_columns];
+    __local__ __attribute__((aligned(64))) float x[max_columns], y[max_columns], z[max_columns];
+    __local__ __attribute__((aligned(64))) float carry_a[max_columns], carry_b[max_columns];
+    unsigned row = 0, row_start = 0, row_end = tiles_per_row;
+    for (unsigned item = worker; item < m * tiles_per_row; item += workers) {
+        while (item >= row_end) {
+            ++row;
+            row_start = row_end;
+            row_end += tiles_per_row;
+        }
+        const unsigned column = (item - row_start) * columns;
+        const unsigned count = n - column < columns ? n - column : columns;
+        unsigned from = (row * physical_n + column) * fold;
+        float *carry = carry_a, *next = carry_b;
+        for (unsigned lane = 0; lane < fold; ++lane, from += physical_n) {
+            load_diagonal(a + from, staging, z, count, fold, lane);
+            load_diagonal(b + from, staging, x, count, fold, lane);
+            add(z, x, y, count);
+            load_diagonal(c + from, staging, x, count, fold, lane);
+            add(y, x, z, count);
+            load_diagonal(d + from, staging, x, count, fold, lane);
+            add(z, x, y, count);
+            load_diagonal(e + from, staging, x, count, fold, lane);
+            add(y, x, z, count);
+            load_diagonal(f + from, staging, x, count, fold, lane);
+            add(z, x, y, count);
+            if (lane) {
+                add(carry, y, next, count);
+            } else {
+                for (unsigned i = 0; i < count; ++i) next[i] = y[i];
+            }
+            float *previous = carry;
+            carry = next;
+            next = previous;
+        }
+        LM2GM(carry, output + row * n + column, count * sizeof(float));
+    }
+}

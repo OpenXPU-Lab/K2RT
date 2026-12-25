@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// Native short matrix with the engine-ownership schedule of kl1_flow9.
+// Two independent L2 input banks hold row-major W. DS transposes directly
+// into alternating L1W slots, while the same three A rows stay in L1D.
+#include <xpu/kernel/sdcdnn_header.h>
+
+namespace {
+constexpr int rows = 3, cols = 32, max_k = 2048;
+constexpr int w_slot = cols * max_k;
+constexpr int e_slot = 8192, output_slot = 4096;
+
+template<typename T>
+static __device__ inline bool aperture(_global_ptr_ T *ptr, unsigned bytes) {
+    const unsigned long long address = reinterpret_cast<unsigned long long>(ptr);
+    const unsigned low = static_cast<unsigned>(address);
+    return address && (address >> 36) == 0 && !(low & 63u) && low <= 0xffffffffu - (bytes - 1);
+}
+
+static __device__ inline void dma_panel(_global_ptr_ const int8_t *ptr, int k, int bank) {
+    const int space = bank ? DMA_L2_1 : DMA_L2_0;
+    dma_cfg(space | DMA_INT8, DMA_GM | DMA_INT8 | highptr(ptr), 0.0f);
+    dma_i((void *)0, lowptr(ptr), cols * k);
+}
+
+static __device__ inline void shuffle(int k, int destination, int bank) {
+    ds_shuffle_cfg_datatype(DS_INT8);
+    ds_shuffle_cfg_blkx(k);
+    ds_cfg_output_bank(16);
+    ds_shuffle_batch((void *)destination, (void *)0, k, bank);
+    ds_shuffle_batch((void *)(destination + 1), (void *)(16 * k), k, bank);
+}
+
+static __device__ inline void activate(_global_ptr_ const int8_t *a, int k) {
+    xfence_lock(DMAIN_0);
+    dma_panel(a, k, 0);
+    xfence_unlock(DMAIN_0);
+    xfence_lock(DS_0);
+    shuffle(k, 0, DS_L1D);
+    xfence_unlock(DS_0);
+}
+
+static __device__ inline void multiply(int k, int slot) {
+    mm_cfg_stride(1);
+    mm_cfg_dequant_scale(1.0f);
+    mm_cfg_basic_int8(k, rows, rows);
+    mm_int4((v16f32 *)(slot * e_slot), (v32i8 *)0, (v32i8 *)(slot * w_slot), 16);
+}
+
+static __device__ inline void move_product(int slot) {
+    auto *source = (v16f32 *)(slot * e_slot);
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0, 0.0f);
+    ew_cfg_col_size(16);
+    ew_cfg_stream_size(2 * rows);
+    ew_cfg_coeff_scalar(1.0f, 0.0f, 0.0f);
+    ew_dsmadd((v16f32 *)(slot * output_slot), source, source, EW_L2E);
+}
+
+static __device__ inline void row_order(int slot) {
+    const int out = slot * output_slot;
+    rs_row_cfg_stride(1, 2);
+    rs_row_cfg_loop(rows);
+    rs_row_batch((void *)out, (void *)out, 16);
+    rs_row_batch((void *)(out + 64), (void *)(out + rows * 64), 16);
+}
+
+static __device__ inline void store(_global_ptr_ float *y, int n, int slot) {
+    dma_cfg(DMA_GM | DMA_FP32 | highptr(y), DMA_L2R | DMA_FP32, 0.0f);
+    dma_cfg_2d(rows, n * sizeof(float), cols * sizeof(float));
+    dma_o_2d(lowptr(y), (void *)(slot * output_slot), cols * sizeof(float));
+}
+}
+
+extern "C" __global__ void ENTRY(_global_ptr_ const int8_t *a, _global_ptr_ const int8_t *w,
+                                 _global_ptr_ float *y, int n, int k) {
+    if (core_num() != 8 || cluster_num() != 4 || n < cols || n > 131072 ||
+        (n & (cols - 1)) || k < 64 || k > max_k || (k & 63))
+        return;
+    if (!aperture(a, cols * k) || !aperture(w, n * k) || !aperture(y, rows * n * sizeof(float)))
+        return;
+    const int first = cluster_id() * cols;
+    if (first >= n) return;
+    const int tile_count = (n - first + 4 * cols - 1) / (4 * cols);
+    const int lane = core_id();
+    if (lane == 0) activate(a, k);
+
+    int phase = 0, engine = DMAIN_0;
+    if (lane == 1) engine = DMAIN_1;
+    if (lane == 2) { phase = 1; engine = DS_0; }
+    if (lane == 3) { phase = 1; engine = DS_1; }
+    if (lane == 4) { phase = 2; engine = MAC; }
+    if (lane == 5) { phase = 3; engine = EW; }
+    if (lane == 6) { phase = 4; engine = RS; }
+    if (lane == 7) { phase = 5; engine = DMAOUT; }
+    for (int step = 0; step < tile_count + 5; ++step) {
+        sync();
+        const int tile = step - phase;
+        if (tile < 0 || tile >= tile_count) continue;
+        const int slot = tile & 1, col = first + tile * 4 * cols;
+        if ((lane < 2 && lane != slot) || (lane >= 2 && lane < 4 && lane - 2 != slot)) continue;
+        xfence_lock(engine);
+        if (lane < 2) dma_panel(w + col * k, k, slot);
+        if (lane == 2 || lane == 3) shuffle(k, slot * w_slot, DS_L1W);
+        if (lane == 4) multiply(k, slot);
+        if (lane == 5) move_product(slot);
+        if (lane == 6) row_order(slot);
+        if (lane == 7) store(y + col, n, slot);
+        xfence_unlock(engine);
+    }
+    sync();
+}

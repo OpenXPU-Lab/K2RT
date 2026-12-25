@@ -1,0 +1,245 @@
+{
+  "schema": "main56-objective-fixtures-v1",
+  "cases": [
+    {
+      "id": "math",
+      "source": "MAIN54",
+      "lang": "en",
+      "prompt": "What is the sum of the first twelve positive even integers? Give the final integer only.",
+      "answers": [
+        "156"
+      ],
+      "ids": {
+        "minicpm": {
+          "path": "models54/ids/minicpm/math.ids",
+          "count": 31,
+          "sha256": "3a544bd7173c12f47d23f562dd5ffaccb67f024cfe38227aeefaf14d2788ad19"
+        },
+        "tinyllama": {
+          "path": "models54/ids/tinyllama/math.ids",
+          "count": 37,
+          "sha256": "5ebff602008d39277c7e2a7e06f26c35b22963c38c23cb7dd2c15a77b3213a31"
+        },
+        "llama2": {
+          "path": "models54/ids/llama2/math.ids",
+          "count": 24,
+          "sha256": "5f7a3b5c7d4f19c817b9bd754f87347ad1799b03374280b27826e5bd03a7bfab"
+        }
+      }
+    },
+    {
+      "id": "zh",
+      "source": "MAIN54",
+      "lang": "zh",
+      "prompt": "小馆周二闭馆，周三开放。小林周二到门前发现门锁着，应当改到哪一天再来？请只写星期，不加标点。",
+      "answers": [
+        "星期三",
+        "周三",
+        "礼拜三"
+      ],
+      "ids": {
+        "minicpm": {
+          "path": "models54/ids/minicpm/zh.ids",
+          "count": 46,
+          "sha256": "942b5a441c3541301d3a13776e1b8fac4fe45d5fc0ff61e1ee67dad4dbb0760a"
+        },
+        "tinyllama": {
+          "path": "models54/ids/tinyllama/zh.ids",
+          "count": 75,
+          "sha256": "18eefbd96c8846e057d3022db3cae907c1c38a3131dc8c6197033f631fd75c60"
+        },
+        "llama2": {
+          "path": "models54/ids/llama2/zh.ids",
+          "count": 65,
+          "sha256": "0ac68d470f9b7ff4c8ff4b08505eb17a6c8394a0fb7171c3cb36d1871a309b41"
+        }
+      }
+    },
+    {
+      "id": "en",
+      "source": "MAIN54",
+      "lang": "en",
+      "prompt": "A label reads “Library closes at 5 pm.” If a visitor arrives at 6 pm on the same day, is the library open or closed according to the label? Answer with one word.",
+      "answers": [
+        "closed"
+      ],
+      "ids": {
+        "minicpm": {
+          "path": "models54/ids/minicpm/en.ids",
+          "count": 53,
+          "sha256": "0f8f803a75934b0e043d80b9e6dc2630f51a4ff56c7a501db94994c78cd135da"
+        },
+        "tinyllama": {
+          "path": "models54/ids/tinyllama/en.ids",
+          "count": 63,
+          "sha256": "03b85172e71bbfb61fbcddcaba13f98a1605104a85d3041667f939dd32e4012f"
+        },
+        "llama2": {
+          "path": "models54/ids/llama2/en.ids",
+          "count": 48,
+          "sha256": "eec40cfec41f38fefb19bbe43540fa950688b861c0aef0ef111385615752ce5a"
+        }
+      }
+    },
+    {
+      "id": "en-constraint",
+      "source": "MAIN55",
+      "lang": "en",
+      "prompt": "Read the schedule: the reception desk closes at 15:10, the museum closes at 17:00, and the repair counter opens at 15:20. A visitor arrives at 15:15. Which of the three is open at that time? Reply with its name only.",
+      "answers": [
+        "museum",
+        "the museum"
+      ],
+      "ids": {
+        "minicpm": {
+          "path": "models55/ids/minicpm/prompt-en-constraint.ids",
+          "count": 72,
+          "sha256": "75cb2e5193653e628c5cadf84d46b2132e1cf005af7b4832baeb72923ce5b84c"
+        },
+        "tinyllama": {
+          "path": "models55/ids/tinyllama/prompt-en-constraint.ids",
+          "count": 89,
+          "sha256": "9ade302742ead64d9ad483708f546ec643ecfcea469ab5216e1cd44e3108e8d3"
+        },
+        "llama2": {
+          "path": "models55/ids/llama2/prompt-en-constraint.ids",
+          "count": 78,
+          "sha256": "88cf14099a2388ef3c559669893d5f44d8bfe793ebd500592d570648151e5d44"
+        }
+      }
+    },
+    {
+      "id": "zh-count",
+      "source": "MAIN55",
+      "lang": "zh",
+      "prompt": "盘点簿上有12只普通盒、5只未开封备用盒和3只已经借出的盒。普通盒中又有2只需要清洁。三组互不重叠。有多少只普通盒可以立即取用？只写数字。",
+      "answers": [
+        "10"
+      ],
+      "ids": {
+        "minicpm": {
+          "path": "models55/ids/minicpm/prompt-zh-count.ids",
+          "count": 62,
+          "sha256": "d435af3af25c4ebc967c7f24d5fdbfc5d078a89345aeb62bfe6e9376d14ce5bd"
+        },
+        "tinyllama": {
+          "path": "models55/ids/tinyllama/prompt-zh-count.ids",
+          "count": 122,
+          "sha256": "6fb56152378f264c1e5cc2ed17789227d05584c5ee518ea012bda9940f046c1f"
+        },
+        "llama2": {
+          "path": "models55/ids/llama2/prompt-zh-count.ids",
+          "count": 112,
+          "sha256": "e61e9ec229c50da662f9ba314caf595af22e13bdd736856a6e4410527a3f4c4a"
+        }
+      }
+    },
+    {
+      "id": "en-math",
+      "source": "MAIN55",
+      "lang": "en",
+      "prompt": "A shelf has five rows, each with eight equal slots. Seven slots are empty. How many slots are occupied? Reply with the integer only.",
+      "answers": [
+        "33"
+      ],
+      "ids": {
+        "minicpm": {
+          "path": "models55/ids/minicpm/prompt-en-math.ids",
+          "count": 42,
+          "sha256": "670b18f97b11cf94fcd17b8171a61eb702ce4ededd034ed2cf680f716d60e3dd"
+        },
+        "tinyllama": {
+          "path": "models55/ids/tinyllama/prompt-en-math.ids",
+          "count": 52,
+          "sha256": "3852b263e2ab56265420b2d3cf50233db3f2e58e3ac5dc95231c3c99f10f804c"
+        },
+        "llama2": {
+          "path": "models55/ids/llama2/prompt-en-math.ids",
+          "count": 40,
+          "sha256": "b57d61d1ee990dd643372d6a1b55f4da2e346ef0ca733ccbe1c17ff7dd986bc6"
+        }
+      }
+    },
+    {
+      "id": "mixed-order",
+      "source": "MAIN55",
+      "lang": "mixed",
+      "prompt": "纸卡记着三件任务。Label the box before taking a photo. Move the box after taking the photo. 请按先后顺序只输出三个英文动词，以逗号分隔。",
+      "answers": [
+        "label, take, move"
+      ],
+      "ids": {
+        "minicpm": {
+          "path": "models55/ids/minicpm/prompt-mixed-order.ids",
+          "count": 52,
+          "sha256": "a613d864b3adb9d11af511dae35771c592e8931c7ad3a1e97bd161fac85a48dc"
+        },
+        "tinyllama": {
+          "path": "models55/ids/tinyllama/prompt-mixed-order.ids",
+          "count": 79,
+          "sha256": "0d7d72f0ee4c1388850c5ceab5e201f4b9f8c0b5533594901c06247537429290"
+        },
+        "llama2": {
+          "path": "models55/ids/llama2/prompt-mixed-order.ids",
+          "count": 69,
+          "sha256": "73e2865b1a7b1c972925eb1e9724f56824f6b7d2e75150161f8b3cf6a5b10b81"
+        }
+      }
+    },
+    {
+      "id": "zh-reference",
+      "source": "MAIN55",
+      "lang": "zh",
+      "prompt": "值班员先把钥匙还给阿青，再把借用册交给阿禾。阿青将钥匙挂到账柜旁。谁最后接过了借用册？只写名字。",
+      "answers": [
+        "阿禾"
+      ],
+      "ids": {
+        "minicpm": {
+          "path": "models55/ids/minicpm/prompt-zh-reference.ids",
+          "count": 47,
+          "sha256": "0c131c5a941fc9ebe67235f291ac000c3d4c8f435875bb46e1e1e6a9c2a0195f"
+        },
+        "tinyllama": {
+          "path": "models55/ids/tinyllama/prompt-zh-reference.ids",
+          "count": 99,
+          "sha256": "85157cdf8583f959d6a5532172d1a2855a806f6edf412fbf0ca32e0488b1f2ae"
+        },
+        "llama2": {
+          "path": "models55/ids/llama2/prompt-zh-reference.ids",
+          "count": 89,
+          "sha256": "3e822e9210c3e9c9bf69e1fe0aa631aaa4fe7fa9acd96254c305fc008eaff4e5"
+        }
+      }
+    },
+    {
+      "id": "en-negation",
+      "source": "MAIN55",
+      "lang": "en",
+      "prompt": "The garden gate is open. The indoor hall is not open. The queue is for the hall, not the gate. Which place is closed? Answer with one noun phrase.",
+      "answers": [
+        "the indoor hall",
+        "indoor hall",
+        "the hall",
+        "hall"
+      ],
+      "ids": {
+        "minicpm": {
+          "path": "models55/ids/minicpm/prompt-en-negation.ids",
+          "count": 48,
+          "sha256": "058d5baf95cd1ea583b3f8a87df60596a481c533f5c31271eacbd5ac61c49f86"
+        },
+        "tinyllama": {
+          "path": "models55/ids/tinyllama/prompt-en-negation.ids",
+          "count": 54,
+          "sha256": "145590e7bf1781d0239faa8407838098388cc733fbb92bc6ac7935d51efade9d"
+        },
+        "llama2": {
+          "path": "models55/ids/llama2/prompt-en-negation.ids",
+          "count": 43,
+          "sha256": "f39d758435773c68a542eb2498b34bb5ff965609d8a931fb6c9f6346d2e757ae"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,560 @@
+{
+  "check_launches": 204,
+  "comparisons": 267264,
+  "phase": "check",
+  "rows": [
+    {
+      "arena_peak": 21327872,
+      "input_digest": "d1ffd92e9f61332b6ccbe85dd00457ca32f491ab9b9971331c544400a17d1e5c",
+      "kind": "ffn",
+      "launches": 21,
+      "parent": "5a39f5cb545eb5a2d2b4b550a95d4f64ef6e7807f3ae62d4aee23739af0b3bcc",
+      "receipt": "8e0148f3e7b508525bc0ea90a696c50821e848289bd655415a51b98cf2a0bd3a",
+      "schedule": {
+        "duo": [
+          0,
+          0,
+          1
+        ],
+        "projection_waits": [
+          3,
+          3,
+          2
+        ],
+        "slot57": [
+          3,
+          2,
+          2
+        ],
+        "slot59": [
+          2,
+          2,
+          1
+        ]
+      },
+      "source": "af134fd58c05cb91aa1593bbbb2a7b0dc10a6b751d501dc66852dcae73dea386",
+      "tag": "m",
+      "variant": "duo",
+      "width": 6144,
+      "word_digest": "5723596ba44f1ab4ca0555157d0c6120938a87868e8fe2047c25f2343d170286",
+      "words": 20480,
+      "workspace_hbm": 7424,
+      "workspace_l3": 0
+    },
+    {
+      "arena_peak": 2971136,
+      "input_digest": "e213ca6932550b0a136f5d822be9cd740669d9369a927a82fb1c79af2dff3785",
+      "kind": "qkv",
+      "launches": 13,
+      "parent": "16dd979c908740a78f63e9497eb274f2eca37d5972a8537786ca3e23b5dbf0e7",
+      "receipt": "2d9cbb7c74c1eb01df15666a18feef0c1ba23b0f7ac4f2d82b4496307038658c",
+      "schedule": {
+        "duo": [
+          0,
+          0,
+          1
+        ],
+        "projection_waits": [
+          3,
+          3,
+          2
+        ],
+        "slot57": [
+          3,
+          1,
+          1
+        ],
+        "slot59": [
+          3,
+          3,
+          2
+        ]
+      },
+      "source": "af134fd58c05cb91aa1593bbbb2a7b0dc10a6b751d501dc66852dcae73dea386",
+      "tag": "m",
+      "variant": "duo",
+      "width": 256,
+      "word_digest": "4f31bd00f8699bf6141fd1019b5eb3c063727a4170517ee2ec213cf235d1951e",
+      "words": 2560,
+      "workspace_hbm": 2816,
+      "workspace_l3": 0
+    },
+    {
+      "arena_peak": 21327872,
+      "input_digest": "d1ffd92e9f61332b6ccbe85dd00457ca32f491ab9b9971331c544400a17d1e5c",
+      "kind": "ffn",
+      "launches": 22,
+      "parent": "5a39f5cb545eb5a2d2b4b550a95d4f64ef6e7807f3ae62d4aee23739af0b3bcc",
+      "receipt": "e198a40e3f4caff8b2c569e62bcae93df6147c499e72e0e4d8d1a8102831f2ff",
+      "schedule": {
+        "reports": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            6,
+            6,
+            4,
+            2,
+            2,
+            1,
+            1
+          ],
+          [
+            3,
+            6,
+            6,
+            1,
+            2,
+            2,
+            1,
+            1
+          ]
+        ]
+      },
+      "source": "4e099e871e39c8a018cf94b10bd2e34fdb64a357d91aabad63702babac8ffb5e",
+      "tag": "m",
+      "variant": "tail0",
+      "width": 6144,
+      "word_digest": "5723596ba44f1ab4ca0555157d0c6120938a87868e8fe2047c25f2343d170286",
+      "words": 20480,
+      "workspace_hbm": 7424,
+      "workspace_l3": 0
+    },
+    {
+      "arena_peak": 2971136,
+      "input_digest": "e213ca6932550b0a136f5d822be9cd740669d9369a927a82fb1c79af2dff3785",
+      "kind": "qkv",
+      "launches": 14,
+      "parent": "16dd979c908740a78f63e9497eb274f2eca37d5972a8537786ca3e23b5dbf0e7",
+      "receipt": "3c1239bfe1548a89aa5a738115f00d1d481bedb2b06ae79b709671efd041e943",
+      "schedule": {
+        "reports": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            4,
+            4,
+            3,
+            1,
+            3,
+            0,
+            0
+          ],
+          [
+            3,
+            4,
+            4,
+            1,
+            1,
+            3,
+            0,
+            0
+          ]
+        ]
+      },
+      "source": "4e099e871e39c8a018cf94b10bd2e34fdb64a357d91aabad63702babac8ffb5e",
+      "tag": "m",
+      "variant": "tail0",
+      "width": 256,
+      "word_digest": "4f31bd00f8699bf6141fd1019b5eb3c063727a4170517ee2ec213cf235d1951e",
+      "words": 2560,
+      "workspace_hbm": 2816,
+      "workspace_l3": 0
+    },
+    {
+      "arena_peak": 21327872,
+      "input_digest": "d1ffd92e9f61332b6ccbe85dd00457ca32f491ab9b9971331c544400a17d1e5c",
+      "kind": "ffn",
+      "launches": 20,
+      "parent": "5a39f5cb545eb5a2d2b4b550a95d4f64ef6e7807f3ae62d4aee23739af0b3bcc",
+      "receipt": "93f7f12b583c99ccb5e85cc3333275a2dbb991eb9a2f0b33ae7ed4e2b13d1a88",
+      "schedule": {
+        "reports": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            5,
+            5,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          [
+            3,
+            5,
+            5,
+            1,
+            2,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "source": "895581febe8f12faf7261b0e0ae36c2c747068ae10be3386fd4f92b8fdd1bc08",
+      "tag": "m",
+      "variant": "tail1",
+      "width": 6144,
+      "word_digest": "5723596ba44f1ab4ca0555157d0c6120938a87868e8fe2047c25f2343d170286",
+      "words": 20480,
+      "workspace_hbm": 7424,
+      "workspace_l3": 0
+    },
+    {
+      "arena_peak": 2971136,
+      "input_digest": "e213ca6932550b0a136f5d822be9cd740669d9369a927a82fb1c79af2dff3785",
+      "kind": "qkv",
+      "launches": 12,
+      "parent": "16dd979c908740a78f63e9497eb274f2eca37d5972a8537786ca3e23b5dbf0e7",
+      "receipt": "55deef5700b643bf45a8529fffbd3755d9def26a90b8d199d0a4f7fb6835271c",
+      "schedule": {
+        "reports": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            3,
+            3,
+            2,
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            3,
+            1,
+            1,
+            2,
+            0,
+            0
+          ]
+        ]
+      },
+      "source": "895581febe8f12faf7261b0e0ae36c2c747068ae10be3386fd4f92b8fdd1bc08",
+      "tag": "m",
+      "variant": "tail1",
+      "width": 256,
+      "word_digest": "4f31bd00f8699bf6141fd1019b5eb3c063727a4170517ee2ec213cf235d1951e",
+      "words": 2560,
+      "workspace_hbm": 2816,
+      "workspace_l3": 0
+    },
+    {
+      "arena_peak": 19552256,
+      "input_digest": "6e623e95c8944ef7d60b40182e6ac15257e3f5c3cee72751e60de1cee52c962a",
+      "kind": "ffn",
+      "launches": 21,
+      "parent": "ae8e542eddc128b1e31a64afc85c5f31cbe9fe698f3128202ec651f0c0e07fdc",
+      "receipt": "6e79fe396d911ce5b9b371daf62e24948614ac5ef20c18d73338545a3b7c6c5d",
+      "schedule": {
+        "duo": [
+          0,
+          0,
+          1
+        ],
+        "projection_waits": [
+          3,
+          3,
+          2
+        ],
+        "slot57": [
+          3,
+          2,
+          2
+        ],
+        "slot59": [
+          2,
+          2,
+          1
+        ]
+      },
+      "source": "46137e8dc279e6b46f2188b619001789dd24b1eb6feee99d69fce801e7ab62de",
+      "tag": "t",
+      "variant": "duo",
+      "width": 5632,
+      "word_digest": "153a3e9c2a7c67adc67e0a25ed2ce89ab41c8bd5a325ca47f19b1eac28effbdd",
+      "words": 18944,
+      "workspace_hbm": 6912,
+      "workspace_l3": 0
+    },
+    {
+      "arena_peak": 2971136,
+      "input_digest": "50befe7e74c541fdea325c39c01a51815de892d25304c83e6f57ee44b2f8a2af",
+      "kind": "qkv",
+      "launches": 13,
+      "parent": "2a1506dae996ccdff2ab5d26ffb8ece3a254f9f4f6ec686f967229d07033f499",
+      "receipt": "35315fd62a387defe5001b6fe4edf65a6f024492ea7703362d4e8c281d865c72",
+      "schedule": {
+        "duo": [
+          0,
+          0,
+          1
+        ],
+        "projection_waits": [
+          3,
+          3,
+          2
+        ],
+        "slot57": [
+          3,
+          1,
+          1
+        ],
+        "slot59": [
+          3,
+          3,
+          2
+        ]
+      },
+      "source": "46137e8dc279e6b46f2188b619001789dd24b1eb6feee99d69fce801e7ab62de",
+      "tag": "t",
+      "variant": "duo",
+      "width": 256,
+      "word_digest": "49fc0eda649d52c8afa369570b32547722d14114f7e248bfbb9b58fd5a7c13be",
+      "words": 2560,
+      "workspace_hbm": 2816,
+      "workspace_l3": 0
+    },
+    {
+      "arena_peak": 19552256,
+      "input_digest": "6e623e95c8944ef7d60b40182e6ac15257e3f5c3cee72751e60de1cee52c962a",
+      "kind": "ffn",
+      "launches": 22,
+      "parent": "ae8e542eddc128b1e31a64afc85c5f31cbe9fe698f3128202ec651f0c0e07fdc",
+      "receipt": "1ae49e530c1a11420a65b3894a2c5b7b6fb259b87d4c6d9e53a98fe88fa28139",
+      "schedule": {
+        "reports": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            6,
+            6,
+            4,
+            2,
+            2,
+            1,
+            1
+          ],
+          [
+            3,
+            6,
+            6,
+            1,
+            2,
+            2,
+            1,
+            1
+          ]
+        ]
+      },
+      "source": "7ae1168fd331692c6d1263ba97fa49d1161f133e217288bf169ad71ab1325a60",
+      "tag": "t",
+      "variant": "tail0",
+      "width": 5632,
+      "word_digest": "153a3e9c2a7c67adc67e0a25ed2ce89ab41c8bd5a325ca47f19b1eac28effbdd",
+      "words": 18944,
+      "workspace_hbm": 6912,
+      "workspace_l3": 0
+    },
+    {
+      "arena_peak": 2971136,
+      "input_digest": "50befe7e74c541fdea325c39c01a51815de892d25304c83e6f57ee44b2f8a2af",
+      "kind": "qkv",
+      "launches": 14,
+      "parent": "2a1506dae996ccdff2ab5d26ffb8ece3a254f9f4f6ec686f967229d07033f499",
+      "receipt": "66779fccab476e420ed6c70700c93f893fb93d5b05356e0a012f97403a309d28",
+      "schedule": {
+        "reports": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            4,
+            4,
+            3,
+            1,
+            3,
+            0,
+            0
+          ],
+          [
+            3,
+            4,
+            4,
+            1,
+            1,
+            3,
+            0,
+            0
+          ]
+        ]
+      },
+      "source": "7ae1168fd331692c6d1263ba97fa49d1161f133e217288bf169ad71ab1325a60",
+      "tag": "t",
+      "variant": "tail0",
+      "width": 256,
+      "word_digest": "49fc0eda649d52c8afa369570b32547722d14114f7e248bfbb9b58fd5a7c13be",
+      "words": 2560,
+      "workspace_hbm": 2816,
+      "workspace_l3": 0
+    },
+    {
+      "arena_peak": 19552256,
+      "input_digest": "6e623e95c8944ef7d60b40182e6ac15257e3f5c3cee72751e60de1cee52c962a",
+      "kind": "ffn",
+      "launches": 20,
+      "parent": "ae8e542eddc128b1e31a64afc85c5f31cbe9fe698f3128202ec651f0c0e07fdc",
+      "receipt": "ea392f038d450e79c57f1c662f8665f1dc639379d69440248456475257eefed4",
+      "schedule": {
+        "reports": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            5,
+            5,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          [
+            3,
+            5,
+            5,
+            1,
+            2,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "source": "f4bb0ae6987a963d1555caacfa07ad909347fc33f95cd1b6f4175800901e9a64",
+      "tag": "t",
+      "variant": "tail1",
+      "width": 5632,
+      "word_digest": "153a3e9c2a7c67adc67e0a25ed2ce89ab41c8bd5a325ca47f19b1eac28effbdd",
+      "words": 18944,
+      "workspace_hbm": 6912,
+      "workspace_l3": 0
+    },
+    {
+      "arena_peak": 2971136,
+      "input_digest": "50befe7e74c541fdea325c39c01a51815de892d25304c83e6f57ee44b2f8a2af",
+      "kind": "qkv",
+      "launches": 12,
+      "parent": "2a1506dae996ccdff2ab5d26ffb8ece3a254f9f4f6ec686f967229d07033f499",
+      "receipt": "9d0254f899390852cdf9b4545df55a9670c420f8266e53fbb326bfb7b225f945",
+      "schedule": {
+        "reports": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            3,
+            3,
+            2,
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            3,
+            1,
+            1,
+            2,
+            0,
+            0
+          ]
+        ]
+      },
+      "source": "f4bb0ae6987a963d1555caacfa07ad909347fc33f95cd1b6f4175800901e9a64",
+      "tag": "t",
+      "variant": "tail1",
+      "width": 256,
+      "word_digest": "49fc0eda649d52c8afa369570b32547722d14114f7e248bfbb9b58fd5a7c13be",
+      "words": 2560,
+      "workspace_hbm": 2816,
+      "workspace_l3": 0
+    }
+  ],
+  "schema": 1
+}

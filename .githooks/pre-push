@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+# SPDX-License-Identifier: Apache-2.0
+set -eu
+root=$(git rev-parse --show-toplevel)
+public_root=$(git config --get k2rt.publicRoot || :)
+if [ -z "$public_root" ]; then
+    printf '%s\n' 'Configure k2rt.publicRoot with the verified public root commit before pushing.' >&2
+    exit 1
+fi
+if command -v python >/dev/null 2>&1; then
+    python_command=python
+else
+    python_command=python3
+fi
+exec "$python_command" -IB "$root/tools/check_public.py" --pre-push --root "$public_root"

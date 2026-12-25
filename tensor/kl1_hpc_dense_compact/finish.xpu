@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "../kl1_rows12/common.h"
+
+using namespace rows12;
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *partial, _global_ptr_ const int *metadata,
+        _global_ptr_ float *output, int tokens, int n, int groups, int pitch) {
+    constexpr unsigned words = 64, bytes = 256;
+    const unsigned worker_id = worker();
+    const int slices = groups >> 5;
+    if (worker_id == 64 || tokens != 28 || n < 128 || n > 6144 || (n & 127) ||
+        pitch < n || pitch > 65536 || (pitch & 127) || (groups != 64 && groups != 192)) return;
+    if (!aperture(partial, tokens * slices * n * 4) || !aperture(metadata, tokens * slices * 64) ||
+        !aperture(output, ((tokens - 1) * pitch + n) * 4)) return;
+
+    const unsigned token = worker_id & 31U;
+    if (token >= 28) return;
+    ROWS_LOCAL int records[96];
+    ROWS_LOCAL float piece[words], total[words];
+    GM2LM(metadata + token * slices * 16, records, slices * 64);
+    bool valid = true;
+    for (int slice = 0; slice < slices; ++slice) {
+        const int exponent = records[slice * 16];
+        valid = valid && !records[slice * 16 + 1] && exponent >= -80 && exponent <= 64;
+    }
+    const unsigned begin = (worker_id >> 5) * words;
+    for (unsigned col = begin; col < static_cast<unsigned>(n); col += 2 * words) {
+        if (valid) {
+            GM2LM(partial + token * n + col, total, bytes);
+            for (int slice = 1; slice < slices; ++slice) {
+                GM2LM(partial + (slice * tokens + token) * n + col, piece, bytes);
+                for (unsigned i = 0; i < words; ++i) total[i] += piece[i];
+            }
+        } else {
+            for (unsigned i = 0; i < words; ++i) total[i] = 0.f;
+        }
+        LM2GM(total, output + token * pitch + col, bytes);
+    }
+}

@@ -1,0 +1,109 @@
+{
+  "release": {
+    "check.py": "ab16d7b335f3b755016ca50f13f340b925d00ab12c461a5162fa52c0ddc53d51",
+    "convert.py": "9f049ea4512b5fcd4b7499ce15f6a72376080039c30811009ff83e6f6b8da5d1",
+    "input.bin": "68aea062d35a127749050fa0e52dca09d6569ac08092c925610e0954e172dde2",
+    "libk2rt-ort-pool.so": "91462c9b88bfc6f316cc9310a12c381b327fe407745aa67eb9215854d679fe30",
+    "libk2rt.so": "3cbfa32aa07b8fa3a93e313d4ab40afe9631e5ce11e4041e0f19243237a588bf",
+    "model.onnx": "1eabb01b5c78e42b80efbaa1ac8330732e9a6ae768cc47b2c89e0d1763a4d6b7",
+    "run.sh": "8361262ca259e1f7ad499caf0defdc24c72c1641799df803975f473b387b0bc6"
+  },
+  "converted": "f5f6015424d3be3504f6548f1e6c85aa3aa7c86208889e50614ffc48150dc686",
+  "scores": {
+    "audit": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "single": "d082384bc17484a49864f33d14e3094d76272cebe6613b3cf205199be5705931",
+    "run": "3a3ce3f59f88ffe2bc1364a1450201c7b5f6fb07b9098bd934150d0f0eac0fbb"
+  },
+  "rounds": [
+    {
+      "features": "bdc3510ed59a56d06e0c5f502d1447fe02a4dfc6ce37d665db1a60e6ae572344",
+      "projection": "75285dcdd76eef82861cc9a0f2f42cf4d0e7a9deebbb0ff836704c98902a263f",
+      "activation": "3fa6c621eaa234bdc2165608d75177dc121c2c9c03572622936929a5ca39f971",
+      "scores": "d082384bc17484a49864f33d14e3094d76272cebe6613b3cf205199be5705931"
+    },
+    {
+      "features": "e80a060f1ce99948b8eec98a0b8e1c735aff75e3a85a606eafcc315181cf2176",
+      "projection": "1930b8d108100ac9b8a18b0145712e39b49aa25086e77e7e69d758be4f50b73e",
+      "activation": "ddaf887e6c18d6608a908cd3c897ade7a59e59318cd24f38ae5029357a52df12",
+      "scores": "f7d351919b39a412db683d1c85dbc9c04e3cfd119004259e02c57552a840e70a"
+    },
+    {
+      "features": "931a6751d897adc51acf2d66de5e73bd697c30dcf7428bcb29852b60670146d1",
+      "projection": "b2d1ffcf3cfe72fa5c2987b2de6f6eb799b22588aca706d5ba63d5de345c6325",
+      "activation": "22d6c056d26a1f3c3f2eb62408a5445d80349567fd81f92ea5bc4c8e5c7f1fb2",
+      "scores": "cb51ad0007cfdc8c99317a62c015b918166fb84461d956b52cfefcbdf10c1de2"
+    },
+    {
+      "features": "e11092483a4b6b24840067e9e97a447713f486bd457433956902fc2333d13bd8",
+      "projection": "51e5b08e90bcfa8032172eab8e10296e8ba537140231dbb4753edf7317222863",
+      "activation": "64b9c1b82c8362125d6443715d2a578357ef436164c6280cda8ddc0c57aa691c",
+      "scores": "e6906fc37dc1637dbc9a9fc0a73321b08860223ddcf950e04e519dfd50fd99a4"
+    },
+    {
+      "features": "b6f1cbede76bb74c578ab6a99b3bfc6aad7ca304036e783fb492624ea7d3080c",
+      "projection": "4bd1bd4070b0299fd32c73dbe3d95d388551cc2763c12a155226191f0ca2fd5c",
+      "activation": "85828968874760e922f3e9e87bf1da146d8ca755931203703b6dc4a277433441",
+      "scores": "08b743d7da825343a571995cb253608f76f6c8c89e51e003de0c5716a5888199"
+    },
+    {
+      "features": "3f9d2cec82ddc12c732795ab41ed653b6d14e46c73c0628f34c6e8d025304fdc",
+      "projection": "9f402d937d0458d0b7c7733c43e129d0496c9d10c472a1f1015264385b2f50a4",
+      "activation": "de08225d1bab9fcfb962b07effa893403f746d4032e369764d70fcc1bb4f4100",
+      "scores": "5e1f18f6d8365b37338abc28e4563efa0eaa0108d3ea719c83006abd9fc2ee61"
+    },
+    {
+      "features": "be3582ef21b0d3f8ad42b7e25b64865d4a0506c39c4211f7cf70abf7380df480",
+      "projection": "411dad390acfe28830bbda9318100d66ff57c5bd7f919056d016937c8c30d94e",
+      "activation": "42e3ba606ed8b64d2a0a6f43cff1c9c47d7e8c568752e0b260f0844549e60206",
+      "scores": "b4e240991388761db685a829d02b01ca922729ffde7e5aab56083582bf02ad99"
+    },
+    {
+      "features": "9254bac5a78480b8d544a6793f369f5fe3327d96b839dfa229f124e67f80f120",
+      "projection": "e7e40463da27623f03de660b3625e750c0355eb5f91e29b5f74f671c649a65ce",
+      "activation": "e5369fd1b679136a1dcf0f0d28bf9bc324c117b232fa05acba0d404c96d7d712",
+      "scores": "df62fc719bc27f02a77f49bc2114803d917c0f6e377c5a4dcc5c7c8dd998f1ee"
+    },
+    {
+      "features": "139410af824f39749a0cec4cc03153c6bbc5f4322443e8acb5b19380390d054a",
+      "projection": "5053cc5bf0e6a40ce1fee3d49e6b2d5dc37b7efa93617346b2647a2f4f9f90b4",
+      "activation": "1f7810f98958087e8bc60bfeef3bb5a4c07170922308257e3d33763fe8073834",
+      "scores": "4b1a77c05c2909a5ca8779663968d1a64a20fb8203bdd1cf20c80a55abb59bdb"
+    },
+    {
+      "features": "af7dcb204d4f1c2b775ddf11257834f0f36693963a807761017dfe99a694927a",
+      "projection": "722fc08eb36a14a1be6f03cd55f84e79134b5c7d33551baf7f24fc3792011923",
+      "activation": "42797b89d580197dd0a199b41435e6c7cd72b404e37510bbe15ddc2c2832baf6",
+      "scores": "890577dbe63c2219cc7d0f5b8709ba3fb9a25dd7974a4c58ff6482faa3ce17ad"
+    },
+    {
+      "features": "cd42c3fc2558df740310166d9a887136144ad8b7cf21197600823e17e697ab43",
+      "projection": "4d6b4571cb9a15dba35e1f2aec29ea20f2282cb89fb4a6cbb1d68e45f37879f3",
+      "activation": "a1512cee0517786dca4b8dd04ec1eb5302fa108f34b5f476826bada114be6ce2",
+      "scores": "1b1f01f8fdaa44e9d4dedd3d8b74bc699b31c72be36cde11d7b903070a7a91ec"
+    },
+    {
+      "features": "a03d5307295d02d3dcf1b3aad4a9d1ff1699c84d820ab1e04dfcc38cf7738ba7",
+      "projection": "a8aff94c2937391222fe283215d5f6161c5f2ced623b902b02a7c00e17192301",
+      "activation": "6484f4466b205223a4519df28e53111e9ae0e35213e29fc47b893d0367cb57e2",
+      "scores": "b2b06d46abef724dbe3d634a6b091dc6c5fa2a465978608e627c2f9bf716a41c"
+    },
+    {
+      "features": "d410049efc8b7ea45226dde84c603529be4ec76c85d96fd7103c05265294184b",
+      "projection": "9323755fccd9c32a54574d9bc71edf354dcdb420e972bb108d0530939b3a29c1",
+      "activation": "061295cc05278458d5b30af28cb23f85a68d83c5812429a1f08f9bcacdc6915d",
+      "scores": "039ef77b48963fb7d68f5035b1b3e758e427671b7d4afb98b7f90b5a539b4675"
+    },
+    {
+      "features": "c3e2e9d421d0782932f008c0fed92c005c23a3fc3ceb3ee9cb334fabe1d12f07",
+      "projection": "b221c882f2b34094a8ca4abf4fb7cc7d0a5a6c36a61cc196aa05fdb6369a8516",
+      "activation": "d412aba06abeed12950a2262e723afa0bf30be3095ed6f6ce1dcfb5ce9b07066",
+      "scores": "b46871dd6ecf7aeaccc2f0a1789698dc42b0ff008fd7bdbb1c2e6e3875d590fb"
+    },
+    {
+      "features": "3f4a0de4da72bcdead59e201bf829088662546cc1282cc70a15886e9b8b01a2a",
+      "projection": "03c79558fa1fb5c962ca8cf43f41f2d340b3381d14c6b279c725c4c010dcaffa",
+      "activation": "e02a89bddc07017603f507f1a90e07feae979fedcdebc97a5ae0c03e9c45b2c3",
+      "scores": "eb27859572ac0e661dd8101f03a6281da31415c0b9a2bf8c487b8a2a8817e91d"
+    }
+  ]
+}

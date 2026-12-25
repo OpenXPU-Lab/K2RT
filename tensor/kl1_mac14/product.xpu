@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// KL1 row-major INT8, three active rows. The A-bank shuffle and
+// MAC/EW/RS/DMAOUT sequence follow kl1_raw9. Weight transposition uses the
+// same DS batch operation on L1W, as in the archived row-major KQ path.
+#include <xpu/kernel/sdcdnn_header.h>
+
+namespace {
+constexpr int rows = 3;
+constexpr int cols = 32;
+constexpr int max_depth = 1024;
+constexpr int l1d_panel = max_depth * cols;
+constexpr int floats_per_part = rows * cols;
+constexpr int result_bytes = floats_per_part * sizeof(float);
+
+template<typename T>
+static __device__ inline bool aperture(_global_ptr_ T *ptr, unsigned bytes) {
+    const unsigned long long address = reinterpret_cast<unsigned long long>(ptr);
+    const unsigned low = static_cast<unsigned>(address);
+    return address && (address >> 36) == 0 && !(low & 63u) && low <= 0xffffffffu - (bytes - 1);
+}
+
+static __device__ inline void panel(_global_ptr_ const int8_t *address, int pitch,
+                                    int depth, int local, bool weight) {
+    xfence_lock(DMAIN_0);
+    dma_cfg(DMA_L2_0 | DMA_INT8, DMA_GM | DMA_INT8 | highptr(address), 0.0f);
+    dma_cfg_2d(cols, depth, pitch);
+    dma_i_2d((void *)0, lowptr(address), depth);
+    xfence_unlock(DMAIN_0);
+
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(DS_INT8);
+    ds_shuffle_cfg_blkx(depth);
+    ds_cfg_output_bank(16);
+    ds_shuffle_batch((void *)local, (void *)0, depth, weight ? DS_L1W : DS_L1D);
+    ds_shuffle_batch((void *)(local + 1), (void *)(16 * depth), depth, weight ? DS_L1W : DS_L1D);
+    xfence_unlock(DS_0);
+}
+
+static __device__ inline void multiply(int depth, int source, int destination) {
+    xfence_lock(MAC);
+    mm_cfg_stride(1);
+    mm_cfg_dequant_scale(1.0f);
+    mm_cfg_basic_int8(depth, rows, rows);
+    mm_int4((v16f32 *)destination, (v32i8 *)source, (v32i8 *)0, 16);
+    xfence_unlock(MAC);
+}
+
+static __device__ inline void store(_global_ptr_ float *output, int n, bool two_parts) {
+    auto *first = (v16f32 *)0;
+    auto *second = (v16f32 *)(two_parts ? result_bytes : 0);
+    xfence_lock(EW);
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0, 0.0f);
+    ew_cfg_col_size(16);
+    ew_cfg_stream_size(2 * rows);
+    ew_cfg_coeff_scalar(1.0f, two_parts ? 1.0f : 0.0f, 0.0f);
+    ew_dsmadd((v16f32 *)0, first, second, EW_L2E);
+    xfence_unlock(EW);
+
+    xfence_lock(RS);
+    rs_row_cfg_stride(1, 2);
+    rs_row_cfg_loop(rows);
+    rs_row_batch((float *)0, (float *)0, 16);
+    rs_row_batch((float *)64, (float *)(rows * 64), 16);
+    xfence_unlock(RS);
+
+    xfence_lock(DMAOUT);
+    dma_cfg(DMA_GM | DMA_FP32 | highptr(output), DMA_L2R | DMA_FP32, 0.0f);
+    dma_cfg_2d(rows, n * sizeof(float), cols * sizeof(float));
+    dma_o_2d(lowptr(output), (void *)0, cols * sizeof(float));
+    xfence_unlock(DMAOUT);
+}
+}
+
+extern "C" __global__ void ENTRY(_global_ptr_ const int8_t *a, _global_ptr_ const int8_t *w,
+                                 _global_ptr_ float *y, int n, int k) {
+    if (core_num() != 1 || core_id() != 0 || cluster_num() != 4 ||
+        n < cols || n > 131072 || (n & (cols - 1)) || k < 64 || k > 6144 || (k & 63))
+        return;
+    const int parts = (k + max_depth - 1) / max_depth;
+    const bool partial_output = parts > 2;
+    const unsigned y_words = n * rows * (partial_output ? parts : 1);
+    if (!aperture(a, cols * k) || !aperture(w, n * k) || !aperture(y, y_words * sizeof(float)))
+        return;
+    const int first = cluster_id() * cols;
+    if (first >= n) return;
+    for (int p = 0; p < parts; ++p) {
+        const int left = k - p * max_depth;
+        panel(a + p * max_depth, k, left < max_depth ? left : max_depth, p * l1d_panel, false);
+    }
+    for (int col = first; col < n; col += 4 * cols) {
+        for (int p = 0; p < parts; ++p) {
+            const int left = k - p * max_depth;
+            const int depth = left < max_depth ? left : max_depth;
+            panel(w + col * k + p * max_depth, k, depth, 0, true);
+            multiply(depth, p * l1d_panel, partial_output ? 0 : p * result_bytes);
+            if (partial_output)
+                store(y + p * rows * n + col, n, false);
+        }
+        if (!partial_output)
+            store(y + col, n, parts == 2);
+    }
+}

@@ -1,0 +1,43 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "common.h"
+#include <xpu/kernel/simd.h>
+
+using namespace bridge11;
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *x, _global_ptr_ const unsigned *meta, _global_ptr_ float *y,
+        unsigned m, unsigned n) {
+    const unsigned index = worker();
+    if (index >= 64 || !m || m > 32 || n < 128 || n > 4096 || (n & 127U)) return;
+    const unsigned cells = m * n;
+    if (!aperture(x, cells * 4) || !aperture(meta, m * 64) || !aperture(y, cells * 4)) return;
+    BRIDGE_LOCAL unsigned record[16];
+    BRIDGE_LOCAL float input[128], output[128];
+    // N is not restricted to powers of two. Track (row,tile) with bounded
+    // integer subtraction and keep all global transfers in 128-float units.
+    const unsigned tiles = n >> 7;
+    unsigned row = 0, tile = index;
+    while (tile >= tiles) {
+        tile -= tiles;
+        ++row;
+    }
+    while (row < m) {
+        GM2LM(meta + row * 16, record, 64);
+        const unsigned scale_word = record[0];
+        const unsigned start = row * n + tile * 128;
+        if (record[1] || !scale_word || (scale_word >> 31) || nonfinite(scale_word)) {
+            for (unsigned i = 0; i < 128; ++i) output[i] = 0.0f;
+        } else {
+            float factor;
+            __builtin_memcpy(&factor, &scale_word, sizeof(factor));
+            GM2LM(x + start, input, 512);
+            for (unsigned i = 0; i < 128; i += 8) _x256_svmul_ls(factor, input + i, output + i);
+        }
+        LM2GM(output, y + start, 512);
+        tile += 64;
+        while (tile >= tiles) {
+            tile -= tiles;
+            ++row;
+        }
+    }
+}

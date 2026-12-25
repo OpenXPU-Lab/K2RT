@@ -1,0 +1,145 @@
+// IQ2_XXS x Q8_K, 8 separately routed 512-wide rows. Each weight row is
+// two unchanged 66-byte blocks. All three arguments point to distinct GM
+// regions with 64-byte alignment. No speculative cross-expert DMA.
+#ifndef K2RT_HOST_TRANSPORT
+#include "xpu/kernel/cluster_header.h"
+#endif
+static_assert(sizeof(unsigned)==4 && sizeof(float)==4,"KL1");
+#define IQ_INLINE static __device__ __attribute__((always_inline)) inline
+IQ_INLINE unsigned as_bits(float value) {
+    unsigned b;
+    __builtin_memcpy(&b,&value,4);
+    return b;
+}
+IQ_INLINE float as_float(unsigned b) {
+    float v;
+    __builtin_memcpy(&v,&b,4);
+    return v;
+}
+IQ_INLINE unsigned octet(const unsigned *words,unsigned i) {
+    return (words[i>>2]>>(8*(i&3))) & 255u;
+}
+IQ_INLINE float half_scale(unsigned h) {
+    if(h<1024) return float(int(h))*(1.0f/16777216.0f);
+    return as_float((h+112u*1024u)<<13);
+}
+
+// Exact FP32 fma(scale, integer, addend) for admitted finite normals and
+// zeros. No native FMA assumed. Represent the product by two 24-bit limbs.
+// Normal inputs ensure any nonzero cancellation is still normal.
+IQ_INLINE float add_scaled(float scale,int dot,float addend) {
+    const unsigned mask=0xffffffu,one=0x800000u;
+    unsigned a=as_bits(scale),c=as_bits(addend);
+    if(!dot || !(a&0x7fffffffu) || !(c&0x7fffffffu)) return scale*float(dot)+addend;
+    const unsigned b=unsigned(dot<0?-dot:dot);
+    unsigned sign=(a>>31)^unsigned(dot<0), cs=c>>31;
+    int exp=int((a>>23)&255)+24, ce=int((c>>23)&255);
+    a=(a&(one-1))|one;
+    const unsigned t=(a>>12)*(b&4095)+(a&4095)*(b>>12);
+    unsigned low=(a&4095)*(b&4095)+((t&4095)<<12);
+    unsigned high=(a>>12)*(b>>12)+(t>>12)+(low>>24);
+    low&=mask;
+    while(high<one) {
+        high=(high<<1)|(low>>23);
+        low=(low<<1)&mask;
+        --exp;
+    }
+    unsigned sh=(c&(one-1))|one,sl=0;
+    if(ce>exp || (ce==exp && sh>high)) {
+        sl=low; low=0;
+        unsigned tmp=high; high=sh; sh=tmp;
+        int e=exp; exp=ce; ce=e;
+        unsigned s=sign; sign=cs; cs=s;
+    }
+    // Right-shift-jam preserves the side of an exact halfway case.
+    for(int i=ce;i<exp;++i) {
+        sl=((sh&1)<<23)|(sl>>1)|(sl&1);
+        sh>>=1;
+    }
+    if(sign==cs) {
+        low+=sl;
+        high+=sh+(low>>24);
+        low&=mask;
+        if(high>mask) {
+            low=((high&1)<<23)|(low>>1)|(low&1);
+            high>>=1;
+            ++exp;
+        }
+    } else {
+        high-=sh+unsigned(low<sl);
+        low=(low-sl)&mask;
+        if(!(high|low)) return 0.f;
+        while(high<one) {
+            high=(high<<1)|(low>>23);
+            low=(low<<1)&mask;
+            --exp;
+        }
+    }
+    high+=unsigned(low>one || (low==one && (high&1)));
+    return as_float((sign<<31)|((unsigned(exp-1)<<23)+high));
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void k2rt_iq2_down(
+        _global_ptr_ const unsigned *request, _global_ptr_ const unsigned *weights,
+        _global_ptr_ float *output) {
+    const unsigned cl=cluster_id(),core=core_id();
+    if(cl>=4 || core>=4 || core_num()!=16) return;
+    const unsigned worker=cl*4+core, slot=worker>>1;
+    __local__ __attribute__((aligned(64))) unsigned h[16],grid[512],q[160],w[528];
+    __local__ __attribute__((aligned(64))) float y[16];
+    GM2LM(request,h,64);
+    const unsigned tiles=h[0],expert=h[1+slot];
+    if(!tiles || tiles>64 || expert>=8) return;
+    unsigned seen=0;
+    for(unsigned i=1;i<=8;++i) {
+        if(h[i]>=8 || (seen&(1u<<h[i]))) return;
+        seen|=1u<<h[i];
+    }
+    GM2LM(request+16,grid,2048);
+    GM2LM(request+528+slot*160,q,640);
+    for(unsigned t=0;t<tiles;++t) {
+        const unsigned part=t*2+(worker&1);
+        GM2LM(weights+528*(expert*tiles*2+part),w,2112);
+        for(unsigned row=0;row<16;++row) {
+            float acc[8];
+            for(unsigned block=0;block<2;++block) {
+                const unsigned off=132*row+66*block;
+                float d=half_scale(octet(w,off)+256*octet(w,off+1))*as_float(q[73*block]);
+                int lanes[8];
+                for(unsigned group=0;group<8;++group) {
+                    unsigned p=off+2+8*group;
+                    unsigned bits=octet(w,p+4)|(octet(w,p+5)<<8)|(octet(w,p+6)<<16)|(octet(w,p+7)<<24);
+                    const int factor=1+2*int(bits>>28);
+                    for(unsigned j=0;j<4;++j) {
+                        const unsigned code=octet(w,p+j);
+                        unsigned flags=(bits>>(7*j))&127;
+                        unsigned parity=flags^(flags>>4);
+                        parity^=parity>>2;
+                        parity^=parity>>1;
+                        flags|=(parity&1)<<7;
+                        for(unsigned r=0;r<2;++r) {
+                            const unsigned lane=2*j+r;
+                            const unsigned g=grid[2*code+r],x=q[73*block+1+8*group+lane];
+                            int s=0;
+                            for(unsigned k=0;k<4;++k) {
+                                const int a=int(((x>>(8*k))&255)^128)-128;
+                                const int v=int((g>>(8*k))&255);
+                                s+=((flags>>(4*r+k))&1)?-a*v:a*v;
+                            }
+                            lanes[lane]=(group?lanes[lane]:0)+s*factor;
+                        }
+                    }
+                }
+                for(unsigned l=0;l<8;++l) {
+                    if(!block) acc[l]=float(lanes[l])*d+0.f;
+                    else acc[l]=add_scaled(d,lanes[l],acc[l]);
+                }
+            }
+            float u=(acc[0]+acc[4])+(acc[2]+acc[6]);
+            float v=(acc[1]+acc[5])+(acc[3]+acc[7]);
+            y[row]=(u+v)*0.125f;
+        }
+        LM2GM(y,output+16*(slot*tiles*2+part),64);
+    }
+}
+#undef IQ_INLINE

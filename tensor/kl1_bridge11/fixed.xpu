@@ -1,0 +1,41 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "common.h"
+
+namespace {
+using namespace bridge11;
+
+template<unsigned bits>
+BRIDGE_INLINE void group(_global_ptr_ const unsigned *x, _global_ptr_ unsigned *y,
+                         _global_ptr_ unsigned *status, unsigned m, unsigned stride,
+                         unsigned index, unsigned q, unsigned pitch, int shift, bool relu) {
+    constexpr unsigned row_words = bits;
+    BRIDGE_LOCAL unsigned values[32], packed[32 * row_words], record[16];
+    unsigned bad_rows = 0;
+    for (unsigned row = 0; row < m; ++row) {
+        GM2LM(x + row * stride + index * 32, values, 128);
+        if (encode<bits>(values, packed + row * row_words, shift, relu)) bad_rows |= 1U << row;
+    }
+    for (unsigned i = m * row_words; i < q * row_words; ++i) packed[i] = 0;
+    for (unsigned i = 0; i < 16; ++i) record[i] = 0;
+    record[0] = bad_rows;
+    LM2GM(packed, y + index * pitch * row_words, q * row_words * 4);
+    LM2GM(record, status + index * 16, 64);
+}
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *x, _global_ptr_ unsigned *y, _global_ptr_ unsigned *status,
+        unsigned m, unsigned k, unsigned stride, unsigned shift, unsigned flags) {
+    const unsigned index = worker(), groups = k >> 5;
+    if (!geometry(m, k, stride, flags) || shift > 30 || index >= groups) return;
+    const unsigned q = (m + 3U) & ~3U;
+    const unsigned pitch = flags & compact_flag ? q : 32;
+    const unsigned row_bytes = flags & a4_flag ? 16 : 32;
+    if (!aperture(x, ((m - 1) * stride + k) * 4) ||
+        !aperture(y, extent(groups, pitch, row_bytes)) || !aperture(status, groups * 64)) return;
+    const bool relu = flags & relu_flag;
+    if (flags & a4_flag)
+        group<4>(x, y, status, m, stride, index, q, pitch, static_cast<int>(shift), relu);
+    else
+        group<8>(x, y, status, m, stride, index, q, pitch, static_cast<int>(shift), relu);
+}

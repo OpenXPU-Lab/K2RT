@@ -1,0 +1,120 @@
+// KL1 SDNN. One owner per cluster, disjoint N32 tiles, no shared CL pointers.
+// All SRAM offsets are bytes in their respective engine-specific address spaces.
+#include <xpu/kernel/sdcdnn_header.h>
+static __device__ inline void feed(_global_ptr_ const int8_t *p, int size) {
+    xfence_lock(DMAIN_0);
+    dma_cfg(DMA_L2_0 | DMA_INT8, DMA_GM | DMA_INT8 | highptr(p), 0.0f);
+    dma_i((int8_t*)0,lowptr(p),size);
+    xfence_unlock(DMAIN_0);
+}
+static __device__ inline void lhs(_global_ptr_ const int8_t *p, int pitch) {
+    feed(p,32*pitch);
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(DS_INT8);
+    ds_shuffle_cfg_blkx(pitch);
+    ds_cfg_output_bank(16);
+    ds_shuffle_batch((int8_t*)0,(int8_t*)0,pitch,DS_L1D);
+    ds_shuffle_batch((int8_t*)1,(int8_t*)(16*pitch),pitch,DS_L1D);
+    xfence_unlock(DS_0);
+}
+static __device__ inline void rhs(_global_ptr_ const int8_t *p, int pairs) {
+    feed(p,32*pairs);
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(DS_INT8);
+    ds_shuffle_cfg_blkx(32);
+    ds_cfg_output_bank(16);
+    ds_shuffle_coa(pairs,(int8_t*)0,(int8_t*)0,DS_L1W);
+    ds_shuffle_coa(pairs,(int8_t*)1,(int8_t*)16,DS_L1W);
+    xfence_unlock(DS_0);
+}
+template<int F>
+static __device__ inline void product(int rows, int add, float factor) {
+    xfence_lock(MAC);
+    mm_cfg_stride(1);
+    mm_cfg_dequant_scale(factor);
+    mm_cfg_basic_int8(32,rows,rows);
+    if (add) {
+        mm_acc_int4((v16f32*)0,(v32i8*)0,(v32i8*)0,F);
+    } else {
+        mm_int4((v16f32*)0,(v32i8*)0,(v32i8*)0,F);
+    }
+    xfence_unlock(MAC);
+}
+// Independent FP16 scale per (K32 group,N lane). Convert in DMA, broadcast by
+// shuffle, multiply before summing. No partial product ever leaves SRAM.
+static __device__ inline void weighted(_global_ptr_ const unsigned short *p, int rows, int merge) {
+    xfence_lock(DMAIN_0);
+    dma_cfg(DMA_L2_0 | DMA_FP32,DMA_GM | DMA_FP16 | highptr(p),0.0f);
+    dma_i((float*)0,lowptr(p),64);
+    xfence_unlock(DMAIN_0);
+    xfence_lock(DS_0);
+    ds_shuffle_cfg_datatype(DS_FP32);
+    ds_shuffle_cfg_blkx(32);
+    ds_cfg_output_bank(16);
+    for(int v=0;v<2;v++) {
+        for(int i=0;i<rows;i++) {
+            ds_shuffle_coa(1,(float*)(4096+64*(v*rows+i)),(float*)(v*64),DS_L1E);
+        }
+    }
+    xfence_unlock(DS_0);
+    xfence_lock(EW);
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0,0.0f);
+    ew_cfg_stream_size(2*rows);
+    ew_cfg_col_size(16);
+    ew_cfg_coeff_scalar(0.0f,0.0f,1.0f);
+    if (merge) {
+        ew_dsmul((v16f32*)8192,(v16f32*)0,(v16f32*)4096,EW_L1E);
+        xfence();
+        ew_cfg_coeff_scalar(1.0f,1.0f,0.0f);
+        ew_dsmadd((v16f32*)12288,(v16f32*)12288,(v16f32*)8192,EW_L1E);
+    } else {
+        ew_dsmul((v16f32*)12288,(v16f32*)0,(v16f32*)4096,EW_L1E);
+    }
+    xfence_unlock(EW);
+}
+static __device__ inline void write_tile(_global_ptr_ float *p,int rows,int n,int scaled) {
+    v16f32 *result=(v16f32*)(scaled?12288:0);
+    xfence_lock(EW);
+    ew_cfg_activation_type(EW_NOACT);
+    ew_cfg_findmax(0,0.0f);
+    ew_cfg_stream_size(2*rows);
+    ew_cfg_col_size(16);
+    ew_cfg_coeff_scalar(1.0f,0.0f,0.0f);
+    ew_dsmadd((v16f32*)0,result,result,EW_L2E);
+    xfence_unlock(EW);
+    xfence_lock(RS);
+    rs_row_cfg_stride(1,2);
+    rs_row_cfg_loop(rows);
+    rs_row_batch((float*)0,(float*)0,16);
+    rs_row_batch((float*)64,(float*)(rows*64),16);
+    xfence_unlock(RS);
+    xfence_lock(DMAOUT);
+    dma_cfg(DMA_GM | DMA_FP32 | highptr(p),DMA_L2R | DMA_FP32,0.0f);
+    dma_cfg_2d(rows,n*4,128);
+    dma_o_2d(lowptr(p),(float*)0,128);
+    xfence_unlock(DMAOUT);
+}
+extern "C" __global__ void ENTRY(_global_ptr_ const int8_t *x,_global_ptr_ const int8_t *w,
+        _global_ptr_ const unsigned short *scales,_global_ptr_ float *y,
+        int rows,int n,int groups,int fmt,int scaled) {
+    if (core_id()!=0 || core_num()!=1 || cluster_num()!=4 || rows<1 || rows>32 ||
+        n<128 || n>4096 || (n&127) || groups<1 || groups>128 ||
+        (fmt!=16 && fmt!=18 && fmt!=19) || (scaled!=0 && scaled!=1)) return;
+    const int dx=fmt==19?16:32;
+    const int dw=fmt==16?32:16;
+    for(int col=cluster_id()*32;col<n;col+=128) {
+        for(int g=0;g<groups;g++) {
+            const int block=col*groups+g*32;
+            lhs(x+g*32*dx,dx);
+            rhs(w+block*dw,dw);
+            const int add=g && !scaled;
+            const float f=(!scaled && (g&1)) ? 0.5f : 1.0f;
+            if(fmt==16) product<MAC_INT8_D8W8>(rows,add,f);
+            if(fmt==18) product<MAC_INT8_D8W4>(rows,add,f);
+            if(fmt==19) product<MAC_INT8_D4W4>(rows,add,f);
+            if(scaled) weighted(scales+block,rows,g!=0);
+        }
+        write_tile(y+col,rows,n,scaled);
+    }
+}

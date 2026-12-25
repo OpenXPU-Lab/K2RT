@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+#undef ENTRY
+#define ENTRY k2rt_attention12_split_unused
+#include "attention.xpu"
+#undef ENTRY
+
+extern "C" __global__ __attribute__((aligned(4))) void k2rt_group_rows12(
+        _global_ptr_ const float *qkv, _global_ptr_ float *y, unsigned s, unsigned batches, unsigned flags) {
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster_num() != 4 || core_num() != 16 || cluster >= 4 || core >= 16 ||
+        !s || s > 32 || !batches || batches > 32 || s * batches > 32 || flags > 1) return;
+    const unsigned row = core * 4 + cluster;
+    const unsigned rows = s * batches, bytes = rows * stride * 4;
+    if (row >= rows || !aperture(qkv, bytes) || !aperture(y, bytes)) return;
+
+    unsigned relative = row;
+    while (relative >= s) relative -= s;
+    const auto *sequence = qkv + (row - relative) * stride;
+    ATTN_LOCAL float output[stride];
+    for (unsigned c = 0; c < stride; ++c) output[c] = 0.0f;
+    if (!accumulate(qkv + row * stride, sequence + head_width, sequence + 2 * head_width,
+                    flags ? relative + 1 : s, output))
+        for (unsigned c = 0; c < head_width; ++c) output[c] = from_bits(0x7fc00000U);
+    LM2GM(output, y + row * stride, stride * 4);
+}

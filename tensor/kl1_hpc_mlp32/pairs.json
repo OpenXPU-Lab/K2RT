@@ -1,0 +1,156 @@
+[
+  {
+    "compressed_weights": 114573312,
+    "median_ns": {
+      "serial": 4016714.5,
+      "stream": 3720794.5
+    },
+    "pd": 0,
+    "raw": [
+      {
+        "graph": "serial",
+        "launch_ns": 33633,
+        "position": 0,
+        "submit_to_wait_ns": 4016468,
+        "wait_ns": 3962496,
+        "wave": 0
+      },
+      {
+        "graph": "stream",
+        "launch_ns": 46275,
+        "position": 1,
+        "submit_to_wait_ns": 3721154,
+        "wait_ns": 3661625,
+        "wave": 0
+      },
+      {
+        "graph": "stream",
+        "launch_ns": 46002,
+        "position": 0,
+        "submit_to_wait_ns": 3720435,
+        "wait_ns": 3660741,
+        "wave": 1
+      },
+      {
+        "graph": "serial",
+        "launch_ns": 33132,
+        "position": 1,
+        "submit_to_wait_ns": 4021222,
+        "wait_ns": 3968637,
+        "wave": 1
+      },
+      {
+        "graph": "serial",
+        "launch_ns": 33569,
+        "position": 0,
+        "submit_to_wait_ns": 4008352,
+        "wait_ns": 3954875,
+        "wave": 2
+      },
+      {
+        "graph": "stream",
+        "launch_ns": 45288,
+        "position": 1,
+        "submit_to_wait_ns": 3714725,
+        "wait_ns": 3655765,
+        "wave": 2
+      },
+      {
+        "graph": "stream",
+        "launch_ns": 50240,
+        "position": 0,
+        "submit_to_wait_ns": 3727630,
+        "wait_ns": 3663837,
+        "wave": 3
+      },
+      {
+        "graph": "serial",
+        "launch_ns": 33032,
+        "position": 1,
+        "submit_to_wait_ns": 4016961,
+        "wait_ns": 3964086,
+        "wave": 3
+      }
+    ],
+    "receipt_sha256": "41e977118305dac9950f2f3234ca9f60637015fcea863d667453afe4062e4be5",
+    "sampled_peak_bytes": 143654912,
+    "y": "b84b505ffe2b555dd57d1c24142f028a676daeb0a0ce1fa099aec1bf25f3a880"
+  },
+  {
+    "compressed_weights": 114573312,
+    "median_ns": {
+      "serial": 4002905.0,
+      "stream": 3709296.5
+    },
+    "pd": 1,
+    "raw": [
+      {
+        "graph": "stream",
+        "launch_ns": 47262,
+        "position": 0,
+        "submit_to_wait_ns": 3706734,
+        "wait_ns": 3646637,
+        "wave": 0
+      },
+      {
+        "graph": "serial",
+        "launch_ns": 34382,
+        "position": 1,
+        "submit_to_wait_ns": 4002279,
+        "wait_ns": 3947752,
+        "wave": 0
+      },
+      {
+        "graph": "serial",
+        "launch_ns": 34313,
+        "position": 0,
+        "submit_to_wait_ns": 3975662,
+        "wait_ns": 3921000,
+        "wave": 1
+      },
+      {
+        "graph": "stream",
+        "launch_ns": 47099,
+        "position": 1,
+        "submit_to_wait_ns": 3709150,
+        "wait_ns": 3648503,
+        "wave": 1
+      },
+      {
+        "graph": "stream",
+        "launch_ns": 47622,
+        "position": 0,
+        "submit_to_wait_ns": 3709469,
+        "wait_ns": 3648991,
+        "wave": 2
+      },
+      {
+        "graph": "serial",
+        "launch_ns": 37191,
+        "position": 1,
+        "submit_to_wait_ns": 4003531,
+        "wait_ns": 3946637,
+        "wave": 2
+      },
+      {
+        "graph": "serial",
+        "launch_ns": 34000,
+        "position": 0,
+        "submit_to_wait_ns": 4008849,
+        "wait_ns": 3954144,
+        "wave": 3
+      },
+      {
+        "graph": "stream",
+        "launch_ns": 46393,
+        "position": 1,
+        "submit_to_wait_ns": 3709443,
+        "wait_ns": 3649291,
+        "wave": 3
+      }
+    ],
+    "receipt_sha256": "e39d4dde2f510a605e9b7c451f13b9114ce9e1179c8672c77faa9bcb0581a453",
+    "sampled_peak_bytes": 143654912,
+    "y": "b84b505ffe2b555dd57d1c24142f028a676daeb0a0ce1fa099aec1bf25f3a880"
+  }
+]

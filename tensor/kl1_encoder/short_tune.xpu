@@ -1,0 +1,132 @@
+// Independent short-row candidates. Keep the admitted images on encode.xpu.
+#define K2RT_MATRIX_MODE 0
+#include "encode.xpu"
+
+#if K2RT_SHORT_RADIX
+#ifdef K2RT_MATRIX_HOST
+static inline void _x256_svmul_ls(float scale, const float *values, float *result) {
+    for (unsigned i = 0; i < 8; ++i) result[i] = scale * values[i];
+}
+static inline void _x256_svadd_ls(float offset, const float *values, float *result) {
+    for (unsigned i = 0; i < 8; ++i) result[i] = offset + values[i];
+}
+#else
+#include "xpu/kernel/simd.h"
+#endif
+#endif
+
+namespace {
+constexpr unsigned zero_tile = 2048;
+
+static __device__ __attribute__((always_inline)) inline unsigned positive_peak(const float *values, unsigned count) {
+    int result = 0;
+    for (unsigned i = 0; i < count; ++i) {
+        const int value = static_cast<int>(magnitude(values[i]));
+        // Both words are in [0, INT_MAX]. Their signed difference is representable.
+        const int difference = result - value;
+        result -= difference & (difference >> 31);
+    }
+    return static_cast<unsigned>(result);
+}
+
+static __device__ __attribute__((always_inline)) inline void strict_codes(
+        const float *values, unsigned count, unsigned levels, const Encoding &parameters,
+        unsigned *high, unsigned *low) {
+    for (unsigned element = 0; element < count; element += 4) {
+        unsigned hi = 0, lo = 0;
+        for (unsigned lane = 0; lane < 4; ++lane) {
+            const float value = values[element + lane];
+            const int code = quantize(value, parameters.inverse_high);
+            hi |= (static_cast<unsigned>(code) & 255U) << (lane * 8);
+            if (levels == 2) {
+                const float residual = value - static_cast<float>(code) * parameters.step_high;
+                const int refined = quantize(residual, parameters.inverse_low);
+                lo |= (static_cast<unsigned>(refined) & 255U) << (lane * 8);
+            }
+        }
+        high[element / 4] = hi;
+        if (levels == 2) low[element / 4] = lo;
+    }
+}
+
+#if K2RT_SHORT_RADIX
+static __device__ __attribute__((always_inline)) inline Encoding radix_parameters(unsigned bits) {
+    const unsigned status = bits > max_magnitude_bits ? activation_out_of_range : activation_ok;
+    const bool zeros = !bits || status != activation_ok;
+    const float high = zeros ? 1.0f : as_float(largest(bits, min_magnitude_bits));
+    const float low = zeros ? 1.0f : high * (1.0f / 256.0f);
+    return {high, low, 0.0f, 0.0f, 32512.0f / high, status};
+}
+
+static __device__ __attribute__((always_inline)) inline void radix_codes(
+        const float *values, unsigned count, float inverse, unsigned *high, unsigned *low) {
+    __local__ __attribute__((aligned(64))) float scaled[8], biased[8];
+    // The magnitude of the rounded value is at most 32512. Adding it to 1.5*2^23
+    // stays within the FP32 unit-spacing interval. Mantissa subtraction removes the bias.
+    for (unsigned element = 0; element < count; element += 8) {
+        _x256_svmul_ls(inverse, values + element, scaled);
+        _x256_svadd_ls(12582912.0f, scaled, biased);
+        for (unsigned group = 0; group < 2; ++group) {
+            unsigned hi = 0, lo = 0;
+            for (unsigned lane = 0; lane < 4; ++lane) {
+                int bits;
+                __builtin_memcpy(&bits, biased + group * 4 + lane, sizeof(bits));
+                const int fixed = bits - 0x4b400000;
+                const int upper = (fixed + 128) >> 8;
+                const int lower = fixed - upper * 256;
+                const int bounded = lower + (lower == -128);
+                hi |= (static_cast<unsigned>(upper) & 255U) << (lane * 8);
+                lo |= (static_cast<unsigned>(bounded) & 255U) << (lane * 8);
+            }
+            high[element / 4 + group] = hi;
+            low[element / 4 + group] = lo;
+        }
+    }
+}
+#endif
+}
+
+#ifndef K2RT_TUNE_HELPERS_ONLY
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const float *input, _global_ptr_ unsigned char *high, _global_ptr_ unsigned char *low,
+        _global_ptr_ ActivationMetadata *metadata, unsigned k, unsigned physical_m, unsigned levels) {
+    const unsigned worker = worker_id();
+    if (worker >= workers || k > short_k || !valid_encode(k, 1, physical_m, levels)) return;
+    __local__ __attribute__((aligned(64))) float values[short_k];
+    __local__ __attribute__((aligned(64))) unsigned high_codes[tile / 4], low_codes[tile / 4];
+    __local__ __attribute__((aligned(64))) unsigned zero_codes[zero_tile / 4];
+    const unsigned first = worker * tile;
+    if (first < k) {
+        GM2LM(input, values, k * sizeof(float));
+        const unsigned maximum = positive_peak(values, k);
+#if K2RT_SHORT_RADIX
+        const auto parameters = levels == 2 ? radix_parameters(maximum) : encoding(maximum, levels);
+#else
+        const auto parameters = encoding(maximum, levels);
+#endif
+        if (worker == 0) write_metadata(metadata, parameters);
+        const unsigned count = smallest(tile, k - first);
+        if (parameters.status == activation_ok) {
+#if K2RT_SHORT_RADIX
+            if (levels == 2) radix_codes(values + first, count, parameters.inverse_low, high_codes, low_codes);
+            else
+#endif
+                strict_codes(values + first, count, levels, parameters, high_codes, low_codes);
+        } else {
+            for (unsigned i = 0; i < count / 4; ++i) high_codes[i] = low_codes[i] = 0;
+        }
+        LM2GM(high_codes, high + first, count);
+        if (levels == 2) LM2GM(low_codes, low + first, count);
+    }
+    const unsigned padded = physical_m * k;
+    unsigned base = k + worker * zero_tile;
+    if (base >= padded) return;
+    const unsigned clear = smallest(zero_tile, padded - base);
+    for (unsigned word = 0; word < clear / 4; ++word) zero_codes[word] = 0;
+    for (; base < padded; base += workers * zero_tile) {
+        const unsigned count = smallest(zero_tile, padded - base);
+        LM2GM(zero_codes, high + base, count);
+        if (levels == 2) LM2GM(zero_codes, low + base, count);
+    }
+}
+#endif

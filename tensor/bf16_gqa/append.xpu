@@ -1,0 +1,29 @@
+#ifndef K2RT_HOST_TRANSPORT
+#include "xpu/kernel/cluster_header.h"
+#endif
+
+// Copy a single page-local append. Host validation must bind the three
+// disjoint, aligned views. Request: start slot, token count, page tokens,
+// query heads, KV heads, eleven reserved zero words. K and V are two planes
+// in both source and destination. One 128-lane BF16 head is 256 raw bytes.
+extern "C" __global__ __attribute__((aligned(4))) void k2rt_bf16_kv_append(
+    _global_ptr_ const unsigned *request,_global_ptr_ const unsigned *source,
+    _global_ptr_ unsigned *page) {
+    const unsigned cluster=cluster_id(),core=core_id();
+    if(cluster>=4 || core>=16 || core_num()!=16)return;
+    __local__ __attribute__((aligned(64))) unsigned args[16],head[64];
+    GM2LM(request,args,64);
+    const unsigned first=args[0], rows=args[1], slots=args[2], query=args[3], kv=args[4];
+    if(!slots || slots>256 || !rows || first>=slots || rows>slots-first ||
+       !((query==16 && kv==8) || (query==28 && kv==4)))return;
+    for(unsigned i=5;i<16;++i)if(args[i])return;
+
+    const unsigned work=rows*kv;
+    const unsigned offset=first*kv;
+    const unsigned plane_delta=(slots-rows)*kv;
+    for(unsigned item=cluster*16+core;item<2*work;item+=64) {
+        const unsigned dest=item+offset+(item>=work?plane_delta:0);
+        GM2LM(source+64*item,head,256);
+        LM2GM(head,page+64*dest,256);
+    }
+}

@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: MIT
+"""Add the opt-in single-PD row consumer to a disposable KV57 Whole tree."""
+from pathlib import Path
+src=Path('src/flash.inc')
+s=src.read_text()
+def change(a,b):
+    global s
+    if s.count(a)!=1:raise ValueError(a)
+    s=s.replace(a,b)
+change("struct FlashState {", """struct FlashState {
+    Kernel::Impl slots58,rows58,kq58,pv58;
+    std::unique_ptr<Buffer> pairs58;
+    size_t slices58=0,queries58=0,blocks58=0;""")
+change("if(whole57_groups)std::fprintf",'''if(slices58)std::fprintf(stderr,"K2RT_ROW58 pd=%d slices=%zu queries=%zu blocks=%zu\\n",id,slices58,queries58,blocks58);
+        if(whole57_groups)std::fprintf''')
+change("for(auto *s:{&visible57_scan,", "for(auto *s:{&slots58,&rows58,&kq58,&pv58,&visible57_scan,")
+change("for(auto *p:{s.visible57_partial.get(),","for(auto *p:{s.pairs58.get(),s.visible57_partial.get(),")
+change("    const bool whole=use57",'''    auto env58=[](const char *n,const char *v){const char *a=std::getenv(n);return a&&!std::strcmp(a,v);};
+    const bool row58=env58("K2RT_KL1_ROW58","1");
+    if(row58 && (id || use57 || defer || phase_mode || !p.has_mask ||
+       p.q.ne[3]!=1 || p.mask.ne[2]!=1 || p.mask.ne[3]!=1 || p.max_bias!=0 ||
+       p.mask.nb[0]!=(p.mask.type==InputType::f16?2:4) ||
+       ((uintptr_t(mask)|uintptr_t(p.mask.nb[1]))&3) || p.mask.nb[1]>(1<<20) ||
+       (p.q.ne[1]>128 && !large_pp_enabled()) ||
+       !env58("KUNLUN_FLASH_BLOCK","512") || !env58("KUNLUN_FLASH_QUERY_TILE","128") ||
+       !env58("KUNLUN_FLASH_KV_MAX","0") || !env58("KUNLUN_FLASH_DECODING","0") ||
+       !env58("KUNLUN_FLASH_PIPELINE","0") || !env58("KUNLUN_FLASH_TG_GROUP","0") ||
+       !env58("KUNLUN_FLASH_KQ","reuse1024") || !env58("KUNLUN_FLASH_PV","narrow") ||
+       !env58("KUNLUN_FLASH_ONLINE","ordered") || std::getenv("KUNLUN_FLASH_DECODING_PROFILE")))return false;
+    const bool whole=use57''')
+change('    native_reserve(s.peaks,id,1024);native_reserve(s.ranges,id,(size_t)((p.q.ne[1]+flash_query_tile()-1)/flash_query_tile())*p.q.ne[2]*p.q.ne[3]*32);',
+'''    native_reserve(s.peaks,id,row58?8192:1024);
+    native_reserve(s.ranges,id,(size_t)(row58?p.q.ne[1]:((p.q.ne[1]+flash_query_tile()-1)/flash_query_tile()))*p.q.ne[2]*p.q.ne[3]*32);''')
+change('    if(use57){\n        if(auto *batch=s.bulk57){','''    if(row58){
+        require(p.q.ne[1]<=128);
+        native_reserve(s.pairs58,id,((size_t(pk.ne[1])*4+255)/256)*256);
+        void *pairs=s.pairs58->data(),*peaks=s.peaks->data();
+        vmax=static_cast<char*>(peaks)+4096;
+        load_kernel(s.slots58,"kunlun-kv-max-slots58",id);
+        load_kernel(s.rows58,"kunlun-kv-max-rows58",id);
+        load_kernel(s.kq58,"kunlun-flash-kq-row58",id,true);
+        load_kernel(s.pv58,"kunlun-flash-pv-row58",id,true);
+        int hm=p.mask.type==InputType::f16;
+        native_launch(s.slots58,{native_arg(k),native_arg(v),native_arg(pairs),native_arg(pk.ne[1]),
+            native_arg(pk.ne[0]),native_arg(pk.ne[2]),native_arg(pk.nb[1]),native_arg(pk.nb[2]),
+            native_arg(pv.nb[1]),native_arg(pv.nb[2])},16);
+        native_launch(s.rows58,{native_arg(pairs),native_arg(mask),native_arg(peaks),native_arg(pk.ne[1]),
+            native_arg(p.q.ne[1]),native_arg(p.mask.nb[1]),native_arg(hm)},16);
+        stage("row58");
+    }else if(use57){
+        if(auto *batch=s.bulk57){''')
+change("rcfg.k=flash_query_tile();","rcfg.k=row58?1:flash_query_tile();")
+change("    if(!defer && flash_decode(", "    if(!row58 && !defer && flash_decode(")
+change("    load_kernel(*kq_program,profile?", "    if(row58)kq_program=&s.kq58;\n    else load_kernel(*kq_program,profile?")
+change("auto &pv_program=profile?s.profile_pv:(wide?s.pv_wide:s.pv);load_kernel(pv_program,",
+       "auto &pv_program=row58?s.pv58:(profile?s.profile_pv:(wide?s.pv_wide:s.pv));if(!row58)load_kernel(pv_program,")
+change("int kv_kg=!profile&&kq_optimized?", "int kv_kg=!row58&&!profile&&kq_optimized?")
+change("int kv_vg=!profile&&wide?", "int kv_vg=!row58&&!profile&&wide?")
+change("    if(!s.calls++||trace)",'''    if(row58){++s.slices58;s.queries58+=cfg.m;s.blocks58+=(cfg.s+cfg.block-1)/cfg.block;}
+    if(!s.calls++||trace)''')
+src.write_text(s)

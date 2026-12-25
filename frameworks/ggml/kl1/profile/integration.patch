@@ -1,0 +1,109 @@
+--- a/ggml/src/ggml-kunlun/ggml-kunlun.cpp
++++ b/ggml/src/ggml-kunlun/ggml-kunlun.cpp
+@@ -9,6 +9,7 @@
+ #include "ggml-backend-impl.h"
+ #include "ggml-impl.h"
+ #include <kunlun/k200.h>
++#include "k2rt_dense_q4.h"
+ #include <algorithm>
+ #include <array>
+ #include <atomic>
+@@ -121,6 +122,8 @@
+ };
+ bool pp_w8_neox_active[2] = {false, false};
+ 
++#include "k2rt-owner.inc"
++
+ struct backend_context {
+     ggml_kunlun_tp_profile tp_profile{};
+     ActivationShare activation;
+@@ -152,7 +155,7 @@
+     ggml_cgraph * m1_plan_graph = nullptr;
+     struct SingleM1GraphPlan * m1_plan_ptr = nullptr;
+     kunlun::NativeQ4Workspace native[2];
+-    kunlun::CommonQ4Workspace common[2];
++    K2Bridge common;
+     size_t i8_mm[2] = {}, q4_mm[2] = {};
+     bool native_logged[2] = {}, fallback_logged[2] = {};
+     void * split_x = nullptr;
+@@ -323,7 +326,9 @@
+ bool row_gate_pair(backend_context *,ggml_tensor *,ggml_tensor *,ggml_tensor *);
+ #include "q4-gate-up-pair.inc"
+ 
+-void launch_mv(backend_context * ctx, int id, void * y, const void * w, const void * x, int k, int n, int batch, int type, tensor_parts * packed = nullptr) {
++#include "k2rt-dispatch.inc"
++
++void launch_mv(backend_context * ctx, int id, void * y, const void * w, const void * x, int k, int n, int batch, int type, tensor_parts * packed = nullptr, const ggml_tensor * node = nullptr) {
+     if(packed&&packed->q6){
+         GGML_ASSERT(type==4&&packed->q6_weight[id]&&packed->q6_weight[id]->data()==w);
+         kunlun::q6_k_matmul(ctx->q6[id],id,y,*packed->q6_weight[id],x,batch);
+@@ -338,8 +343,14 @@
+ #ifdef K200_DIAGNOSTIC_HOOKS
+         auto mac_before=workspace.mac_statistics();
+ #endif
+-        if (!activation_matmul(ctx,id,y,*packed->common_weight[id],x,k,batch))
++        if (activation_matmul(ctx,id,y,*packed->common_weight[id],x,k,batch)) {
++            if (!id && ctx->common.handle) {
++                ++ctx->common.lease[batch > 1];
++                ctx->common.observe(k,n,batch,true);
++            }
++        } else if (!k2_project(ctx,id,node,packed,k,n,batch)) {
+             kunlun::common_q4_matmul(workspace,id,y,*packed->common_weight[id],x,batch);
++        }
+         auto after=workspace.statistics();
+         const char * phase=std::getenv("K200_PROFILE_PHASE");
+         auto & phase_counts=common_phase[id][phase?phase:"other"];
+@@ -385,7 +396,7 @@
+     auto * wb=buffer_of(w); auto * parts=(tensor_parts *)w->extra;
+     const int main=ctx->id, other=1-main;
+     if (!wb || !wb->type->split) {
+-        launch_mv(ctx,main,dst->data,w->data,x->data,k,n,batch,kernel_type(w->type),parts);
++        launch_mv(ctx,main,dst->data,w->data,x->data,k,n,batch,kernel_type(w->type),parts,dst);
+         check(kunlun::wait()); return;
+     }
+     GGML_ASSERT(parts && wb->type->id == main);
+@@ -900,6 +911,7 @@
+ 
+ ggml_backend_t init_backend(ggml_backend_dev_t dev, const char *) {
+     auto * ctx = new backend_context{}; ctx->id = ((device_context *)dev->context)->id;
++    ctx->common.configure(ctx->id);
+     ctx->activation.enabled=activation_share_enabled();
+ #ifdef K200_DIAGNOSTIC_HOOKS
+     const char * act_profile=std::getenv("KUNLUN_Q4_ACT_PROFILE");
+@@ -971,7 +983,12 @@
+         if (c->rms_mul_queued) {
+             std::fprintf(stderr, "KUNLUN RMSNorm-Mul queue PD%d: calls=%zu\n", c->id, c->rms_mul_queued);
+         }
+-        single_m1_destroy(c); delete c; delete b;
++        single_m1_destroy(c);
++        if (c->common.handle) {
++            activation_clear(c);
++            c->common.finish(c->activation);
++        }
++        delete c; delete b;
+     };
+     iface.graph_compute = [](ggml_backend_t b, ggml_cgraph * graph) {
+         std::lock_guard<std::recursive_mutex> lock(runtime_mutex);
+@@ -982,6 +999,7 @@
+         if (single_pp_try_execute(c, graph, pp_start_node)) {
+             if (pp_start_node >= ggml_graph_n_nodes(graph)) return GGML_STATUS_SUCCESS;
+         }
++        c->common.begin();
+         ActivationGraphScope activation_scope(c,graph);
+         GateUpGraphScope pair_scope(c,graph);
+         const bool fuse_rms_mul = single_rms_mul_enabled();
+--- a/ggml/src/ggml-kunlun/CMakeLists.txt
++++ b/ggml/src/ggml-kunlun/CMakeLists.txt
+@@ -10,6 +10,12 @@
+ endif()
+ ggml_add_backend_library(ggml-kunlun ggml-kunlun.cpp)
+ target_link_libraries(ggml-kunlun PRIVATE KunlunK200::kunlunk200)
++if(NOT K2RT_ROOT OR NOT K2RT_NATIVE_DIR)
++    message(FATAL_ERROR "Set K2RT_ROOT and K2RT_NATIVE_DIR for the Q4 provider")
++endif()
++target_include_directories(ggml-kunlun PRIVATE "${K2RT_ROOT}/include" "${K2RT_ROOT}/runtime/dense_q4")
++target_link_directories(ggml-kunlun PRIVATE "${K2RT_NATIVE_DIR}")
++target_link_libraries(ggml-kunlun PRIVATE k2rt_dense_q4)
+ 
+ option(GGML_KUNLUN_TP_TESTS "Build the opt-in Kunlun Tensor Parallel foundation test" OFF)
+ if(GGML_KUNLUN_TP_TESTS)

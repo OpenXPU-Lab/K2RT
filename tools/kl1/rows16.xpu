@@ -1,0 +1,35 @@
+// Sixteen logical workers write complete, disjoint 64-byte output lines.
+// The launch geometry is 4 clusters x 16 cores. Four cores per cluster work.
+#ifndef K2RT_HOST_TRANSPORT
+#include "xpu/kernel/cluster_header.h"
+#endif
+#if STAGE == 1
+#define ENTRY k2rt_rows16_q1
+#define PROJECT rows16_project1
+constexpr unsigned X = 16, W = 80, WEIGHT_WORDS = 64;
+#elif STAGE == 2
+#define ENTRY k2rt_rows16_q2
+#define PROJECT rows16_project2
+constexpr unsigned X = 256, W = 32, WEIGHT_WORDS = 32;
+#else
+#error "unknown projection"
+#endif
+extern "C" __device__ void PROJECT(unsigned *, unsigned *, unsigned *);
+extern "C" __global__ void ENTRY(_global_ptr_ const unsigned *input,
+                                 _global_ptr_ const unsigned *weights,
+                                 _global_ptr_ unsigned *output) {
+    static_assert(sizeof(unsigned)==4,"word size");
+    const unsigned cl=cluster_id(), core=core_id();
+    if (cl>=4 || core>=4 || core_num()!=16) return;
+    const unsigned worker=4*cl+core;
+    __local__ __attribute__((aligned(64))) unsigned x[X], w[W], y[16];
+    GM2LM(input,x,sizeof(x));
+    GM2LM(weights+worker*WEIGHT_WORDS,w,WEIGHT_WORDS*4);
+#if STAGE == 1
+    GM2LM(weights+1024,w+64,64);
+    w[64]=w[64+worker];
+#endif
+    for (unsigned i=0;i<16;i++) y[i]=0;
+    PROJECT(x,w,y);
+    LM2GM(y,output+16*worker,sizeof(y));
+}

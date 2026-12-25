@@ -1,0 +1,37 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "common.h"
+
+using namespace rows12;
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *x, _global_ptr_ unsigned *y,
+        unsigned rows, unsigned first, unsigned count, unsigned n, unsigned step) {
+    const unsigned lane = worker();
+    if (rows < 1 || rows > 32 || first >= rows || count < 1 || count > rows-first || n < 1 || n > 128 ||
+        step < 1 || step > 32 || first+(count-1U)*step >= rows || lane >= count) return;
+    const unsigned cells = (count*n+15U)&~15U;
+    if (!aperture(x,rows*stride*4U) || !aperture(y,cells*4U)) return;
+    ROWS_LOCAL unsigned input[stride], chunk[16];
+    if ((n&15U) == 0) {
+        GM2LM(x+(first+lane*step)*stride,input,n*4U);
+        LM2GM(input,y+lane*n,n*4U);
+        return;
+    }
+    if (lane != 0) return;
+    unsigned used = 0, written = 0;
+    for (unsigned r = 0; r < count; ++r) {
+        GM2LM(x+(first+r*step)*stride,input,((n+15U)&~15U)*4U);
+        for (unsigned i = 0; i < n; ++i) {
+            chunk[used++] = input[i];
+            if (used == 16) {
+                LM2GM(chunk,y+written,64);
+                written += 16;
+                used = 0;
+            }
+        }
+    }
+    if (used) {
+        for (unsigned i = used; i < 16; ++i) chunk[i] = 0;
+        LM2GM(chunk,y+written,64);
+    }
+}

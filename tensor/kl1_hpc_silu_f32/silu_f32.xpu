@@ -1,0 +1,154 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "../kl1_rows12/common.h"
+
+namespace {
+constexpr unsigned sign = 0x80000000U, abs_mask = 0x7fffffffU, frac = 0x007fffffU;
+constexpr unsigned hidden = 0x00800000U, inf = 0x7f800000U, qnan = 0x7fc00000U, tile = 192;
+
+ROWS_INLINE bool apart(unsigned long long a, unsigned long long b, unsigned bytes) {
+    if ((a >> 32) != (b >> 32)) return true;
+    const unsigned i = static_cast<unsigned>(a), j = static_cast<unsigned>(b);
+    return i < j ? j-i >= bytes : i-j >= bytes;
+}
+
+// A positive normal float times an integer power of two. The explicit
+// significand path handles the only inexact edge: gradual underflow.
+ROWS_INLINE unsigned scale_down(float input, unsigned shift) {
+    const unsigned bits = rows12::word(input);
+    const int e = static_cast<int>(bits >> 23) - static_cast<int>(shift);
+    if (e > 0) return (static_cast<unsigned>(e) << 23) | (bits & frac);
+    const unsigned right = static_cast<unsigned>(1-e);
+    if (right > 24U) return 0U;
+    const unsigned mantissa = (bits & frac) | hidden;
+    const unsigned value = mantissa >> right;
+    const unsigned middle = 1U << (right-1U);
+    const unsigned remainder = mantissa & ((middle << 1U)-1U);
+    return value + (remainder > middle || (remainder == middle && (value & 1U)));
+}
+
+ROWS_INLINE float reciprocal(float normal) {
+    if (normal == 1.0f) return 1.0f;
+    float est = rows12::value(0x7ef311c3U - rows12::word(normal));
+    for (unsigned i = 0; i < 4U; ++i) est = est*(2.0f-normal*est);
+    return est;
+}
+
+ROWS_INLINE unsigned silu(unsigned gate) {
+    const unsigned mag = gate & abs_mask, s = gate & sign;
+    if (mag > inf) return qnan;
+    if (mag == inf) return s ? sign : inf;
+    if (mag < 0x01000000U) {
+        // These inputs are integer multiples of the smallest subnormal.
+        // On a half-way division by two the positive SiLU correction puts
+        // positive g above, and the magnitude of negative g below, the tie.
+        return s | ((mag >> 1) + (!s && (mag & 1U)));
+    }
+    if (mag <= 0x33000000U) return gate-0x00800000U;   // |g| <= 2^-25, exact g/2.
+    if (!s && mag >= 0x41a00000U) return gate;        // g >= 20, rounds to g.
+    if (s && mag >= 0x42e00000U) return sign;         // g <= -112, rounds to -0.
+
+    const float distance = rows12::value(mag), magic = 12582912.0f;
+    const float rounded = magic + distance*1.4426950408889634f;
+    const float n = rounded-magic;
+    const float r = (n*0.693145751953125f-distance) + n*1.428606765330187e-6f;
+    float poly = 1.0f/40320.0f;
+    poly = poly*r + 1.0f/5040.0f;
+    poly = poly*r + 1.0f/720.0f;
+    poly = poly*r + 1.0f/120.0f;
+    poly = poly*r + 1.0f/24.0f;
+    poly = poly*r + 1.0f/6.0f;
+    poly = poly*r + 0.5f;
+    poly = poly*r + 1.0f;
+    poly = poly*r + 1.0f;
+    const unsigned power = rows12::word(rounded) & 255U;
+    const float exp = power < 26U ? rows12::value(scale_down(poly,power)) : 0.0f;
+    const float inv = reciprocal(1.0f+exp);
+    if (!s) return rows12::word(distance*inv);
+    return s | scale_down((distance*poly)*inv,power);
+}
+
+ROWS_INLINE unsigned round_wide(unsigned hi, unsigned lo, unsigned shift) {
+    if (shift > 48U) return 0U;
+    unsigned value, guard, sticky;
+    if (shift < 32U) {
+        value = (lo >> shift) | (hi << (32U-shift));
+        const unsigned one = 1U << (shift-1U);
+        guard = (lo & one) != 0;
+        sticky = (lo & (one-1U)) != 0;
+    } else if (shift == 32U) {
+        value = hi;
+        guard = lo >> 31;
+        sticky = (lo & abs_mask) != 0;
+    } else {
+        const unsigned n = shift-32U, one = 1U << (n-1U);
+        value = hi >> n;
+        guard = (hi & one) != 0;
+        sticky = (hi & (one-1U)) || lo;
+    }
+    return value + (guard && (sticky || (value & 1U)));
+}
+
+ROWS_INLINE unsigned mantissa(unsigned mag, int &exponent) {
+    const unsigned e = mag >> 23;
+    exponent = e ? static_cast<int>(e)-127 : -126;
+    unsigned v = (mag & frac) | (e ? hidden : 0U);
+    while (v < hidden) {
+        v <<= 1;
+        --exponent;
+    }
+    return v;
+}
+
+ROWS_INLINE unsigned multiply(unsigned left, unsigned right) {
+    const unsigned a = left & abs_mask, b = right & abs_mask, s = (left ^ right) & sign;
+    if (a > inf || b > inf) return qnan;
+    if (a == inf || b == inf) return (a && b) ? s | inf : qnan;
+    if (!a || !b) return s;
+    const unsigned ae = a >> 23, be = b >> 23, sum = ae+be;
+    // Actual operands and product stay normal in this interval.
+    if (ae && be && sum >= 128U && sum <= 380U)
+        return rows12::word(rows12::value(left)*rows12::value(right));
+
+    int ea, eb;
+    const unsigned am = mantissa(a,ea), bm = mantissa(b,eb);
+    const unsigned al = am & 65535U, ah = am >> 16, bl = bm & 65535U, bh = bm >> 16;
+    const unsigned base = al*bl, cross = al*bh+ah*bl;
+    const unsigned lo = base + (cross << 16);
+    const unsigned hi = ah*bh + (cross >> 16) + (lo < base);
+    const bool carry = (hi & 32768U) != 0;
+    int e = ea + eb + carry;
+    if (e > 127) return s | inf;
+    const unsigned shift = 23U + carry;
+    if (e < -126) return s | round_wide(hi,lo,shift+static_cast<unsigned>(-126-e));
+    unsigned value = round_wide(hi,lo,shift);
+    if (value == 0x01000000U) {
+        value >>= 1;
+        ++e;
+    }
+    if (e > 127) return s | inf;
+    return s | (static_cast<unsigned>(e+127) << 23) | (value & frac);
+}
+}  // namespace
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *gate, _global_ptr_ const unsigned *up, _global_ptr_ unsigned *out,
+        unsigned m, unsigned i) {
+    const unsigned worker = rows12::worker();
+    if (worker >= 64U || (m != 1U && m != 4U && m != 8U) ||
+        (i != 6912U && i != 9472U && i != 13824U && i != 18944U)) return;
+    const unsigned n = m*i, bytes = 4U*n;
+    if (worker*tile >= n) return;
+    const auto a = reinterpret_cast<unsigned long long>(gate);
+    const auto b = reinterpret_cast<unsigned long long>(up);
+    const auto c = reinterpret_cast<unsigned long long>(out);
+    if (!rows12::aperture(gate,bytes) || !rows12::aperture(up,bytes) || !rows12::aperture(out,bytes) ||
+        !apart(a,b,bytes) || !apart(a,c,bytes) || !apart(b,c,bytes)) return;
+    ROWS_LOCAL unsigned g[tile], u[tile];
+    for (unsigned first = worker*tile; first < n; first += 64U*tile) {
+        const unsigned left = n-first, count = left < tile ? left : tile;
+        GM2LM(gate+first,g,count*4U);
+        GM2LM(up+first,u,count*4U);
+        for (unsigned j = 0; j < count; ++j) g[j] = multiply(silu(g[j]),u[j]);
+        LM2GM(g,out+first,count*4U);
+    }
+}

@@ -1,0 +1,21 @@
+// Arithmetic is supplied by the LLVM lowering. One 32-row slab per call.
+#include "xpu/kernel/cluster_header.h"
+extern "C" __device__ void project(unsigned *, unsigned *, unsigned *);
+extern "C" __global__ __attribute__((aligned(4))) void k2rt_packed(
+        _global_ptr_ const unsigned *input, _global_ptr_ const unsigned *weights,
+        _global_ptr_ unsigned *output) {
+    static_assert(sizeof(unsigned)==4 && TILE_GROUPS%8==0, "word or tile");
+    const unsigned cl=cluster_id(), core=core_id();
+    if (cl>=4 || core>=8 || core_num()!=16) return;
+    const unsigned row=8*cl+core;
+    __local__ __attribute__((aligned(64))) unsigned x[TILE_GROUPS*32], w[DMA_WORDS], y[16];
+    for (unsigned j=0;j<16;++j) y[j]=0;
+    #pragma clang loop unroll(disable)
+    for (unsigned tile=0;tile<TILES;++tile) {
+        const unsigned word=(row*TILES+tile)*TILE_GROUPS*BLOCK_WORDS;
+        GM2LM(input+tile*TILE_GROUPS*32,x,sizeof(x));
+        GM2LM(weights+(word&~15u),w,sizeof(w));
+        project(x,w+(word&15u),y);
+    }
+    LM2GM(y,output+row*16,sizeof(y));
+}

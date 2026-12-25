@@ -1,0 +1,245 @@
+--- a/ggml/src/ggml-kunlun/ggml-kunlun.cpp
++++ b/ggml/src/ggml-kunlun/ggml-kunlun.cpp
+@@ -9,6 +9,7 @@
+ #include "ggml-backend-impl.h"
+ #include "ggml-impl.h"
+ #include <kunlun/k200.h>
++#include <new>
+ #include "k2rt_dense_q4.h"
+ #include <algorithm>
+ #include <array>
+@@ -85,7 +86,8 @@
+ using kunlun::peer;
+ using kernel = kunlun::Kernel;
+ struct device_context { int id; std::string name; };
+-struct type_context { int id; bool split; double fraction; std::string name; };
++struct K2Bridge;
++struct type_context { int id; bool split; double fraction; std::string name; K2Bridge * scratch = nullptr; };
+ struct tensor_parts {
+     void * ptr[2] = {};
+     size_t bytes[2] = {}, physical[2] = {};
+@@ -101,6 +103,7 @@
+     size_t size;
+     std::vector<std::unique_ptr<tensor_parts>> tensors;
+     std::vector<std::unique_ptr<kunlun::KVMaxCache>> kv_maxima;
++    k2rt_dense_root_v1 scratch_root{};
+ };
+ struct ActivationShare {
+     bool enabled=false,use=false;
+@@ -294,6 +297,27 @@
+ ggml_backend_buffer_t alloc_buffer(ggml_backend_buffer_type_t bt, size_t size) {
+     std::lock_guard<std::recursive_mutex> lock(runtime_mutex);
+     auto * tc = (type_context *)bt->context;
++    if (tc->scratch) {
++        auto & bridge = *tc->scratch;
++        if (bridge.scratch.error) return nullptr;
++        auto ctx = std::unique_ptr<buffer_context>(new (std::nothrow) buffer_context{tc,nullptr,size,{},{}});
++        if (!ctx) {
++            bridge.scratch.fail("buffer-metadata",K2RT_NOMEM);
++            return nullptr;
++        }
++        kunlun::select(0);
++        bridge.ensure();
++        if (!bridge.scratch.take(bridge.handle,size,ctx->scratch_root,ctx->base)) return nullptr;
++        try {
++            auto * buffer = ggml_backend_buffer_init(bt,buffer_iface,ctx.get(),size);
++            ctx.release();
++            return buffer;
++        } catch (...) {
++            bridge.scratch.fail("buffer-wrapper",K2RT_NOMEM);
++            bridge.scratch.release(bridge.handle,ctx->scratch_root);
++            return nullptr;
++        }
++    }
+     void * base = tc->split ? mmap(nullptr, std::max<size_t>(size, 1), PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0) : allocate(tc->id, size);
+     if (!base || base == MAP_FAILED) return nullptr;
+     auto * ctx = new buffer_context{tc, base, size, {}, {}};
+@@ -1141,7 +1165,14 @@
+         buffer_iface.free_buffer = [](ggml_backend_buffer_t b) {
+             std::lock_guard<std::recursive_mutex> lock(runtime_mutex);
+             auto * c = (buffer_context *)b->context;
+-            if (c->type->split) {
++            if (c->type->scratch) {
++                auto & bridge = *c->type->scratch;
++                GGML_ASSERT(c->scratch_root.id && bridge.thread == std::this_thread::get_id());
++                c->kv_maxima.clear();
++                c->tensors.clear();
++                kunlun::select(0);
++                bridge.scratch.release(bridge.handle,c->scratch_root);
++            } else if (c->type->split) {
+                 for (auto & p : c->tensors) for (int d=0;d<2;++d) { p->q6_weight[d].reset();p->common_weight[d].reset();release(d,p->ptr[d],p->physical[d]); }
+                 munmap(c->base,std::max<size_t>(c->size,1));
+             } else { c->tensors.clear();release(c->type->id,c->base,c->size); }
+@@ -1208,6 +1239,21 @@
+         reg.iface.get_device_count=[](ggml_backend_reg_t) -> size_t { int n=0; return kunlun::device_count(&n)==0 ? std::min(n,2) : 0; };
+         reg.iface.get_device=[](ggml_backend_reg_t, size_t i) { GGML_ASSERT(i<2); return &devices[i]; };
+         reg.iface.get_proc_address=[](ggml_backend_reg_t, const char * name) -> void * {
++            if (!std::strcmp(name,"ggml_backend_kunlun_sched_scratch_type")) {
++                static auto scratch_type = +[](ggml_backend_t backend, ggml_backend_buffer_type_t base) -> ggml_backend_buffer_type_t {
++                    if (!backend || base != &normal_types[0] || backend->device != &devices[0]) return nullptr;
++                    auto & bridge = static_cast<backend_context *>(backend->context)->common;
++                    if (!bridge.scratch.capacity) return nullptr;
++                    auto & scratch = bridge.scratch;
++                    if (!scratch.buft.context) {
++                        scratch.type = {0,false,1.0,"KUNLUN0_K2RT_SCRATCH",&bridge};
++                        scratch.buft = *base;
++                        scratch.buft.context = &scratch.type;
++                    }
++                    return &scratch.buft;
++                };
++                return (void *)scratch_type;
++            }
+             if (!std::strcmp(name,"ggml_backend_split_buffer_type")) return (void *)split_type;
+             if (!std::strcmp(name,"ggml_backend_comm_init")) return (void *)tp_comm_init;
+             if (!std::strcmp(name,"ggml_backend_comm_free")) return (void *)tp_comm_free;
+--- a/ggml/src/ggml-kunlun/k2rt-owner.inc
++++ b/ggml/src/ggml-kunlun/k2rt-owner.inc
+@@ -1,7 +1,10 @@
+ // SPDX-License-Identifier: Apache-2.0
+ // Include in ggml-kunlun.cpp after the buffer and activation declarations.
+ // No process-global workspace. Each backend retains its normal disabled mode.
++#include "k2rt-scratch.inc"
++
+ struct K2Bridge {
++    K2Scratch scratch;
+     kunlun::CommonQ4Workspace original[2];
+     kunlun::CommonQ4Workspace * shared = nullptr;
+     k2rt_dense_q4_api_v11 api{};
+@@ -27,7 +30,12 @@
+     }
+     void configure(int pd) {
+         const char * enabled = std::getenv("K2RT_KL1_GRAPH");
+-        if (pd || !enabled || !std::strcmp(enabled, "0")) return;
++        if (pd) return;
++        scratch.capacity = K2Scratch::requested_capacity();
++        if (!enabled || !std::strcmp(enabled, "0")) {
++            GGML_ASSERT(!scratch.capacity);
++            return;
++        }
+         GGML_ASSERT(!std::strcmp(enabled, "1"));
+         const char * value = std::getenv("K2RT_KL1_PCI");
+         GGML_ASSERT(value && *value && std::strlen(value) <= 10);
+@@ -42,14 +50,22 @@
+         GGML_ASSERT(written == sizeof(api) && api.base.major == 1 && api.base.minor == 1 &&
+                     api.base.bytes == sizeof(api) && api.open_device && api.run_device &&
+                     api.borrow_workspace && api.base.close && api.base.stats);
++        if (scratch.capacity) {
++            const k2rt_request scratch_req{1,2,2,0,sizeof(scratch.api)};
++            require(k2rt_dense_q4_get_api(&scratch_req,&scratch.api,&written),"scratch-api");
++            GGML_ASSERT(written == sizeof(scratch.api) && scratch.api.base.base.minor == 2 &&
++                        scratch.api.root_plan && scratch.api.root_acquire && scratch.api.root_view &&
++                        scratch.api.root_retire && scratch.api.root_fence && scratch.api.root_stats);
++        }
+         requested = true;
+     }
+-    void begin() {
+-        if (!requested) return;
++    void ensure() {
++        GGML_ASSERT(requested);
+         if (!handle) {
+             kunlun::select(0);
+             k2rt_dense_config_v1 config{};
+             config.expected_pci = pci;
++            config.arena_bytes = scratch.capacity;
+             auto rc = api.open_device(&config,&handle);
+             if (rc && handle) require(api.base.close(&handle),"open-cleanup");
+             require(rc,"open-device");
+@@ -60,6 +76,11 @@
+             thread = std::this_thread::get_id();
+         }
+         GGML_ASSERT(thread == std::this_thread::get_id());
++    }
++    void begin() {
++        if (!requested) return;
++        ensure();
++        require(scratch.error,"scratch-before-graph");
+         ++graphs;
+     }
+     void finish(const ActivationShare & activation) {
+@@ -68,11 +89,20 @@
+         kunlun::select(0);
+         k2rt_dense_stats_v1 stats{};
+         require(api.base.stats(handle,&stats),"stats");
+-        GGML_ASSERT(stats.submissions == ordinary[0] + ordinary[1] && !stats.failed &&
+-                    !stats.inputs && !stats.readbacks && !stats.weight_uploads && !stats.arena_backings);
++        GGML_ASSERT(stats.submissions == ordinary[0] + ordinary[1] &&
++                    !stats.inputs && !stats.readbacks && !stats.weight_uploads);
++        if (!scratch.capacity) GGML_ASSERT(!stats.failed && !stats.arena_backings);
+         const auto calls = shared->statistics().calls;
++        const auto roots = scratch.capacity ? scratch.drain(handle) : k2rt_dense_root_stats_v1{};
+         shared = nullptr;
+-        require(api.base.close(&handle),"retire");
++        const int status = api.base.close(&handle);
++        if (scratch.capacity) {
++            scratch.receipt(roots,stats,status,handle != nullptr);
++            GGML_ASSERT(stats.arena_backings == 1 && stats.arena_bytes == scratch.capacity);
++            require(scratch.error,"scratch-drain");
++            GGML_ASSERT(!roots.retained_unpublished_bytes);
++        }
++        require(status,"retire");
+         GGML_ASSERT(!handle);
+         std::fprintf(stderr, "K2RT_GRAPH56 graphs=%zu ordinary_pp=%zu ordinary_m1=%zu "
+                 "prepared_pp=%zu prepared_m1=%zu bypass=%zu workspace_calls=%zu "
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -596,6 +596,7 @@
+         }
+     }
+     ggml_opt_free(opt_ctx);
++    sched.reset();
+ }
+ 
+ void llama_context::resolve_fused_ops(const llama_memory_context_i * mctx, uint32_t n_seqs) {
+@@ -707,8 +708,31 @@
+ }
+ 
+ void llama_context::sched_new(size_t max_nodes, bool parallel) {
++    auto * schedule_types = backend_buft.data();
++    std::vector<ggml_backend_buffer_type_t> scratch_types;
++    const char * scratch = std::getenv("K2RT_KL1_SCRATCH_MIB");
++    if (scratch && strcmp(scratch,"0") != 0) {
++        scratch_types = backend_buft;
++        size_t enabled = 0;
++        for (size_t i = 0; i < backend_ptrs.size(); ++i) {
++            const auto device = ggml_backend_get_device(backend_ptrs[i]);
++            const auto registry = device ? ggml_backend_dev_backend_reg(device) : nullptr;
++            if (!registry) continue;
++            using scratch_select = ggml_backend_buffer_type_t (*)(ggml_backend_t, ggml_backend_buffer_type_t);
++            const auto select = reinterpret_cast<scratch_select>(ggml_backend_reg_get_proc_address(
++                    registry,"ggml_backend_kunlun_sched_scratch_type"));
++            if (select) {
++                if (auto * type = select(backend_ptrs[i],scratch_types[i])) {
++                    scratch_types[i] = type;
++                    ++enabled;
++                }
++            }
++        }
++        if (enabled != 1) throw std::runtime_error("K2RT scheduler scratch requires one normal Kunlun PD0 backend");
++        schedule_types = scratch_types.data();
++    }
+     sched.reset(ggml_backend_sched_new(
+-            backend_ptrs.data(), backend_buft.data(), backend_ptrs.size(), max_nodes, parallel, cparams.op_offload));
++            backend_ptrs.data(), schedule_types, backend_ptrs.size(), max_nodes, parallel, cparams.op_offload));
+ 
+     ggml_backend_sched_set_copy_callback(sched.get(), sched_copy_experts, this);
+     ggml_backend_sched_set_realloc_callback(sched.get(), sched_graph_realloc, this);
+--- a/src/llama-context.h
++++ b/src/llama-context.h
+@@ -365,8 +365,6 @@
+ 
+     std::vector<swap_info> output_swaps;
+ 
+-    ggml_backend_sched_ptr sched;
+-
+     bool sched_need_reserve = true;
+ 
+     // whether the reserve graph has a logits tensor, set in sched_reserve()
+@@ -395,6 +393,8 @@
+ 
+     ggml_backend_t backend_cpu = nullptr;
+     std::vector<ggml_backend_ptr> backends;
++    // The scheduler owns scratch roots leased from a backend context.
++    ggml_backend_sched_ptr sched;
+ 
+     // training
+     ggml_opt_context_t opt_ctx = nullptr;

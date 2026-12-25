@@ -1,0 +1,82 @@
+// Dense row-major packed signed INT8 W and X. Each little-endian word holds
+// four values. Write one exact signed INT32 dot product per weight row.
+#ifndef K2RT_HOST_TRANSPORT
+#include "xpu/kernel/cluster_header.h"
+#endif
+#include "shape.h"
+
+#if SLOTS != 1 && SLOTS != 2
+#error "Select the single or double weight tile storage"
+#endif
+#ifndef SPLIT
+#define SPLIT 0
+#endif
+#if SPLIT != 0 && (SPLIT != 1 || SLOTS != 2)
+#error "Split issue requires two weight tile slots"
+#endif
+
+static __device__ __attribute__((always_inline)) inline int s8(unsigned byte) {
+    const unsigned value = byte & 255u;
+    return static_cast<int>(value) - static_cast<int>((value & 128u) << 1);
+}
+
+static __device__ __attribute__((always_inline)) inline int dot_tile(const unsigned *w, const unsigned *x) {
+    int sum0 = 0, sum1 = 0, sum2 = 0, sum3 = 0;
+    for (unsigned k = 0; k < words_per_tile; ++k) {
+        const unsigned a = w[k], b = x[k];
+        sum0 += s8(a) * s8(b);
+        sum1 += s8(a >> 8) * s8(b >> 8);
+        sum2 += s8(a >> 16) * s8(b >> 16);
+        sum3 += s8(a >> 24) * s8(b >> 24);
+    }
+    return (sum0 + sum1) + (sum2 + sum3);
+}
+
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned *weights,
+        _global_ptr_ const unsigned *vector,
+        _global_ptr_ int *output) {
+    static_assert(sizeof(unsigned) == 4 && sizeof(int) == 4, "32-bit word and accumulator");
+    static_assert(words_per_row == 2 * words_per_tile, "two full tiles per row");
+    static_assert(rows % (rows_per_write * active_workers) == 0, "no partial output group");
+    const unsigned cluster = cluster_id(), core = core_id();
+    if (cluster >= 4 || core >= 4 || core_num() != 16) return;
+    const unsigned worker = 4 * cluster + core;
+
+    __local__ __attribute__((aligned(64))) unsigned x[words_per_row];
+    __local__ __attribute__((aligned(64))) unsigned first[words_per_tile];
+#if SLOTS == 2
+    __local__ __attribute__((aligned(64))) unsigned second[words_per_tile];
+#endif
+    __local__ __attribute__((aligned(64))) int y[rows_per_write];
+    GM2LM(vector, x, sizeof(x));
+    for (unsigned base = worker * rows_per_write; base < rows;
+         base += active_workers * rows_per_write) {
+        for (unsigned j = 0; j < rows_per_write; ++j) {
+            const unsigned row_offset = (base + j) * words_per_row;
+            GM2LM(weights + row_offset, first, sizeof(first));
+#if SPLIT
+            _global_ptr_ const unsigned *next = weights + row_offset + words_per_tile;
+            // The xpu1 async helper sends only lowptr(src), unlike GM2LM.
+            // Keep this high address unchanged until the sole request fences.
+            cfg_haddr(highptr(next));
+            GM2LM_ASYNC(next, second, sizeof(second));
+            const int first_sum = dot_tile(first, x);
+            // Carry the independent dot result to the scheduling boundary
+            // and keep the second tile's loads behind the completion fence.
+            asm volatile("" :: "r"(first_sum) : "memory");
+            mfence();
+            asm volatile("" ::: "memory");
+            y[j] = first_sum + dot_tile(second, x + words_per_tile);
+#elif SLOTS == 2
+            GM2LM(weights + row_offset + words_per_tile, second, sizeof(second));
+            y[j] = dot_tile(first, x) + dot_tile(second, x + words_per_tile);
+#else
+            const int first_sum = dot_tile(first, x);
+            GM2LM(weights + row_offset + words_per_tile, first, sizeof(first));
+            y[j] = first_sum + dot_tile(first, x + words_per_tile);
+#endif
+        }
+        LM2GM(y, output + base, sizeof(y));
+    }
+}

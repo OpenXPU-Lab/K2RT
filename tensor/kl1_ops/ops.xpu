@@ -1,0 +1,312 @@
+// The XTDK entry and CPU replay compile the same scalar body.
+#ifndef K2RT_V03_HOST
+#include "xpu/kernel/cluster_header.h"
+#define K2RT_OP(name) extern "C" __global__ __attribute__((aligned(4))) void ENTRY
+#else
+#define K2RT_OP(name) static void work_##name
+#endif
+#include "contract.h"
+
+using namespace k2rt_ops;
+static_assert(sizeof(unsigned) == 4 && sizeof(float) == 4, "32-bit words");
+#define K2RT_INLINE static __device__ __attribute__((always_inline)) inline
+#define K2RT_LOCAL __local__ __attribute__((aligned(64)))
+
+K2RT_INLINE unsigned worker_index() {
+    const unsigned cluster = cluster_id(), core = core_id();
+    return cluster < 4 && core < 4 && core_num() == worker_count
+           ? 4 * cluster + core : worker_count;
+}
+
+K2RT_INLINE bool valid_shape(unsigned tokens, unsigned past = 0) {
+    return tokens && tokens <= max_tokens && past <= max_context - tokens;
+}
+
+K2RT_INLINE unsigned float_bits(float input) {
+    unsigned result;
+    __builtin_memcpy(&result, &input, sizeof(result));
+    return result;
+}
+
+K2RT_INLINE float bits_float(unsigned input) {
+    float result;
+    __builtin_memcpy(&result, &input, sizeof(result));
+    return result;
+}
+
+// exp(-distance), for nonnegative distance. The split ln(2) constants keep
+// the range reduction accurate in FP32. At 87 the discarded mass is tiny.
+#if OP == 2 || OP == 3 || OP == 8 || defined(K2RT_V03_HOST)
+K2RT_INLINE float decay(float distance) {
+    if (distance >= 87.0f) return 0.0f;
+    const float rounded = 12582912.0f + distance * 1.4426950408889634f;
+    const float n = rounded - 12582912.0f;
+    const float x = (n * 0.693145751953125f - distance) + n * 1.428606765330187e-6f;
+    float t = 1.f / 40320;
+    t = t * x + 1.f / 5040;
+    t = t * x + 1.f / 720;
+    t = t * x + 1.f / 120;
+    t = t * x + 1.f / 24;
+    t = t * x + 1.f / 6;
+    t = t * x + 0.5f;
+    t = t * x + 1.f;
+    t = t * x + 1.f;
+    return t * bits_float(0x3f800000u - ((float_bits(rounded) & 255u) << 23));
+}
+
+K2RT_INLINE float reciprocal(float normal) {
+    float estimate = bits_float(0x7ef311c3u - float_bits(normal));
+    for (unsigned i = 0; i < 4; ++i) estimate *= 2.0f - normal * estimate;
+    return estimate;
+}
+#endif
+
+#if OP == 1 || defined(K2RT_V03_HOST)
+K2RT_OP(rms)(_global_ptr_ const float *input, _global_ptr_ const float *weight,
+             _global_ptr_ float *output, unsigned tokens) {
+    const unsigned worker = worker_index();
+    if (worker == worker_count || !valid_shape(tokens)) return;
+    constexpr unsigned tile = 128;
+    K2RT_LOCAL float x[tile], w[tile];
+    for (unsigned row = worker; row < tokens; row += worker_count) {
+        float sum0 = 0.0f, sum1 = 0.0f, sum2 = 0.0f, sum3 = 0.0f;
+        for (unsigned col = 0; col < hidden; col += tile) {
+            GM2LM(input + row * hidden + col, x, sizeof(x));
+            for (unsigned i = 0; i < tile; i += 4) {
+                sum0 += x[i] * x[i];
+                sum1 += x[i + 1] * x[i + 1];
+                sum2 += x[i + 2] * x[i + 2];
+                sum3 += x[i + 3] * x[i + 3];
+            }
+        }
+        const float mean_square = ((sum0 + sum1) + (sum2 + sum3)) * (1.0f / hidden);
+        const float safe = mean_square + rms_epsilon;
+        float inverse = bits_float(0x5f3759dfu - (float_bits(safe) >> 1));
+        for (unsigned step = 0; step < 4; ++step) {
+            inverse *= 1.5f - (0.5f * inverse) * (safe * inverse);
+        }
+        for (unsigned col = 0; col < hidden; col += tile) {
+            GM2LM(input + row * hidden + col, x, sizeof(x));
+            GM2LM(weight + col, w, sizeof(w));
+            for (unsigned i = 0; i < tile; ++i) x[i] = (x[i] * inverse) * w[i];
+            LM2GM(x, output + row * hidden + col, sizeof(x));
+        }
+    }
+}
+#endif
+
+#if OP == 2 || OP == 3 || defined(K2RT_V03_HOST)
+template<bool with_silu, unsigned width>
+K2RT_INLINE void pointwise(_global_ptr_ const float *a, _global_ptr_ const float *b,
+                           _global_ptr_ float *output, unsigned tokens) {
+    const unsigned worker = worker_index();
+    if (worker == worker_count || !valid_shape(tokens)) return;
+    constexpr unsigned tile = 128;
+    K2RT_LOCAL float x[tile], y[tile];
+    for (unsigned i = worker * tile; i < tokens * width; i += worker_count * tile) {
+        GM2LM(a + i, x, sizeof(x));
+        GM2LM(b + i, y, sizeof(y));
+        for (unsigned j = 0; j < tile; ++j) {
+            const float value = x[j];
+            if (with_silu) {
+                const float exp_neg_abs = decay(value < 0.0f ? value * -1.0f : value);
+                const float numerator = value < 0.0f ? value * exp_neg_abs : value;
+                x[j] = (numerator * reciprocal(1.0f + exp_neg_abs)) * y[j];
+            } else {
+                x[j] = value + y[j];
+            }
+        }
+        LM2GM(x, output + i, sizeof(x));
+    }
+}
+#endif
+
+#if OP == 2 || defined(K2RT_V03_HOST)
+K2RT_OP(add)(_global_ptr_ const float *a, _global_ptr_ const float *b,
+             _global_ptr_ float *output, unsigned tokens) {
+    pointwise<false, hidden>(a, b, output, tokens);
+}
+#endif
+
+#if OP == 3 || defined(K2RT_V03_HOST)
+K2RT_OP(silu_mul)(_global_ptr_ const float *gate, _global_ptr_ const float *up,
+                  _global_ptr_ float *output, unsigned tokens) {
+    pointwise<true, intermediate>(gate, up, output, tokens);
+}
+#endif
+
+#if OP == 4 || OP == 5 || defined(K2RT_V03_HOST)
+K2RT_INLINE void rotate(float *channel, const float *cs) {
+    for (unsigned i = 0; i < head_dim / 2; ++i) {
+        const float a = channel[2 * i], b = channel[2 * i + 1];
+        const float c = cs[i], s = cs[head_dim / 2 + i];
+        channel[2 * i] = a * c - b * s;
+        channel[2 * i + 1] = a * s + b * c;
+    }
+}
+#endif
+
+#if OP == 4 || defined(K2RT_V03_HOST)
+K2RT_OP(rope_q)(_global_ptr_ const float *input, _global_ptr_ const float *coeff,
+                _global_ptr_ float *output, unsigned tokens) {
+    const unsigned head = worker_index();
+    if (head == worker_count || !valid_shape(tokens)) return;
+    K2RT_LOCAL float q[head_dim], cs[coefficients];
+    for (unsigned row = 0; row < tokens; ++row) {
+        const unsigned index = (row * query_heads + head) * head_dim;
+        GM2LM(input + index, q, sizeof(q));
+        GM2LM(coeff + row * coefficients, cs, sizeof(cs));
+        rotate(q, cs);
+        LM2GM(q, output + index, sizeof(q));
+    }
+}
+#endif
+
+#if OP == 5 || OP == 6 || defined(K2RT_V03_HOST)
+K2RT_INLINE void copy_kv_prefix(_global_ptr_ const float *past, _global_ptr_ float *output,
+                                unsigned past_rows, unsigned worker, float *kv) {
+    // Same base denotes an already retained prefix. This branch issues no DMA.
+    if (past == output) return;
+    for (unsigned row = worker; row < past_rows; row += worker_count) {
+        const unsigned offset = row * kv_heads * head_dim;
+        GM2LM(past + offset, kv, kv_heads * head_dim * sizeof(float));
+        LM2GM(kv, output + offset, kv_heads * head_dim * sizeof(float));
+    }
+}
+#endif
+
+#if OP == 5 || defined(K2RT_V03_HOST)
+K2RT_OP(rope_k_append)(_global_ptr_ const float *past, _global_ptr_ const float *input,
+                       _global_ptr_ const float *coeff, _global_ptr_ float *output,
+                       unsigned tokens, unsigned past_rows) {
+    const unsigned worker = worker_index();
+    if (worker == worker_count || !valid_shape(tokens, past_rows)) return;
+    K2RT_LOCAL float kv[kv_heads * head_dim], cs[coefficients];
+    copy_kv_prefix(past, output, past_rows, worker, kv);
+    for (unsigned row = worker; row < tokens; row += worker_count) {
+        GM2LM(input + row * kv_heads * head_dim, kv, sizeof(kv));
+        GM2LM(coeff + row * coefficients, cs, sizeof(cs));
+        for (unsigned head = 0; head < kv_heads; ++head) rotate(kv + head * head_dim, cs);
+        LM2GM(kv, output + (past_rows + row) * kv_heads * head_dim, sizeof(kv));
+    }
+}
+#endif
+
+#if OP == 6 || defined(K2RT_V03_HOST)
+K2RT_OP(cache_append)(_global_ptr_ const float *past, _global_ptr_ const float *input,
+                      _global_ptr_ float *output, unsigned tokens, unsigned past_rows) {
+    const unsigned worker = worker_index();
+    if (worker == worker_count || !valid_shape(tokens, past_rows)) return;
+    K2RT_LOCAL float kv[kv_heads * head_dim];
+    copy_kv_prefix(past, output, past_rows, worker, kv);
+    for (unsigned row = worker; row < tokens; row += worker_count) {
+        GM2LM(input + row * kv_heads * head_dim, kv, sizeof(kv));
+        LM2GM(kv, output + (past_rows + row) * kv_heads * head_dim, sizeof(kv));
+    }
+}
+#endif
+
+#if OP == 7 || OP == 8 || OP == 9 || defined(K2RT_V03_HOST)
+K2RT_INLINE unsigned padded_columns(unsigned cols) {
+    return (cols + line_floats - 1) & ~(line_floats - 1);
+}
+
+K2RT_INLINE unsigned group_head(unsigned head) {
+    return head / (query_heads / kv_heads);
+}
+#endif
+
+#if OP == 7 || defined(K2RT_V03_HOST)
+K2RT_OP(attention_scores)(_global_ptr_ const float *query, _global_ptr_ const float *key,
+                          _global_ptr_ float *scores, unsigned tokens, unsigned past_rows) {
+    const unsigned head = worker_index();
+    if (head == worker_count || !valid_shape(tokens, past_rows)) return;
+    const unsigned cols = tokens + past_rows, stride = padded_columns(cols);
+    const unsigned group = group_head(head);
+    K2RT_LOCAL float q[head_dim], k[head_dim], dots[line_floats];
+    for (unsigned row = 0; row < tokens; ++row) {
+        GM2LM(query + (row * query_heads + head) * head_dim, q, sizeof(q));
+        for (unsigned col = 0; col < stride; col += line_floats) {
+            for (unsigned j = 0; j < line_floats; ++j) {
+                float sum0 = 0.0f, sum1 = 0.0f, sum2 = 0.0f, sum3 = 0.0f;
+                if (col + j < cols) {
+                    GM2LM(key + ((col + j) * kv_heads + group) * head_dim, k, sizeof(k));
+                    for (unsigned i = 0; i < head_dim; i += 4) {
+                        sum0 += q[i] * k[i];
+                        sum1 += q[i + 1] * k[i + 1];
+                        sum2 += q[i + 2] * k[i + 2];
+                        sum3 += q[i + 3] * k[i + 3];
+                    }
+                }
+                dots[j] = ((sum0 + sum1) + (sum2 + sum3)) * attention_scale;
+            }
+            LM2GM(dots, scores + (head * tokens + row) * stride + col, sizeof(dots));
+        }
+    }
+}
+#endif
+
+#if OP == 8 || defined(K2RT_V03_HOST)
+K2RT_OP(causal_softmax)(_global_ptr_ const float *scores, _global_ptr_ float *probability,
+                        unsigned tokens, unsigned past_rows) {
+    const unsigned head = worker_index();
+    if (head == worker_count || !valid_shape(tokens, past_rows)) return;
+    const unsigned stride = padded_columns(tokens + past_rows);
+    K2RT_LOCAL float line[line_floats];
+    for (unsigned row = 0; row < tokens; ++row) {
+        const unsigned live = past_rows + row + 1;
+        const unsigned active = padded_columns(live);
+        const unsigned base = (head * tokens + row) * stride;
+        float peak = bits_float(0xff800000u);
+        for (unsigned col = 0; col < active; col += line_floats) {
+            GM2LM(scores + base + col, line, sizeof(line));
+            for (unsigned j = 0; j < line_floats && col + j < live; ++j) {
+                if (line[j] > peak) peak = line[j];
+            }
+        }
+        float sum = 0.0f;
+        for (unsigned col = 0; col < active; col += line_floats) {
+            GM2LM(scores + base + col, line, sizeof(line));
+            float part = 0.0f;
+            for (unsigned j = 0; j < line_floats && col + j < live; ++j) {
+                if (float_bits(line[j]) != 0xff800000u) part += decay(peak - line[j]);
+            }
+            sum += part;
+        }
+        const float scale = sum > 0.0f ? reciprocal(sum) : 0.0f;
+        for (unsigned col = 0; col < stride; col += line_floats) {
+            if (col < active) GM2LM(scores + base + col, line, sizeof(line));
+            for (unsigned j = 0; j < line_floats; ++j) {
+                const bool valid = col + j < live && float_bits(line[j]) != 0xff800000u;
+                line[j] = valid ? decay(peak - line[j]) * scale : 0.0f;
+            }
+            LM2GM(line, probability + base + col, sizeof(line));
+        }
+    }
+}
+#endif
+
+#if OP == 9 || defined(K2RT_V03_HOST)
+K2RT_OP(attention_values)(_global_ptr_ const float *probability, _global_ptr_ const float *value,
+                          _global_ptr_ float *output, unsigned tokens, unsigned past_rows) {
+    const unsigned head = worker_index();
+    if (head == worker_count || !valid_shape(tokens, past_rows)) return;
+    const unsigned stride = padded_columns(tokens + past_rows), group = group_head(head);
+    K2RT_LOCAL float line[line_floats], v[head_dim], y[head_dim], part[head_dim];
+    for (unsigned row = 0; row < tokens; ++row) {
+        const unsigned live = past_rows + row + 1;
+        const unsigned base = (head * tokens + row) * stride;
+        for (unsigned i = 0; i < head_dim; ++i) y[i] = 0.0f;
+        for (unsigned col = 0; col < live; col += line_floats) {
+            GM2LM(probability + base + col, line, sizeof(line));
+            for (unsigned i = 0; i < head_dim; ++i) part[i] = 0.0f;
+            for (unsigned j = 0; j < line_floats && col + j < live; ++j) {
+                GM2LM(value + ((col + j) * kv_heads + group) * head_dim, v, sizeof(v));
+                for (unsigned i = 0; i < head_dim; ++i) part[i] += line[j] * v[i];
+            }
+            for (unsigned i = 0; i < head_dim; ++i) y[i] += part[i];
+        }
+        LM2GM(y, output + (row * query_heads + head) * head_dim, sizeof(y));
+    }
+}
+#endif

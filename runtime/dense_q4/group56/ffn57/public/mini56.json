@@ -1,0 +1,194 @@
+{
+  "arms": [
+    {
+      "counts": {
+        "capture": 0,
+        "declines": 0,
+        "gu": 0,
+        "kv": 0,
+        "projections": 16464
+      },
+      "group": [],
+      "launches": 86422,
+      "receipt": "d71fc62459fd61773e94d41b3937c1fb1c0f23a0805d04835603e8be1f10617f",
+      "runtime": {
+        "bypass": 0,
+        "close": 0,
+        "declines": 0,
+        "graphs": 56,
+        "hbm": 6295808,
+        "hits": 7056,
+        "l3": 8388608,
+        "ordinary_m1": 4123,
+        "ordinary_pp": 581,
+        "prepare": 4704,
+        "prepared_m1": 10304,
+        "prepared_pp": 1456,
+        "readback": 0,
+        "staged": 0,
+        "weight_uploads": 0,
+        "workspace_calls": 16464,
+        "x_root": 55062528,
+        "y_root": 55062528
+      },
+      "share": {
+        "fallback": 0,
+        "hbm": 6295808,
+        "prepare_ms": 0,
+        "prepared_chunks": 11760,
+        "prepared_matmuls": 11760,
+        "prepares": 4704,
+        "quant_chunks": 0,
+        "quant_launches": 0,
+        "quant_ms": 0,
+        "reuse": 7056
+      }
+    },
+    {
+      "counts": {
+        "capture": 4704,
+        "declines": 0,
+        "gu": 0,
+        "kv": 0,
+        "projections": 16464
+      },
+      "group": [
+        {
+          "calls": 16464,
+          "capture_m1": 4123,
+          "capture_pp": 581,
+          "declines": 0,
+          "dense_submissions": 9408,
+          "grouped": 4704,
+          "gu": 0,
+          "kv": 0,
+          "meta": 0,
+          "mode": 1
+        }
+      ],
+      "launches": 86422,
+      "receipt": "9943eb690a2553fc45e66cb7f49e4ad731e9a8f609529027eea6771c2abd9081",
+      "runtime": {
+        "bypass": 0,
+        "close": 0,
+        "declines": 0,
+        "graphs": 56,
+        "hbm": 6295808,
+        "hits": 7056,
+        "l3": 8388608,
+        "ordinary_m1": 4123,
+        "ordinary_pp": 581,
+        "prepare": 0,
+        "prepared_m1": 6181,
+        "prepared_pp": 875,
+        "readback": 0,
+        "staged": 0,
+        "weight_uploads": 0,
+        "workspace_calls": 16464,
+        "x_root": 55062528,
+        "y_root": 55062528
+      },
+      "share": {
+        "fallback": 0,
+        "hbm": 6295808,
+        "prepare_ms": 0,
+        "prepared_chunks": 7056,
+        "prepared_matmuls": 7056,
+        "prepares": 0,
+        "quant_chunks": 0,
+        "quant_launches": 0,
+        "quant_ms": 0,
+        "reuse": 7056
+      }
+    },
+    {
+      "counts": {
+        "capture": 2639,
+        "declines": 0,
+        "gu": 2065,
+        "kv": 2058,
+        "projections": 16464
+      },
+      "group": [
+        {
+          "calls": 16464,
+          "capture_m1": 2058,
+          "capture_pp": 581,
+          "declines": 0,
+          "dense_submissions": 15589,
+          "grouped": 10885,
+          "gu": 2065,
+          "kv": 2058,
+          "meta": 2058,
+          "mode": 2
+        }
+      ],
+      "launches": 82299,
+      "receipt": "feb30c22334b76642645bf32b9be4425f31878e86b8f745633ceda31fe99d32a",
+      "runtime": {
+        "bypass": 0,
+        "close": 0,
+        "declines": 0,
+        "graphs": 56,
+        "hbm": 6295808,
+        "hits": 4991,
+        "l3": 8388608,
+        "ordinary_m1": 4123,
+        "ordinary_pp": 581,
+        "prepare": 0,
+        "prepared_m1": 0,
+        "prepared_pp": 875,
+        "readback": 0,
+        "staged": 0,
+        "weight_uploads": 0,
+        "workspace_calls": 16464,
+        "x_root": 55062528,
+        "y_root": 55062528
+      },
+      "share": {
+        "fallback": 0,
+        "hbm": 6295808,
+        "prepare_ms": 0,
+        "prepared_chunks": 4991,
+        "prepared_matmuls": 4991,
+        "prepares": 0,
+        "quant_chunks": 0,
+        "quant_launches": 0,
+        "quant_ms": 0,
+        "reuse": 4991
+      }
+    }
+  ],
+  "cases": "e7cbb46392d9a5bdcdeb63e93deb2f7d1f57f7fec61d85c3718f0c253cd8627b",
+  "source": "f7893067ee9bf8599ae580deffdd077109b0746f96f571e1e339c35888b6f7cd",
+  "steps": [
+    [
+      63,
+      8
+    ],
+    [
+      64,
+      8
+    ],
+    [
+      65,
+      8
+    ],
+    [
+      127,
+      8
+    ],
+    [
+      128,
+      8
+    ],
+    [
+      129,
+      8
+    ],
+    [
+      512,
+      8
+    ]
+  ]
+}

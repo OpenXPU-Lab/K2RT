@@ -1,0 +1,301 @@
+{
+  "gold": {
+    "g": "9c334cafeccb4b39a2c18adfbe958977fc18816cf0633fb777165e0d9a5ffb02",
+    "gp": "031ce71ae4b7d10184f89cee371e7bcbf2cfb7ea036d403678cd4b286f1eec84",
+    "hparams": "9138750c72a41cee739d40479ee97032f69675b0115ec7efcc93c43239283453",
+    "hq": "f0d87ddfa73deab76e51f6c710d238482a273cb9af8015b1e101efce79b6f100",
+    "u": "69a0eddde4c13d4e5455bbd08acff4c8210c703ab399a7e175a7ccc16382940c",
+    "up": "315178b3b5d4c3627da1498fa4e107bd478a5ee1e5aa1e24f338a72fce767580"
+  },
+  "input": "24c7248e386544380bfdf305a6da63ecb47e279ef59c4467171e4d962cef4d8b",
+  "loaders": {
+    "main": "db849d313c34298f4fcac3e043b4800241fd98ad10c1caee94afa7aee0a7c60c",
+    "max": "84b6ad2c0d68a81cf460188b368fc8ff69d206cbb43192aac1ce5c17b6c54651",
+    "n64": "aef0b049ec5ed29528d32d04f61d5cf43b9e68c7d20fb0a6f11bc846d1f5cecf",
+    "old_main": "d16984f4cb42acc9eccc6226317ae96edb5d09c21880efd0a8a59f21a479c135",
+    "old_residual": "8fb5e2dc5f87e63e817431c97b8077e218380171ce7e4556e549b6351a1cea2d",
+    "peak": "fd1743c6bd945e68fa81467bdf6100f22ab6cab2ab4931237d47779df2fb34cb",
+    "residual": "13d841544eafbe10edce9758d903ced5983739c3bd8f6e58774826f8922c5658",
+    "sum": "17a343c9da9c33a3f47e486afb74fecc11b587dd949542c62d12802f99118863"
+  },
+  "precision": [
+    {
+      "hardware_ns": null,
+      "hbm": [
+        95944704,
+        0
+      ],
+      "launches": 14,
+      "mode": "precision",
+      "pd": 0,
+      "projection_proofs": [],
+      "reads": 56,
+      "receipt": "8c9a60961f193b40c4d519bf6487a99a9e6829065339274794ae713c747a36f3",
+      "replay": "4fd565a49127c9371d3a277da1432ece95e752f369229200cdeebecc59bf422d",
+      "report": "e94261a94ed1e129fdc8e78692682607f836f8c3d3162f2a11c84ed73adcb810",
+      "waits": 2
+    },
+    {
+      "hardware_ns": null,
+      "hbm": [
+        0,
+        95944704
+      ],
+      "launches": 14,
+      "mode": "precision",
+      "pd": 1,
+      "projection_proofs": [],
+      "reads": 56,
+      "receipt": "3a83f3419b487181f3c2fbeb3cc0ed735d9e7fcb9b22c606a1eef3eb3509f002",
+      "replay": "6f0ee4144a2291426fe0d2b366a2a3ec39be0944a3951f22fa432bd0a21c936b",
+      "report": "1b2a00d90f721a922a2163135ac399a2be4e42a44aad7c7e8497d96fdb898c86",
+      "waits": 2
+    }
+  ],
+  "scope": "resident K2RT Gate and Up only, same synthetic M1 K3584 N18944, 7 launches, 1 wait",
+  "shape": [
+    1,
+    3584,
+    18944
+  ],
+  "timing": [
+    {
+      "hardware_ns": null,
+      "hbm": [
+        95944704,
+        0
+      ],
+      "launches": 70,
+      "medians": {
+        "act37": {
+          "launch_us": 19.7975,
+          "logical_GBs": 38.749808425328496,
+          "submit_to_wait_us": 1971.1635,
+          "wait_us": 1933.6755
+        },
+        "community": {
+          "launch_us": 19.8245,
+          "logical_GBs": 39.03110210620312,
+          "submit_to_wait_us": 1956.9575,
+          "wait_us": 1923.7835
+        }
+      },
+      "mode": "timing",
+      "pairs": [
+        {
+          "community_minus_act37_us": -22.806,
+          "first": "community"
+        },
+        {
+          "community_minus_act37_us": -13.51,
+          "first": "act37"
+        },
+        {
+          "community_minus_act37_us": -8.586,
+          "first": "community"
+        },
+        {
+          "community_minus_act37_us": -19.826,
+          "first": "act37"
+        }
+      ],
+      "pd": 0,
+      "projection_proofs": [
+        "e94261a94ed1e129fdc8e78692682607f836f8c3d3162f2a11c84ed73adcb810",
+        "1b2a00d90f721a922a2163135ac399a2be4e42a44aad7c7e8497d96fdb898c86"
+      ],
+      "ratio": 0.9927930889548228,
+      "reads": 280,
+      "receipt": "79e35974293bd877cf96c524ce864fad07631642e25d431b0add4bcbdaefd49e",
+      "replay": "1c7335b9e7df6a23f8201abfc95583d067569fa87fc417d58147815941788e5e",
+      "report": "0aac3525a0e4eb86fe5a29c1b572ace7961da3b01de079aa79304bc43312b34b",
+      "samples": [
+        {
+          "graph": "community",
+          "launch_ns": 20076,
+          "position": 0,
+          "submit_to_wait_ns": 1957869,
+          "wait_ns": 1924523,
+          "wave": 0
+        },
+        {
+          "graph": "act37",
+          "launch_ns": 19273,
+          "position": 1,
+          "submit_to_wait_ns": 1980675,
+          "wait_ns": 1948088,
+          "wave": 0
+        },
+        {
+          "graph": "act37",
+          "launch_ns": 19999,
+          "position": 0,
+          "submit_to_wait_ns": 1966315,
+          "wait_ns": 1933010,
+          "wave": 1
+        },
+        {
+          "graph": "community",
+          "launch_ns": 19941,
+          "position": 1,
+          "submit_to_wait_ns": 1952805,
+          "wait_ns": 1919408,
+          "wave": 1
+        },
+        {
+          "graph": "community",
+          "launch_ns": 19699,
+          "position": 0,
+          "submit_to_wait_ns": 1957840,
+          "wait_ns": 1925547,
+          "wave": 2
+        },
+        {
+          "graph": "act37",
+          "launch_ns": 19596,
+          "position": 1,
+          "submit_to_wait_ns": 1966426,
+          "wait_ns": 1934341,
+          "wave": 2
+        },
+        {
+          "graph": "act37",
+          "launch_ns": 20218,
+          "position": 0,
+          "submit_to_wait_ns": 1975901,
+          "wait_ns": 1923280,
+          "wave": 3
+        },
+        {
+          "graph": "community",
+          "launch_ns": 19708,
+          "position": 1,
+          "submit_to_wait_ns": 1956075,
+          "wait_ns": 1923044,
+          "wave": 3
+        }
+      ],
+      "waits": 10
+    },
+    {
+      "hardware_ns": null,
+      "hbm": [
+        0,
+        95944704
+      ],
+      "launches": 70,
+      "medians": {
+        "act37": {
+          "launch_us": 19.9345,
+          "logical_GBs": 38.91850050404574,
+          "submit_to_wait_us": 1962.6195,
+          "wait_us": 1929.1975
+        },
+        "community": {
+          "launch_us": 20.276,
+          "logical_GBs": 39.036827099912834,
+          "submit_to_wait_us": 1956.6705,
+          "wait_us": 1906.086
+        }
+      },
+      "mode": "timing",
+      "pairs": [
+        {
+          "community_minus_act37_us": -4.106,
+          "first": "act37"
+        },
+        {
+          "community_minus_act37_us": -6.162,
+          "first": "community"
+        },
+        {
+          "community_minus_act37_us": -11.993,
+          "first": "act37"
+        },
+        {
+          "community_minus_act37_us": 9.113,
+          "first": "community"
+        }
+      ],
+      "pd": 1,
+      "projection_proofs": [
+        "e94261a94ed1e129fdc8e78692682607f836f8c3d3162f2a11c84ed73adcb810",
+        "1b2a00d90f721a922a2163135ac399a2be4e42a44aad7c7e8497d96fdb898c86"
+      ],
+      "ratio": 0.9969688469925015,
+      "reads": 280,
+      "receipt": "d291300d2f13fc435dba16abfa2fb755ef9f36ef3fe1f53e95f9379b5a166d39",
+      "replay": "38d0e410b2524fd6052397457005157d22fc8f2deab399a7182aea7b505adc89",
+      "report": "34035904d116f7a050fca7ce159ba44cf675e15d7e572fbe46817c949cc0801c",
+      "samples": [
+        {
+          "graph": "act37",
+          "launch_ns": 19827,
+          "position": 0,
+          "submit_to_wait_ns": 1961071,
+          "wait_ns": 1927859,
+          "wave": 0
+        },
+        {
+          "graph": "community",
+          "launch_ns": 20265,
+          "position": 1,
+          "submit_to_wait_ns": 1956965,
+          "wait_ns": 1909217,
+          "wave": 0
+        },
+        {
+          "graph": "community",
+          "launch_ns": 39511,
+          "position": 0,
+          "submit_to_wait_ns": 1956376,
+          "wait_ns": 1902955,
+          "wave": 1
+        },
+        {
+          "graph": "act37",
+          "launch_ns": 19668,
+          "position": 1,
+          "submit_to_wait_ns": 1962538,
+          "wait_ns": 1929338,
+          "wave": 1
+        },
+        {
+          "graph": "act37",
+          "launch_ns": 20042,
+          "position": 0,
+          "submit_to_wait_ns": 1962701,
+          "wait_ns": 1929057,
+          "wave": 2
+        },
+        {
+          "graph": "community",
+          "launch_ns": 20138,
+          "position": 1,
+          "submit_to_wait_ns": 1950708,
+          "wait_ns": 1902853,
+          "wave": 2
+        },
+        {
+          "graph": "community",
+          "launch_ns": 20287,
+          "position": 0,
+          "submit_to_wait_ns": 1973893,
+          "wait_ns": 1925628,
+          "wave": 3
+        },
+        {
+          "graph": "act37",
+          "launch_ns": 20066,
+          "position": 1,
+          "submit_to_wait_ns": 1964780,
+          "wait_ns": 1931382,
+          "wave": 3
+        }
+      ],
+      "waits": 10
+    }
+  ],
+  "unmodified_full_mlp_ns": null,
+  "upstream": "6c71021078922324176dfb38540399474d442a65"
+}

@@ -1,0 +1,71 @@
+#ifndef K2RT_PANEL_HOST
+#include "xpu/kernel/cluster_header.h"
+#endif
+#include "../kl1_quant/contract.h"
+
+// One physical weight packet is 32 adjacent outputs by 4 Q8_0 blocks.
+// W[g,tile,row,block,byte] preserves every scale and quantized lane.
+extern "C" __global__ __attribute__((aligned(4))) void ENTRY(
+        _global_ptr_ const unsigned char *weights, _global_ptr_ const float *x,
+        _global_ptr_ float *out, unsigned rows, unsigned columns, unsigned tokens) {
+    using namespace k2rt_quant;
+    unsigned worker;
+    if (!worker_index(worker) || !valid_projection(rows,columns) || rows%32) return;
+    constexpr unsigned output_rows=32, input_cols=128, packet=4*34;
+    const unsigned tiles=columns/input_cols;
+    __local__ __attribute__((aligned(64))) unsigned char w[output_rows][packet];
+    __local__ __attribute__((aligned(64))) float result[output_rows];
+#if PANEL_DECODE
+    if (tokens!=1 || worker>=rows/output_rows) return;
+    __local__ __attribute__((aligned(64))) float cached[2048];
+    if (columns<=2048) GM2LM(x,cached,columns*4);
+#else
+    if (tokens<2 || tokens>max_tokens) return;
+    __local__ __attribute__((aligned(64))) float input[32], activation[32][max_tokens];
+    __local__ __attribute__((aligned(64))) float sums[output_rows][max_tokens];
+#endif
+    for (unsigned group=worker;group<rows/output_rows;group+=workers) {
+        for (unsigned r=0;r<output_rows;++r) {
+#if PANEL_DECODE
+            result[r]=0.f;
+#else
+            for (unsigned t=0;t<tokens;++t) sums[r][t]=0.f;
+#endif
+        }
+        for (unsigned tile=0;tile<tiles;++tile) {
+            GM2LM(weights+(group*tiles+tile)*sizeof(w),&w[0][0],sizeof(w));
+#if PANEL_DECODE
+            if (columns>2048) GM2LM(x+tile*input_cols,cached,input_cols*4);
+            const unsigned offset=columns>2048?0:tile*input_cols;
+#endif
+            for (unsigned b=0;b<4;++b) {
+#if !PANEL_DECODE
+                for (unsigned t=0;t<tokens;++t) {
+                    GM2LM(x+t*columns+tile*input_cols+b*32,input,sizeof(input));
+                    for (unsigned j=0;j<32;++j) activation[j][t]=input[j];
+                }
+#endif
+                for (unsigned r=0;r<output_rows;++r) {
+                    const unsigned char *block=w[r]+b*34;
+                    const float scale=unpack_scale(block);
+                    for (unsigned j=0;j<32;++j) {
+                        const float weight=scale*static_cast<float>(Format<8>::quant(block+2,j));
+#if PANEL_DECODE
+                        result[r]+=weight*cached[offset+b*32+j];
+#else
+                        for (unsigned t=0;t<tokens;++t) sums[r][t]+=weight*activation[j][t];
+#endif
+                    }
+                }
+            }
+        }
+#if PANEL_DECODE
+        LM2GM(result,out+group*output_rows,sizeof(result));
+#else
+        for (unsigned t=0;t<tokens;++t) {
+            for (unsigned r=0;r<output_rows;++r) result[r]=sums[r][t];
+            LM2GM(result,out+t*rows+group*output_rows,sizeof(result));
+        }
+#endif
+    }
+}
